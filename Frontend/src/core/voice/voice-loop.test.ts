@@ -28,6 +28,33 @@ function fixture(text = "Hola, Alice") {
 async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
 
 describe("sesión de voz automática", () => {
+  it("envía una sola toma confirmada aunque la transcripción no incluya el nombre", async () => {
+    const f = fixture("¿Me escuchas?");
+    try {
+      await f.loop.start();
+      f.loop.finishTurn(true);
+      expect(f.captures[0].control.finish).toHaveBeenCalledOnce();
+      f.record(); await flush();
+      expect(f.ports.respond).toHaveBeenCalledExactlyOnceWith("¿Me escuchas?", "session-1");
+      expect(f.ports.synthesize).toHaveBeenCalledOnce();
+      f.record(); await flush();
+      expect(f.ports.respond).toHaveBeenCalledTimes(1);
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+    } finally { f.loop.stop(); }
+  });
+
+  it("mantiene la validación del nombre después de enviar una toma silenciosa", async () => {
+    const f = fixture("¿Me escuchas?");
+    try {
+      await f.loop.start();
+      f.loop.finishTurn(true);
+      f.quiet(); await flush();
+      f.record(); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+    } finally { f.loop.stop(); }
+  });
+
   it.each(["input_backlog", "output_overflow", "metrics_timeout"] as const)("descarta la toma y prepara un único filtro nuevo ante %s", async reason => {
     const f = fixture();
     try {

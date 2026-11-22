@@ -40,6 +40,7 @@ export class VoiceLoop {
   private generation = 0;
   private session: string | null = null;
   private capture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
+  private submittedCapture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
   private active = false;
   private captureRecoveryUsed = false;
   private ignoredTake: VoiceIgnoredTakeObservation | null = null;
@@ -70,6 +71,7 @@ export class VoiceLoop {
     this.observeIgnoredTake(null);
     this.capture?.cancel();
     this.capture = null;
+    this.submittedCapture = null;
     this.ports.stopPlayback();
     const id = this.session;
     this.session = null;
@@ -77,7 +79,11 @@ export class VoiceLoop {
     this.ports.onState("idle", message);
   }
 
-  finishTurn() { this.capture?.finish(); }
+  finishTurn(submit = false) {
+    if (!this.capture) return;
+    if (submit) this.submittedCapture = this.capture;
+    this.capture.finish();
+  }
 
   private current(generation: number) { return this.active && generation === this.generation; }
 
@@ -94,7 +100,11 @@ export class VoiceLoop {
   private async listen(generation: number) {
     if (!this.current(generation)) return;
     const capture = this.ports.capture(
-      (take, metadata) => { if (this.current(generation) && this.capture === capture) void this.turn(take, generation, metadata); },
+      (take, metadata) => {
+        if (this.current(generation) && this.capture === capture) {
+          void this.turn(take, generation, this.submittedCapture === capture, metadata);
+        }
+      },
       () => {
         if (!this.current(generation) || this.capture !== capture) return;
         this.observeIgnoredTake({ reason: "insufficientSpeech" });
@@ -112,16 +122,18 @@ export class VoiceLoop {
         void this.listen(generation).catch(cause => { if (this.current(generation)) this.fail(cause); });
       },
     );
+    this.submittedCapture = null;
     this.capture = capture;
     this.ports.onState("arming");
     await capture.start();
     if (this.current(generation) && this.capture === capture) this.ports.onState("standby");
   }
 
-  private async turn(take: Blob, generation: number, metadata?: { recordedSeconds?: number }) {
+  private async turn(take: Blob, generation: number, submitted: boolean, metadata?: { recordedSeconds?: number }) {
     const id = this.session;
     if (!id || !this.current(generation)) return;
     this.capture = null;
+    this.submittedCapture = null;
     const now = this.ports.now ?? (() => performance.now());
     const started = now();
     let observation: VoiceTurnObservation | undefined;
@@ -139,7 +151,7 @@ export class VoiceLoop {
       const seconds = metadata?.recordedSeconds;
       const captureMs = typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
       const ignoredTranscript = { transcript: transcript.text, transcriptionModel: transcript.model, captureMs, transcriptionMs: transcribed - started };
-      if (transcript.noSpeech) {
+      if (transcript.noSpeech || !transcript.text.trim()) {
         this.observeIgnoredTake({ reason: "noSpeech", ...ignoredTranscript });
         await this.listen(generation); return;
       }
@@ -154,7 +166,7 @@ export class VoiceLoop {
         return;
       }
       const request = normalizeSpokenSpotifyRequest(transcript.text);
-      if (!(this.ports.acceptTranscript ?? isAddressedToAlice)(request)) {
+      if (!submitted && !(this.ports.acceptTranscript ?? isAddressedToAlice)(request)) {
         this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
         await this.listen(generation); return;
       }

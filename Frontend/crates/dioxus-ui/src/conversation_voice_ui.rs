@@ -351,7 +351,7 @@ pub fn VoiceControls(view: Value, on_action: EventHandler<Value>) -> Element {
     let error = text(&view, "loopError");
     let note = match loop_state {
         _ if !active => "La transcripción y las respuestas de Gemma se procesan localmente. El texto de respuesta se envía al servicio externo Fish Audio para generar la voz. Di «Nyxia» y tu frase seguida. La escucha termina al pulsar Apagar micrófono, salir de esta pantalla o cumplir 2 horas.",
-        "standby" => "Micrófono activo. Di «Nyxia» y tu frase seguida. Puedes apagarlo con el botón.",
+        "standby" => "Di «Nyxia» y tu frase, o pulsa «Enviar esta toma» al terminar de hablar para enviarla sin decir el nombre.",
         "arming" => "Preparando la entrada y el filtro local antes de escuchar.",
         _ => "Micrófono apagado mientras Nyxia transcribe, procesa o habla. Después vuelve a escuchar. Puedes apagarlo con el botón en cualquier momento.",
     };
@@ -365,7 +365,7 @@ pub fn VoiceControls(view: Value, on_action: EventHandler<Value>) -> Element {
                     }
                     if loop_state == "standby" {
                         button { r#type: "button", class: "secondary",
-                            onclick: move |_| on_action.call(json!({"type":"finishTurn"})), "Terminé de hablar" }
+                            onclick: move |_| on_action.call(json!({"type":"sendVoiceTake"})), "Enviar esta toma" }
                     }
                     strong { role: "status", aria_live: "polite", "{label}" }
                 }

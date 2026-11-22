@@ -71,11 +71,11 @@ autoriza al iniciar.
 3. Esperar **Escuchando · di Alice y tu frase**. Incluir «Alice» en cada frase
    dirigida a ella: «Alice, abre Spotify» o «¿Me escuchas, Alice?». Pronunciar el
    nombre y la petición en una sola frase, sin esperar una respuesta tras el nombre.
-   El silencio termina el turno: 2 segundos en Voz baja y pausada, o 1 en Normal. También se puede
-   pulsar **Terminé de hablar**. El audio se transcribe con Whisper local (Gemma
-   como respaldo si no está instalado) y el mensaje se
-   procesa sin otras confirmaciones sólo si contiene una llamada directa.
-   Las otras frases se descartan, sin chat, herramientas ni Fish. Las respuestas se guardan en el historial
+   El silencio cierra la toma después de 2 segundos en Voz baja y pausada o
+   1 en Normal. Para hablar sin decir el nombre, pulsá **Enviar esta toma**
+   en cuanto termines la frase, mientras figure **Escuchando**. Ese clic
+   envía la transcripción de esa toma. Las tomas automáticas siguen
+   requiriendo una llamada directa. Las respuestas se guardan en el historial
    habitual; no se crean recuerdos confirmados automáticamente.
 4. Alice responde con Fish y vuelve a escuchar después de reproducir. El micrófono
    está apagado durante procesamiento y reproducción.

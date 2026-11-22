@@ -108,6 +108,9 @@ WebAssembly bloqueado. La aceptación con voz, Spotify y el proveedor de uso
 cotidiano sigue en R9. [Próximo paso](Roadmap.md#próximo-paso-autorizado).
 Si Nyxia transcribe mal una orden, «Corregir en el borrador» recupera el texto
 desde el diagnóstico de voz para editarlo y revisarlo antes de enviarlo.
+En una escucha activa, **Enviar esta toma** manda al chat la frase que
+acabás de decir aunque no incluya el nombre. La siguiente toma automática
+vuelve a requerir que te dirijas a Nyxia.
 Para la escucha automática, decí «Nyxia, pausa Spotify» o «Nyxia, reproduce
 Spotify». El nombre se pronuncia «Ník-sia». En Windows, una prueba con Parakeet,
 el recorte y sensibilidad Normal pausó Spotify al primer intento. La

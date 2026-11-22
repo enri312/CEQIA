@@ -345,7 +345,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
     const { type, value, exchangeId } = action as Record<string, unknown>;
     switch (type) {
       case "listen": if (active()) loop?.stop(); else void startLoop(); break;
-      case "finishTurn": if (state.loopState === "standby") loop?.finishTurn(); break;
+      case "sendVoiceTake": if (state.loopState === "standby") loop?.finishTurn(true); break;
       case "reviewTranscript": {
         if (!canReviewTranscript()) break;
         const transcript = value === "ignored"
