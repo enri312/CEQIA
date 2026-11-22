@@ -1211,7 +1211,7 @@ respuesta real también forma parte de esta aceptación.
 Las **Fases R1 a R8** conservan sus cierres documentados. R9 ya tiene
 implementación parcial. El trabajo inmediato queda ordenado así:
 
-1. **Revisar latencia y comprobar cinco turnos breves de R9.**
+1. **Comprobar cinco turnos breves de R9 al primer intento y sin clics.**
    Usar primero un turno por texto con el mismo proveedor como referencia para
    distinguir la espera del proveedor del tiempo de transcripción y síntesis.
    Inicio, vencimiento y rearme compartido del watchdog pasaron las pruebas
@@ -1228,12 +1228,23 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    Completar además la aceptación de Estado y controles:
    dos ajustes reales de conversación local y trazabilidad de la memoria
    proporcionada al modelo, conservando permisos y controles bloqueados.
-   Después, reproducir Spotify, pausar,
-   reanudar, atender un turno libre y apagar el micrófono. Verificar la acción
-   y el servicio reconocidos, el resultado real, una respuesta pertinente en el
-   turno libre y el cierre de escucha al final. El acierto comunicado por el
-   propietario no acepta por sí solo estos cinco turnos ni toda R9. Mantener
-   sólo lo indispensable en Conversación, con el diagnóstico plegado y los
+   Con la escucha habilitada, reproducir Spotify, pausar, reanudar, atender un
+   turno libre y apagar el micrófono. Cada frase se dice una sola vez y debe
+   obtener la respuesta o acción correcta sin tocar la interfaz durante la
+   secuencia. Repetir la secuencia en silencio y con música de la notebook.
+   Registrar por toma el reconocimiento del nombre, la intención, la acción
+   observada y la latencia. Un reintento o «Enviar esta toma» se registra
+   como recuperación de la toma, no como acierto de la escucha automática.
+   El propietario confirmó una pausa al segundo intento y la respuesta «4»
+   a la pregunta sobre dos más dos. La serie de aceptación sigue pendiente.
+   En seis frases sintéticas dirigidas a Nyxia, Parakeet conservó dos
+   intenciones, pero ninguna frase completa pasó la validación de nombre e
+   intención. Cargar el modelo una sola vez bajó la mediana de 3,30 a 0,41 s
+   con las mismas transcripciones. Whisper Turbo Q5 con contexto 512 pasó
+   una de seis frases, con mediana de 8,46 s en CPU. Ambos descartaron
+   los seis controles sintéticos. Se mide la activación y la intención
+   por separado antes de probar cambios de reconocedor en Nyxia.
+   Mantener sólo lo indispensable en Conversación, con el diagnóstico plegado y los
    ejemplos en Contexto y permisos. La orden hablada para reproducir Spotify
    llegó con palabras distintas y no activó la acción. El diagnóstico permite
    llevar una transcripción al borrador, corregirla y revisarla antes de enviarla.
@@ -1328,8 +1339,9 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    del propietario. El Volumen ya se revisó en Tauri con fuentes y cambios
    observados; quedan las comprobaciones conjuntas de recuperación y Obsidian
    del primer paso. La revisión visual no sustituye esa aceptación completa.
-6. **Completar la aceptación funcional de R9.** Mantener cinco turnos reales con
-   corrección de referentes; probar escucha sin música, con música de la notebook
+6. **Completar la aceptación funcional de R9.** Mantener cinco turnos reales al
+   primer intento, sin repetir ni pulsar para enviar y con corrección de
+   referentes; probar escucha sin música, con música de la notebook
    y de otro equipo; medir la demora completa y la naturalidad; aceptar acciones,
    cámara y escritorio con parada e indicadores coherentes. Después completar y
    comprobar activación dedicada por nombre e interrupción con control de eco.

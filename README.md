@@ -111,6 +111,9 @@ desde el diagnóstico de voz para editarlo y revisarlo antes de enviarlo.
 En una escucha activa, **Enviar esta toma** manda al chat la frase que
 acabás de decir aunque no incluya el nombre. La siguiente toma automática
 vuelve a requerir que te dirijas a Nyxia.
+Para cerrar R9, la escucha automática debe completar la secuencia de voz
+al primer intento, sin repeticiones ni clics, con resultado verificable.
+[Criterio de aceptación](Roadmap.md#próximo-paso-autorizado).
 Para la escucha automática, decí «Nyxia, pausa Spotify» o «Nyxia, reproduce
 Spotify». El nombre se pronuncia «Ník-sia». En Windows, una prueba con Parakeet,
 el recorte y sensibilidad Normal pausó Spotify al primer intento. La
