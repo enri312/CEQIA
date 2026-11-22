@@ -119,6 +119,9 @@ Spotify». El nombre se pronuncia «Ník-sia». En Windows, una prueba con Parak
 el recorte y sensibilidad Normal pausó Spotify al primer intento. La
 repetibilidad sigue en R9. El diagnóstico conserva el texto descartado aunque
 el micrófono siga captando silencio.
+En Windows, «Nyxia, reproduce mi playlist de Spotify» usa la lista
+seleccionada por el propietario en `data/media-playlists.json`.
+«Tus me gusta» sigue disponible como colección de Spotify.
 En órdenes completas de reproducir, pausar o reanudar Spotify, la escucha
 también reconoce «Mix» y «Mixia» como variantes transcritas del nombre.
 La forma observada «Mixier anuda Spotify» se interpreta como la orden explícita

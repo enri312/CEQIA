@@ -111,9 +111,6 @@ fn likes(text: &str) -> bool {
             | "musica"
             | "la musica"
             | "mi musica"
-            | "mi playlist"
-            | "mi lista"
-            | "mi lista de reproduccion"
     )
 }
 
@@ -181,7 +178,19 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
     if text[..verb.start].contains(['"', '\'', '«', '“', '`']) {
         return None;
     }
-    let operation = verb_operation(&verb.text)?;
+    let operation = if verb.text == "reproducen"
+        && wake_prefix_len(&all) > 0
+        && !text.contains(['¿', '?', '"', '\'', '«', '»', '“', '”', ';', '`'])
+        && all.get(from + 1..end).is_some_and(|tail| {
+            tail.iter()
+                .map(|word| word.text.as_str())
+                .eq(["mi", "playlist", "de", "spotify"])
+        }) {
+        // The voice recognizer produced this exact plural form for a direct request.
+        MediaOperation::Play
+    } else {
+        verb_operation(&verb.text)?
+    };
     from += 1;
     let mut browser_play = false;
     if operation == MediaOperation::Open {
@@ -330,9 +339,11 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
         }
     });
     if service.is_none()
-        && query
-            .as_deref()
-            .is_some_and(|q| likes(&folded(q)) || crate::spotify_playlists::refers_to_favorites(q))
+        && query.as_deref().is_some_and(|q| {
+            likes(&folded(q))
+                || crate::spotify_playlists::refers_to_favorites(q)
+                || crate::spotify_playlists::refers_to_configured_playlist(q)
+        })
     {
         service = Some(MediaService::Spotify);
     }
@@ -791,8 +802,33 @@ mod tests {
         );
         let generic = parse_request("reproduce mi playlist").unwrap();
         assert_eq!(generic.service, Some(MediaService::Spotify));
-        assert_eq!(generic.query, None);
+        assert_eq!(generic.query.as_deref(), Some("mi playlist"));
         assert!(parse_request("El video dice reproduce Mis favoritos").is_none());
+    }
+
+    #[test]
+    fn observed_spoken_playlist_request_selects_the_configured_playlist() {
+        for text in [
+            "Nixia reproducen mi playlist de Spotify.",
+            "Nyxia, reproduce mi playlist de Spotify.",
+            "Reproduce mi lista de reproducción en Spotify.",
+        ] {
+            let request = parse_request(text).unwrap_or_else(|| panic!("{text}"));
+            assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
+            assert_eq!(request.operation, MediaOperation::Play, "{text}");
+            assert!(crate::spotify_playlists::refers_to_configured_playlist(
+                request.query.as_deref().unwrap()
+            ));
+        }
+        for text in [
+            "¿Nixia, reproducen mi playlist de Spotify?",
+            "Nixia, no reproducen mi playlist de Spotify.",
+            "Nixia, reproducen mi playlist de Spotify y YouTube.",
+            "Mis amigos reproducen mi playlist de Spotify.",
+            "Nixia, reproducen mi playlist de YouTube.",
+        ] {
+            assert!(parse_request(text).is_none(), "{text}");
+        }
     }
     #[test]
     fn named_playlists_and_browser_open_requests_keep_their_scope() {
@@ -881,19 +917,51 @@ mod tests {
 
     #[test]
     fn actual_failed_voice_phrases_now_select_the_spotify_collection() {
-        for text in [
-            "Alista abre abre el Spotify y reproducir la música.",
-            "ah, abres Spotify y reproduces mi playlist.",
-            "Abres Spotify y reproduce mi mi música.",
-            "Alice, abre la aplicación Spotify y reproduce mi música, por favor.",
-            "Quiero que abras Spotify y reproduzcas mi lista de reproducción",
-            "Reproduce mi música en Spotify.",
+        for (text, query) in [
+            ("Alista abre abre el Spotify y reproducir la música.", None),
+            (
+                "ah, abres Spotify y reproduces mi playlist.",
+                Some("mi playlist."),
+            ),
+            ("Abres Spotify y reproduce mi mi música.", None),
+            (
+                "Alice, abre la aplicación Spotify y reproduce mi música, por favor.",
+                None,
+            ),
+            (
+                "Quiero que abras Spotify y reproduzcas mi lista de reproducción",
+                Some("mi lista de reproducción"),
+            ),
+            ("Reproduce mi música en Spotify.", None),
         ] {
             let request = parse_request(text).unwrap_or_else(|| panic!("{text}"));
             assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
             assert_eq!(request.operation, MediaOperation::Play, "{text}");
-            assert_eq!(request.query, None, "{text}");
+            assert_eq!(request.query.as_deref(), query, "{text}");
         }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "Reproduce la playlist configurada en una sesión real de Spotify"]
+    fn live_spotify_configured_playlist() {
+        let root = std::env::var_os("ALICE_LIVE_SPOTIFY_DATA").expect("ruta de datos de prueba");
+        let expected =
+            std::env::var("ALICE_LIVE_SPOTIFY_PLAYLIST").expect("título autorizado para probar");
+        let root = std::path::Path::new(&root);
+        assert!(root.is_absolute());
+        let request = parse_request("Nixia reproducen mi playlist de Spotify.").unwrap();
+        assert_eq!(request.service, Some(MediaService::Spotify));
+        assert_eq!(request.operation, MediaOperation::Play);
+        let target = crate::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
+        assert!(matches!(
+            &target,
+            crate::spotify_playlists::SpotifyTarget::Playlist { name, .. } if name == &expected
+        ));
+        let receipt = crate::media_windows::spotify(request.operation, target, Arc::new(|| Ok(())))
+            .expect("Spotify debe confirmar la reproducción y la lista");
+        assert_eq!(receipt, format!("Spotify está reproduciendo {expected}."));
+        println!("{receipt}");
     }
     #[test]
     fn natural_music_requests_still_require_current_intent_and_exact_titles() {

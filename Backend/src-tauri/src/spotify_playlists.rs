@@ -29,6 +29,14 @@ fn spoken_name(query: &str) -> String {
 pub(crate) fn refers_to_favorites(query: &str) -> bool {
     spoken_name(query) == "mis favoritos"
 }
+
+pub(crate) fn refers_to_configured_playlist(query: &str) -> bool {
+    matches!(
+        spoken_name(query).as_str(),
+        "mi playlist" | "mi lista" | "mi lista de reproducción" | "mi lista de reproduccion"
+    )
+}
+
 fn playlist_id(value: &str, host: &str) -> Option<String> {
     let url = reqwest::Url::parse(value).ok()?;
     if url.scheme() != "https"
@@ -139,7 +147,8 @@ pub(crate) fn resolve_at(root: &Path, query: Option<&str>) -> Result<SpotifyTarg
     let raw = query.trim();
     let query = normalized(raw);
     let query = query.strip_prefix("playlist ").unwrap_or(&query);
-    if query != normalized(name)
+    if !refers_to_configured_playlist(raw)
+        && query != normalized(name)
         && spoken_name(raw) != normalized(name)
         && playlist_id(raw, "open.spotify.com").as_deref() != Some(id.as_str())
     {
@@ -199,6 +208,9 @@ mod tests {
             resolve_at(&root, Some("playlist «Lista de prueba».")).unwrap(),
             target()
         );
+        for reference in ["mi playlist", "mi lista", "mi lista de reproducción."] {
+            assert_eq!(resolve_at(&root, Some(reference)).unwrap(), target());
+        }
         assert!(resolve_at(&root, Some("playlist Lista de prueba y otra cosa.")).is_err());
         assert_eq!(
             resolve_at(
@@ -217,6 +229,7 @@ mod tests {
         assert_eq!(resolve_at(&root, None).unwrap(), SpotifyTarget::LikedSongs);
         fs::write(&path, "{}").unwrap();
         assert!(resolve_at(&root, Some("Lista de prueba")).is_err());
+        assert!(resolve_at(&root, Some("mi playlist")).is_err());
         fs::remove_file(path).unwrap();
         fs::remove_dir(root).unwrap();
     }
