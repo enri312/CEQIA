@@ -126,9 +126,10 @@ En órdenes completas de reproducir, pausar o reanudar Spotify, la escucha
 también reconoce «Mix» y «Mixia» como variantes transcritas del nombre.
 La forma observada «Mixier anuda Spotify» se interpreta como la orden explícita
 de reanudar. La precisión del reconocimiento general sigue en validación.
-Cuando el motor elegido es Parakeet, Nyxia recorta los extremos de muy bajo
-nivel antes de transcribir si detecta señal sostenida. Conserva margen alrededor
-de la voz, las pausas internas y la toma original para la vista previa.
+Antes de transcribir con Whisper o Parakeet, Nyxia recorta los extremos de muy
+bajo nivel si detecta señal sostenida y puede retirar al menos un segundo.
+Conserva margen alrededor de la voz, las pausas internas y la toma original
+para la vista previa.
 En Windows, Nyxia baja el volumen de Spotify durante la escucha, incluso
 si Spotify empieza a sonar después. El volumen se recupera al cerrar el
 micrófono o terminar Nyxia normalmente. La casilla en **Audio de entrada**

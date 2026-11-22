@@ -206,9 +206,7 @@ fn transcribe_take(
     if pcm::is_silent(&wav) {
         return Ok((String::new(), true));
     }
-    if configuration.recognizer == Recognizer::Parakeet {
-        pcm::trim_quiet_edges(&mut wav);
-    }
+    pcm::trim_quiet_edges(&mut wav);
     let bytes = process::run(
         command_for(configuration),
         wav,
