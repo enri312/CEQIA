@@ -129,8 +129,10 @@ de reanudar. La precisión del reconocimiento general sigue en validación.
 Cuando el motor elegido es Parakeet, Nyxia recorta los extremos de muy bajo
 nivel antes de transcribir si detecta señal sostenida. Conserva margen alrededor
 de la voz, las pausas internas y la toma original para la vista previa.
-En Windows, **Audio de entrada** permite bajar el volumen de Spotify durante
-la escucha y recuperarlo al cerrar el micrófono o terminar Nyxia normalmente.
+En Windows, Nyxia baja el volumen de Spotify durante la escucha, incluso
+si Spotify empieza a sonar después. El volumen se recupera al cerrar el
+micrófono o terminar Nyxia normalmente. La casilla en **Audio de entrada**
+permite desactivar esta opción y guarda la preferencia.
 En ese panel, **Probar señal directa para transcribir** permite comparar la
 captura previa a RNNoise. La detección de voz conserva su filtro local.
 La comparación de Whisper y Parakeet en este equipo está en

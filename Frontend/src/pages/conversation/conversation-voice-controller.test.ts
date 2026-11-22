@@ -15,6 +15,24 @@ vi.mock("../../core/voice/voice-capture", () => ({
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("baja Spotify por defecto en Windows y conserva la decisión de desactivarlo", () => {
+  const preferences = new Map<string, string>();
+  vi.stubGlobal("navigator", { userAgent: "Windows" });
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => preferences.get(key) ?? null,
+    setItem: (key: string, value: string) => preferences.set(key, value),
+  });
+  const ports = {
+    desktopApp: () => true,
+    isDisabled: () => false,
+  } as Parameters<typeof createConversationVoice>[0];
+  const first = createConversationVoice(ports, () => {});
+  expect(first.snapshot()).toMatchObject({ spotifyDuckingAvailable: true, duckSpotify: true });
+  first.dispatch({ type: "duckSpotify", value: false });
+  const reopened = createConversationVoice(ports, () => {});
+  expect(reopened.snapshot().duckSpotify).toBe(false);
+});
+
 it.each([
   { source: "ignored", text: "Reproduce Spotify", sent: 0 },
   { source: "attended", text: "Alice, abre el reproductor equivocado.", sent: 1 },

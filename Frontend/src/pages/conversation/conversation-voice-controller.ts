@@ -26,6 +26,13 @@ type VoicePorts = {
 type CaptureState = "idle" | "requesting" | "recording" | "recorded" | "transcribing" | "review";
 type Device = { id: string; label: string };
 const microphoneOff = "El micrófono está apagado. Nada se graba ni se envía.";
+const spotifyDuckingPreference = "nyxia-voice-duck-spotify";
+
+function lowerSpotifyByDefault() {
+  try { return localStorage.getItem(spotifyDuckingPreference) !== "false"; }
+  catch { return true; }
+}
+
 const labels: Record<VoiceLoopState, string> = {
   idle: "Escucha de Nyxia", preparing: "Preparando Gemma y la voz…", arming: "Preparando micrófono y filtro…",
   standby: "Escuchando · di Nyxia y tu frase", transcribing: "Entendiendo tu frase…", thinking: "Nyxia está respondiendo…",
@@ -43,7 +50,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
   const state = {
     loopState: "idle" as VoiceLoopState,
     loopError: "", notice: "", lastTurn: null as VoiceTurnObservation | null, ignored: null as VoiceIgnoredTakeObservation | null,
-    devices: [] as Device[], deviceMessage: "", device: "", sensitivity: "soft" as MicrophoneSensitivity, duckSpotify: false, directSignal: false,
+    devices: [] as Device[], deviceMessage: "", device: "", sensitivity: "soft" as MicrophoneSensitivity, duckSpotify: lowerSpotifyByDefault(), directSignal: false,
     noise: null as NoiseStatus | null,
     manualOpen: false, captureState: "idle" as CaptureState, inputMessage: microphoneOff, elapsed: 0,
     recorded: null as number | null, transcriptMs: null as number | null, model: null as string | null,
@@ -374,7 +381,13 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         if (!locked() && typeof value === "string" && (!value || state.devices.some(item => item.id === value))) update({ device: value });
         break;
       case "sensitivity": if (!locked() && (value === "soft" || value === "normal")) update({ sensitivity: value }); break;
-      case "duckSpotify": if (!locked() && spotifyDuckingAvailable() && typeof value === "boolean") update({ duckSpotify: value }); break;
+      case "duckSpotify":
+        if (!locked() && spotifyDuckingAvailable() && typeof value === "boolean") {
+          try { localStorage.setItem(spotifyDuckingPreference, String(value)); }
+          catch { /* The preference still applies to this view. */ }
+          update({ duckSpotify: value });
+        }
+        break;
       case "directSignal": if (!locked() && typeof value === "boolean") update({ directSignal: value }); break;
       case "inputPlaybackError":
         if (typeof value === "string" && inputPreview.isCurrent(value)) {

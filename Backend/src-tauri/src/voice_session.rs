@@ -49,7 +49,11 @@ impl VoiceSessionStore {
             #[cfg(windows)]
             _spotify_volume: _duck_spotify
                 .then(crate::voice_spotify_volume::SpotifyVolumeGuard::begin)
-                .transpose()?,
+                .and_then(|result| {
+                    result
+                        .inspect_err(|error| eprintln!("No se pudo bajar Spotify: {error}"))
+                        .ok()
+                }),
         });
         Ok(id)
     }

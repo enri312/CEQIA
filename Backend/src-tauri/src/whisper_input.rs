@@ -142,7 +142,17 @@ fn parse_text(bytes: Vec<u8>) -> Result<(String, bool), WhisperFailure> {
     if text.chars().count() > MAX_TEXT {
         return Err(WhisperFailure::new(FailureKind::OutputLimit));
     }
-    let quiet = text.is_empty() || matches!(text, "[BLANK_AUDIO]" | "[Silencio]" | "(silencio)");
+    let quiet = text.is_empty()
+        || matches!(
+            text.to_lowercase().as_str(),
+            "[blank_audio]"
+                | "[silencio]"
+                | "(silencio)"
+                | "[música]"
+                | "[music]"
+                | "(música)"
+                | "(music)"
+        );
     Ok((if quiet { String::new() } else { text.into() }, quiet))
 }
 
@@ -375,6 +385,14 @@ mod tests {
         assert_eq!(
             parse_text(b"[BLANK_AUDIO]".to_vec()).unwrap(),
             (String::new(), true)
+        );
+        assert_eq!(
+            parse_text("[Música]".as_bytes().to_vec()).unwrap(),
+            (String::new(), true)
+        );
+        assert_eq!(
+            parse_text("Pausa la música.".as_bytes().to_vec()).unwrap(),
+            ("Pausa la música.".into(), false)
         );
         assert!(parse_text(vec![255]).is_err());
         assert!(parse_text("a".repeat(MAX_TEXT + 1).into_bytes()).is_err());

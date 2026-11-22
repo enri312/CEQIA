@@ -1,9 +1,11 @@
 use std::{
+    collections::HashMap,
     ffi::OsStr,
     sync::mpsc::{self, Sender},
     thread::{self, JoinHandle},
+    time::{Duration, Instant},
 };
-use sysinfo::{ProcessesToUpdate, System};
+use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
 use windows::{
     core::Interface,
     Win32::{
@@ -12,7 +14,8 @@ use windows::{
             ISimpleAudioVolume, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
         },
         System::Com::{
-            CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
+            CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
+            COINIT_MULTITHREADED,
         },
     },
 };
@@ -54,9 +57,12 @@ impl Drop for LoweredVolume {
     }
 }
 
-fn lower_spotify() -> windows::core::Result<Vec<LoweredVolume>> {
+fn lower_new_spotify_sessions(
+    devices: &IMMDeviceEnumerator,
+    volumes: &mut HashMap<String, Option<LoweredVolume>>,
+) -> windows::core::Result<()> {
     let mut system = System::new();
-    system.refresh_processes(ProcessesToUpdate::All, true);
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
     let spotify_pids: Vec<u32> = system
         .processes()
         .values()
@@ -68,11 +74,9 @@ fn lower_spotify() -> windows::core::Result<Vec<LoweredVolume>> {
         .map(|process| process.pid().as_u32())
         .collect();
     if spotify_pids.is_empty() {
-        return Ok(Vec::new());
+        return Ok(());
     }
-    let mut result = Vec::new();
     unsafe {
-        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
         let outputs = devices.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
         for index in 0..outputs.GetCount()? {
             let Ok(device) = outputs.Item(index) else {
@@ -97,6 +101,20 @@ fn lower_spotify() -> windows::core::Result<Vec<LoweredVolume>> {
                 {
                     continue;
                 }
+                let Ok(id) = identity.GetSessionInstanceIdentifier() else {
+                    continue;
+                };
+                if id.is_null() {
+                    continue;
+                }
+                let session_id = id.to_string();
+                CoTaskMemFree(Some(id.0.cast()));
+                let Ok(session_id) = session_id else {
+                    continue;
+                };
+                if volumes.contains_key(&session_id) {
+                    continue;
+                }
                 let Ok(volume) = session.cast::<ISimpleAudioVolume>() else {
                     continue;
                 };
@@ -104,17 +122,22 @@ fn lower_spotify() -> windows::core::Result<Vec<LoweredVolume>> {
                     continue;
                 };
                 let lowered = previous * 0.1;
-                if previous > 0.0 && volume.SetMasterVolume(lowered, std::ptr::null()).is_ok() {
-                    result.push(LoweredVolume {
-                        volume,
-                        previous,
-                        lowered,
-                    });
+                if previous == 0.0 {
+                    volumes.insert(session_id, None);
+                } else if volume.SetMasterVolume(lowered, std::ptr::null()).is_ok() {
+                    volumes.insert(
+                        session_id,
+                        Some(LoweredVolume {
+                            volume,
+                            previous,
+                            lowered,
+                        }),
+                    );
                 }
             }
         }
     }
-    Ok(result)
+    Ok(())
 }
 
 pub(crate) struct SpotifyVolumeGuard {
@@ -133,12 +156,35 @@ impl SpotifyVolumeGuard {
                     let _ = ready.send(false);
                     return;
                 };
-                let Ok(volumes) = lower_spotify() else {
+                let Ok(devices) = (unsafe {
+                    CoCreateInstance::<_, IMMDeviceEnumerator>(
+                        &MMDeviceEnumerator,
+                        None,
+                        CLSCTX_ALL,
+                    )
+                }) else {
                     let _ = ready.send(false);
                     return;
                 };
-                if ready.send(true).is_ok() && !volumes.is_empty() {
-                    let _ = stopped.recv_timeout(VOICE_SESSION_LIMIT);
+                let mut volumes = HashMap::new();
+                if lower_new_spotify_sessions(&devices, &mut volumes).is_err() {
+                    let _ = ready.send(false);
+                    return;
+                }
+                if ready.send(true).is_err() {
+                    return;
+                }
+                let expires = Instant::now() + VOICE_SESSION_LIMIT;
+                while let Some(remaining) = expires.checked_duration_since(Instant::now()) {
+                    if stopped.recv_timeout(remaining.min(Duration::from_secs(1)))
+                        != Err(mpsc::RecvTimeoutError::Timeout)
+                        || Instant::now() >= expires
+                    {
+                        break;
+                    }
+                    // A Spotify session may start or change devices after voice is armed.
+                    // Each session is lowered once, leaving manual volume changes intact.
+                    let _ = lower_new_spotify_sessions(&devices, &mut volumes);
                 }
             })
             .map_err(|error| error.to_string())?;
@@ -160,5 +206,49 @@ impl Drop for SpotifyVolumeGuard {
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{media_actions::MediaOperation, spotify_playlists::SpotifyTarget};
+    use std::sync::Arc;
+
+    #[test]
+    #[ignore = "Baja y pausa la sesión real de Spotify, y restablece el volumen"]
+    fn live_spotify_can_be_lowered_and_paused() {
+        let _apartment = Apartment::enter().unwrap();
+        let devices: IMMDeviceEnumerator =
+            unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }.unwrap();
+        let mut sessions = HashMap::new();
+        lower_new_spotify_sessions(&devices, &mut sessions).unwrap();
+        let measured: Vec<_> = sessions
+            .values()
+            .flatten()
+            .map(|session| (session.volume.clone(), session.previous, session.lowered))
+            .collect();
+        assert!(
+            !measured.is_empty(),
+            "Spotify debe tener una sesión de audio"
+        );
+        for (volume, _, lowered) in &measured {
+            assert!((unsafe { volume.GetMasterVolume() }.unwrap() - lowered).abs() < 0.001);
+        }
+        let count = sessions.len();
+        lower_new_spotify_sessions(&devices, &mut sessions).unwrap();
+        assert_eq!(sessions.len(), count);
+        let receipt = crate::media_windows::spotify(
+            MediaOperation::Pause,
+            SpotifyTarget::LikedSongs,
+            Arc::new(|| Ok(())),
+        )
+        .unwrap();
+        drop(sessions);
+        for (volume, previous, _) in measured {
+            assert!((unsafe { volume.GetMasterVolume() }.unwrap() - previous).abs() < 0.001);
+        }
+        assert_eq!(receipt, "Spotify quedó en pausa.");
+        println!("{receipt} Volumen restaurado.");
     }
 }
