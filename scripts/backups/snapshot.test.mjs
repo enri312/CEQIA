@@ -141,6 +141,19 @@ test('a corrupt newest snapshot is rejected for restore but does not prevent mak
   assert.equal((await listSnapshots(config.destination)).length, 2);
 });
 
+test('a changed source creates a verified version without rereading the old payload', async t => {
+  const config = await fixture(t);
+  const first = await createSnapshot(config);
+  await fs.appendFile(path.join(first.snapshot, 'files/data/memory/records.json'), 'damage');
+  await write(path.join(config.projectRoot, 'data/obsidian/My note.md'), 'updated note\n');
+  const messages = [];
+  const second = await createSnapshot({ ...config, onWarning: message => messages.push(message) });
+  assert.notEqual(second.snapshot, first.snapshot);
+  assert.equal(messages.length, 0);
+  await assert.rejects(verifySnapshot(first.snapshot), /SHA-256/);
+  await verifySnapshot(second.snapshot);
+});
+
 test('missing files, extra files, broken manifests and broken bundles fail verification', async t => {
   const config = await fixture(t);
   const { snapshot } = await createSnapshot(config);

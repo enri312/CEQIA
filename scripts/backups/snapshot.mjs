@@ -186,7 +186,7 @@ export async function listSnapshots(destination) {
 
 // The manifest is hashed independently. Hashes detect damage, not forgery by a
 // person who can rewrite both the backup and its checksums.
-export async function verifySnapshot(snapshot) {
+async function readSnapshotManifest(snapshot) {
   if (!path.isAbsolute(snapshot)) fail('La ruta del respaldo debe ser absoluta.');
   await noLinks(snapshot);
   const manifestFile = path.join(snapshot, 'manifest.json');
@@ -199,6 +199,11 @@ export async function verifySnapshot(snapshot) {
   if (manifest.schemaVersion !== 1 || !Array.isArray(manifest.files) || !manifest.files.length
     || !/^[a-f0-9]{40,64}$/.test(manifest.git?.head ?? '') || typeof manifest.git.branch !== 'string'
     || typeof manifest.source?.projectRoot !== 'string' || typeof manifest.source?.dataRoot !== 'string') fail('Formato de respaldo no admitido.');
+  return manifest;
+}
+
+export async function verifySnapshot(snapshot) {
+  const manifest = await readSnapshotManifest(snapshot);
   const expected = new Set(['manifest.json', 'manifest.sha256', 'project.bundle']);
   const names = new Set();
   for (const entry of manifest.files) {
@@ -247,10 +252,13 @@ export async function createSnapshot(options = {}) {
     const sourceSignature = signature(files, state);
     const previous = (await listSnapshots(config.destination))[0];
     if (!options.force && previous) {
-      let latest;
-      try { latest = await verifySnapshot(previous); }
-      catch { (options.onWarning ?? console.warn)('[Respaldo] La copia anterior no paso la verificacion; se conserva y se creara otra.'); }
-      if (latest?.sourceSignature === sourceSignature) return { snapshot: previous, changed: false, files: files.length };
+      try {
+        // Only a candidate for reuse needs a full read of the previous copy.
+        if ((await readSnapshotManifest(previous)).sourceSignature === sourceSignature) {
+          const latest = await verifySnapshot(previous);
+          if (latest.sourceSignature === sourceSignature) return { snapshot: previous, changed: false, files: files.length };
+        }
+      } catch { (options.onWarning ?? console.warn)('[Respaldo] La copia anterior no paso la verificacion; se conserva y se creara otra.'); }
     }
     const total = files.reduce((sum, entry) => sum + entry.size, 0);
     const space = await fs.statfs(config.destination);
