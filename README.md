@@ -26,7 +26,7 @@ npm ci
 & '.\Iniciar Nyxia.cmd'
 ```
 
-El primer arranque compila la aplicación. Para las siguientes sesiones podés abrir el lanzador con doble clic. Si el arranque se detiene, la guía explica cómo comprobar dependencias, rutas y el puerto 5173. [Arranque local](docs/runbooks/01-arranque-local.md).
+El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
 **Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí Nyxia con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
 

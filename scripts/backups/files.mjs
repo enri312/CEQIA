@@ -89,8 +89,9 @@ export async function walk(directory, prefix = '', skip = () => false) {
   const result = [];
   if (!await exists(directory)) return result;
   for (const entry of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (skip(entry.name, entry.isDirectory())) continue;
-    const relative = relativePath(`${prefix}${entry.name}`);
+    const candidate = `${prefix}${entry.name}`;
+    if (skip(entry.name, entry.isDirectory(), candidate)) continue;
+    const relative = relativePath(candidate);
     const file = path.join(directory, entry.name);
     if (entry.isSymbolicLink()) fail('Hay un enlace en los archivos que se deben respaldar.');
     if (entry.isDirectory()) result.push(...await walk(file, `${relative}/`, skip));

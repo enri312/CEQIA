@@ -6,7 +6,7 @@ title Nyxia - Memoria, cognición y presencia
 rem Resolver la raíz incluso al abrir desde un acceso directo u otra carpeta.
 cd /d "%~dp0"
 if errorlevel 1 (
-  echo [ALICE] ERROR: no se pudo abrir la carpeta del proyecto.
+  echo [NYXIA] ERROR: no se pudo abrir la carpeta del proyecto.
   set "ALICE_EXIT_CODE=1"
   goto :fatal
 )
@@ -24,7 +24,7 @@ if not "%ALICE_EXIT_CODE%"=="0" goto :fatal
 exit /b 0
 
 :usage
-echo [ALICE] Uso: Iniciar Nyxia.cmd [--check]
+echo [NYXIA] Uso: Iniciar Nyxia.cmd [--check]
 exit /b 2
 
 :fatal

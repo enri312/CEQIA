@@ -64,9 +64,13 @@ describe("Identidad de Nyxia", () => {
     const launcher = read("Iniciar Nyxia.cmd");
     expect(launcher).toContain('"%~dp0"');
     expect(launcher).toContain("scripts\\setup\\launch-windows.ps1");
+    expect(launcher).toContain("[NYXIA]");
+    expect(launcher).not.toContain("[ALICE]");
     expect(read("Iniciar Nyxia.sh")).toContain("flock -n");
     const windowsLauncher = read("scripts/setup/launch-windows.ps1");
     expect(windowsLauncher).toContain("'alice-continuum','alice-cognitive-core'");
+    expect(windowsLauncher).toContain("[NYXIA]");
+    expect(windowsLauncher).not.toContain("[ALICE]");
     const observer = read("Backend/src-tauri/src/observation.rs");
     expect(observer).toContain('eq_ignore_ascii_case("alice-continuum.exe")');
     expect(observer).toContain('eq_ignore_ascii_case("alice-cognitive-core.exe")');

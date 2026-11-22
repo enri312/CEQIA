@@ -50,6 +50,10 @@ async function fixture(t) {
   await write(path.join(projectRoot, 'data/obsidian/My note.md'), 'manual Obsidian note\n');
   await write(path.join(projectRoot, 'experiments/pilot/source.py'), '# private experiment\n');
   await write(path.join(projectRoot, 'experiments/pilot/dist/generated.js'), 'generated output\n');
+  await write(path.join(projectRoot, 'experiments/pilot/output/result.md'), 'manual experiment result\n');
+  await write(path.join(projectRoot, 'experiments/r9-voice-pilot/source.ts'), '// private voice experiment\n');
+  await write(path.join(projectRoot, 'experiments/r9-voice-pilot/output/web/generated.js'), 'generated preview\n');
+  await write(path.join(projectRoot, 'experiments/r9-voice-pilot/output-guided-preview/browser/History'), 'synthetic browser profile\n');
   await write(path.join(projectRoot, 'runtime/assets/avatar.vrm'), 'synthetic asset\n');
   await write(path.join(projectRoot, 'runtime/archives/recovery/original.txt'), 'synthetic recovery original\n');
   await write(path.join(projectRoot, 'runtime/drafts/review.wav'), 'synthetic private recording\n');
@@ -88,6 +92,9 @@ test('full backup and offline restore preserve code, deletions, Git branches and
   assert.ok(!manifest.files.some(entry => entry.path.includes('node_modules')));
   assert.ok(manifest.files.some(entry => entry.path === 'experiments/pilot/source.py'));
   assert.ok(!manifest.files.some(entry => entry.path === 'experiments/pilot/dist/generated.js'));
+  assert.ok(manifest.files.some(entry => entry.path === 'experiments/pilot/output/result.md'));
+  assert.ok(manifest.files.some(entry => entry.path === 'experiments/r9-voice-pilot/source.ts'));
+  assert.ok(!manifest.files.some(entry => entry.path.startsWith('experiments/r9-voice-pilot/output')));
   assert.equal(await git(config.projectRoot, 'ls-files', '--', 'experiments', 'data/obsidian'), '');
   const target = path.join(config.temporary, 'recovered');
   await restoreSnapshot(result.snapshot, target);

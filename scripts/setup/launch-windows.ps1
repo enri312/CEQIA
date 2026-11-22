@@ -44,7 +44,7 @@ function Start-LocalOllama($Command, $Listeners) {
     try {
         Start-Process -FilePath $Command.Source -ArgumentList 'serve' -WindowStyle Hidden | Out-Null
     } catch {
-        Write-Host "[ALICE] Ollama no pudo iniciarse: $($_.Exception.Message)"
+        Write-Host "[NYXIA] Ollama no pudo iniciarse: $($_.Exception.Message)"
         return $false
     }
     while ($timer.ElapsedMilliseconds -lt 10000) {
@@ -72,7 +72,7 @@ try {
     try { $lockAcquired = $launchLock.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $lockAcquired = $true }
     if (-not $lockAcquired) {
-        Write-Host '[ALICE] Nyxia ya se está iniciando o ejecutando desde esta carpeta.'
+        Write-Host '[NYXIA] Nyxia ya se está iniciando o ejecutando desde esta carpeta.'
         if ($checkOnly) { exit 10 }
         exit 0
     }
@@ -86,9 +86,9 @@ try {
         throw 'La ruta de datos es un archivo, no una carpeta.'
     }
     $env:CARGO_TARGET_DIR = Join-Path $root '.cargo-target'
-    Write-Host "[ALICE] Proyecto : $root"
-    Write-Host "[ALICE] Datos    : $env:ALICE_DATA_DIR"
-    Write-Host "[ALICE] Caché    : $env:CARGO_TARGET_DIR"
+    Write-Host "[NYXIA] Proyecto : $root"
+    Write-Host "[NYXIA] Datos    : $env:ALICE_DATA_DIR"
+    Write-Host "[NYXIA] Caché    : $env:CARGO_TARGET_DIR"
     Write-Host ''
 
     $nodeVersionFile = Join-Path $root '.node-version'
@@ -105,11 +105,11 @@ try {
     if (-not $node) { throw 'No se encontró Node.js en PATH.' }
     if (-not $npm) { throw 'No se encontró npm en PATH.' }
     if (-not $cargo) { throw 'No se encontró Rust/Cargo en PATH.' }
-    & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[ALICE] Node     : ' + process.version);"
+    & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[NYXIA] Node     : ' + process.version);"
     if ($LASTEXITCODE -ne 0) { throw 'Nyxia requiere Node 26.13 o superior de la rama 26 LTS.' }
     $cargoVersion = & $cargo.Source --version
     if ($LASTEXITCODE -ne 0) { throw 'Rust/Cargo no pudo comprobar su versión.' }
-    Write-Host "[ALICE] Cargo    : $cargoVersion"
+    Write-Host "[NYXIA] Cargo    : $cargoVersion"
     Write-Host ''
 
     foreach ($requiredFile in @('package.json', 'node_modules\.bin\vite.cmd', 'node_modules\.bin\tauri.cmd', 'node_modules\@tauri-apps\cli\tauri.js', 'scripts\backups\cli.mjs')) {
@@ -123,7 +123,7 @@ try {
         $processPath = $null
         try { $processPath = $process.Path } catch { continue }
         if ($processPath -and [IO.Path]::GetFullPath($processPath).StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-            Write-Host "[ALICE] Nyxia ya está abierta desde esta carpeta (PID $($process.Id))."
+            Write-Host "[NYXIA] Nyxia ya está abierta desde esta carpeta (PID $($process.Id))."
             if ($checkOnly) { exit 10 }
             exit 0
         }
@@ -132,28 +132,28 @@ try {
     $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
     if ($listeners.Port -contains 5173) { throw 'El puerto 5173 ya está ocupado por otro proceso.' }
     if ($checkOnly) {
-        Write-Host '[ALICE] Verificación del entorno de desarrollo completada.'
-        Write-Host '[ALICE] No se han comprobado modelos, micrófono, voz ni proveedores.'
+        Write-Host '[NYXIA] Verificación del entorno de desarrollo completada.'
+        Write-Host '[NYXIA] No se han comprobado modelos, micrófono, voz ni proveedores.'
         exit 0
     }
 
     [IO.Directory]::CreateDirectory($env:ALICE_DATA_DIR) | Out-Null
     $ollama = Get-Command ollama -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (Start-LocalOllama -Command $ollama -Listeners $listeners) {
-        Write-Host '[ALICE] Ollama   : LISTO en 127.0.0.1:11434'
+        Write-Host '[NYXIA] Ollama   : LISTO en 127.0.0.1:11434'
     } else {
-        Write-Host '[ALICE] Ollama   : NO DISPONIBLE; Gemma local y los demás proveedores se comprueban dentro de Nyxia.'
+        Write-Host '[NYXIA] Ollama   : NO DISPONIBLE; Gemma local y los demás proveedores se comprueban dentro de Nyxia.'
     }
     Write-Host ''
-    Write-Host '[ALICE] Iniciando aplicación de escritorio...'
-    Write-Host '[ALICE] Para detenerla, cierra la ventana de Nyxia o presiona Ctrl+C aquí.'
+    Write-Host '[NYXIA] Preparando el respaldo inicial y el arranque de escritorio...'
+    Write-Host '[NYXIA] Para detenerla, cierra la ventana de Nyxia o presiona Ctrl+C aquí.'
     Write-Host ''
     & $node.Source (Join-Path $root 'scripts\backups\cli.mjs') run
     $exitCode = $LASTEXITCODE
-    if ($exitCode -ne 0) { Write-Host "[ALICE] El inicio terminó con el código $exitCode. Revisa el último mensaje mostrado arriba." }
+    if ($exitCode -ne 0) { Write-Host "[NYXIA] El inicio terminó con el código $exitCode. Revisa el último mensaje mostrado arriba." }
     exit $exitCode
 } catch {
-    Write-Host "[ALICE] ERROR: $($_.Exception.Message)"
+    Write-Host "[NYXIA] ERROR: $($_.Exception.Message)"
     exit 1
 } finally {
     if ($lockAcquired) { $launchLock.ReleaseMutex() }

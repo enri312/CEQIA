@@ -10,7 +10,7 @@ export async function superviseSession({ backup, launch, intervalMs, log = conso
         const result = await backup();
         log(`[Respaldo: ${reason}] ${result.changed ? 'Copia verificada' : 'Sin cambios; copia verificada'}: ${result.snapshot}`);
       } catch (error) {
-        log(`[Respaldo: ${reason}] ERROR: ${error.message}. Alice puede continuar; revisa el respaldo.`);
+        log(`[Respaldo: ${reason}] ERROR: ${error.message}. Nyxia puede continuar; revisa el respaldo.`);
       } finally { pending = undefined; }
     })();
     return pending;

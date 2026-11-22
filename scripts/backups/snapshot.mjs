@@ -89,8 +89,9 @@ async function inventory(config) {
   // Reinstallable environments, generated output, recordings and model weights
   // stay outside the snapshot, as they do for the main application.
   const experimentRoot = path.join(config.projectRoot, 'experiments');
-  const skipExperiment = (name, directory) => directory
+  const skipExperiment = (name, directory, relative) => directory
     ? ['.git', 'node_modules', 'target', 'dist', '.venv', 'venv', '.cache', '__pycache__'].includes(name)
+      || /^r9-voice-pilot\/output(?:-[a-z0-9]+)*$/i.test(relative)
     : /\.(log|pyc|tsbuildinfo|gguf|ggml|safetensors|onnx|pt|wav|mp3|mp4)$/i.test(name);
   for (const relative of await walk(experimentRoot, '', skipExperiment)) {
     await put(`experiments/${relative}`, path.join(experimentRoot, relative), 'code');
