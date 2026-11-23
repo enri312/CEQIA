@@ -73,9 +73,14 @@ pub(crate) fn llama_server() -> Result<PathBuf, String> {
 }
 
 pub(crate) fn gemma_model() -> Result<PathBuf, String> {
-    resource(
+    resolve_gemma_model(std::env::var_os("ALICE_GEMMA_MODEL"), &inference_home()?)
+}
+
+fn resolve_gemma_model(value: Option<std::ffi::OsString>, home: &Path) -> Result<PathBuf, String> {
+    configured(
+        value,
         "ALICE_GEMMA_MODEL",
-        inference_home()?.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf"),
+        home.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf"),
     )
 }
 
@@ -216,6 +221,26 @@ mod tests {
         assert_eq!(
             configured(None, "TEST_PATH", local_dir()).unwrap(),
             local_dir()
+        );
+    }
+
+    #[test]
+    fn a_qwen_installation_does_not_replace_the_default_gemma_model() {
+        let root = std::env::temp_dir().join(format!("nyxia-gemma-path-{}", uuid::Uuid::new_v4()));
+        let qwen_dir = root.join("models/qwen");
+        std::fs::create_dir_all(&qwen_dir).unwrap();
+        let qwen = qwen_dir.join("qwen2.5-coder-3b-instruct-q4_k_m.gguf");
+        std::fs::write(&qwen, b"qwen-fixture").unwrap();
+
+        let selected = resolve_gemma_model(None, &root).unwrap();
+        std::fs::remove_file(qwen).unwrap();
+        std::fs::remove_dir(qwen_dir).unwrap();
+        std::fs::remove_dir(root.join("models")).unwrap();
+        std::fs::remove_dir(&root).unwrap();
+
+        assert_eq!(
+            selected,
+            root.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf")
         );
     }
 

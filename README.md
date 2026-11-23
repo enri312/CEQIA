@@ -143,6 +143,8 @@ ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
 `decoder.int8.onnx`, `joiner.int8.onnx` y `tokens.txt` de la edición INT8.
 Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable.
+Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
+multimodal. Tener Qwen descargado no cambia el modelo predeterminado.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
 n8n Labs, como posible ejecutor externo de tareas acotadas.
 [Alcance de la evaluación](Roadmap.md#evaluar-nod-de-n8n-labs).
