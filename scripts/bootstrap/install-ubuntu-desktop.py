@@ -25,7 +25,7 @@ entry = applications / (app_id + ".desktop")
 entry.write_text(
     "[Desktop Entry]\nType=Application\nVersion=1.0\n"
     "Name=Nyxia\nComment=Asistente personal con conversación y memoria local\n"
-    "Exec=/bin/bash " + quoted(root / "scripts/setup/launch-ubuntu-desktop.sh") + "\n"
+    "Exec=/bin/bash " + quoted(root / "scripts/bootstrap/launch-ubuntu-desktop.sh") + "\n"
     "Icon=" + app_id + "\nTerminal=false\nStartupNotify=true\n"
     "StartupWMClass=alice-continuum\nCategories=Utility;\nKeywords=Alice;Asistente;Voz;\n",
     encoding="utf-8",

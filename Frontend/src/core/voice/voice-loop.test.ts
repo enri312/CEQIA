@@ -385,6 +385,7 @@ describe("sesión de voz automática", () => {
     ["Mix reanuda Spotify.  ", "Nyxia, reanuda Spotify."],
     ["Mixia pausa Spotify", "Nyxia, pausa Spotify."],
     ["Mixier anuda Spotify  ", "Nyxia, reanuda Spotify."],
+    ["Nixia, reanud de Spotify.", "Nyxia, reanuda Spotify."],
   ])("recupera una orden completa de Spotify y conserva la transcripción: %s", async (text, command) => {
     const f = fixture(text);
     f.ports.onTurnObserved = vi.fn();

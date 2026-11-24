@@ -18,7 +18,7 @@ if not "%~2"=="" goto :usage
 if not "%~1"=="" if /i not "%~1"=="--check" goto :usage
 
 rem Una sola sesión de PowerShell comprueba y supervisa todo el arranque.
-powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%ALICE_PROJECT_ROOT%\scripts\setup\launch-windows.ps1"
+powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%ALICE_PROJECT_ROOT%\scripts\bootstrap\launch-windows.ps1"
 set "ALICE_EXIT_CODE=%ERRORLEVEL%"
 if not "%ALICE_EXIT_CODE%"=="0" goto :fatal
 exit /b 0

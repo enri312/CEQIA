@@ -28,6 +28,10 @@ export function normalizeSpokenSpotifyRequest(text: string): string {
   const command = /^(?:a[ \t]+list|alista|mix(?:ia)?)(?:[ \t]*,[ \t]*|[ \t]+)(reproduce|pausa|reanuda)[ \t]+spotify\.?$/iu.exec(trimmed);
   // Parakeet can join the initial consonant of "reanuda" to the spoken name.
   if (/^mixier[ \t]+anuda[ \t]+spotify\.?$/iu.test(trimmed)) return "Nyxia, reanuda Spotify.";
+  // Whisper can split the final vowel of "reanuda" into a separate word.
+  if (/^(?:nyxia|nixia)(?:[ \t]*,[ \t]*|[ \t]+)reanud[ \t]+de[ \t]+spotify\.?$/iu.test(trimmed)) {
+    return "Nyxia, reanuda Spotify.";
+  }
   return command ? `Nyxia, ${command[1].toLowerCase()} Spotify.` : text;
 }
 

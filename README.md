@@ -28,6 +28,10 @@ npm ci
 
 El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
+Los lanzadores internos y las utilidades de instalación están en
+[`scripts/bootstrap/`](scripts/bootstrap/). Si ya tenías un acceso directo de
+Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubuntu](docs/runbooks/04-ubuntu.md#abrir-desde-el-menú-y-el-escritorio).
+
 **Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí Nyxia con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
 
 **Primer mensaje.** Abrí **Conversación** y comprobá que el proveedor seleccionado esté listo. Los motores y modelos locales se instalan por separado. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
@@ -125,7 +129,9 @@ seleccionada por el propietario en `data/media-playlists.json`.
 En órdenes completas de reproducir, pausar o reanudar Spotify, la escucha
 también reconoce «Mix» y «Mixia» como variantes transcritas del nombre.
 La forma observada «Mixier anuda Spotify» se interpreta como la orden explícita
-de reanudar. La precisión del reconocimiento general sigue en validación.
+de reanudar. La escucha también recupera «Nixia, reanud de Spotify» cuando
+aparece como orden completa. La precisión del reconocimiento general sigue en
+validación.
 Antes de transcribir con Whisper o Parakeet, Nyxia recorta los extremos de muy
 bajo nivel si detecta señal sostenida y puede retirar al menos un segundo.
 Conserva margen alrededor de la voz, las pausas internas y la toma original

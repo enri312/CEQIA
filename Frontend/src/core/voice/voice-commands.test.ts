@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAddressedToAlice, isMicrophoneOffCommand, isVoiceStopCommand } from "./voice-commands";
+import { isAddressedToAlice, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
 
 describe("orden directa para detener la sesión", () => {
   it.each([
@@ -32,4 +32,12 @@ describe("apagado explícito del micrófono", () => {
   it("reconoce a Nyxia al apagar el micrófono", () => expect(isMicrophoneOffCommand("Apaga el micrófono, Ník-sia")).toBe(true));
   it.each(["Apaga el micrófono, Alice", "Alice, desactiva el micro", "Por favor, Alice, cierra mi micrófono", "Deja de escuchar, Alice", "Apaga por favor el micrófono"])("apaga con %s", text => expect(isMicrophoneOffCommand(text)).toBe(true));
   it.each(["No apagues el micrófono", 'Dije "apaga el micrófono Alice"', "¿Qué pasa si apaga el micrófono Alice?", "Detén la conversación Alice", "Apaga Spotify Alice", "Alice, explica cómo apagar el micrófono"])("no apaga con %s", text => expect(isMicrophoneOffCommand(text)).toBe(false));
+});
+
+describe("corrección acotada de la reanudación de Spotify por voz", () => {
+  it.each([
+    '«Nixia, reanud de Spotify.»', "Nixia, no reanud de Spotify.", "Nixia, reanud de YouTube.",
+    "Nixia, reanud de Spotify y abre el navegador.", "Reanud de Spotify.",
+    "Nixia, Spotify.", "Nixia Reynu Spotify.", "Mixia Rando Spotify.",
+  ])("conserva la transcripción %s", text => expect(normalizeSpokenSpotifyRequest(text)).toBe(text));
 });
