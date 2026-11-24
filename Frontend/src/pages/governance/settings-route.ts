@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { RouteOptions, RouteTransport } from "../../core/navigation/view-mount";
 import { desktopApp } from "../../core/navigation/app-sources";
+import { microphonePreferences, spotifyDuckingAvailable, updateMicrophonePreferences } from "../../core/voice/microphone-preferences";
 import {
   conversationSnapshot, selectCloudProvider, selectConversationModel, setFullConversationHistory,
 } from "../../core/conversation/conversation-session";
@@ -11,6 +12,12 @@ type Runtime = { running: boolean; pending: Operation | null; message: string };
 let runtime: Runtime = { running: false, pending: null, message: "" };
 let runtimeRevision = 0;
 let runtimeReply: ((value: unknown) => void) | undefined;
+let microphoneDevices: { id: string; label: string }[] = [];
+
+function audioInput(message = "") {
+  return { type: "audioInput", audioInput: { ...microphonePreferences(), devices: microphoneDevices,
+    spotifyDuckingAvailable: spotifyDuckingAvailable(desktopApp), message } };
+}
 
 function publish(next: Runtime) {
   runtime = next;
@@ -25,6 +32,7 @@ async function readRuntime(command: "local_runtime_status" | "start_local_runtim
 
 function createSettingsTransport(): RouteTransport {
   let mountedReply: typeof runtimeReply;
+  let refreshing = false;
   const dispatch: NonNullable<RouteTransport["dispatch"]> = (raw, reply) => {
     let action;
     try { action = JSON.parse(raw); } catch { return; }
@@ -32,6 +40,7 @@ function createSettingsTransport(): RouteTransport {
       mountedReply = reply;
       runtimeReply = reply;
       reply({ type: "runtime", runtime });
+      reply(audioInput());
       if (!isTauri() || runtime.pending) return;
       const revision = ++runtimeRevision;
       void readRuntime("local_runtime_status").then(running => {
@@ -41,6 +50,46 @@ function createSettingsTransport(): RouteTransport {
       }).catch(error => {
         if (revision === runtimeRevision) publish({ ...runtime, message: String(error) });
       });
+      return;
+    }
+    if (action?.type === "audioInput" && desktopApp && isTauri()) {
+      const { field, value } = action;
+      switch (field) {
+        case "device":
+          if (typeof value !== "string" || (value && !microphoneDevices.some(item => item.id === value))) return;
+          updateMicrophonePreferences({ device: value });
+          break;
+        case "sensitivity":
+          if (value !== "normal" && value !== "soft") return;
+          updateMicrophonePreferences({ sensitivity: value });
+          break;
+        case "directSignal":
+          if (typeof value !== "boolean") return;
+          updateMicrophonePreferences({ directSignal: value });
+          break;
+        case "duckSpotify":
+          if (typeof value !== "boolean" || !spotifyDuckingAvailable(desktopApp)) return;
+          updateMicrophonePreferences({ duckSpotify: value });
+          break;
+        case "refresh":
+          if (refreshing) return;
+          refreshing = true;
+          reply(audioInput("Consultando micrófonos…"));
+          void (async () => {
+            try {
+              const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(item => item.kind === "audioinput" && item.deviceId);
+              if (mountedReply !== reply) return;
+              microphoneDevices = inputs.map((item, index) => ({ id: item.deviceId, label: item.label || `Micrófono ${index + 1}` }));
+              if (!microphoneDevices.some(item => item.id === microphonePreferences().device)) updateMicrophonePreferences({ device: "" });
+              reply(audioInput(inputs.length ? "Lista de micrófonos actualizada." : "No se encontraron micrófonos disponibles."));
+            } catch {
+              if (mountedReply === reply) reply(audioInput("No se pudo consultar la lista de micrófonos."));
+            } finally { refreshing = false; }
+          })();
+          return;
+        default: return;
+      }
+      reply(audioInput());
       return;
     }
     const selection = conversationSnapshot().cloudSelection;
@@ -65,7 +114,10 @@ function createSettingsTransport(): RouteTransport {
       });
     }
   };
-  return { dispatch, dispose() { if (runtimeReply === mountedReply) runtimeReply = undefined; } };
+  return { dispatch, dispose() {
+    if (runtimeReply === mountedReply) runtimeReply = undefined;
+    mountedReply = undefined;
+  } };
 }
 
 const loadSettings = () => import("../../components/cognitive/state-controls/runtime").then(module => module.loadSettingsPageRuntime());

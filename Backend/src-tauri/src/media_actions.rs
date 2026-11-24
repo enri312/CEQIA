@@ -483,11 +483,18 @@ pub(crate) fn clarification(text: &str) -> Option<&'static str> {
     // This bounded mention must ask for clarification, never guess playback.
     let address = wake_prefix_len(&all);
     let addressed_service = address > 0 && all.len() == address + 1 && service;
+    // This observed ASR fragment can reach the model even though both the verb
+    // and service were lost. Ask for a repeat without inferring an action.
+    let misheard_spotify_pause = address > 0
+        && !text.contains(['¿', '?'])
+        && all.len() == address + 2
+        && all[address].text == "palsas"
+        && all[address + 1].text == "podipay";
     let direct = request_start(&all)
         .and_then(|from| all.get(from))
         .and_then(|w| verb_operation(&w.text))
         .is_some();
-    (bare_service || addressed_service || ambiguous_addressed_action(text, &all) || (service && direct)).then_some(
+    (bare_service || addressed_service || misheard_spotify_pause || ambiguous_addressed_action(text, &all) || (service && direct)).then_some(
         "No entendí si quieres abrir, pausar, reanudar o reproducir música. No envié ninguna orden al reproductor. Repite la petición completa, incluyendo la acción y el servicio.",
     )
 }
@@ -913,6 +920,17 @@ mod tests {
         assert!(parse_request("Nyxia no pausa Spotify").is_none());
         assert!(parse_request("La canción menciona a Nyxia").is_none());
         assert!(clarification("Nyxia, Spotify").is_some());
+    }
+
+    #[test]
+    fn misheard_spotify_pause_requests_clarification_without_a_media_order() {
+        let spoken = "Nixia Palsas Podipay.";
+        assert!(parse_request(spoken).is_none());
+        assert!(clarification(spoken)
+            .unwrap()
+            .contains("No envié ninguna orden"));
+        assert!(clarification("¿Nyxia, Palsas Podipay?").is_none());
+        assert!(clarification("Cuéntame qué significa Palsas Podipay").is_none());
     }
 
     #[test]

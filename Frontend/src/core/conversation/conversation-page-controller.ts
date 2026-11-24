@@ -10,13 +10,10 @@ import { selectReinforceableMemoryIds, type RetrievalOutcome } from "../memory/m
 type MemoryExcerpt = CognitiveMemoryInput & { nextStep?: string };
 
 type VoiceStatus = {
-  busy: boolean;
   active: boolean;
   pending: string | null;
-  captureState: string;
   statusLabel: string;
   statusTone: string;
-  modeOpen?: boolean;
 };
 
 export type ConversationPageInputs = {
@@ -42,7 +39,6 @@ export type ConversationPageInputs = {
   onSend: (request: CloudRequest, recalledMemoryIds: string[], retrieval?: MemoryRetrievalObservation, authorization?: SendAuthorization) => Promise<CloudResponse>;
   onRetrievalOutcome: (recordId: string, outcome: RetrievalOutcome) => Promise<void>;
   onOpenSettings: () => void;
-  onPreviewSpokenResponse: (exchangeId: string) => void;
 };
 
 type ExternalView = { voice: unknown; vision: unknown; document: unknown; identification: unknown };
@@ -268,7 +264,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   async function authorize(input: ConversationPageInputs) {
-    if (!review || isSending(input.cloudPending) || input.voice.active || input.voice.busy || !input.desktopApp
+    if (!review || isSending(input.cloudPending) || input.voice.active || !input.desktopApp
         || !input.status.providers.find(item => item.id === input.provider)?.configured || !review.request.model.trim()) return;
     const prepared = review;
     // Toggling a source or changing the engine invalidates the reviewed text.
@@ -307,11 +303,6 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       if (response.conversationHistoryError) error = `La respuesta llegó, pero el historial local no pudo guardarse: ${response.conversationHistoryError}`;
       if (!disposed && read().draft === input.draft) setDraft("");
       review = null;
-      if (!disposed && (input.voice.modeOpen || input.voice.captureState === "review")) {
-        const exchangeId = response.conversationHistory?.exchanges.find(item => item.responseId === response.responseId)?.exchangeId;
-        if (exchangeId) input.onPreviewSpokenResponse(exchangeId);
-        else error ||= "La respuesta está en el chat, pero no se pudo verificar su historial para preparar la voz.";
-      }
     } catch (cause) {
       error = String(cause);
     } finally {
@@ -355,7 +346,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const sendPending = isSending(input.cloudPending);
     switch (action.type) {
       case "draft":
-        if (!sendPending && !input.voice.busy && !input.voice.active && typeof action.value === "string") setDraft(action.value);
+        if (!sendPending && !input.voice.active && typeof action.value === "string") setDraft(action.value);
         return true;
       case "history":
       case "memory":
@@ -367,7 +358,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         invalidateReview();
         break;
       case "review":
-        if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.busy && !input.voice.active) {
+        if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active) {
           error = "";
           review = prepare(input);
           input.onMemoryRetrieval(review.retrieval);
@@ -427,7 +418,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const reviewView = review && {
       model: review.request.model, provider: reviewProvider?.label ?? review.request.provider,
       local: isLocal(review.request.provider), payload: review.request.payload,
-      canSend: !sendPending && !input.voice.active && !input.voice.busy && input.desktopApp
+      canSend: !sendPending && !input.voice.active && input.desktopApp
         && configured && Boolean(review.request.model.trim()),
       fragments: review.fragments.fragments.map(item => ({
         id: item.id, label: item.optional ? item.label + " · opcional" : item.label, included: item.included,
@@ -446,12 +437,12 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       automaticLabel, includeHistory, includeMemory, includeWindow,
       observationEnabled: input.observationEnabled, windowProcess: input.foregroundContext?.processName ?? null,
       delegatedActions: input.desktopApp && input.provider === "llamacpp",
-      voiceBusy: input.voice.busy || input.voice.active, voicePending: input.voice.pending,
+      voiceBusy: input.voice.active, voicePending: input.voice.pending,
       statusLabel: input.voice.statusLabel || (sendPending ? "Nyxia está respondiendo"
         : error ? "Hay un problema que revisar"
         : review ? "Revisa el mensaje antes de enviarlo" : "Micrófono apagado"),
       statusTone: input.voice.statusLabel ? input.voice.statusTone : sendPending ? "busy" : error ? "error" : "idle",
-      canReview: Boolean(input.draft.trim()) && !sendPending && !hybridPending && !input.voice.busy && !input.voice.active,
+      canReview: Boolean(input.draft.trim()) && !sendPending && !hybridPending && !input.voice.active,
       review: reviewView, historyAvailable: history.length > 0, historyCount: history.filter(item => item.role === "user").length,
       memoryCount: input.memories.length, dormantCount: input.memories.filter(item => item.accessibilityStatus === "dormant").length,
       suppressedCount: input.memories.filter(item => item.suppressionStatus === "suppressed").length,

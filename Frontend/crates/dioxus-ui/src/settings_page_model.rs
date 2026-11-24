@@ -24,8 +24,35 @@ pub struct Settings {
 #[derive(Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Payload {
-    Configure { settings: Settings },
-    Runtime { runtime: Runtime },
+    Configure {
+        settings: Settings,
+    },
+    Runtime {
+        runtime: Runtime,
+    },
+    AudioInput {
+        #[serde(rename = "audioInput")]
+        audio_input: AudioInput,
+    },
+}
+
+#[derive(Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Microphone {
+    pub id: String,
+    pub label: String,
+}
+
+#[derive(Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioInput {
+    pub devices: Vec<Microphone>,
+    pub device: String,
+    pub sensitivity: String,
+    pub direct_signal: bool,
+    pub duck_spotify: bool,
+    pub spotify_ducking_available: bool,
+    pub message: String,
 }
 
 impl Payload {

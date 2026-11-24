@@ -1,4 +1,4 @@
-use crate::settings_page_model::{Payload, Runtime, RuntimeOperation};
+use crate::settings_page_model::{AudioInput, Payload, Runtime, RuntimeOperation};
 use dioxus::prelude::*;
 use futures_channel::mpsc::UnboundedReceiver;
 use futures_util::StreamExt;
@@ -26,6 +26,7 @@ pub fn page(props: PageProps) -> Element {
     };
     let mut settings = use_signal(|| settings.clone());
     let mut runtime = use_signal(Runtime::default);
+    let mut audio_input = use_signal(|| None);
     let rx = props.rx.clone();
     let callback = props.on_action.clone();
     use_future(move || {
@@ -48,6 +49,7 @@ pub fn page(props: PageProps) -> Element {
                             }
                         }
                         Payload::Runtime { runtime: next } => runtime.set(next),
+                        Payload::AudioInput { audio_input: next } => audio_input.set(Some(next)),
                     }
                 }
             }
@@ -64,6 +66,7 @@ pub fn page(props: PageProps) -> Element {
     });
     let settings = settings.read();
     let runtime = runtime.read();
+    let audio_input = audio_input.read();
     let count = settings
         .providers
         .iter()
@@ -104,6 +107,12 @@ pub fn page(props: PageProps) -> Element {
                         input { r#type: "checkbox", checked: settings.show_full_history,
                             onchange: move |event| dispatch.call(json!({"type":"history","enabled":event.checked()})) }
                         span { strong { "Mostrar todo el historial en el chat" } small { "Desactivado: sólo los últimos 12 mensajes. Cambia la vista, no borra conversaciones ni modifica el contexto autorizado o los recuerdos. Se aplica durante esta sesión de la aplicación." } }
+                    }
+                }
+                if let Some(audio) = audio_input.as_ref() {
+                    section { class: "settings-card audio-input-settings", "aria-labelledby": "audio-input-title",
+                        header { div { h3 { id: "audio-input-title", "Audio de entrada" } } }
+                        AudioInputControls { audio: audio.clone(), disabled: !settings.desktop_app, on_action: dispatch }
                     }
                 }
                 section { class: "settings-card inference-settings", "aria-labelledby": "inference-settings-title",
@@ -164,5 +173,50 @@ pub fn page(props: PageProps) -> Element {
                 }
             }
         }
+    }
+}
+
+#[component]
+fn AudioInputControls(
+    audio: AudioInput,
+    disabled: bool,
+    on_action: EventHandler<Value>,
+) -> Element {
+    rsx! {
+        div { class: "audio-input-devices",
+            label { "Micrófono"
+                select { value: "{audio.device}", disabled,
+                    onchange: move |event| on_action.call(json!({"type":"audioInput","field":"device","value":event.value()})),
+                    option { value: "", selected: audio.device.is_empty(), "Predeterminado del sistema" }
+                    for item in &audio.devices {
+                        option { key: "{item.id}", value: "{item.id}", selected: item.id == audio.device, "{item.label}" }
+                    }
+                }
+            }
+            label { "Sensibilidad"
+                select { value: "{audio.sensitivity}", disabled,
+                    onchange: move |event| on_action.call(json!({"type":"audioInput","field":"sensitivity","value":event.value()})),
+                    option { value: "normal", selected: audio.sensitivity == "normal", "Normal" }
+                    option { value: "soft", selected: audio.sensitivity == "soft", "Voz baja y pausada" }
+                }
+            }
+            button { r#type: "button", class: "secondary", disabled,
+                onclick: move |_| on_action.call(json!({"type":"audioInput","field":"refresh"})), "Actualizar micrófonos" }
+        }
+        label { class: "context-toggle audio-input-toggle",
+            input { r#type: "checkbox", checked: audio.direct_signal, disabled,
+                onchange: move |event| on_action.call(json!({"type":"audioInput","field":"directSignal","value":event.checked()})) }
+            span { "Probar señal directa para transcribir" }
+        }
+        if audio.spotify_ducking_available {
+            label { class: "context-toggle audio-input-toggle",
+                input { r#type: "checkbox", checked: audio.duck_spotify, disabled,
+                    onchange: move |event| on_action.call(json!({"type":"audioInput","field":"duckSpotify","value":event.checked()})) }
+                span { "Bajar el volumen de Spotify durante la escucha" }
+            }
+        }
+        p { "Normal espera 1 segundo de silencio. Voz baja y pausada espera 2. Si activás la señal directa, el filtro detecta cuándo hablás y el transcriptor recibe el audio previo al filtro." }
+        if disabled { p { "Disponible en la aplicación de escritorio." } }
+        if !audio.message.is_empty() { p { role: "status", "{audio.message}" } }
     }
 }

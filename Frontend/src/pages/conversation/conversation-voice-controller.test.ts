@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { microphonePreferences, spotifyDuckingAvailable, updateMicrophonePreferences } from "../../core/voice/microphone-preferences";
 import { createConversationVoice } from "./conversation-voice-controller";
 
 const capture = vi.hoisted(() => ({ record: () => {} }));
@@ -22,15 +23,16 @@ it("baja Spotify por defecto en Windows y conserva la decisión de desactivarlo"
     getItem: (key: string) => preferences.get(key) ?? null,
     setItem: (key: string, value: string) => preferences.set(key, value),
   });
-  const ports = {
-    desktopApp: () => true,
-    isDisabled: () => false,
-  } as Parameters<typeof createConversationVoice>[0];
-  const first = createConversationVoice(ports, () => {});
-  expect(first.snapshot()).toMatchObject({ spotifyDuckingAvailable: true, duckSpotify: true });
-  first.dispatch({ type: "duckSpotify", value: false });
-  const reopened = createConversationVoice(ports, () => {});
-  expect(reopened.snapshot().duckSpotify).toBe(false);
+  expect(spotifyDuckingAvailable(true)).toBe(true);
+  expect(spotifyDuckingAvailable(false)).toBe(false);
+  expect(microphonePreferences().duckSpotify).toBe(true);
+  try {
+    updateMicrophonePreferences({ duckSpotify: false });
+    expect(microphonePreferences().duckSpotify).toBe(false);
+    expect(preferences.get("nyxia-voice-duck-spotify")).toBe("false");
+  } finally {
+    updateMicrophonePreferences({ duckSpotify: true });
+  }
 });
 
 it.each([
@@ -49,7 +51,7 @@ it.each([
   const unused = async (): Promise<never> => { throw Error("Salida de voz no disponible en la prueba"); };
   const voice = createConversationVoice({
     desktopApp: () => true, isDisabled: () => false, getDraft: () => "Borrador previo ",
-    setDraft, invalidateReview: vi.fn(), prepare: async () => {}, start: async () => "voice-test",
+    setDraft, invalidateReview: vi.fn(), start: async () => "voice-test",
     stop, transcribe: async () => ({
       text, noSpeech: false, model: "Whisper", durationMs: 1,
       ephemeralAudio: true, sentToConversation: false, persisted: false,

@@ -47,47 +47,9 @@
 .voice-session-observation dd { margin:0; color:#bdeaf2; font-variant-numeric:tabular-nums; }
 .audio-focus-option { display:flex; align-items:center; gap:8px; margin-top:12px; color:#abc4d1; font:400 .78rem/1.5 "Segoe UI",sans-serif; }
 .audio-focus-option input { flex:0 0 auto; width:16px; height:16px; accent-color:#45cdd5; }
-.audio-input-settings { margin-top:10px; color:#9fbac9; font:400 .78rem/1.55 "Segoe UI",sans-serif; }
-.audio-input-settings>summary { cursor:pointer; padding:7px 0; }
-.audio-input-settings p { margin:8px 0; max-width:70ch; }
-.conversation-home .audio-input-settings>label {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  width:fit-content;
-  max-width:100%;
-  min-height:32px;
-  margin:4px 0 0;
-  color:inherit;
-  font:inherit;
-  letter-spacing:normal;
-  cursor:pointer;
-}
-.audio-input-settings>label>input[type="checkbox"] {
-  flex:0 0 16px;
-  width:16px;
-  height:16px;
-  margin:0;
-  padding:0;
-  accent-color:var(--alice-signal, #45cdd5);
-  box-shadow:none;
-}
-.audio-input-settings>label>input[type="checkbox"]:focus-visible {
-  outline:2px solid var(--alice-signal, #45cdd5);
-  outline-offset:3px;
-}
-.audio-input-settings>label:has(input:disabled) { cursor:default; }
-.audio-input-devices { display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px; }
-.audio-input-devices label { display:grid; flex:1 1 200px; min-width:0; gap:5px; }
-.audio-input-devices select { min-height:38px; max-width:100%; padding:7px; background:#071522; border:1px solid #395568; border-radius:6px; color:#d9edf4; }
-.audio-input-devices button { min-height:38px; font-size:.76rem; }
-.manual-voice-options { margin-top:10px; font-size:.78rem; color:#93adbf; }
-.automatic-voice-entry>.audio-input-settings:not([open])+.manual-voice-options:not(:has(.voice-turn.open)) { display:none; }
-.automatic-voice-entry .manual-voice-options .voice-turn:not(.open) .voice-turn-toggle>span { display:none; }
 .conversation-home .composer-footer { grid-area:send; justify-content:flex-end; }
 .conversation-home .composer-footer>span { display:none; }
 .conversation-home .composer-footer button { min-height:42px; font-size:.82rem; padding:10px 16px; }
-.conversation-home .voice-turn-toggle { min-height:42px; padding:9px 12px; border-radius:7px; font-size:.82rem; }
 .conversation-home .voice-turn-toggle span { margin-left:16px; font-size:.62rem; }
 .conversation-home .composer:has(.voice-turn.open) { grid-template-areas:"label label" "message message" "voice voice" "send send"; }
 .conversation-home .voice-turn-panel { border-radius:0 0 8px 8px; }

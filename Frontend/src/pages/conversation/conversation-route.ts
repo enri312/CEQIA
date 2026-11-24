@@ -2,7 +2,7 @@ import { createConversationPage } from "../../core/conversation/conversation-pag
 import { createConversationVision, createDocumentReader } from "../../core/conversation/conversation-tools";
 import { conversationSnapshot, observeConversationRetrieval, setConversationDraft } from "../../core/conversation/conversation-session";
 import {
-  cancelVoiceOutput, confirmConversationLearning, confirmVoiceOutput, prepareVoiceTurn,
+  cancelVoiceOutput, confirmConversationLearning, confirmVoiceOutput,
   previewConversationLearning, previewHybridMemoryRetrieval, previewVoiceOutput,
   sendConversationTurn, speakVoiceSession, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
 } from "../../core/conversation/conversation-transport";
@@ -61,7 +61,6 @@ function connect(element: HTMLDivElement, reply: Reply) {
     getDraft: () => inputs().draft,
     setDraft: value => page.setVoiceDraft(value),
     invalidateReview: () => page.invalidateReview(),
-    prepare: prepareVoiceTurn,
     start: duckSpotify => {
       page.startVoiceSession();
       return startVoiceSession(duckSpotify);
@@ -83,7 +82,6 @@ function connect(element: HTMLDivElement, reply: Reply) {
     onPreviewConversationLearning: previewConversationLearning,
     onConfirmConversationLearning: confirmConversationLearning,
     onRetrievalOutcome: assessRetrievalOutcome,
-    onPreviewSpokenResponse: id => voice.previewSpokenResponse(id),
   }), publish);
   isPageSending = page.isSending;
   const document = createDocumentReader(element, publish);
