@@ -152,12 +152,18 @@ Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable
 Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
 multimodal. Las descargas de Qwen 2.5 Coder y Qwen 3.5 se pueden conservar
 para pruebas aparte. El modelo principal sigue siendo Gemma 4.
+La voz de salida de Fish Audio requiere internet. Se comprobó que Piper
+puede generar audio en español en una prueba local, fuera del flujo de
+conversación de Nyxia. [Piper](https://github.com/OHF-Voice/piper1-gpl).
 En Windows, Nyxia detecta `D:\Nyxia-model-evaluation` y también reconoce la
 ruta anterior `D:\Alice-model-evaluation`. `ALICE_INFERENCE_HOME` permite
 indicar una ubicación distinta para Whisper y Gemma.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
 n8n Labs, como posible ejecutor externo de tareas acotadas.
 [Alcance de la evaluación](Roadmap.md#evaluar-nod-de-n8n-labs).
+En el laboratorio local `experiments/` se prueba un prototipo independiente
+de solo lectura para listar, buscar y consultar documentos de una carpeta
+elegida. El prototipo permanece fuera del arranque y de las herramientas de Nyxia.
 
 Después de los cinco turnos de R9 y de comprobar el autoestudio con Obsidian,
 Python asumirá otra parte del formateo manual por lotes de las notas. Node.js seguirá
