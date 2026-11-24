@@ -47,7 +47,10 @@ function fixture() {
   const rawTrack = { stop: vi.fn(), readyState: "live", label: "Micrófono de prueba", getSettings: () => ({ noiseSuppression: true }), getCapabilities: () => ({}) };
   const raw = { getAudioTracks: () => [rawTrack] } as unknown as MediaStream;
   vi.stubGlobal("AudioContext", class { constructor() { return context; } });
-  vi.stubGlobal("AudioWorkletNode", class { constructor() { return node; } });
+  const workletOptions = vi.fn();
+  vi.stubGlobal("AudioWorkletNode", class {
+    constructor(_context: unknown, _name: string, options: unknown) { workletOptions(options); return node; }
+  });
   vi.stubGlobal("MessageChannel", class { port1 = {}; port2 = {}; });
   const assertDisposed = () => {
     expect(source.disconnect).toHaveBeenCalledOnce();
@@ -59,7 +62,7 @@ function fixture() {
     expect(filteredTrack.stop).toHaveBeenCalledOnce();
     expect(context.close).toHaveBeenCalledOnce();
   };
-  return { raw, rawTrack, filteredStream, destination, source, filter, gain, port, node, context, assertDisposed };
+  return { raw, rawTrack, filteredStream, destination, source, filter, gain, port, node, context, assertDisposed, workletOptions };
 }
 async function flush() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
 
@@ -284,6 +287,9 @@ describe("pipeline local de ruido y causas de descarte", () => {
     expect(f.filter.frequency.value).toBe(80);
     expect(f.filter.connect).toHaveBeenCalledExactlyOnceWith(f.gain);
     expect(f.gain.connect).toHaveBeenCalledExactlyOnceWith(f.node);
+    expect(f.workletOptions).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
+    }));
     expect(f.node.connect).toHaveBeenCalledExactlyOnceWith(f.destination);
     expect(processed.status.sensitivity).toBe(applied);
     expect(f.port.postMessage).toHaveBeenCalledWith({ type: "connect", port: {} }, [{}]);

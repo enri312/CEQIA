@@ -145,6 +145,8 @@ captura previa a RNNoise. La detección de voz conserva su filtro local.
 Al transcribir la toma filtrada, Nyxia conserva el audio que entrega RNNoise.
 La probabilidad de voz se usa para detectar el turno y sus pausas. El perfil
 Normal evita así una segunda atenuación de las sílabas débiles.
+Si la captura llega en estéreo, Nyxia mezcla los canales a mono antes de
+RNNoise. El formato de Windows puede seguir en 48 kHz y 16 bits.
 La comparación de Whisper y Parakeet en este equipo está en
 [las pruebas de voz de R9](Roadmap.md#próximo-paso-autorizado).
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la

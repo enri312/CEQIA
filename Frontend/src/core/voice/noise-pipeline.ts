@@ -53,7 +53,11 @@ export async function processMicrophone(raw: MediaStream, onError: (message: str
     if (closed) throw Error("La preparación del micrófono se canceló.");
     await context.audioWorklet.addModule(workletUrl);
     if (closed) throw Error("La preparación del micrófono se canceló.");
-    node = new AudioWorkletNode(context, "alice-noise-bridge", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1 });
+    node = new AudioWorkletNode(context, "alice-noise-bridge", {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+      // Mix stereo capture before the worklet reads its single input channel.
+      channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
+    });
     worker = new NoiseWorker();
     const bridge = new MessageChannel();
     let energy = 0, frames = 0, probability = 0, voicedMs = 0, lastMetric = 0;
