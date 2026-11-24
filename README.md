@@ -135,9 +135,13 @@ validación.
 Antes de transcribir con Whisper o Parakeet, Nyxia recorta los extremos de muy
 bajo nivel si detecta señal sostenida y puede retirar al menos un segundo.
 Conserva margen alrededor de la voz y las pausas internas.
-En Windows, Nyxia baja el volumen de Spotify durante la escucha, incluso
-si Spotify empieza a sonar después. El volumen se recupera al cerrar el
-micrófono o terminar Nyxia normalmente.
+En Windows, Nyxia baja Spotify al 3,5 % de su volumen inicial durante la
+escucha, incluso si empieza a sonar después. El volumen se recupera al
+cerrar el micrófono o terminar Nyxia normalmente. Cuando el dispositivo
+ofrece cancelación de todo el audio del sistema, Nyxia la solicita sin
+cambiar el micrófono seleccionado ni los demás ajustes de captura.
+La captura filtrada también solicita aislamiento de voz si la plataforma
+lo ofrece. La señal directa permite comparar con ese aislamiento desactivado.
 En **Configuración → Audio de entrada** podés elegir micrófono y sensibilidad,
 probar la señal previa a RNNoise y guardar la opción de bajar el volumen de
 Spotify. Los cambios se aplican al iniciar la próxima escucha. Conversación

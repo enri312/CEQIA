@@ -5,16 +5,20 @@ import { readAudioSignalCounters, signalCountersAdvance, snapshotAudioSignal } f
 
 export async function getMicrophone(options: MicrophoneOptions = {}) {
   if (!navigator.mediaDevices?.getUserMedia) throw Error("El micrófono no está disponible en este entorno.");
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: !options.directSignal, autoGainControl: false, channelCount: 1, sampleRate: 48000,
-      ...(options.deviceId ? { deviceId: { exact: options.deviceId } } : {}) }, video: false,
-  });
+  const supported = navigator.mediaDevices.getSupportedConstraints?.() as
+    (MediaTrackSupportedConstraints & { voiceIsolation?: boolean }) | undefined;
+  const audio: MediaTrackConstraints & { voiceIsolation?: boolean } = {
+    echoCancellation: true, noiseSuppression: !options.directSignal, autoGainControl: false, channelCount: 1, sampleRate: 48000,
+    ...(options.deviceId ? { deviceId: { exact: options.deviceId } } : {}),
+    ...(!options.directSignal && supported?.voiceIsolation ? { voiceIsolation: true } : {}),
+  };
+  const stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
   try {
     const track = stream.getAudioTracks()[0];
     // Use system-wide echo cancellation only when the actual device advertises it.
     const modes = track.getCapabilities?.().echoCancellation as unknown;
     if (Array.isArray(modes) && modes.includes("all")) {
-      try { await track.applyConstraints({ echoCancellation: { exact: "all" } } as unknown as MediaTrackConstraints); }
+      try { await track.applyConstraints({ ...audio, echoCancellation: { exact: "all" } } as unknown as MediaTrackConstraints); }
       catch { /* The requested standard cancellation remains in place. */ }
     }
     return stream;

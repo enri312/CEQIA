@@ -22,6 +22,10 @@ use windows::{
 
 use crate::voice_session::VOICE_SESSION_LIMIT;
 
+// Keep some playback audible, but reduce the sound that physically enters
+// the mic when echo cancellation cannot use all of Windows' playback.
+const LISTENING_VOLUME_RATIO: f32 = 0.035;
+
 struct Apartment;
 
 impl Apartment {
@@ -43,13 +47,17 @@ struct LoweredVolume {
     lowered: f32,
 }
 
+fn still_lowered(current: f32, lowered: f32) -> bool {
+    current > 0.0 && (current - lowered).abs() <= 0.001_f32.min(lowered * 0.01)
+}
+
 impl Drop for LoweredVolume {
     fn drop(&mut self) {
         unsafe {
             if self
                 .volume
                 .GetMasterVolume()
-                .is_ok_and(|current| (current - self.lowered).abs() < 0.001)
+                .is_ok_and(|current| still_lowered(current, self.lowered))
             {
                 let _ = self.volume.SetMasterVolume(self.previous, std::ptr::null());
             }
@@ -121,7 +129,7 @@ fn lower_new_spotify_sessions(
                 let Ok(previous) = volume.GetMasterVolume() else {
                     continue;
                 };
-                let lowered = previous * 0.1;
+                let lowered = previous * LISTENING_VOLUME_RATIO;
                 if previous == 0.0 {
                     volumes.insert(session_id, None);
                 } else if volume.SetMasterVolume(lowered, std::ptr::null()).is_ok() {
@@ -214,6 +222,14 @@ mod tests {
     use super::*;
     use crate::{media_actions::MediaOperation, spotify_playlists::SpotifyTarget};
     use std::sync::Arc;
+
+    #[test]
+    fn preserves_manual_volume_changes_even_at_a_low_initial_level() {
+        let lowered = 0.02 * LISTENING_VOLUME_RATIO;
+        assert!(still_lowered(lowered, lowered));
+        assert!(!still_lowered(0.0, lowered));
+        assert!(!still_lowered(0.001, lowered));
+    }
 
     #[test]
     #[ignore = "Baja y pausa la sesión real de Spotify, y restablece el volumen"]

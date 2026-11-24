@@ -325,6 +325,31 @@ describe("pipeline local de ruido y causas de descarte", () => {
     f.assertDisposed();
   });
 
+  it.each([false, true])("conserva el perfil al pedir cancelación de todo el sonido (directa: %s)", async directSignal => {
+    const f = fixture();
+    const applyConstraints = vi.fn(async () => undefined);
+    Object.assign(f.rawTrack, {
+      getCapabilities: () => ({ echoCancellation: [true, false, "all"] }),
+      applyConstraints,
+    });
+    const getUserMedia = vi.fn(async () => f.raw);
+    vi.stubGlobal("navigator", { mediaDevices: {
+      getUserMedia,
+      getSupportedConstraints: () => ({ voiceIsolation: true }),
+    } });
+
+    expect(await getMicrophone({ directSignal, deviceId: "micro-principal" })).toBe(f.raw);
+    expect(applyConstraints).toHaveBeenCalledExactlyOnceWith({
+      deviceId: { exact: "micro-principal" },
+      channelCount: 1,
+      sampleRate: 48000,
+      autoGainControl: false,
+      noiseSuppression: !directSignal,
+      echoCancellation: { exact: "all" },
+      ...(!directSignal ? { voiceIsolation: true } : {}),
+    });
+  });
+
   it.each(["input_backlog", "output_overflow", "unsupported_rate"])("cierra el filtro antes de comunicar %s y nunca devuelve el stream crudo", async reason => {
     const f = fixture();
     const failed = vi.fn(() => f.assertDisposed());
