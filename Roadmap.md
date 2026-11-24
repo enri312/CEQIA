@@ -1379,6 +1379,14 @@ las credenciales y el control de escritorio de Alice. Las conexiones gestionadas
 de Nod pasan por un servicio de n8n y Composio por defecto.
 [Flujo de datos](https://nod.n8n.io/docs/trust/security-review/).
 
+El prototipo local inspirado en Nod cubre seis operaciones sobre documentos y
+una herramienta de terminal con tareas predefinidas. Las operaciones que
+cambian archivos y la terminal se prueban con autorización para cada llamada
+sobre carpetas ficticias. Para integrar estas herramientas en Nyxia, falta definir
+el aislamiento del proceso y conectar la aprobación del propietario con la
+petición concreta y su resultado. El control de Chrome por voz se evaluará
+aparte después de validar R9, empezando por órdenes y destinos explícitos.
+
 ## Identidad previa — Alice Continuum
 
 El proyecto se recuperó con el nombre técnico **Alice Continuum** y la marca

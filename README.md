@@ -161,9 +161,10 @@ indicar una ubicación distinta para Whisper y Gemma.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
 n8n Labs, como posible ejecutor externo de tareas acotadas.
 [Alcance de la evaluación](Roadmap.md#evaluar-nod-de-n8n-labs).
-En el laboratorio local `experiments/` se prueba un prototipo independiente
-de solo lectura para listar, buscar y consultar documentos de una carpeta
-elegida. El prototipo permanece fuera del arranque y de las herramientas de Nyxia.
+En el laboratorio local `experiments/` se prueban siete herramientas
+independientes de archivos y terminal. Cambiar archivos o ejecutar una tarea
+de terminal requiere aprobación para esa llamada. El prototipo permanece
+fuera del arranque y de las herramientas de Nyxia.
 
 Después de los cinco turnos de R9 y de comprobar el autoestudio con Obsidian,
 Python asumirá otra parte del formateo manual por lotes de las notas. Node.js seguirá
