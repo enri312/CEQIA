@@ -52,10 +52,32 @@ function installVoiceFixture() {
   };
 }
 
-export async function assertDioxusVoice({ evaluate, click, until }) {
+export async function assertDioxusVoice({ evaluate, click, until, send }) {
   await evaluate(`(${installVoiceFixture})()`);
   const existingDraft = (await evaluate('document.querySelector("#alice-message").value')).trim();
   await click('.audio-input-settings summary');
+  const audioOptions = await evaluate(`Array.from(document.querySelectorAll('.audio-input-settings > label'), label => {
+    const box = label.querySelector('input[type="checkbox"]').getBoundingClientRect();
+    const range = document.createRange();
+    const text = Array.from(label.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    range.selectNodeContents(text);
+    const caption = range.getBoundingClientRect();
+    return {
+      compact: box.width === 16 && box.height === 16,
+      beside: box.right < caption.left && box.top < caption.bottom && box.bottom > caption.top,
+    };
+  })`);
+  assert.ok(audioOptions.length, 'El panel muestra controles de audio');
+  assert.ok(audioOptions.every(option => option.compact && option.beside), 'Cada casilla aparece junto a su etiqueta');
+  await evaluate('document.querySelector(".audio-input-devices button").focus()');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  assert.ok(await evaluate(`(() => {
+    const box = document.activeElement;
+    const styles = getComputedStyle(box);
+    return box.matches('.audio-input-settings > label > input[type="checkbox"]:focus-visible')
+      && styles.outlineStyle === 'solid' && styles.outlineWidth === '2px' && styles.boxShadow === 'none';
+  })()`), 'Tab enfoca la casilla con un contorno compacto');
   await click('.audio-input-devices button');
   await until(() => evaluate('document.querySelector(".audio-input-devices select").options.length === 2'), 'Enumeración del micrófono sintético');
   await click('.voice-turn-toggle');
@@ -72,7 +94,7 @@ export async function assertDioxusVoice({ evaluate, click, until }) {
   assert.equal(await evaluate('Boolean(document.querySelector("#alice-voice-input-player"))'), false);
   assert.deepEqual(await evaluate('__dioxusVoiceFixture.exchanges'), ['transcribe_voice_turn']);
   assert.equal(await evaluate('__calls.filter(({cmd}) => cmd === "send_cloud_message").length'), 0, 'El dictado todavía no autoriza el envío');
-  await evaluate(`Array.from(document.querySelectorAll('.audio-input-settings label')).find(label => label.textContent.includes('Probar señal directa')).querySelector('input').click()`);
+  await evaluate(`Array.from(document.querySelectorAll('.audio-input-settings label')).find(label => label.textContent.includes('Probar señal directa')).click()`);
   await click('.hands-free-controls button');
   await until(() => evaluate('document.querySelector(".hands-free-controls strong").textContent.includes("Escuchando")'), 'Escucha automática armada');
   assert.equal(await evaluate('__dioxusVoiceFixture.rawTracks[1].readyState'), 'live');

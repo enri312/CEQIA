@@ -140,6 +140,8 @@ En Windows, Nyxia baja el volumen de Spotify durante la escucha, incluso
 si Spotify empieza a sonar después. El volumen se recupera al cerrar el
 micrófono o terminar Nyxia normalmente. La casilla en **Audio de entrada**
 permite desactivar esta opción y guarda la preferencia.
+En **Audio de entrada**, las opciones de Spotify y señal directa muestran
+cada casilla junto a su etiqueta y un foco visible al navegar con el teclado.
 En ese panel, **Probar señal directa para transcribir** permite comparar la
 captura previa a RNNoise. La detección de voz conserva su filtro local.
 Al transcribir la toma filtrada, Nyxia conserva el audio que entrega RNNoise.

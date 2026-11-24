@@ -435,7 +435,7 @@ try {
   const voicePage = new URL(url); voicePage.searchParams.set('screen', 'identificacion');
   await send('Page.navigate',{url:voicePage.href});
   await ready();
-  await assertDioxusVoice({ evaluate, click, until });
+  await assertDioxusVoice({ evaluate, click, until, send });
 
   const settingsUrl = new URL(url);
   settingsUrl.searchParams.set('screen','configuracion');
