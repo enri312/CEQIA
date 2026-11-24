@@ -30,27 +30,29 @@ fn resource(name: &str, fallback: PathBuf) -> Result<PathBuf, String> {
 }
 
 fn inference_home() -> Result<PathBuf, String> {
+    let windows_roots: &[&str] = if cfg!(windows) {
+        &["D:/Nyxia-model-evaluation", "D:/Alice-model-evaluation"]
+    } else {
+        &[]
+    };
     resolve_inference_home(
         std::env::var_os("ALICE_INFERENCE_HOME"),
         local_dir().join("inference"),
-        cfg!(windows).then(|| PathBuf::from("D:/Alice-model-evaluation")),
+        windows_roots.iter().map(Path::new),
     )
 }
 
-fn resolve_inference_home(
+fn resolve_inference_home<'a>(
     explicit: Option<std::ffi::OsString>,
     portable: PathBuf,
-    legacy: Option<PathBuf>,
+    windows_roots: impl IntoIterator<Item = &'a Path>,
 ) -> Result<PathBuf, String> {
     if explicit.as_ref().is_some_and(|value| !value.is_empty()) {
         return configured(explicit, "ALICE_INFERENCE_HOME", portable);
     }
-    // Preserve existing Windows installations, including shared Linux resources
-    // under runtime/inference that must not be adopted as Windows executables.
-    if let Some(legacy) = legacy {
-        if legacy.is_dir() {
-            return Ok(legacy);
-        }
+    // Prefer the renamed Windows installation and still recognize the old one.
+    if let Some(root) = windows_roots.into_iter().find(|root| root.is_dir()) {
+        return Ok(root.to_path_buf());
     }
     match std::fs::metadata(&portable) {
         Ok(metadata) if metadata.is_dir() => return Ok(portable),
@@ -159,16 +161,19 @@ mod tests {
         let root =
             std::env::temp_dir().join(format!("alice-inference-paths-{}", uuid::Uuid::new_v4()));
         let portable = root.join("runtime/inference");
+        let renamed = root.join("nyxia");
         let legacy = root.join("legacy");
-        let resolve =
-            || resolve_inference_home(None, portable.clone(), Some(legacy.clone())).unwrap();
+        let windows_roots = [renamed.as_path(), legacy.as_path()];
+        let resolve = || resolve_inference_home(None, portable.clone(), windows_roots).unwrap();
         assert_eq!(resolve(), portable);
         std::fs::create_dir_all(&legacy).unwrap();
         assert_eq!(resolve(), legacy);
         std::fs::create_dir_all(&portable).unwrap();
         assert_eq!(resolve(), legacy);
+        std::fs::create_dir(&renamed).unwrap();
+        assert_eq!(resolve(), renamed);
         assert_eq!(
-            resolve_inference_home(None, portable.clone(), None).unwrap(),
+            resolve_inference_home(None, portable.clone(), []).unwrap(),
             portable
         );
         let explicit = root.join("explicit-not-installed");
@@ -176,20 +181,18 @@ mod tests {
             resolve_inference_home(
                 Some(explicit.clone().into_os_string()),
                 portable.clone(),
-                Some(legacy.clone())
+                windows_roots
             )
             .unwrap(),
             explicit
         );
-        assert!(resolve_inference_home(
-            Some("relative".into()),
-            portable.clone(),
-            Some(legacy.clone())
-        )
-        .is_err());
+        assert!(
+            resolve_inference_home(Some("relative".into()), portable.clone(), windows_roots)
+                .is_err()
+        );
         std::fs::remove_dir(&portable).unwrap();
         std::fs::write(&portable, b"invalid-directory").unwrap();
-        assert!(resolve_inference_home(None, portable.clone(), None).is_err());
+        assert!(resolve_inference_home(None, portable.clone(), []).is_err());
         assert_eq!(std::fs::read(&portable).unwrap(), b"invalid-directory");
         std::fs::remove_dir_all(root).unwrap();
     }

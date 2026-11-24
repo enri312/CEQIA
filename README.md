@@ -145,6 +145,9 @@ El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
 Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable.
 Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
 multimodal. Tener Qwen descargado no cambia el modelo predeterminado.
+En Windows, Nyxia detecta `D:\Nyxia-model-evaluation` y también reconoce la
+ruta anterior `D:\Alice-model-evaluation`. `ALICE_INFERENCE_HOME` permite
+indicar una ubicación distinta para Whisper y Gemma.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
 n8n Labs, como posible ejecutor externo de tareas acotadas.
 [Alcance de la evaluación](Roadmap.md#evaluar-nod-de-n8n-labs).
