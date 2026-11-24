@@ -21,8 +21,6 @@ class AliceNoiseBridge extends AudioWorkletProcessor {
   private pending = 0;
   private alive = true;
   private primed = false;
-  private gain = 0.08;
-  private preserveSoftSpeech = false;
   private frames = 0;
   private energy = 0;
   private probability = 0;
@@ -33,23 +31,19 @@ class AliceNoiseBridge extends AudioWorkletProcessor {
   };
   constructor() {
     super();
-    this.port.onmessage = (event: MessageEvent<{ type: string; port?: MessagePort; sensitivity?: unknown }>) => {
+    this.port.onmessage = (event: MessageEvent<{ type: string; port?: MessagePort }>) => {
       if (event.data.type === "close") { this.alive = false; this.worker?.close(); return; }
       if (!this.alive || this.worker || event.data.type !== "connect" || !event.data.port) return;
-      this.preserveSoftSpeech = event.data.sensitivity === "soft";
-      this.gain = this.preserveSoftSpeech ? 1 : 0.08;
       this.worker = event.data.port;
       this.worker.onmessage = (message: MessageEvent<{ frame: Float32Array; probability: number; rms: number }>) => {
         if (!this.alive) return;
         const { frame, probability, rms } = message.data;
         this.pending--;
         if (this.available + frame.length > this.ring.length) { this.fail("output_overflow"); return; }
-        // RNNoise already processed these samples. Quiet speech must not receive
-        // a second probability-based attenuation in the owner's soft profile.
-        const target = this.preserveSoftSpeech ? 1 : probability < 0.2 ? 0.08 : probability >= 0.6 ? 1 : 0.4;
+        // Use probability for speech detection. Record the samples RNNoise
+        // returned so low-probability consonants are not attenuated again.
         for (let i = 0; i < frame.length; i++) {
-          this.gain += (target - this.gain) * 0.004;
-          this.ring[this.writeAt] = frame[i] * this.gain;
+          this.ring[this.writeAt] = frame[i];
           this.writeAt = (this.writeAt + 1) % this.ring.length;
         }
         this.available += frame.length;

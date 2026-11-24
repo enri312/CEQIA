@@ -142,6 +142,9 @@ micrófono o terminar Nyxia normalmente. La casilla en **Audio de entrada**
 permite desactivar esta opción y guarda la preferencia.
 En ese panel, **Probar señal directa para transcribir** permite comparar la
 captura previa a RNNoise. La detección de voz conserva su filtro local.
+Al transcribir la toma filtrada, Nyxia conserva el audio que entrega RNNoise.
+La probabilidad de voz se usa para detectar el turno y sus pausas. El perfil
+Normal evita así una segunda atenuación de las sílabas débiles.
 La comparación de Whisper y Parakeet en este equipo está en
 [las pruebas de voz de R9](Roadmap.md#próximo-paso-autorizado).
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
