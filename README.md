@@ -144,7 +144,8 @@ El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
 `decoder.int8.onnx`, `joiner.int8.onnx` y `tokens.txt` de la edición INT8.
 Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable.
 Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
-multimodal. Tener Qwen descargado no cambia el modelo predeterminado.
+multimodal. Las descargas de Qwen 2.5 Coder y Qwen 3.5 se pueden conservar
+para pruebas aparte. El modelo principal sigue siendo Gemma 4.
 En Windows, Nyxia detecta `D:\Nyxia-model-evaluation` y también reconoce la
 ruta anterior `D:\Alice-model-evaluation`. `ALICE_INFERENCE_HOME` permite
 indicar una ubicación distinta para Whisper y Gemma.

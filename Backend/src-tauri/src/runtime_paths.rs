@@ -228,23 +228,24 @@ mod tests {
     }
 
     #[test]
-    fn a_qwen_installation_does_not_replace_the_default_gemma_model() {
+    fn downloaded_qwen_variants_do_not_replace_the_default_gemma_model() {
         let root = std::env::temp_dir().join(format!("nyxia-gemma-path-{}", uuid::Uuid::new_v4()));
-        let qwen_dir = root.join("models/qwen");
-        std::fs::create_dir_all(&qwen_dir).unwrap();
-        let qwen = qwen_dir.join("qwen2.5-coder-3b-instruct-q4_k_m.gguf");
-        std::fs::write(&qwen, b"qwen-fixture").unwrap();
-
-        let selected = resolve_gemma_model(None, &root).unwrap();
-        std::fs::remove_file(qwen).unwrap();
-        std::fs::remove_dir(qwen_dir).unwrap();
+        let expected = root.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf");
+        for relative in [
+            "models/qwen/qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+            "models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf",
+        ] {
+            let qwen = root.join(relative);
+            let directory = qwen.parent().unwrap();
+            std::fs::create_dir_all(directory).unwrap();
+            std::fs::write(&qwen, b"qwen-fixture").unwrap();
+            let selected = resolve_gemma_model(None, &root).unwrap();
+            std::fs::remove_file(&qwen).unwrap();
+            std::fs::remove_dir(directory).unwrap();
+            assert_eq!(selected, expected, "{relative}");
+        }
         std::fs::remove_dir(root.join("models")).unwrap();
-        std::fs::remove_dir(&root).unwrap();
-
-        assert_eq!(
-            selected,
-            root.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf")
-        );
+        std::fs::remove_dir(root).unwrap();
     }
 
     #[test]
