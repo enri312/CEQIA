@@ -82,7 +82,8 @@
 .audio-input-devices select { min-height:38px; max-width:100%; padding:7px; background:#071522; border:1px solid #395568; border-radius:6px; color:#d9edf4; }
 .audio-input-devices button { min-height:38px; font-size:.76rem; }
 .manual-voice-options { margin-top:10px; font-size:.78rem; color:#93adbf; }
-.manual-voice-options>summary { cursor:pointer; padding:7px 0; }
+.automatic-voice-entry>.audio-input-settings:not([open])+.manual-voice-options:not(:has(.voice-turn.open)) { display:none; }
+.automatic-voice-entry .manual-voice-options .voice-turn:not(.open) .voice-turn-toggle>span { display:none; }
 .conversation-home .composer-footer { grid-area:send; justify-content:flex-end; }
 .conversation-home .composer-footer>span { display:none; }
 .conversation-home .composer-footer button { min-height:42px; font-size:.82rem; padding:10px 16px; }

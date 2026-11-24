@@ -142,6 +142,8 @@ micrófono o terminar Nyxia normalmente. La casilla en **Audio de entrada**
 permite desactivar esta opción y guarda la preferencia.
 En **Audio de entrada**, las opciones de Spotify y señal directa muestran
 cada casilla junto a su etiqueta y un foco visible al navegar con el teclado.
+Al desplegar **Audio de entrada**, aparece **Dictar con botón** para escuchar
+una toma y revisar su transcripción antes de enviarla.
 En ese panel, **Probar señal directa para transcribir** permite comparar la
 captura previa a RNNoise. La detección de voz conserva su filtro local.
 Al transcribir la toma filtrada, Nyxia conserva el audio que entrega RNNoise.

@@ -55,7 +55,11 @@ function installVoiceFixture() {
 export async function assertDioxusVoice({ evaluate, click, until, send }) {
   await evaluate(`(${installVoiceFixture})()`);
   const existingDraft = (await evaluate('document.querySelector("#alice-message").value')).trim();
+  assert.equal(await evaluate('document.querySelector(".voice-turn-toggle").getClientRects().length'), 0,
+    'El dictado manual queda oculto con Audio de entrada cerrado');
   await click('.audio-input-settings summary');
+  assert.ok(await evaluate('document.querySelector(".voice-turn-toggle").getClientRects().length'),
+    'Audio de entrada permite acceder al dictado manual');
   const audioOptions = await evaluate(`Array.from(document.querySelectorAll('.audio-input-settings > label'), label => {
     const box = label.querySelector('input[type="checkbox"]').getBoundingClientRect();
     const range = document.createRange();
@@ -83,6 +87,10 @@ export async function assertDioxusVoice({ evaluate, click, until, send }) {
   await click('.voice-turn-toggle');
   await click('.voice-turn-actions button');
   await until(() => evaluate('document.querySelector(".voice-turn-panel header i")?.classList.contains("active")'), 'Grabación sintética preparada');
+  await click('.audio-input-settings summary');
+  assert.ok(await evaluate('document.querySelector(".voice-turn-actions").getClientRects().length'),
+    'Cerrar Audio de entrada conserva los controles de una grabación abierta');
+  assert.equal(await evaluate('__dioxusVoiceFixture.rawTracks[0].readyState'), 'live');
   await until(() => evaluate('document.querySelector(".voice-turn-panel header").textContent.includes("1/60")'), 'Una toma de un segundo');
   await click('.voice-turn-actions button:nth-child(2)');
   await until(() => evaluate('document.querySelector("#alice-voice-input-player")?.src.startsWith("blob:")'), 'Vista previa de audio local');
@@ -94,6 +102,7 @@ export async function assertDioxusVoice({ evaluate, click, until, send }) {
   assert.equal(await evaluate('Boolean(document.querySelector("#alice-voice-input-player"))'), false);
   assert.deepEqual(await evaluate('__dioxusVoiceFixture.exchanges'), ['transcribe_voice_turn']);
   assert.equal(await evaluate('__calls.filter(({cmd}) => cmd === "send_cloud_message").length'), 0, 'El dictado todavía no autoriza el envío');
+  await click('.audio-input-settings summary');
   await evaluate(`Array.from(document.querySelectorAll('.audio-input-settings label')).find(label => label.textContent.includes('Probar señal directa')).click()`);
   await click('.hands-free-controls button');
   await until(() => evaluate('document.querySelector(".hands-free-controls strong").textContent.includes("Escuchando")'), 'Escucha automática armada');
