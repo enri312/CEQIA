@@ -35,17 +35,14 @@ y herramientas en sus rutas activas. Las nuevas pruebas Dioxus escriben en
 `runtime/artifacts/dioxus/{browser,native}/`. Los scripts privados de
 `runtime/maintenance/` son históricos y requieren revisar rutas antes de reutilizarlos.
 
-## Iconos: qué se usa
+## Iconos de la interfaz
 
-- `Frontend/crates/dioxus-ui/src/navigation_ui.rs` carga los SVG de `Frontend/icons/`
-  para las pestañas principales. El componente React de navegación está en `Frontend/src/Legacy/`.
-- `InlineSvgIcon.tsx` dibuja los cinco controles de cámara
-  de Volumen cognitivo. Sólo recibe SVG incluidos en la compilación.
-- `BridgeViewIcon.tsx` presenta los iconos de Inventario y Permisos en el
-  Núcleo de gobernanza.
-
-La guía [Componentes de iconos](../../Frontend/src/components/icons/README.md) y la
-[revisión de reorganización](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/REORGANIZACION_2026-11-14.md) contienen más detalle.
+- `Frontend/crates/dioxus-ui/src/navigation_ui.rs` carga los SVG de
+  `Frontend/icons/` para las pestañas de los núcleos cognitivo y de gobernanza.
+- `Frontend/src/core/navigation/routes.ts` importa los cinco SVG de cámara y los
+  entrega a `volume_page_ui.rs` para los controles de Volumen cognitivo.
+- Los componentes React de iconos pertenecen a `Frontend/src/Legacy/`. Las vistas
+  activas reciben SVG incluidos durante la compilación.
 
 ## Verificación de rutas
 
@@ -55,3 +52,9 @@ de navegación. Las pruebas de respaldo y Obsidian usan datos ficticios y raíce
 aisladas; no sustituyen una prueba de la instalación personal ni del micrófono.
 La copia de seguridad verificada incluye código, datos y los elementos privados
 permitidos por su política; no equivale a una copia fuera del disco D:.
+
+El recorrido de asociaciones se comprueba en `scripts/testing/dioxus-native-smoke.mjs`
+y las revisiones, la vigencia de fuentes y la privacidad de citas se prueban en
+`Backend/src-tauri/src/knowledge_graph/associations.rs`. Los controles del motor
+local se verifican en el recorrido Dioxus de Conversación y Configuración en
+`scripts/testing/conversation-design-smoke.mjs`.

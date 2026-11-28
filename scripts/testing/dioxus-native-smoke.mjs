@@ -367,9 +367,10 @@ try {
   await clickTaskButton(skillTransition);
   await until(()=>evaluate('document.querySelector(".skills-editor-heading")?.textContent.includes("EN REVISIÓN")'), 'Transición R4 confirmada con revisión y SHA-256');
   await screenshot('gobernanza-habilidades.png');
-  const timelineRuntimeFile=(await fs.readdir(path.join(root,'Frontend/dist/assets'))).find(name=>/^runtime-.*\.js$/.test(name));
-  assert.ok(timelineRuntimeFile);
-  const timelineRuntimeUrl=new URL(`/assets/${timelineRuntimeFile}`,preview).href;
+  const timelineRuntimeUrl = await evaluate(`performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name))
+    .find(url => url.origin === location.origin && /^\\/assets\\/runtime-[^/]+\\.js$/.test(url.pathname))?.href`);
+  assert.ok(timelineRuntimeUrl, 'La vista de Actividad ya cargó su módulo desde el preview');
   await evaluate(`(async()=>{
     const runtime=await(await import(${JSON.stringify(timelineRuntimeUrl)})).loadActivityPageRuntime();
     const host=document.createElement('div');host.id='native-timeline-keyboard';document.body.append(host);

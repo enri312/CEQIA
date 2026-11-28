@@ -106,6 +106,11 @@ npm test
 npm run build
 ```
 
+El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md#verificación-de-rutas)
+indica dónde se verifican las asociaciones de memoria y los controles del motor
+local en Dioxus. Las pruebas de integración escriben sus resultados en
+`runtime/artifacts/`.
+
 La verificación posterior a la migración incluye el arranque en Tauri para
 Windows con datos aislados, las 15 pantallas en Edge y la recuperación con
 WebAssembly bloqueado. La aceptación con voz, Spotify y el proveedor de uso
