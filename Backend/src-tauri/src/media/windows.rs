@@ -454,6 +454,35 @@ mod platform {
         }
         Err("Spotify no tiene una sesión de reproducción disponible. Pide «reproduce mis me gusta en Spotify».".into())
     }
+    #[cfg(test)]
+    pub(super) fn spotify_test_state() -> Result<&'static str, String> {
+        let _apartment = Apartment::enter()?;
+        let manager = Sessions::RequestAsync()
+            .and_then(|op| op.join())
+            .map_err(|e| e.to_string())?;
+        let sessions = manager.GetSessions().map_err(|e| e.to_string())?;
+        let mut state = None;
+        for index in 0..sessions.Size().map_err(|e| e.to_string())? {
+            let session = sessions.GetAt(index).map_err(|e| e.to_string())?;
+            let source = session.SourceAppUserModelId().map_err(|e| e.to_string())?;
+            if !source.to_string().to_lowercase().contains("spotify") {
+                continue;
+            }
+            if state.is_some() {
+                return Err("Windows encontró varias sesiones de Spotify.".into());
+            }
+            let status = session
+                .GetPlaybackInfo()
+                .and_then(|info| info.PlaybackStatus())
+                .map_err(|e| e.to_string())?;
+            state = Some(match status {
+                Status::Playing => "playing",
+                Status::Paused => "paused",
+                _ => "unknown",
+            });
+        }
+        state.ok_or_else(|| "Windows no encontró una sesión de Spotify activa.".into())
+    }
     fn spotify_player_transport(pause: bool, check: &CancellationCheck) -> Result<String, String> {
         check()?;
         let ui = automation()?;
@@ -710,6 +739,45 @@ pub(crate) fn youtube(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "Piloto explícito de transición en una sesión real de Spotify"]
+    fn live_r9_spotify_transition() {
+        let run = || -> Result<serde_json::Value, String> {
+            let requested = std::env::var("NYXIA_R9_SPOTIFY_OPERATION")
+                .map_err(|_| "Indicá la operación del piloto.".to_string())?;
+            let before = platform::spotify_test_state()?;
+            if requested == "status" {
+                return Ok(serde_json::json!({ "before": before }));
+            }
+            let (operation, required, expected) = match requested.as_str() {
+                "pausa" => (MediaOperation::Pause, "playing", "paused"),
+                "reanuda" => (MediaOperation::Resume, "paused", "playing"),
+                _ => return Err("Operación fuera del piloto de Spotify.".into()),
+            };
+            if before != required {
+                return Err(format!(
+                    "La transición requería {required} y Spotify estaba en {before}."
+                ));
+            }
+            let receipt = spotify(
+                operation,
+                SpotifyTarget::LikedSongs,
+                std::sync::Arc::new(|| Ok(())),
+            )?;
+            let after = platform::spotify_test_state()?;
+            if after != expected {
+                return Err(format!(
+                    "Windows informó {after} después de la orden. Se esperaba {expected}."
+                ));
+            }
+            Ok(serde_json::json!({ "before": before, "after": after, "receipt": receipt }))
+        };
+        let report = run().unwrap_or_else(|error| serde_json::json!({ "error": error }));
+        println!("NYXIA_R9_SPOTIFY={report}");
+    }
+
     #[test]
     #[cfg(windows)]
     fn revoked_sessions_do_not_open_or_control_apps() {

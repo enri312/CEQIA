@@ -204,7 +204,8 @@ detectó la frase en dos tomas reales, una en silencio y otra con Spotify
 sonando. El piloto de turno combinado simuló pausa y reanudación al primer
 intento con música de fondo y descartó un control hablado. En una serie real
 con música, el piloto simuló correctamente las cinco órdenes y descartó el
-control sin clics entre tomas. Queda comprobar la ejecución real en Spotify.
+control sin clics entre tomas. Un piloto separado verificó pausa y
+reanudación reales en Windows con audio sintético. Falta la serie con voz real.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,

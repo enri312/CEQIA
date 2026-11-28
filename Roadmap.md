@@ -1516,6 +1516,15 @@ control habló de «escucha la música» antes de pedir una pausa y se descartó
 aunque la orden se transcribió. La aceptación de R9 requiere ejecutar órdenes
 reales por voz y confirmar sus resultados en Spotify.
 
+El modo privado `--spotify-live-preview` en el puerto 18103 ejecuta la serie
+de cinco órdenes mediante el control multimedia de Windows que usa Nyxia.
+El piloto exige una transición entre reproducción y pausa, y registra el
+estado confirmado por Windows antes y después de cada orden. Se detiene si
+una toma no confirma la transición esperada. Con audio sintético, Spotify
+pasó de reproduciendo a en pausa y volvió a reproducir. Un control con la
+frase de activación incorrecta quedó descartado sin enviar una orden.
+Falta la serie con voz real. El piloto informa el resultado en pantalla.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
