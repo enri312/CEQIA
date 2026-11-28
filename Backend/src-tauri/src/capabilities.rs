@@ -543,7 +543,7 @@ pub(crate) fn capability_registry_status(
     let mut snapshot = current_capability_registry(&app, &observation_store, &sensor_store)?;
     use tauri::Manager;
     if app
-        .try_state::<crate::conversation_vision::VisionSessionStore>()
+        .try_state::<crate::conversation::vision::VisionSessionStore>()
         .is_some_and(|state| state.is_active())
     {
         if let Some(view) = snapshot

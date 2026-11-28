@@ -8,6 +8,9 @@
   con Whisper o Parakeet.
 - `src-tauri/src/media/` reúne la interpretación de órdenes de reproducción,
   las playlists de Spotify y el control de Spotify y YouTube por plataforma.
+- `src-tauri/src/conversation/` reúne comportamiento, historial, aprendizaje,
+  referencias y sesiones de visión. `cloud.rs` recibe los turnos y coordina esas
+  funciones con el proveedor seleccionado.
 - `adapters/`: adaptadores Python con sus pruebas y requisitos. Rust incorpora
   el lector de documentos, el puente de medios de Linux y el transcriptor Parakeet.
   El formateador Obsidian se invoca desde el comando Node manual y usa sólo la

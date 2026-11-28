@@ -99,6 +99,7 @@ conserva los respaldos interactivos de Flujo, Estado y controles y relaciones
 entre recuerdos. El arranque y las recuperaciones funcionan sin React.
 `Backend/` contiene el núcleo nativo de Tauri y sus adaptadores.
 El código nativo de voz está agrupado en [`Backend/src-tauri/src/voice/`](Backend/src-tauri/src/voice/).
+Las funciones nativas de conversación están en [`Backend/src-tauri/src/conversation/`](Backend/src-tauri/src/conversation/).
 La reproducción está en [`Backend/src-tauri/src/media/`](Backend/src-tauri/src/media/).
 El [mapa del backend](Backend/README.md#de-la-orden-a-la-reproducción) muestra el recorrido de una orden.
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y

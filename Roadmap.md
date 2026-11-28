@@ -1315,6 +1315,20 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    actual y se evalúa la posición del vocativo con voz real.
    Sigue pendiente demostrar varios aciertos consecutivos con voz real.
    [Modelo de Parakeet](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-transducer/nemo-transducer-models.html).
+   **Siguiente comparación controlada en Windows.** Probar la misma serie
+   con Spotify por auriculares y por parlantes, conservando micrófono, ganancia
+   y reconocedor. Registrar por separado si llegaron la toma, el nombre, el
+   verbo y el destino, y si el reproductor confirmó la acción. Usar frases de
+   control con negación y música sin voz para comprobar que no activen órdenes.
+   Si la diferencia aparece con parlantes, medir primero la cancelación de eco.
+   Nyxia ya la solicita al WebView, y Windows necesita el audio reproducido
+   como referencia para cancelar su eco. [Captura y referencia de Windows](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/windows-11-apis-for-audio-processing-objects#acoustic-echo-cancellation-aec).
+   Si ambas condiciones conservan las palabras pero domina la carga inicial,
+   comparar el proceso actual con Parakeet cargado en RAM mientras dure la
+   escucha. Medir memoria del proceso y latencia en frío y en caliente. Si lo
+   que se pierde es el nombre, evaluar por separado un detector local de la
+   frase de activación y sus falsos positivos en español.
+   [Detección de palabras clave en sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html).
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa

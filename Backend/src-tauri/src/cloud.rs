@@ -1,8 +1,8 @@
 use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
-use crate::conversation_behavior::ConversationBehavior;
-use crate::conversation_history::{record_real_conversation_exchange, ConversationHistorySnapshot};
+use crate::conversation::behavior::ConversationBehavior;
+use crate::conversation::history::{record_real_conversation_exchange, ConversationHistorySnapshot};
 use crate::util::{alice_data_root, timestamp_ms};
 use crate::working_memory::{
     record_real_cloud_exchange, WorkingMemorySnapshot, WorkingMemoryStore,
@@ -50,7 +50,7 @@ fn direct_reference_response(request: &CloudRequest) -> Option<CloudResponse> {
     if request.provider != "llamacpp" || request.vision.is_some() {
         return None;
     }
-    let text = crate::conversation_reference::direct_reply(&request.message)?;
+    let text = crate::conversation::reference::direct_reply(&request.message)?;
     Some(CloudResponse {
         text,
         provider: "Referencia explícita del mensaje".into(),
@@ -100,7 +100,7 @@ pub(crate) struct CloudRequest {
     #[serde(default)]
     behavior: Option<ConversationBehavior>,
     #[serde(default)]
-    vision: Option<crate::conversation_vision::VisionInput>,
+    vision: Option<crate::conversation::vision::VisionInput>,
     #[serde(default)]
     voice_session_id: Option<String>,
     message: String,
@@ -440,7 +440,7 @@ fn gemma_conversation_body(
     desktop: Option<String>,
 ) -> Result<serde_json::Value, String> {
     let mut body = if let Some(vision) = &request.vision {
-        crate::conversation_vision::chat_body(
+        crate::conversation::vision::chat_body(
             &request.message,
             &request.payload,
             vision,
@@ -478,10 +478,10 @@ pub(crate) async fn send_cloud_message(
     working_memory: State<'_, WorkingMemoryStore>,
     request: CloudRequest,
     voice_session: State<'_, crate::voice::session::VoiceSessionStore>,
-    vision_session: State<'_, crate::conversation_vision::VisionSessionStore>,
+    vision_session: State<'_, crate::conversation::vision::VisionSessionStore>,
 ) -> Result<CloudResponse, String> {
     if let Some(vision) = &request.vision {
-        crate::conversation_vision::validate_input(&vision_session, vision, &request.provider)?;
+        crate::conversation::vision::validate_input(&vision_session, vision, &request.provider)?;
         if request.message.chars().count() > 1600 {
             return Err("Con la vista activa usa mensajes de hasta 1600 caracteres, para dejar espacio a las imágenes.".into());
         }
@@ -653,7 +653,7 @@ async fn send_cloud_message_inner(
                 .inner()
                 .clone();
             let vision = app
-                .state::<crate::conversation_vision::VisionSessionStore>()
+                .state::<crate::conversation::vision::VisionSessionStore>()
                 .inner()
                 .clone();
             let voice_id = request.voice_session_id.clone();
@@ -744,7 +744,7 @@ async fn send_cloud_message_inner(
                     .require(id)?;
             }
             if let Some(vision) = &request.vision {
-                app.state::<crate::conversation_vision::VisionSessionStore>()
+                app.state::<crate::conversation::vision::VisionSessionStore>()
                     .require(&vision.session_id)?;
             }
             Some(crate::desktop_actions::validate_tool_call(
@@ -809,10 +809,10 @@ async fn send_cloud_message_inner(
     let (provider_label, value) = if request.provider == "llamacpp" {
         let desktop = if let Some(vision) = &request.vision {
             use tauri::Manager;
-            let store = app.state::<crate::conversation_vision::VisionSessionStore>();
-            crate::conversation_vision::validate_input(&store, vision, &request.provider)?;
+            let store = app.state::<crate::conversation::vision::VisionSessionStore>();
+            crate::conversation::vision::validate_input(&store, vision, &request.provider)?;
             if vision.desktop_enabled() {
-                Some(crate::conversation_vision::desktop_frame(&store, &vision.session_id).await?)
+                Some(crate::conversation::vision::desktop_frame(&store, &vision.session_id).await?)
             } else {
                 None
             }
@@ -823,7 +823,7 @@ async fn send_cloud_message_inner(
         let value = crate::local_inference::gemma_chat(body).await?;
         if let Some(vision) = &request.vision {
             use tauri::Manager;
-            app.state::<crate::conversation_vision::VisionSessionStore>()
+            app.state::<crate::conversation::vision::VisionSessionStore>()
                 .require(&vision.session_id)?;
         }
         ("Gemma local · llama.cpp", value)
@@ -1237,7 +1237,7 @@ mod tests {
             let mut request = conversational_request(oral, vision);
             assert!(validate_cloud_request(&request).is_ok());
             let legacy = if let Some(input) = &request.vision {
-                crate::conversation_vision::chat_body(
+                crate::conversation::vision::chat_body(
                     &request.message,
                     &request.payload,
                     input,

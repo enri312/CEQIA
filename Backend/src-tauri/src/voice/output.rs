@@ -1,7 +1,7 @@
 use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
-use crate::conversation_history::verified_conversation_exchange_at;
+use crate::conversation::history::verified_conversation_exchange_at;
 use crate::util::{alice_data_root_path, encode_hex_lower};
 use base64::Engine;
 use serde::{Deserialize, Serialize};

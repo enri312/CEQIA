@@ -7,7 +7,7 @@ use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
 use crate::capabilities::current_utc_timestamp;
-use crate::conversation_history::{verified_conversation_exchange_at, ConversationHistoryExchange};
+use crate::conversation::history::{verified_conversation_exchange_at, ConversationHistoryExchange};
 use crate::memory::{
     append_confirmed_conversation_learning, ConfirmedConversationLearningAppendInput,
     ConfirmedLearningAppendResult,

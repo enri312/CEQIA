@@ -3,10 +3,7 @@ mod audit;
 mod avatar;
 mod capabilities;
 mod cloud;
-mod conversation_behavior;
-mod conversation_history;
-mod conversation_learning;
-mod conversation_reference;
+mod conversation;
 mod core_activity;
 mod diagnostics;
 mod documents;
@@ -33,7 +30,6 @@ mod self_study;
 mod sensory;
 // R4 conserva borradores locales verificables; ningún comando ejecuta pasos.
 mod automatic_memory;
-mod conversation_vision;
 mod desktop_actions;
 #[cfg(target_os = "linux")]
 mod linux_lifecycle;
@@ -55,8 +51,8 @@ use audit::{audit_snapshot, record_process_started};
 use avatar::{avatar_animation_status, avatar_status, record_avatar_motor_transition};
 use capabilities::capability_registry_status;
 use cloud::{cloud_status, send_cloud_message};
-use conversation_history::conversation_history_status;
-use conversation_learning::{confirm_conversation_learning, preview_conversation_learning};
+use conversation::history::conversation_history_status;
+use conversation::learning::{confirm_conversation_learning, preview_conversation_learning};
 use core_activity::core_activity_snapshot;
 use diagnostics::diagnostic_snapshot;
 use documents::preview_document;
@@ -131,7 +127,7 @@ pub fn run() {
         .manage(task_engine_store.clone())
         .manage(voice_output_store)
         .manage(voice_session_store.clone())
-        .manage(conversation_vision::VisionSessionStore::default())
+        .manage(conversation::vision::VisionSessionStore::default())
         .manage(media::actions::MediaPlaybackStore::default())
         .setup(move |app| {
             #[cfg(target_os = "linux")]
@@ -168,9 +164,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             system_overview::system_overview,
-            conversation_vision::start_vision_session,
-            conversation_vision::stop_vision_session,
-            conversation_vision::preview_vision_desktop,
+            conversation::vision::start_vision_session,
+            conversation::vision::stop_vision_session,
+            conversation::vision::preview_vision_desktop,
             automatic_memory::automatic_memory_status,
             self_study::self_study_status,
             self_study::set_self_study_enabled,

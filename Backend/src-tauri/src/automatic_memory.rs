@@ -1,6 +1,6 @@
 //! Delegated conversational memory. Model-selected quotes stay separate from
 //! owner-confirmed knowledge, with reversible withdrawal and literal provenance.
-use crate::conversation_history::ConversationHistoryExchange;
+use crate::conversation::history::ConversationHistoryExchange;
 use crate::util::{alice_data_root_path, encode_hex_lower};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
