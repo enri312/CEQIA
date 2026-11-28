@@ -199,7 +199,8 @@ ambos reconocedores conservaron la orden y confundieron el nombre.
 El [ensayo local de Nemotron y el detector de activación en español](Roadmap.md#ensayos-de-activación-y-transcripción-en-español)
 compara candidatos para R9 con las mismas tomas. La validación con voz real
 sigue abierta. Tras las omisiones de Zipformer, el piloto evalúa una frase
-completa transcrita por Nemotron como señal de activación.
+completa transcrita por Nemotron como señal de activación. La regla ya
+distinguió la frase y el control a partir de dos transcripciones reales.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,

@@ -1475,6 +1475,14 @@ texto negado, citado, interrogativo y con una orden añadida en pruebas directas
 Nemotron conservó la negación y las palabras adicionales en dos grabaciones
 sintéticas separadas, que también quedaron descartadas por la regla.
 
+En una nueva serie real sin música, el diagnóstico con Zipformer (puerto
+18099) omitió «Asistente, escucha mi voz» y descartó «Asistente, escucha la
+música». Los tres motores transcribieron correctamente ambas frases. Al pasar
+las dos transcripciones reales de Nemotron por la regla de coincidencia, esta
+aceptó la frase de activación y descartó el control. Este resultado verifica la
+regla con transcripciones reales. La captura y activación juntas se miden
+aparte en 18100, en la página titulada «Activación por texto».
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
