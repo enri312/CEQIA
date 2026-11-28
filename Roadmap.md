@@ -1509,8 +1509,12 @@ Detecta el final de cada frase y rearma la escucha para la siguiente toma.
 El aviso «Escuchando» indica cuándo está listo el micrófono. La serie termina
 tras las seis tomas, al detenerla o al cumplirse dos minutos. La prueba
 automática en Edge, con micrófono simulado, comprobó dos tomas sucesivas con
-un clic de inicio y la detención manual de la escucha. La aceptación de R9
-requiere ejecutar órdenes reales por voz y confirmar sus resultados.
+un clic de inicio y la detención manual de la escucha. Con voz real y Spotify
+sonando, la serie completó 5/5 detecciones y 5/5 órdenes simuladas al primer
+intento, tres pausas y dos reanudaciones, sin clics entre tomas. El único
+control habló de «escucha la música» antes de pedir una pausa y se descartó
+aunque la orden se transcribió. La aceptación de R9 requiere ejecutar órdenes
+reales por voz y confirmar sus resultados en Spotify.
 
 ### Comparación local de modelos de conversación
 

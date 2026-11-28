@@ -202,8 +202,9 @@ sigue abierta. Tras las omisiones de Zipformer, el piloto evalúa una frase
 completa transcrita por Nemotron como señal de activación. La regla ya
 detectó la frase en dos tomas reales, una en silencio y otra con Spotify
 sonando. El piloto de turno combinado simuló pausa y reanudación al primer
-intento con música de fondo y descartó un control hablado. Un segundo modo
-guía una serie de órdenes sin pulsar el botón entre tomas.
+intento con música de fondo y descartó un control hablado. En una serie real
+con música, el piloto simuló correctamente las cinco órdenes y descartó el
+control sin clics entre tomas. Queda comprobar la ejecución real en Spotify.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
