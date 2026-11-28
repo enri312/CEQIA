@@ -1456,6 +1456,13 @@ el umbral de 0,20 a 0,15 y duplicar el refuerzo. El control de referencia
 exploratorias. El modo privado `--zipformer-preview` en el puerto 18098 mide
 la frase alternativa sin enviar órdenes. [Modelo Zipformer ES](https://huggingface.co/jguerrisi/sherpa-onnx-kws-zipformer-es-3M-2026-08-08).
 
+Con la voz del propietario, «Asistente, escucha mi voz» obtuvo 0/2 detecciones
+en silencio. Esa serie incluyó cero controles, por lo que no permite evaluar
+las falsas activaciones. El modo privado `--zipformer-diagnostic` en el puerto
+18099 permite reproducir la última grabación en el navegador y muestra el
+resultado de Zipformer y las tres transcripciones sobre el mismo audio. Así
+se puede identificar si la frase llega completa y solo falla el detector.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
