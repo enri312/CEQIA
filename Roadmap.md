@@ -1567,6 +1567,13 @@ un desfase entre las fuentes y los artefactos Dioxus del checkout. La
 instancia de prueba usó los artefactos ya compilados y verificados contra su
 manifiesto.
 
+En un intento posterior, la última transcripción descartada fue «Nictia
+continúa la música». No llegó al control de Spotify. También se observó que
+la ventana aislada había vuelto a Voz baja y pausada y señal filtrada tras
+recargar. Nyxia ahora conserva la sensibilidad y la selección de señal directa
+en el perfil local. Se restauraron Normal y señal directa en la ventana de
+prueba y se verificó que ambas opciones sobrevivieran a otra recarga.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen

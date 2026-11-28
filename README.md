@@ -215,6 +215,7 @@ y la confirmación hablada de Nyxia. La prueba nativa confirmó pausa y
 reanudación con micrófono real y una pausa al decir «Nyxia, pausa Spotify».
 Con el nombre se lograron 2/4 en una serie posterior. Se pueden probar
 «Nyxia, continúa la música» y «Nyxia, poné la música en pausa».
+La sensibilidad y el uso de señal directa se conservan al recargar la app.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
