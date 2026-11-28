@@ -1463,6 +1463,18 @@ las falsas activaciones. El modo privado `--zipformer-diagnostic` en el puerto
 resultado de Zipformer y las tres transcripciones sobre el mismo audio. Así
 se puede identificar si la frase llega completa y solo falla el detector.
 
+En la tercera toma real, en silencio, Zipformer volvió a omitir la frase.
+Parakeet, Whisper y Nemotron escribieron «Asistente, escucha mi voz una vez».
+La frase está en la transcripción de los tres motores. El piloto quitó «una
+vez» del aviso de grabación para que se lea solo lo que hay que decir. El modo
+privado `--text-wake-preview` en el puerto 18100 simula la activación solo
+cuando Nemotron devuelve la frase completa sin palabras adicionales. Aceptó
+las dos tomas sintéticas dirigidas al asistente y descartó las cuatro de
+«Asistente, escucha la música» y «Hola, Alicia». La regla también descartó
+texto negado, citado, interrogativo y con una orden añadida en pruebas directas.
+Nemotron conservó la negación y las palabras adicionales en dos grabaciones
+sintéticas separadas, que también quedaron descartadas por la regla.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen

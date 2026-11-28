@@ -198,7 +198,8 @@ y la orden en «Hola, Nyxia. Continúa la música». Con música por auriculares
 ambos reconocedores conservaron la orden y confundieron el nombre.
 El [ensayo local de Nemotron y el detector de activación en español](Roadmap.md#ensayos-de-activación-y-transcripción-en-español)
 compara candidatos para R9 con las mismas tomas. La validación con voz real
-sigue abierta tras dos omisiones del detector en silencio.
+sigue abierta. Tras las omisiones de Zipformer, el piloto evalúa una frase
+completa transcrita por Nemotron como señal de activación.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
