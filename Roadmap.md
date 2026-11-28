@@ -1325,10 +1325,18 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    como referencia para cancelar su eco. [Captura y referencia de Windows](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/windows-11-apis-for-audio-processing-objects#acoustic-echo-cancellation-aec).
    Si ambas condiciones conservan las palabras pero domina la carga inicial,
    comparar el proceso actual con Parakeet cargado en RAM mientras dure la
-   escucha. Medir memoria del proceso y latencia en frío y en caliente. Si lo
+   escucha. En Windows, esa comparación aislada con 12 tomas sintéticas dio
+   2,47 s de mediana por toma con proceso nuevo y 0,16 s con el modelo cargado.
+   Las 12 transcripciones fueron idénticas entre modos y el pico de memoria
+   física del proceso cargado fue de 783 MiB. Queda por medir la convivencia
+   con Gemma y la captura real antes de decidir si se integra en Nyxia. Si lo
    que se pierde es el nombre, evaluar por separado un detector local de la
    frase de activación y sus falsos positivos en español.
    [Detección de palabras clave en sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html).
+   El piloto privado `experiments/r9-voice-pilot/` separa auriculares de
+   parlantes, muestra el modo de eco que declara el navegador y simula las
+   órdenes. La captura usa el micrófono elegido por el navegador y mantiene
+   el audio de la prueba en memoria.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa

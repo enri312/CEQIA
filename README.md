@@ -183,6 +183,10 @@ positivas de Spotify. Con `llama.cpp` b10809 y con Transformers 5.24.1
 reconoció cero. Los tres motores conservaron la negación. Transformers
 usó CPU y lectura de pesos desde D:. El micrófono real y la
 repetibilidad con música siguen pendientes.
+Con 12 tomas sintéticas, Parakeet en CPU bajó la mediana de 2,47 s por toma
+a 0,16 s al mantener el reconocedor cargado. Las 12 transcripciones coincidieron
+entre ambos modos. El proceso cargado alcanzó un pico de 783 MiB de memoria
+física. [Comparación acústica y pasos de R9](Roadmap.md#próximo-paso-autorizado).
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
