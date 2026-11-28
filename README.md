@@ -200,8 +200,8 @@ El [ensayo local de Nemotron y el detector de activación en español](Roadmap.m
 compara candidatos para R9 con las mismas tomas. La validación con voz real
 sigue abierta. Tras las omisiones de Zipformer, el piloto evalúa una frase
 completa transcrita por Nemotron como señal de activación. La regla ya
-detectó la frase en una toma real sin música. Sigue pendiente probar el
-control hablado y la activación con Spotify sonando.
+detectó la frase en dos tomas reales, una en silencio y otra con Spotify
+sonando. Sigue pendiente el control hablado en ese piloto.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
