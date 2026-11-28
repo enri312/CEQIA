@@ -9,7 +9,7 @@ revisar sus consumidores y probarlos antes de cambiarla.
 |---|---|
 | `Frontend/` | Workspace de interfaz: `src/`, estilos, iconos, recursos públicos, entrada/configuración Vite/TypeScript y `crates/dioxus-ui/` con Rust/Dioxus. Su `dist/` es regenerable. |
 | `Backend/` | `src-tauri/` contiene la aplicación nativa, memoria y configuración Tauri; `adapters/` contiene adaptadores Python. |
-| `scripts/` | Generación de iconos, compilación Dioxus, respaldos, proyección Obsidian, instalación y pruebas. Algunos pilotos requieren servicios o modelos instalados y no forman parte del arranque. |
+| `scripts/` | Herramientas de instalación y arranque (`bootstrap/`), compilación (`dioxus/`), respaldos (`backups/`), proyección de memoria (`obsidian/`) y pruebas (`testing/`). |
 | `docs/` | Manuales, guías operativas y contratos técnicos vigentes. El [índice](../README.md) incluye el acceso al archivo histórico. |
 | `data/` | Memoria, conversación, auditorías y bóveda Obsidian privadas. El contenido no se publica en Git. `ALICE_DATA_DIR` permite usar una raíz de datos diferente. |
 | `runtime/` | Configuración y recursos instalados; `artifacts/` para pruebas, `cache/` para cachés, `archives/` para recuperaciones, `drafts/` para originales de trabajo y `maintenance/` para intervenciones puntuales. Algunas guías están versionadas. |

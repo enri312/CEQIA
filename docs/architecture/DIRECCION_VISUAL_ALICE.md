@@ -43,8 +43,8 @@ de audio y una consola dúplex. El Volumen muestra los hemisferios en un escáne
 Memoria presenta un cartucho extraíble y Actividad tiene un alimentador de papel.
 Las lupas de cámara llevan hojas de diafragma alrededor del signo de aumento o
 reducción. El emblema `app-alice.svg` conserva su
-trazado. Las escenas editables están en `scripts/icons/scenes/`. El comando
-`npm run icons:generate` reproduce la colección de `Frontend/icons/`.
+trazado. Los SVG de `Frontend/icons/` son las fuentes editables.
+[Actualizar los iconos](../../Frontend/README.md#iconos).
 
 Tras la revisión del propietario se quitaron el aro decorativo y las dos flechas
 añadidas. El encabezado técnico vuelve al tratamiento compacto previo, sin

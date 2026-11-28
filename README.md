@@ -96,7 +96,8 @@ entre recuerdos. El arranque y las recuperaciones funcionan sin React.
 `Backend/` contiene el núcleo nativo de Tauri y sus adaptadores.
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
-Los iconos funcionales son SVG locales. Se regeneran con `npm run icons:generate`.
+Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema
+es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
 Las vistas React y sus pruebas históricas se conservan en `Frontend/src/Legacy/`.
 React sólo se declara como dependencia de desarrollo para ese archivo histórico.
 [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md) · [Estado de Dioxus](docs/architecture/DIOXUS_MIGRATION_STATUS.md).

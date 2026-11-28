@@ -30,9 +30,8 @@ declaran en este `package.json`; Tauri y las pruebas integrales se coordinan des
 el manifiesto raíz. No hay un segundo lockfile que sincronizar.
 Vite también puede mantener caché regenerable en `Frontend/node_modules/.vite/`.
 
-`npm run dioxus:check`, `npm run dioxus:build` y `npm run icons:generate` también
-se ejecutan desde la raíz. Sus herramientas en `scripts/` resuelven las nuevas
-rutas. Los scripts de aceptación de navegador y Tauri siguen en `scripts/testing/`.
+`npm run dioxus:check` y `npm run dioxus:build` se ejecutan desde la raíz.
+Los scripts de aceptación de navegador y Tauri siguen en `scripts/testing/`.
 
 Los datos, Obsidian, modelos, credenciales, configuración privada y ensayos no
 pertenecen a este workspace: conservan sus ubicaciones en `data/`, `runtime/` y
@@ -44,3 +43,20 @@ y controles y relaciones entre recuerdos se cargan al fallar WebAssembly y
 mantienen sus selecciones, borradores y confirmaciones según la vista. React y
 React DOM son dependencias de desarrollo de las pruebas históricas.
 [Inventario de la migración](../docs/architecture/DIOXUS_MIGRATION_STATUS.md).
+
+## Iconos
+
+Editá los SVG funcionales en [`icons/`](icons/). Si cambiás un icono incluido en
+el módulo de Dioxus, ejecutá `npm run dioxus:build` desde la raíz y comprobá el
+resultado con `npm run dioxus:check`.
+
+La compilación usa el objetivo `wasm32-unknown-unknown` de Rust y
+`wasm-bindgen` 0.2.105. Si la caché local de Cargo todavía está vacía,
+`npm run dioxus:build -- --online` descarga las dependencias al preparar el entorno.
+
+Si cambia `icons/app-alice.svg`, actualizá su copia en `public/favicon.svg` y
+generá los formatos nativos desde la raíz con
+`npm run tauri -- icon Frontend/icons/app-alice.svg --output runtime/artifacts/iconos-tauri`.
+Revisá el resultado y copiá los archivos de escritorio desde el directorio de
+salida a `Backend/src-tauri/icons/`. Android conserva los dos iconos de lanzador
+de 72 × 72 píxeles de `mipmap-hdpi`.

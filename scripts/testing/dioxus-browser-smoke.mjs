@@ -35,7 +35,11 @@ let send;
 try {
   const port = await until(async () => {
     try { return (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; }
-    catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
+    catch (error) {
+      // Edge can briefly hold the file open for writing on Windows.
+      if (error.code !== 'ENOENT' && error.code !== 'EBUSY') throw error;
+      return null;
+    }
   }, 'inicio de navegador');
   assert.match(port, /^\d+$/);
   const targets = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) }).then(response => response.json());

@@ -249,8 +249,13 @@ try {
   await send('Page.navigate',{url:conversationUrl.href}); await ready(); await evaluate('document.fonts.ready');
   await until(()=>evaluate('document.querySelector(".conversation-status").textContent.includes("Motor de prueba local")'),'estado real del adaptador simulado');
   assert.equal(await evaluate('document.querySelectorAll(".screen-tab-icon svg").length'),7);
-  assert.equal(await evaluate('document.querySelector(".icon-identification svg").dataset.visualStyle'),'titanio-optico');
-  assert.equal(await evaluate('document.querySelector(".icon-identification svg").dataset.motion'),'static');
+  const conversationIcon = await fs.readFile(path.join(root, 'Frontend/icons/cognitive-conversation-channel.svg'), 'utf8');
+  assert.ok(await evaluate(`(() => {
+    const actual = document.querySelector('.icon-identification svg');
+    const source = new DOMParser().parseFromString(${JSON.stringify(conversationIcon)}, 'image/svg+xml').documentElement;
+    return actual && ['data-icon', 'data-semantic', 'data-visual-style', 'data-motion'].every(name =>
+      source.hasAttribute(name) && actual.getAttribute(name) === source.getAttribute(name));
+  })()`), 'Dioxus muestra el icono de Conversación de las fuentes actuales');
   assert.ok(await evaluate(`(()=>{const svg=document.querySelector('.icon-identification svg');
     return [...svg.querySelectorAll('[id]')].every(node=>node.id.startsWith('alice-identification-')&&document.querySelectorAll('#'+node.id).length===1)
       && [...svg.outerHTML.matchAll(/url\\(#([^)]*)\\)/g)].every(match=>svg.querySelector('#'+match[1]));})()`),'Gradientes y referencias SVG propios sin colisiones');

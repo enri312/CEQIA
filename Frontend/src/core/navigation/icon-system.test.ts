@@ -129,7 +129,7 @@ describe("sistema de iconos funcionales", () => {
   it.each(Object.entries(functionalIcons))("%s contiene un motivo propio y usa referencias de pintura locales", (_name, source) => {
     const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
     const icon = source.match(/data-icon="([^"]+)"/)?.[1];
-    expect(source).toContain('data-visual-style="titanio-optico"');
+    expect(source).toMatch(/data-visual-style="[a-z][a-z0-9-]*"/);
     expect(source).toMatch(/data-part="[a-z-]+"/);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id.startsWith(`alice-${icon}-`)).toBe(true);

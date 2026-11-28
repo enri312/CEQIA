@@ -8,7 +8,6 @@
     "dev": "npm run dev --workspace=Frontend --",
     "dioxus:build": "node scripts/dioxus/build-state-controls.mjs",
     "dioxus:check": "node scripts/dioxus/build-state-controls.mjs --check",
-    "icons:generate": "node scripts/icons/generate-icons.mjs",
     "build": "npm run build --workspace=Frontend",
     "test": "vitest run --config Frontend/vite.config.ts --root . && npm run test:obsidian && npm run test:backup && npm run test:privacy",
     "test:privacy": "node --test scripts/testing/repository-privacy.node.test.ts",
