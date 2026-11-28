@@ -31,7 +31,7 @@ el manifiesto raíz. No hay un segundo lockfile que sincronizar.
 Vite también puede mantener caché regenerable en `Frontend/node_modules/.vite/`.
 
 `npm run dioxus:check` y `npm run dioxus:build` se ejecutan desde la raíz.
-Los scripts de aceptación de navegador y Tauri siguen en `scripts/testing/`.
+Los scripts de aceptación de navegador y Tauri están en `scripts/testing/desktop/`.
 
 Los datos, Obsidian, modelos, credenciales, configuración privada y ensayos no
 pertenecen a este workspace: conservan sus ubicaciones en `data/`, `runtime/` y

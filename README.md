@@ -107,6 +107,11 @@ npm test
 npm run build
 ```
 
+Las pruebas se agrupan por función en `scripts/testing/`. El
+[índice de pruebas](docs/architecture/MAPA_CARPETAS_RAIZ.md#pruebas-por-función)
+indica dónde buscar los recorridos de escritorio, voz, inferencia, memoria y
+comprobaciones del repositorio.
+
 El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md#verificación-de-rutas)
 indica dónde se verifican las asociaciones de memoria y los controles del motor
 local en Dioxus. Las pruebas de integración escriben sus resultados en

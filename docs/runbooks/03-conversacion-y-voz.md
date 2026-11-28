@@ -119,7 +119,7 @@ ignoradas por no dirigirse a Alice no se muestran ahí. Este filtro opera sobre
 la transcripción; no es un detector acústico dedicado ni verifica quién habla.
 
 Whisper small se evalúa en este equipo junto a base. Para reproducir la instalación,
-ejecutar `scripts/testing/install-whisper-local.ps1 -Model small` desde PowerShell. Descarga
+ejecutar `scripts/bootstrap/install-whisper-local.ps1 -Model small` desde PowerShell. Descarga
 únicamente fuentes oficiales y verifica los hashes; no cambia Gemma, Fish, PATH
 ni servicios. Si Whisper instalado falla, revisar el error y volver a iniciar;
 Alice no cambia silenciosamente de reconocedor. Small instalado tiene prioridad
@@ -275,7 +275,7 @@ Probar, sin convertir ejemplos ficticios en recuerdos:
   Carlos, terceros nombrados, pronombres con antecedente, citas y correcciones.
 
 La evaluación aislada de referentes se ejecuta con
-`node scripts/testing/conversation-reference-eval.mjs --live`. Requiere Gemma
+`node scripts/testing/inference/conversation-reference-eval.mjs --live`. Requiere Gemma
 instalado, Ollama sin modelos cargados y el puerto 18089 libre; inicia y detiene
 sólo su propio proceso. Usa ejemplos ficticios y escribe resultados en
 `runtime/artifacts/`, sin enviar mensajes a Fish ni modificar memoria o historial.

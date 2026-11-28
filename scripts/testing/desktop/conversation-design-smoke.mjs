@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { discardBrowserProfile } from './browser-profile.mjs';
 import { assertDioxusVoice } from './dioxus-voice-smoke.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const url = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
 url.searchParams.delete('screen');
 assert.ok(url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname), 'Preview local');

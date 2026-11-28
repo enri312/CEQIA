@@ -3,11 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 
 describe("Identidad de Nyxia", () => {
   it("separa las fuentes de Frontend y mantiene la coordinación desde la raíz", () => {
-    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
     const project = JSON.parse(read("package.json"));
     const frontend = JSON.parse(read("Frontend/package.json"));
     const lock = JSON.parse(read("package-lock.json"));
@@ -22,7 +22,7 @@ describe("Identidad de Nyxia", () => {
     for (const previous of ["src", "public", "icons", "crates", "index.html", "vite.config.ts"]) expect(existsSync(path.join(root, previous)), previous).toBe(false);
   });
   it("mantiene backend y adaptadores juntos y conserva la ruta del frontend de Tauri", () => {
-    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
     const native = path.join(root, "Backend", "src-tauri");
     const config = JSON.parse(read("Backend/src-tauri/tauri.conf.json"));
     expect(path.resolve(native, config.build.frontendDist)).toBe(path.join(root, "Frontend/dist"));

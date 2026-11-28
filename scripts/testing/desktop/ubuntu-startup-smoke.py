@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import time
 
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[3]
 with tempfile.TemporaryDirectory(prefix="alice-ubuntu-smoke-") as temporary:
     env = {**os.environ, "ALICE_DATA_DIR": temporary}
     target = Path(os.environ.get("CARGO_TARGET_DIR", str(root / ".cargo-target/linux")))

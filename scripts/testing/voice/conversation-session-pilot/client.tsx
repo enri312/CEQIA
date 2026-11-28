@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
-import { HandsFreeVoice } from "../../../Frontend/src/Legacy/components/conversation/HandsFreeVoice";
-import { buildCloudPayload } from "../../../Frontend/src/core/conversation/cloud-payload";
-import { processMicrophone } from "../../../Frontend/src/core/voice/noise-pipeline";
-import { isVoiceStopCommand } from "../../../Frontend/src/core/voice/voice-commands";
-import type { CaptureEnvironment } from "../../../Frontend/src/core/voice/voice-capture";
-import type { VoiceTurnTranscript } from "../../../Frontend/src/core/voice/voice-input";
-import type { VoiceOutputResult } from "../../../Frontend/src/core/voice/voice-output";
-import "../../../Frontend/src/styles/conversation-home.css";
+import { HandsFreeVoice } from "../../../../Frontend/src/Legacy/components/conversation/HandsFreeVoice";
+import { buildCloudPayload } from "../../../../Frontend/src/core/conversation/cloud-payload";
+import { processMicrophone } from "../../../../Frontend/src/core/voice/noise-pipeline";
+import { isVoiceStopCommand } from "../../../../Frontend/src/core/voice/voice-commands";
+import type { CaptureEnvironment } from "../../../../Frontend/src/core/voice/voice-capture";
+import type { VoiceTurnTranscript } from "../../../../Frontend/src/core/voice/voice-input";
+import type { VoiceOutputResult } from "../../../../Frontend/src/core/voice/voice-output";
+import "../../../../Frontend/src/styles/conversation-home.css";
 import "./pilot.css";
 
 function Pilot() {
@@ -49,9 +49,9 @@ function Pilot() {
       // After the stop-conversation sample, remain in silent standby until the
       // operator explicitly switches the microphone off. Never use a physical input.
       if (index >= 3) return context.createMediaStreamDestination().stream;
-      const metadata = await (await fetch('/scripts/testing/.fixtures/fixture-meta.json')).json();
-      if(!metadata.ready)throw Error("Prepará las muestras con node scripts/testing/prepare-voice-fixtures.mjs.");
-      const spoken = await context.decodeAudioData(await (await fetch(`/scripts/testing/.fixtures/fixture-${index}.wav`)).arrayBuffer());
+      const metadata = await (await fetch('/scripts/testing/voice/.fixtures/fixture-meta.json')).json();
+      if(!metadata.ready)throw Error("Prepará las muestras con node scripts/testing/voice/prepare-voice-fixtures.mjs.");
+      const spoken = await context.decodeAudioData(await (await fetch(`/scripts/testing/voice/.fixtures/fixture-${index}.wav`)).arrayBuffer());
       const padded = context.createBuffer(1, spoken.length + 3*48000, 48000);
       padded.copyToChannel(spoken.getChannelData(0),0,72000);
       const source = context.createBufferSource(); source.buffer = padded;
@@ -72,7 +72,7 @@ function Pilot() {
   const paused = state === "standby" && !counts.current.revoked;
   const passed = paused && counts.current.responses === 2 && counts.current.voices === 2 && counts.current.transcripts.length === 3 && isVoiceStopCommand(lastTranscript.current);
   return <main><h1>Alice · prueba de conversación por voz</h1>
-    <p>Datos separados. Primero ejecutá node scripts/testing/prepare-voice-fixtures.mjs. Tres frases sintéticas atraviesan el filtro y la transcripción local; las dos respuestas Gemma usan Fish. La tercera frase debe volver a espera sin revocar la sesión. «Apagar micrófono» la cierra. No se abre el micrófono físico.</p>
+    <p>Datos separados. Primero ejecutá node scripts/testing/voice/prepare-voice-fixtures.mjs. Tres frases sintéticas atraviesan el filtro y la transcripción local; las dos respuestas Gemma usan Fish. La tercera frase debe volver a espera sin revocar la sesión. «Apagar micrófono» la cierra. No se abre el micrófono físico.</p>
     <HandsFreeVoice desktopApp disabled={false} captureEnvironment={environment}
       onStart={async()=>{
         fixture.current=0; history.current=[]; counts.current={transcripts:[],responses:0,voices:0,revoked:false};setLog([]);

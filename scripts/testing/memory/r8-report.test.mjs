@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRerankReport, resolveRerankPython } from './r8-report.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const pythonExecutable = process.env.ALICE_TEST_PYTHON ?? path.join(root,
   process.platform === 'win32' ? 'runtime/venv/Scripts/python.exe' : 'runtime/venv-linux/bin/python');
 const options = { pythonExecutable };
@@ -53,7 +53,7 @@ describe('informe R8 bajo demanda', () => {
       const artifacts = path.join(root, 'runtime/artifacts'); fs.mkdirSync(artifacts, { recursive: true });
       const folder = fs.mkdtempSync(path.join(artifacts, 'r8-report-test-'));
       const input = path.join(folder, 'rankings.json');
-      const run = () => spawnSync(process.execPath, [path.join(root, 'scripts/testing/r8-report.mjs'), '--input', input],
+      const run = () => spawnSync(process.execPath, [path.join(root, 'scripts/testing/memory/r8-report.mjs'), '--input', input],
         { env: { ...process.env, ALICE_PYTHON_BIN: pythonExecutable }, timeout: 10000, encoding: 'utf8', windowsHide: true });
       try {
         const original = JSON.stringify(fixture()); fs.writeFileSync(input, original);

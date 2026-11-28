@@ -64,11 +64,24 @@ aisladas; no sustituyen una prueba de la instalación personal ni del micrófono
 La copia de seguridad verificada incluye código, datos y los elementos privados
 permitidos por su política; no equivale a una copia fuera del disco D:.
 
-El recorrido de asociaciones se comprueba en `scripts/testing/dioxus-native-smoke.mjs`
+El recorrido de asociaciones se comprueba en `scripts/testing/desktop/dioxus-native-smoke.mjs`
 y las revisiones, la vigencia de fuentes y la privacidad de citas se prueban en
 `Backend/src-tauri/src/knowledge_graph/associations.rs`. Los controles del motor
 local se verifican en el recorrido Dioxus de Conversación y Configuración en
-`scripts/testing/conversation-design-smoke.mjs`.
+`scripts/testing/desktop/conversation-design-smoke.mjs`.
+
+## Pruebas por función
+
+| Carpeta | Contenido |
+|---|---|
+| `scripts/testing/desktop/` | Interfaz en Edge y Tauri, arranque de Ubuntu, documentos y controles de reproducción en Linux. |
+| `scripts/testing/voice/` | Captura y transcripción, prueba de WebKit y muestras sintéticas locales en `.fixtures/`. |
+| `scripts/testing/inference/` | Evaluaciones de Gemma y llama.cpp y lectura de prompts de Rust para comparar respuestas. |
+| `scripts/testing/memory/` | Evaluaciones de recuperación R8 y generación de su informe. |
+| `scripts/testing/repository/` | Identidad, privacidad, recursos Rust y restricciones de acceso de Vite. |
+
+Los comandos de npm siguen disponibles desde la raíz. El instalador de Whisper
+está en `scripts/bootstrap/`, junto a las herramientas de preparación del entorno.
 
 ## Orden y limpieza del 28 de noviembre
 

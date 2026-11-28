@@ -96,7 +96,7 @@ su distribución con un instalador sigue pendiente.
 - 2026-09-05: prueba en WebView2 nativo con datos temporales. Selección del manual,
   autorización, expansión de fragmentos, descarte y error visible ante UTF-8 inválido
   aprobados. Cuatro eventos de auditoría por ejecución, sin texto ni nombre de archivo;
-  fuente intacta y cero recuerdos escritos. Script reproducible: `probe_document_ui.cjs`.
+  fuente intacta y cero recuerdos escritos. [Prueba de documentos en Tauri](../../scripts/testing/desktop/probe_document_ui.cjs).
   Requiere una instancia QA aislada con depuración exclusivamente en loopback; no
   activar esa depuración en el lanzador cotidiano.
 

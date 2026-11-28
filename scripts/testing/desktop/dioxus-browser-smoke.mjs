@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discardBrowserProfile } from './browser-profile.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const browser = process.env.ALICE_BROWSER_BIN;
 if (!browser || !path.isAbsolute(browser)) throw Error('Define ALICE_BROWSER_BIN con la ruta absoluta de Edge/Chromium.');
 const url = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 if ((Invoke-RestMethod 'http://127.0.0.1:11434/api/ps').models.Count -gt 0) { throw 'Ollama has an active model; evaluation aborted.' }
 if (Get-NetTCPConnection -LocalPort 18089 -State Listen -ErrorAction SilentlyContinue) { throw 'Evaluation port already in use.' }
-$evalProjectRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$evalProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $evalLogRoot = Join-Path $evalProjectRoot 'runtime\artifacts\gemma-evaluation'
 [System.IO.Directory]::CreateDirectory($evalLogRoot) | Out-Null
 $evalExe = 'D:\Alice-model-evaluation\runtimes\llama-b10809\bin\llama-server.exe'

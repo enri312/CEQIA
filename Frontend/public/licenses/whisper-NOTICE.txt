@@ -11,6 +11,6 @@ https://github.com/openai/whisper
 License: whisper-model-MIT.txt (MIT).
 
 Portable binaries and model weights are stored outside this repository.
-Installation and pinned SHA-256 checks: scripts/testing/install-whisper-local.ps1.
+Installation and pinned SHA-256 checks: scripts/bootstrap/install-whisper-local.ps1.
 Alice pipes WAV from RAM into whisper-cli and reads text from stdout.
 No transcript/output-format flags are enabled and no audio files are created.

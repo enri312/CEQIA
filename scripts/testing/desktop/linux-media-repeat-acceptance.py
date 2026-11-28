@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'adapters'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Backend' / 'adapters'))
 from linux_media_bridge import Bridge, youtube_playlist_request, matches_reference, playlist_loop_state, folded
 
 

@@ -21,6 +21,7 @@ Backend/src-tauri/target/
 /scratch/
 /artifacts/
 /scripts/testing/.fixtures/
+/scripts/testing/voice/.fixtures/
 docs/*.docx
 
 # Avatares privados: se cargan localmente y no se redistribuyen con Alice.

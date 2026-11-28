@@ -1,16 +1,16 @@
 // Model/prompt experiments only, without local application handlers.
 // No Fish, microphone or canonical Alice stores. The production reference
 // shortcut is verified by the native conversation_reference/cloud tests.
-// node scripts/testing/conversation-reference-eval.mjs --live --before <cloud.rs>
+// node scripts/testing/inference/conversation-reference-eval.mjs --live --before <cloud.rs>
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildCloudPayload } from '../../Frontend/src/core/conversation/cloud-payload.ts';
+import { buildCloudPayload } from '../../../Frontend/src/core/conversation/cloud-payload.ts';
 import { readRustPrompt } from './rust-prompt-reader.mjs';
 
 if (!process.argv.includes('--live')) throw Error('Usar --live para evaluar Gemma con ejemplos ficticios.');
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const option = name => { const index = process.argv.indexOf(name); return index < 0 ? undefined : process.argv[index + 1]; };
 const output = option('--output') ? path.resolve(option('--output')) : path.join(root, 'runtime/artifacts/r9-reference-stop-rust-2026-11-03');
 fs.mkdirSync(output, { recursive: true });

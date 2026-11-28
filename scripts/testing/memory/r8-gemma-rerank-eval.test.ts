@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { spawn, type ChildProcess } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { retrieveMemories } from "../../Frontend/src/core/memory/memory-retrieval";
+import { retrieveMemories } from "../../../Frontend/src/core/memory/memory-retrieval";
 import { createRerankReport, resolveRerankPython, type RerankReportRequest } from "./r8-report.mjs";
 
 const enabled = process.env.ALICE_R8_REAL_RERANK_EVAL === "1";

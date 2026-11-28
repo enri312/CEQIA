@@ -100,7 +100,7 @@ Después, indicar la ruta absoluta del navegador instalado y lanzar la sonda:
 
 ```powershell
 $env:ALICE_BROWSER_BIN = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-node scripts/testing/dioxus-browser-smoke.mjs
+node scripts/testing/desktop/dioxus-browser-smoke.mjs
 ```
 
 La sonda abre un perfil nuevo sin ventana y escribe capturas en

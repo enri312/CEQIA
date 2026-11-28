@@ -52,6 +52,6 @@ jobs:
         run: |
           bash -n 'Iniciar Nyxia.sh'
           bash 'Iniciar Nyxia.sh' --check
-          dbus-run-session -- xvfb-run -a python3 scripts/testing/ubuntu-startup-smoke.py
-          dbus-run-session -- xvfb-run -a /usr/bin/python3 scripts/testing/ubuntu-webkit-r9-smoke.py
+          dbus-run-session -- xvfb-run -a python3 scripts/testing/desktop/ubuntu-startup-smoke.py
+          dbus-run-session -- xvfb-run -a /usr/bin/python3 scripts/testing/voice/ubuntu-webkit-r9-smoke.py
           dbus-run-session -- xvfb-run -a cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml linux_media::tests::live_webkit_mock_capture_and_denial -- --ignored --exact --nocapture

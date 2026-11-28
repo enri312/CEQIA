@@ -1,8 +1,8 @@
 // Explicitly publish only these existing synthetic QA samples, never a private directory.
 import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-const root = new URL("../../", import.meta.url);
-const output = new URL("scripts/testing/.fixtures/", root);
+const root = new URL("../../../", import.meta.url);
+const output = new URL("scripts/testing/voice/.fixtures/", root);
 const source = new URL("runtime/artifacts/conversation-session-2026-11-04/", root);
 const metadata = JSON.parse(await readFile(new URL("fixture-meta.json", source), "utf8"));
 const expected = ["Hola, Alice. Quiero mejorar tu forma de conversar.", "Me refiero a ti, Alice, a tus respuestas.", "Detén la conversación, Alice."];

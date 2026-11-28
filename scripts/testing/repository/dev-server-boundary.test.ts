@@ -12,7 +12,7 @@ describe("frontera HTTP del servidor de desarrollo", () => {
   let origin: string;
   // Keep fixtures on the project's drive: Vite's Windows /@fs middleware resolves
   // its raw static root on that drive. A cross-drive URL can fall back to HTML.
-  const fixtureParent = fileURLToPath(new URL("../../node_modules/.cache/", import.meta.url));
+  const fixtureParent = fileURLToPath(new URL("../../../node_modules/.cache/", import.meta.url));
   const marker = "ALICE_SYNTHETIC_PRIVATE_FIXTURE";
   const privateFiles = ["data/records.json", "runtime/assets/avatar.vrm", ".cargo-target/cache.txt", ".env", "credentials.key", ".npmrc"];
 
@@ -30,7 +30,7 @@ describe("frontera HTTP del servidor de desarrollo", () => {
     await writeFile(path.join(root, "icons/app.svg"), '<svg xmlns="http://www.w3.org/2000/svg"/>');
     await writeFile(path.join(root, "index.html"), "<!doctype html><title>Alice fixture</title>");
     server = await createServer({
-      configFile: fileURLToPath(new URL("../../Frontend/vite.config.ts", import.meta.url)),
+      configFile: fileURLToPath(new URL("../../../Frontend/vite.config.ts", import.meta.url)),
       root, logLevel:"silent", server:{host:"127.0.0.1",port:0,watch:null,fs:{allow:[workspace]}},
     });
     await server.listen();

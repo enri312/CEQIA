@@ -4,11 +4,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { retrieveMemories, buildRetrievalQuery } from '../../Frontend/src/core/memory/memory-retrieval.ts';
-import { buildCloudPayload } from '../../Frontend/src/core/conversation/cloud-payload.ts';
-import { readRustPrompt } from './rust-prompt-reader.mjs';
+import { retrieveMemories, buildRetrievalQuery } from '../../../Frontend/src/core/memory/memory-retrieval.ts';
+import { buildCloudPayload } from '../../../Frontend/src/core/conversation/cloud-payload.ts';
+import { readRustPrompt } from '../inference/rust-prompt-reader.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const backend = process.argv[2] ?? 'gemma';
 if (!['gemma', 'qwen'].includes(backend)) throw new Error('Expected gemma or qwen');
 const extended = process.argv.includes('--extended');

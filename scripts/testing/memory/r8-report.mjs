@@ -4,7 +4,7 @@ import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const worker = path.join(root, 'Backend/adapters/r8_rerank_report.py');
 const MAX_INPUT = 1024 * 1024;
 const reportKeys = ['realConfirmedProfileRecords', 'lexicalTop1', 'lexicalTop3', 'gemmaRerankTop1',

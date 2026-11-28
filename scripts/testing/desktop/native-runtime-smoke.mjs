@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 function snapshot(dir) {
   return fs.readdirSync(dir).sort().flatMap(name => {
     const p = path.join(dir, name), s = fs.lstatSync(p);

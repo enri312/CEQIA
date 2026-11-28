@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 
 if (process.platform !== 'win32') throw Error('Esta aceptación nativa requiere Windows y WebView2.');
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
 if (preview.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(preview.hostname)) throw Error('El preview debe ser HTTP de loopback.');
 assert.ok((await fetch(preview, { signal: AbortSignal.timeout(5000) })).ok, 'Preview disponible');
