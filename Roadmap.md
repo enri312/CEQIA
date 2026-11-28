@@ -1552,9 +1552,13 @@ Nyxia ya puede seleccionar Nemotron en Windows con `ALICE_NEMOTRON_BIN` y
 se convierten en órdenes explícitas y pasan por el control multimedia y la
 salida de voz existentes. Una prueba automatizada en Tauri con una toma
 sintética pasó por Conversación, transcribió con Nemotron, reanudó Spotify,
-mostró la confirmación e inició la reproducción de voz de Fish Audio. Falta
-confirmarlo con el micrófono y la escucha del propietario. Se abrió una
-instancia con datos separados para esta prueba. El arranque normal detectó
+mostró la confirmación e inició la reproducción de voz de Fish Audio. Con el
+micrófono real, el propietario confirmó que Nyxia pausó y reanudó Spotify.
+La auditoría registró ambas acciones y ambas síntesis. En esos turnos, la
+transcripción tomó 2,40 s y 1,60 s y la síntesis tomó 1,23 s y 1,44 s. El
+propietario percibió algunas trabas. Falta comprobar la fluidez y la
+activación al decir «Nyxia». Se abrió una instancia con datos separados
+para esta prueba. El arranque normal detectó
 un desfase entre las fuentes y los artefactos Dioxus del checkout. La
 instancia de prueba usó los artefactos ya compilados y verificados contra su
 manifiesto.
