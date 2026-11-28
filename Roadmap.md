@@ -1338,6 +1338,12 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    órdenes. **Detectar micrófonos** solicita acceso para mostrar las entradas
    de Edge. Una selección explícita se aplica a la siguiente toma y la ficha
    muestra qué entrada se abrió. El audio de la prueba se mantiene en memoria.
+   En una toma con parlantes y micrófono de la notebook y otra en silencio con
+   el micrófono JBL Tune 520BT, Parakeet conservó «Reanuda Spotify» y escribió
+   «Nizia». El filtro de destinatario descartó las dos. El piloto compara esa
+   variante solo para la frase completa de reanudación. Falta comprobar que
+   la voz real conserve la diferencia entre «Nyxia» y «Alicia», además de las
+   frases negadas, antes de considerar un cambio en la aplicación.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
