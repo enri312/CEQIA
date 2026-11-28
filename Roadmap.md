@@ -1483,6 +1483,12 @@ aceptó la frase de activación y descartó el control. Este resultado verifica 
 regla con transcripciones reales. La captura y activación juntas se miden
 aparte en 18100, en la página titulada «Activación por texto».
 
+La primera toma real de ese piloto, sin música, produjo 1/1 detecciones.
+Nemotron transcribió «Asistente, escucha mi voz» y la regla simuló la
+activación. Todavía falta comprobar en ese mismo piloto un control hablado y
+la detección con Spotify sonando. La aceptación de R9 requiere órdenes
+reales por voz y confirmación de sus resultados.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
