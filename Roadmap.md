@@ -1531,6 +1531,14 @@ al ensayo. La transcripción observada pasa la regla corregida y cuatro
 controles textuales siguen descartándose. Falta repetir las cinco órdenes
 con la corrección. El piloto informa el resultado en pantalla.
 
+La segunda serie real confirmó la pausa y omitió la reanudación al
+transcribir «Continúe la música». El piloto amplió las conjugaciones
+permitidas para pausa y reanudación, conservando la coincidencia de la frase
+de activación y de la orden completa. Con una toma sintética de «Continúe la
+música», Nemotron conservó la conjugación y Windows confirmó la transición
+de pausa a reproducción. Ocho variantes y cinco controles pasaron las
+pruebas directas de texto.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
