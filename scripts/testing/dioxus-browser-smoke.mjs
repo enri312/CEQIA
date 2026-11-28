@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { discardBrowserProfile } from './browser-profile.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const browser = process.env.ALICE_BROWSER_BIN;
@@ -625,5 +626,5 @@ try {
 } finally {
   try { if (send && socket?.readyState === WebSocket.OPEN) await send('Browser.close'); } catch { /* Browser may close before acknowledging. */ }
   socket?.close();
-  if (child.exitCode === null) child.kill();
+  await discardBrowserProfile(child, artifacts);
 }

@@ -9,7 +9,8 @@ import { startObsidianSync, syncObsidianVault } from './sync.mjs';
 
 const stamp = '2026-11-10T12:00:00.000Z';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const managedName = 'Alice (sincronizado)';
+const managedName = 'Memoria sincronizada';
+const legacyManagedName = 'Alice (sincronizado)';
 const testPython = process.env.ALICE_TEST_PYTHON ?? fileURLToPath(new URL(process.platform === 'win32'
   ? '../../runtime/venv/Scripts/python.exe' : '../../runtime/venv-linux/bin/python', import.meta.url));
 
@@ -269,6 +270,51 @@ test('preserves manual notes and Obsidian configuration outside its managed dire
   await syncObsidianVault(f);
   assert.equal(await fs.readFile(manual, 'utf8'), before[0]);
   assert.equal(await fs.readFile(settings, 'utf8'), before[1]);
+});
+
+test('migrates an owned projection and repairs the existing home links once', async (t) => {
+  const f = await fixture(t);
+  await syncObsidianVault(f);
+  const memoryBefore = await snapshot(f.memoryRoot);
+  const previous = path.join(f.vault, legacyManagedName);
+  await fs.rename(f.managed, previous);
+  const manifestPath = path.join(previous, '.alice-obsidian-manifest.json');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  for (const relative of ['Recuerdos sincronizados.md', 'Mapa de la memoria.md']) {
+    const file = path.join(previous, relative);
+    const original = (await fs.readFile(file, 'utf8')).replaceAll(`[[${managedName}/`, `[[${legacyManagedName}/`);
+    await fs.writeFile(file, original);
+    manifest.files[relative] = hash(original);
+  }
+  await json(manifestPath, manifest);
+  const home = path.join(f.vault, 'Inicio.md');
+  await write(home, `# Inicio personalizado\n\n[[${legacyManagedName}/Mapa de la memoria|Mi mapa]]\n\nTexto personal sobre \`${legacyManagedName}/\`.\n`);
+  const manual = path.join(f.vault, 'Memoria', 'Nota personal.md');
+  await write(manual, 'Conservar mi nota');
+
+  assert.equal((await syncObsidianVault(f)).changed, true);
+  assert.equal(existsSync(previous), false);
+  assert.equal(await fs.readFile(home, 'utf8'), `# Inicio personalizado\n\n[[${managedName}/Mapa de la memoria|Mi mapa]]\n\nTexto personal sobre \`${managedName}/\`.\n`);
+  assert.equal(await fs.readFile(manual, 'utf8'), 'Conservar mi nota');
+  assert.ok((await fs.readFile(path.join(f.managed, 'Recuerdos sincronizados.md'), 'utf8')).includes(`[[${managedName}/`));
+  assert.deepEqual(await snapshot(f.memoryRoot), memoryBefore);
+  assert.equal((await syncObsidianVault(f)).changed, false);
+});
+
+test('preserves both folders on collision and rejects an edited legacy projection', async (t) => {
+  const f = await fixture(t);
+  await syncObsidianVault(f);
+  const previous = path.join(f.vault, legacyManagedName);
+  await fs.rename(f.managed, previous);
+  const note = path.join(previous, 'Mapa de la memoria.md');
+  await fs.appendFile(note, '\nEdición manual que debe conservarse.\n');
+  const beforeEditCheck = await snapshot(f.vault);
+  await assert.rejects(syncObsidianVault(f), /editada manualmente/);
+  assert.deepEqual(await snapshot(f.vault), beforeEditCheck);
+  await write(path.join(f.managed, 'Nota personal.md'), 'Mi nota en la carpeta nueva');
+  const beforeCollision = await snapshot(f.vault);
+  await assert.rejects(syncObsidianVault(f), /Coexisten/);
+  assert.deepEqual(await snapshot(f.vault), beforeCollision);
 });
 
 test('detects edits to generated notes and preserves all output before a conflicting update', async (t) => {

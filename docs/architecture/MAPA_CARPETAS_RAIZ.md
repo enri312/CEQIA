@@ -58,3 +58,18 @@ y las revisiones, la vigencia de fuentes y la privacidad de citas se prueban en
 `Backend/src-tauri/src/knowledge_graph/associations.rs`. Los controles del motor
 local se verifican en el recorrido Dioxus de Conversación y Configuración en
 `scripts/testing/conversation-design-smoke.mjs`.
+
+## Orden y limpieza del 28 de noviembre
+
+- `data/obsidian/Memoria sincronizada/` reúne la proyección que estaba en
+  `Alice (sincronizado)/`. Se actualizaron el inicio, los enlaces y el espacio de
+  trabajo de la bóveda local. Se verificaron 74 notas, 73 destinos de enlaces y
+  la integridad de los 38 archivos de `data/memory/`.
+- Las cachés anteriores de npm y compilación de Node de `runtime/artifacts/`
+  se ubicaron en `runtime/cache/`. El registro de la revisión de iconos y la
+  salida de comprobación de Tauri quedaron en
+  `runtime/artifacts/organization/2026-11-28/`.
+- Se retiraron el registro temporal de la generación de iconos Tauri y una
+  captura duplicada con la misma huella SHA-256 que la copia conservada.
+  Las pruebas de Edge descartan su perfil temporal al cerrar y conservan las
+  capturas y los diagnósticos.

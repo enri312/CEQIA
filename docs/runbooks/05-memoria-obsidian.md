@@ -17,7 +17,7 @@ instalación principal es `D:\Alice Continuum\data\memory`. El índice y el
 **Mapa de la memoria** muestran esa ruta de forma explícita. La sincronización
 consulta los almacenes de datos; no lee módulos TypeScript para crear recuerdos.
 
-`Alice (sincronizado)/` contiene una vista de los datos del propietario:
+`Memoria sincronizada/` contiene una vista de los datos del propietario:
 
 - Recuerdos de `memory/records.json`, con sus estados y procedencia.
 - Selecciones de `memory/automatic-v1.json`, distinguiendo activas y retiradas.
@@ -44,6 +44,13 @@ Obsidian no los habilita para la conversación de Alice.
 El servidor Vite que utiliza el lanzador inicia la sincronización y vuelve a
 comprobar las fuentes cada dos segundos. Al cerrar el servidor, se detiene.
 La vista puede tardar un ciclo en reflejar un cambio guardado por Alice.
+
+En una bóveda anterior, la primera sincronización migra `Alice (sincronizado)/`
+a `Memoria sincronizada/` y actualiza los enlaces de `Inicio.md`. Comprueba el
+marcador, el manifiesto y las huellas antes de mover la carpeta. Si coexisten
+ambas carpetas o hay una edición manual dentro de la proyección, la sincronización
+se detiene y conserva las notas. Revisá los enlaces de otras notas si usaban la
+ruta anterior.
 
 Desde la raíz del proyecto:
 
@@ -107,7 +114,7 @@ La sincronización es de **Alice hacia Obsidian**. Las correcciones operativas s
 hacen en Alice. Una nota nueva escrita en Obsidian aún no se importa a su memoria
 ni se usa automáticamente para responder.
 
-Las notas manuales se guardan fuera de `Alice (sincronizado)/`. Los archivos
+Las notas manuales se guardan fuera de `Memoria sincronizada/`. Los archivos
 administrados tienen un manifiesto de huellas; si se modifica uno a mano, la
 sincronización informa un conflicto y conserva la edición. Mover la nota editada
 fuera de esa carpeta y volver a sincronizar para regenerar la vista. Hasta

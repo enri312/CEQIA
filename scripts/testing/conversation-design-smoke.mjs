@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { discardBrowserProfile } from './browser-profile.mjs';
 import { assertDioxusVoice } from './dioxus-voice-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -675,4 +676,7 @@ try {
   if(send&&socket?.readyState===WebSocket.OPEN){try{const r=await send('Page.captureScreenshot',{format:'png'});await fs.writeFile(path.join(artifacts,'failure.png'),Buffer.from(r.data,'base64'));}catch{}}
   await fs.writeFile(path.join(artifacts,'failure.json'),JSON.stringify({error:String(error),exceptions:failures},null,2));
   console.error('Evidencia: '+artifacts);throw error;
-} finally { socket?.close(); if(browser.exitCode===null)browser.kill(); }
+} finally {
+  socket?.close();
+  await discardBrowserProfile(browser, artifacts);
+}

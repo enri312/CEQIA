@@ -38,7 +38,7 @@ respaldo de datos. El identificador de ejemplo no selecciona la voz del
 propietario. Procedimiento y personalidad:
 [Conversación y voz](../docs/runbooks/03-conversacion-y-voz.md#voz-privada-y-personalidad).
 
-## Cerebro de Alice en Obsidian
+## Memoria de Nyxia en Obsidian
 
 La carpeta `obsidian/` es una bóveda privada para organizar identidad, recuerdos,
 conocimiento y diseño del cerebro de Alice en notas Markdown enlazadas.
@@ -46,7 +46,7 @@ En Obsidian, elegir **Abrir carpeta como bóveda** y seleccionar `data/obsidian`
 Después de la primera sincronización, abrí la nota `Inicio.md` dentro de esa bóveda local.
 
 El origen es `data/memory/`: en la instalación principal,
-`D:\Alice Continuum\data\memory`. `Alice (sincronizado)/` contiene la proyección
+`D:\Alice Continuum\data\memory`. `Memoria sincronizada/` contiene la proyección
 de los recuerdos, el perfil, el autoestudio y las notas Markdown anteriores.
 Su mapa muestra los almacenes de datos y la ruta efectiva de origen.
 Se actualiza al arrancar el servidor del lanzador y mientras permanece abierto.

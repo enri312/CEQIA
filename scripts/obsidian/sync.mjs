@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { prepareNoteJob, renderNotesWithPython } from "./python-renderer.mjs";
 
 const OWNER = "alice-continuum-obsidian-sync";
-const MANAGED = "Alice (sincronizado)";
+const MANAGED = "Memoria sincronizada";
+const LEGACY_MANAGED = "Alice (sincronizado)";
 const MARKER = ".alice-obsidian-owner";
 const MANIFEST = ".alice-obsidian-manifest.json";
 const SOURCE_LIMIT = 8 * 1024 * 1024;
@@ -335,7 +336,7 @@ async function atomicWrite(file, content) {
 
 async function seedVault(vaultPath) {
   for (const [relative, content] of [
-    ["Inicio.md", `# Cerebro de Alice\n\nBoveda privada de la memoria guardada en data/memory.\n\n- ${wiki("Recuerdos sincronizados.md", "Recuerdos sincronizados")}\n- ${wiki("Mapa de la memoria.md", "Mapa de la memoria guardada")}\n\nLa sincronizacion va desde Alice hacia Obsidian. Los JSON siguen siendo la fuente de la aplicacion.\nEditar las copias no cambia los recuerdos; crear notas manuales fuera de Alice (sincronizado).\n`],
+    ["Inicio.md", `# Memoria de Nyxia\n\nBóveda privada de la memoria guardada en data/memory.\n\n- ${wiki("Recuerdos sincronizados.md", "Recuerdos sincronizados")}\n- ${wiki("Mapa de la memoria.md", "Mapa de la memoria guardada")}\n\nLa sincronización va desde Nyxia hacia Obsidian. Los JSON siguen siendo la fuente de la aplicación.\nEditar las copias no cambia los recuerdos. Guardá las notas manuales fuera de ${MANAGED}.\n`],
     [".obsidian/app.json", "{}\n"],
   ]) {
     const file = path.join(vaultPath, ...relative.split("/"));
@@ -343,7 +344,17 @@ async function seedVault(vaultPath) {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await noLinks(file);
     try { await fs.writeFile(file, content, { flag: "wx" }); }
-    catch (error) { if (error.code !== "EEXIST") throw error; }
+    catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      const stat = relative === "Inicio.md" ? await statOrMissing(file) : null;
+      if (stat?.isFile() && stat.size <= NOTE_LIMIT) {
+        const original = await fs.readFile(file, "utf8");
+        const updated = original.replaceAll(`[[${LEGACY_MANAGED}/`, `[[${MANAGED}/`)
+          .replaceAll(`\`${LEGACY_MANAGED}/\``, `\`${MANAGED}/\``)
+          .replace(`crear notas manuales fuera de ${LEGACY_MANAGED}.`, `crear notas manuales fuera de ${MANAGED}.`);
+        if (updated !== original) await atomicWrite(file, updated);
+      }
+    }
   }
 }
 
@@ -359,14 +370,20 @@ async function synchronize(options) {
   const prepared = await prepare(dataRoot, { ...options, projectRoot, recordFormatter }); // Validate and render everything before writing.
   const vaultPath = path.join(dataRoot, "obsidian");
   const managed = path.join(vaultPath, MANAGED);
+  const legacy = path.join(vaultPath, LEGACY_MANAGED);
   await noLinks(managed);
+  await noLinks(legacy);
   const managedStat = await statOrMissing(managed);
-  if (managedStat && !managedStat.isDirectory()) fail("El destino administrado no es una carpeta.");
-  const marker = await readBounded(path.join(managed, MARKER), 256, "marcador administrado");
+  const legacyStat = await statOrMissing(legacy);
+  if (legacyStat && managedStat) fail("Coexisten las dos carpetas de proyección. Se conservaron ambas para revisión.");
+  if ((legacyStat ?? managedStat)?.isDirectory() === false) fail("El destino administrado no es una carpeta.");
+  const existing = legacyStat ? legacy : managed;
+  const marker = await readBounded(path.join(existing, MARKER), 256, "marcador administrado");
+  if (legacyStat && marker === null) fail("La carpeta anterior no tiene marcador de propiedad. Se conservó sin cambios.");
   let previous = {};
   if (marker !== null) {
     if (marker.toString("utf8") !== `${OWNER}\n`) fail("La carpeta administrada pertenece a otra fuente.");
-    const manifest = await readJson(path.join(managed, MANIFEST), "manifiesto administrado", 2 * 1024 * 1024);
+    const manifest = await readJson(path.join(existing, MANIFEST), "manifiesto administrado", 2 * 1024 * 1024);
     if (manifest === null) fail("Falta el manifiesto administrado; se conservaron las notas.");
     previous = validateManifest(manifest);
   } else if (managedStat && (await fs.readdir(managed)).length > 0) {
@@ -374,14 +391,15 @@ async function synchronize(options) {
   }
   const current = new Map();
   for (const relative of new Set([...Object.keys(previous), ...prepared.files.keys()])) {
-    const file = path.join(managed, ...relative.split("/"));
+    const file = path.join(existing, ...relative.split("/"));
     const bytes = await readBounded(file, 16 * 1024 * 1024, "nota administrada");
     if (bytes !== null && previous[relative] === undefined) fail("Una nota manual ocupa una ruta administrada; se conservo sin cambios.");
-    if (bytes !== null && hash(bytes) !== previous[relative]) fail("Hay una nota administrada editada manualmente; moverla fuera de Alice (sincronizado) antes de reintentar.");
+    if (bytes !== null && hash(bytes) !== previous[relative]) fail("Hay una nota administrada editada manualmente; moverla fuera de la proyección antes de reintentar.");
     current.set(relative, bytes === null ? null : hash(bytes));
   }
   const next = Object.fromEntries([...prepared.files].map(([relative, content]) => [relative, hash(content)]));
-  let changed = marker === null || JSON.stringify(previous) !== JSON.stringify(next);
+  let changed = Boolean(legacyStat) || marker === null || JSON.stringify(previous) !== JSON.stringify(next);
+  if (legacyStat) await fs.rename(legacy, managed);
   await fs.mkdir(managed, { recursive: true });
   for (const [relative, content] of prepared.files) {
     if (current.get(relative) !== next[relative]) {

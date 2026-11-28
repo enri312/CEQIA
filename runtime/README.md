@@ -20,7 +20,7 @@ rutas anteriores y necesitan revisión antes de reutilizarlos. El contenido de
 | `experiments/` | Copias privadas de pilotos anteriores y herramientas instaladas, incluido `toolchains/`. Se mantienen para no romper las compilaciones. Los ensayos nuevos van en `../experiments/`; no se fusionan pilotos homónimos automáticamente. |
 | `dioxus-build/` | Caché, temporales y registros de compilación Dioxus. Su ubicación sigue activa. |
 | `cache/` | Cachés regenerables; `cache/npm-workspace/` agrupa la usada al reorganizar el frontend. |
-| `artifacts/` | Capturas, informes de ensayos, perfiles de navegador y datos sintéticos. Las sondas Dioxus nuevas escriben en `artifacts/dioxus/browser/` y `artifacts/dioxus/native/`. |
+| `artifacts/` | Capturas, informes y datos sintéticos. Las pruebas de Edge eliminan su perfil al cerrar. Las sondas Dioxus escriben en `artifacts/dioxus/browser/` y `artifacts/dioxus/native/`. |
 | `drafts/` | Originales privados de trabajo, por ejemplo audio aportado para revisión. No se tratan como caché. |
 | `archives/` | Recuperaciones anteriores y código retirado, conservados para consulta y respaldo. |
 | `maintenance/` | Scripts y manifiestos de intervenciones puntuales, separados por tarea. No participan en el arranque y requieren revisar sus rutas antes de reutilizarlos. |
