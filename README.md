@@ -191,6 +191,8 @@ El piloto local permite seleccionar el micrófono y muestra cuál abrió Edge.
 Incluye una comparación aislada de la variante «Nizia» y un diagnóstico de
 «Continúa la música» con y sin el nombre para distinguir la orden de reanudación
 de la validación del destinatario.
+En una toma real en silencio con el JBL, Whisper Small conservó el nombre
+y la orden en «Hola, Nyxia. Continúa la música». Queda medir la repetición con música.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,

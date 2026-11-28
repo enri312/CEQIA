@@ -1351,8 +1351,12 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    una toma aislada de «Continúa la música» para medir la interpretación de la
    acción sin depender del nombre. En el piloto, Parakeet y Whisper Small
    devolvieron la frase completa y simularon la reanudación en una toma real
-   con el micrófono JBL en silencio. El siguiente control agrega «Hola, Nyxia»
-   a la misma frase y puntúa el nombre y la orden por separado.
+   con el micrófono JBL en silencio. En una segunda toma con el mismo
+   micrófono y «Hola, Nyxia. Continúa la música», ambos conservaron la orden.
+   Whisper Small escribió «Nixia» y pasó la validación. Parakeet escribió
+   «Nizia» y quedó descartado por el destinatario. Los tiempos de transcripción
+   fueron 4,0 s para Whisper y 2,6 s para Parakeet. Falta repetir la frase con
+   música, manteniendo la misma entrada, y medir la repetibilidad.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
