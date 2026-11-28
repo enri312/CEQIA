@@ -2,8 +2,9 @@
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 Set-Location -LiteralPath $root
+$env:NYXIA_PROJECT_ROOT = $root
 $env:ALICE_PROJECT_ROOT = $root
-$checkOnly = $env:ALICE_CHECK_ONLY -eq '1'
+$checkOnly = ($env:NYXIA_CHECK_ONLY -eq '1') -or ($env:ALICE_CHECK_ONLY -eq '1')
 $launchLock = $null
 $lockAcquired = $false
 
@@ -68,6 +69,7 @@ try {
     try {
         $rootHash = [BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant()))).Replace('-', '')
     } finally { $hasher.Dispose() }
+    # La versión anterior usa el mismo nombre para bloquear este checkout.
     $launchLock = [Threading.Mutex]::new($false, "Local\AliceLauncher-$rootHash")
     try { $lockAcquired = $launchLock.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $lockAcquired = $true }
@@ -77,24 +79,28 @@ try {
         exit 0
     }
 
-    if (-not $env:ALICE_DATA_DIR) { $env:ALICE_DATA_DIR = Join-Path $root 'data' }
-    # GetFullPath usa el directorio de .NET, que puede diferir de Set-Location.
-    $dataPath = $env:ALICE_DATA_DIR
+    $dataPath = $env:NYXIA_DATA_DIR
+    if (-not $dataPath) { $dataPath = $env:ALICE_DATA_DIR }
+    if (-not $dataPath) { $dataPath = Join-Path $root 'data' }
     if (-not [IO.Path]::IsPathRooted($dataPath)) { $dataPath = Join-Path $root $dataPath }
-    $env:ALICE_DATA_DIR = [IO.Path]::GetFullPath($dataPath)
-    if ((Test-Path -LiteralPath $env:ALICE_DATA_DIR) -and -not (Test-Path -LiteralPath $env:ALICE_DATA_DIR -PathType Container)) {
+    $env:NYXIA_DATA_DIR = [IO.Path]::GetFullPath($dataPath)
+    $env:ALICE_DATA_DIR = $env:NYXIA_DATA_DIR
+    if ((Test-Path -LiteralPath $env:NYXIA_DATA_DIR) -and -not (Test-Path -LiteralPath $env:NYXIA_DATA_DIR -PathType Container)) {
         throw 'La ruta de datos es un archivo, no una carpeta.'
     }
     $env:CARGO_TARGET_DIR = Join-Path $root '.cargo-target'
     Write-Host "[NYXIA] Proyecto : $root"
-    Write-Host "[NYXIA] Datos    : $env:ALICE_DATA_DIR"
+    Write-Host "[NYXIA] Datos    : $env:NYXIA_DATA_DIR"
     Write-Host "[NYXIA] Caché    : $env:CARGO_TARGET_DIR"
     Write-Host ''
 
     $nodeVersionFile = Join-Path $root '.node-version'
     if (Test-Path -LiteralPath $nodeVersionFile -PathType Leaf) {
         $requiredNode = (Get-Content -LiteralPath $nodeVersionFile -Raw).Trim()
-        $portableNode = Join-Path $env:LOCALAPPDATA "Programs\AliceNode\node-v$requiredNode-win-x64"
+        $portableNode = Join-Path $env:LOCALAPPDATA "Programs\NyxiaNode\node-v$requiredNode-win-x64"
+        if (-not (Test-Path -LiteralPath (Join-Path $portableNode 'node.exe') -PathType Leaf)) {
+            $portableNode = Join-Path $env:LOCALAPPDATA "Programs\AliceNode\node-v$requiredNode-win-x64"
+        }
         if (Test-Path -LiteralPath (Join-Path $portableNode 'node.exe') -PathType Leaf) {
             $env:PATH = "$portableNode;$env:PATH"
         }
@@ -106,7 +112,12 @@ try {
     if (-not $npm) { throw 'No se encontró npm en PATH.' }
     if (-not $cargo) { throw 'No se encontró Rust/Cargo en PATH.' }
     & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[NYXIA] Node     : ' + process.version);"
-    if ($LASTEXITCODE -ne 0) { throw 'Nyxia requiere Node 26.13 o superior de la rama 26 LTS.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Nyxia requiere Node 26.13 o superior de la rama 26.' }
+    $npmVersion = & $npm.Source --version
+    if ($LASTEXITCODE -ne 0 -or "$npmVersion" -notmatch '^\d+\.\d+\.\d+$' -or [version] "$npmVersion" -lt [version] '11.20.0') {
+        throw 'Nyxia requiere npm 11.20.0 o superior.'
+    }
+    Write-Host "[NYXIA] npm      : $npmVersion"
     $cargoVersion = & $cargo.Source --version
     if ($LASTEXITCODE -ne 0) { throw 'Rust/Cargo no pudo comprobar su versión.' }
     Write-Host "[NYXIA] Cargo    : $cargoVersion"
@@ -119,7 +130,7 @@ try {
     }
 
     $rootPrefix = $root.TrimEnd('\') + '\'
-    foreach ($process in @(Get-Process -Name 'alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
+    foreach ($process in @(Get-Process -Name 'nyxia','nyxia-desktop','alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
         $processPath = $null
         try { $processPath = $process.Path } catch { continue }
         if ($processPath -and [IO.Path]::GetFullPath($processPath).StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
@@ -131,6 +142,8 @@ try {
     # Una consulta .NET sirve para Vite y Ollama, sin cargar los proveedores CIM.
     $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
     if ($listeners.Port -contains 5173) { throw 'El puerto 5173 ya está ocupado por otro proceso.' }
+    & $node.Source (Join-Path $root 'scripts\dioxus\build-state-controls.mjs') --check
+    if ($LASTEXITCODE -ne 0) { throw 'Dioxus no está listo. Revisa el mensaje anterior antes de volver a iniciar Nyxia.' }
     if ($checkOnly) {
         Write-Host '[NYXIA] Verificación del entorno de desarrollo completada.'
         Write-Host '[NYXIA] No se han comprobado modelos, micrófono, voz ni proveedores.'

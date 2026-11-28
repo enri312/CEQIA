@@ -26,7 +26,7 @@ npm ci
 & '.\Iniciar Nyxia.cmd'
 ```
 
-El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
+El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
 Los lanzadores internos y las utilidades de instalación están en
 [`scripts/bootstrap/`](scripts/bootstrap/). Si ya tenías un acceso directo de

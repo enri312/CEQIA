@@ -62,8 +62,7 @@ describe("Identidad de Nyxia", () => {
 
   it("recognizes both executable names for launch and self-observation safety", () => {
     const launcher = read("Iniciar Nyxia.cmd");
-    expect(launcher).toContain('"%~dp0"');
-    expect(launcher).toContain("scripts\\bootstrap\\launch-windows.ps1");
+    expect(launcher).toContain("%~dp0scripts\\bootstrap\\launch-windows.ps1");
     expect(launcher).toContain("[NYXIA]");
     expect(launcher).not.toContain("[ALICE]");
     expect(read("Iniciar Nyxia.sh")).toContain("flock -n");
