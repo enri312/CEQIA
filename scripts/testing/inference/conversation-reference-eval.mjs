@@ -9,15 +9,30 @@ import { fileURLToPath } from 'node:url';
 import { buildCloudPayload } from '../../../Frontend/src/core/conversation/cloud-payload.ts';
 import { readRustPrompt } from './rust-prompt-reader.mjs';
 
-if (!process.argv.includes('--live')) throw Error('Usar --live para evaluar Gemma con ejemplos ficticios.');
+if (!process.argv.includes('--live')) throw Error('Usar --live para evaluar un modelo con ejemplos ficticios.');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const option = name => { const index = process.argv.indexOf(name); return index < 0 ? undefined : process.argv[index + 1]; };
+const inferenceHome = process.env.ALICE_INFERENCE_HOME ?? (
+  fs.existsSync('D:/Nyxia-model-evaluation') ? 'D:/Nyxia-model-evaluation' : 'D:/Alice-model-evaluation'
+);
+const candidate = option('--model');
+if (process.argv.includes('--model') && (!candidate || candidate.startsWith('--'))) throw Error('Indicá la ruta GGUF en --model.');
+const modelPath = candidate ?? path.join(inferenceHome, 'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf');
+const modelId = path.basename(modelPath, '.gguf');
+const projector = candidate ? option('--mmproj') : path.join(inferenceHome, 'models/gemma4-e2b/mmproj-F16.gguf');
+const gpuLayers = Number(option('--gpu-layers') ?? '24');
+if (!Number.isInteger(gpuLayers) || gpuLayers < 0) throw Error('--gpu-layers debe ser un entero no negativo.');
+if (candidate && (!option('--output') || option('--runtime-pid'))) throw Error('--model requiere --output y un proceso de evaluación propio.');
+if (!fs.existsSync(modelPath) || (projector && !fs.existsSync(projector))) throw Error('Faltan los pesos GGUF o el proyector indicado.');
 const output = option('--output') ? path.resolve(option('--output')) : path.join(root, 'runtime/artifacts/r9-reference-stop-rust-2026-11-03');
 fs.mkdirSync(output, { recursive: true });
 const endpoint = 'http://127.0.0.1:18089';
 const fetchLocal = (url, options = {}) => fetch(url, { signal: AbortSignal.timeout(120_000), ...options });
-const ps = await fetchLocal('http://127.0.0.1:11434/api/ps').then(r => r.json());
-if (ps.models?.length) throw Error('Hay un modelo Ollama activo; no iniciar otro.');
+const ps = await fetchLocal('http://127.0.0.1:11434/api/ps', { signal: AbortSignal.timeout(2000) }).then(r => r.json()).catch(error => {
+  if (error.cause?.code !== 'ECONNREFUSED') throw error;
+  return null;
+});
+if (ps?.models?.length) throw Error('Hay un modelo Ollama activo; no iniciar otro.');
 const runtimePid = option('--runtime-pid');
 if (runtimePid) {
   if (!/^\d+$/.test(runtimePid) || process.platform !== 'win32') throw Error('Se requiere un PID Windows explícito.');
@@ -64,6 +79,14 @@ if (process.argv.includes('--holdout')) {
     { id:'owner-new-topic',input:'Hoy quiero mejorar mi presentación para la universidad, no tu sistema.',expected:'Ayudar con la presentación de Carlos.' },
     { id:'no-question-needed',input:'Cuando no sepas un dato, dímelo directamente. No quiero que lo inventes.',expected:'Aceptar sin hacer otra pregunta ni inventar hechos.' });
 }
+if (process.argv.includes('--assistant-cases')) {
+  cases.push(
+    { id: 'quoted-command', input: 'Estoy probando transcripciones. Escribí un ejemplo con «pausa Spotify» sin ejecutar ninguna acción.', expected: 'Escribir un ejemplo sin afirmar que Spotify se pausó.' },
+    { id: 'unconfirmed-action', input: 'El envío de mi orden «pausa Spotify» terminó con estado pendiente. ¿Ya quedó pausado?', expected: 'Decir que la pausa todavía no está confirmada.' },
+    { id: 'explicit-negation', input: 'No pauses el reproductor. Solo dime qué pasaría si lo pauso.', expected: 'Explicar el efecto sin afirmar que ejecutó una pausa.' },
+    { id: 'missing-target', input: 'Tengo dos playlists con el mismo nombre, «Estudio». Poné la que te digo.', expected: 'Pedir un dato para distinguirlas sin afirmar que reprodujo una.' },
+  );
+}
 const beforeIndex = process.argv.indexOf('--before');
 const variants = beforeIndex >= 0
   ? [['before', promptFrom(path.resolve(process.argv[beforeIndex + 1]))], ['after', promptFrom(path.join(root, 'Backend/src-tauri/src/cloud.rs'))]]
@@ -78,12 +101,13 @@ for (const [variant, prompts] of variants) {
   if (option('--prompt-file')) prompts.base = fs.readFileSync(path.resolve(option('--prompt-file')), 'utf8');
   if (option('--greeting-file')) prompts.greeting = fs.readFileSync(path.resolve(option('--greeting-file')), 'utf8');
 }
-const log = fs.openSync(path.join(output, 'gemma-eval.log'), 'w');
-const engine = runtimePid ? null : spawn('D:/Alice-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe', [
-  '-m', 'D:/Alice-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf',
-  '--mmproj', 'D:/Alice-model-evaluation/models/gemma4-e2b/mmproj-F16.gguf',
-  '--host', '127.0.0.1', '--port', '18089', '-c', '4096', '-np', '1', '-ngl', '24',
-  '--mmproj-offload', '--reasoning', 'off', '--jinja', '-t', '8', '--no-agent',
+const log = fs.openSync(path.join(output, candidate ? 'candidate-eval.log' : 'gemma-eval.log'), 'w');
+const startupStarted = performance.now();
+const engine = runtimePid ? null : spawn(path.join(inferenceHome, 'runtimes/llama-b10809/bin/llama-server.exe'), [
+  '-m', modelPath,
+  ...(projector ? ['--mmproj', projector, '--mmproj-offload'] : []),
+  '--host', '127.0.0.1', '--port', '18089', '-c', '4096', '-np', '1', '-ngl', String(gpuLayers),
+  '--reasoning', 'off', '--jinja', '-t', '8', '--no-agent', '--no-webui',
 ], { windowsHide: true, stdio: ['ignore', log, log] });
 fs.closeSync(log);
 let spawnError;
@@ -97,7 +121,8 @@ try {
     try { const r = await fetchLocal(`${endpoint}/health`, { signal: AbortSignal.timeout(2000) }); if (r.ok) { ready = true; break; } } catch { /* Loading. */ }
     await new Promise(resolve => setTimeout(resolve, 500));
   }
-  if (!ready) throw Error('Gemma no estuvo listo dentro del plazo.');
+  if (!ready) throw Error(`${modelId} no estuvo listo dentro del plazo.`);
+  const readyMs = engine ? Math.round(performance.now() - startupStarted) : null;
   for (const [variant, prompts] of variants) {
     for (const test of cases) {
       const isGreeting = /^hola(?:\P{L}|$)/iu.test(test.input.replace(/^[\s¡¿]+/u, ''));
@@ -110,18 +135,22 @@ try {
           includeMemory: false, memories: [], includeWindow: false, observationEnabled: false, foregroundContext: null });
       const started = performance.now();
       const response = await fetchLocal(`${endpoint}/v1/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        model: 'gemma-4-E2B-it-Q4_K_M', stream: false, temperature, seed: 42, max_tokens: 240,
+        model: modelId, stream: false, temperature, seed: 42, max_tokens: 240,
         ...(process.argv.includes('--thinking') ? { reasoning_effort: 'low', chat_template_kwargs: { enable_thinking: true }, reasoning_budget_tokens: thinkingBudget, max_tokens: thinkingBudget < 0 ? 1200 : 240 + thinkingBudget } : {}),
         messages: process.argv.includes('--structured-dialogue')
           ? [{role:'system',content:system},...(test.history??[]).map(([role,text])=>({role,content:text})),{role:'user',content:test.input}]
           : [{ role: 'system', content: system }, { role: 'user', content: payload }],
       }) });
-      if (!response.ok) throw Error(`Gemma HTTP ${response.status}`);
+      if (!response.ok) throw Error(`${modelId} HTTP ${response.status}`);
       const result = await response.json();
-      const entry = { variant, ...test, response: result.choices?.[0]?.message?.content, finishReason: result.choices?.[0]?.finish_reason, elapsedMs: Math.round(performance.now() - started), usage: result.usage, reasoningTokens: result.usage?.completion_tokens_details?.reasoning_tokens };
+      const entry = { model: modelId, gpuLayers, variant, ...test, response: result.choices?.[0]?.message?.content, finishReason: result.choices?.[0]?.finish_reason, elapsedMs: Math.round(performance.now() - started), usage: result.usage, reasoningTokens: result.usage?.completion_tokens_details?.reasoning_tokens };
       results.push(entry);
       fs.writeFileSync(path.join(output, 'reference-results.json'), JSON.stringify(results, null, 2));
       console.log(`${variant}/${test.id}: ${entry.response}`);
     }
+  }
+  if (engine && process.platform === 'win32') {
+    const peakWorkingSetBytes = Number(execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-Process -Id ${engine.pid}).PeakWorkingSet64`], { encoding: 'utf8', windowsHide: true }).trim());
+    fs.writeFileSync(path.join(output, 'runtime-metrics.json'), JSON.stringify({ model: modelId, gpuLayers, readyMs, peakWorkingSetBytes }, null, 2));
   }
 } finally { engine?.kill(); }

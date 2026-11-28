@@ -204,6 +204,8 @@ Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable
 Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
 multimodal. Las descargas de Qwen 2.5 Coder y Qwen 3.5 se pueden conservar
 para pruebas aparte. El modelo principal sigue siendo Gemma 4.
+La [comparación local de modelos de conversación](Roadmap.md#comparación-local-de-modelos-de-conversación)
+repite los mismos casos en español antes de decidir un reemplazo.
 La voz de salida de Fish Audio requiere internet. Se comprobó que Piper
 puede generar audio en español en una prueba local, fuera del flujo de
 conversación de Nyxia. [Piper](https://github.com/OHF-Voice/piper1-gpl).

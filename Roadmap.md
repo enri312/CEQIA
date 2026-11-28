@@ -1369,9 +1369,8 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    Falta medir precisión en «Nyxia», aciertos de la orden, falsos positivos,
    latencia y memoria con las mismas tomas. [Tarjeta ASR de NVIDIA](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) ·
    [Compatibilidad de parakeet.cpp](https://github.com/mudler/parakeet.cpp/blob/master/README.md).
-   **Modelo de lenguaje:** NVIDIA posentrenó Nemotron 3.5 Bolt E4B a partir de
-   Gemma 4 E4B Instruct. Su ficha documenta entrada de texto. Gemma 4 sigue
-   siendo el modelo principal de Nyxia. [Tarjeta Bolt de NVIDIA](https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/modelcard).
+   La [comparación local de modelos de conversación](#comparación-local-de-modelos-de-conversación)
+   evalúa si Nemotron Bolt puede reemplazar a Gemma en las respuestas de Nyxia.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
@@ -1413,6 +1412,44 @@ comparte disco con el proyecto y no cubre por sí solo la pérdida de ese soport
 Los prototipos externos, el avatar y la sala de observación conservan su lugar
 posterior. No se amplían las materias del autoestudio ni se activa ninguna
 capacidad por la sola actualización de esta hoja de ruta.
+
+### Comparación local de modelos de conversación
+
+La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
+3.5 4B Q4_K_M y Nemotron 3.5 Bolt E4B Q4_K_M. NVIDIA posentrenó Bolt partiendo
+de Gemma 4 E4B Instruct, una variante distinta de la instalada en Nyxia. Los
+pesos Q4_K_M de Bolt ocupan 6,18 GB en disco. NVIDIA también publicó un proyector
+GGUF propio con codificadores de imagen y audio. [Ficha de Bolt](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) ·
+[Archivos oficiales](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/tree/main).
+
+El [evaluador de conversación](scripts/testing/inference/conversation-reference-eval.mjs)
+usa el mismo prompt de Nyxia y las mismas diez entradas ficticias en español
+con `--live --holdout --assistant-cases`. Incluye referencias ambiguas,
+órdenes citadas o negadas y acciones pendientes de confirmación. Arranca un
+servidor aislado para cada modelo y mide el tiempo hasta recibir cada respuesta
+completa. Los candidatos se seleccionan con `--model <ruta.gguf> --output <directorio>`.
+`--gpu-layers` ajusta las capas solicitadas a la GPU. Las órdenes del ensayo
+pasan como texto y no llegan a Spotify.
+
+Prueba del 28 de noviembre de 2026 en la RTX 3050 Laptop de 4 GiB. Se usó
+llama.cpp b10809, contexto de 4096 tokens y 24 capas solicitadas a la GPU en
+cada modelo. La columna de RAM mide el pico de memoria residente del proceso.
+
+| Modelo | Mediana por respuesta | Pico de RAM residente |
+| --- | ---: | ---: |
+| Gemma 4 E2B | 0,78 s | 1172 MiB |
+| Nemotron 3.5 Bolt E4B | 1,72 s | 3832 MiB |
+| Qwen 3.5 4B | 2,77 s | 3320 MiB |
+
+Gemma y Bolt atribuyeron a Nyxia un comentario dirigido al usuario y
+aventuraron un antecedente en una frase ambigua. Qwen resolvió esos dos casos,
+pero atribuyó a Carlos la explicación de Ana e inventó un efecto sobre YouTube
+al describir una pausa. En una prueba separada con los proyectores, Gemma y Bolt
+leyeron el código y los colores de una imagen sintética y transcribieron una
+grabación sintética en inglés. La muestra de audio todavía no mide el uso con
+voz real ni la activación por nombre en R9. Gemma sigue siendo el modelo
+predeterminado por su menor latencia y consumo en esta prueba. Los pesos y el
+proyector de Bolt quedaron verificados por SHA-256 en el área local de ensayos.
 
 ### Evaluar Nod de n8n Labs
 
