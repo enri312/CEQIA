@@ -1349,7 +1349,10 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    descartó el control dirigido a Alicia en ambos modelos. Una sola toma de
    control no establece una tasa de falsos positivos. El piloto ofrece ahora
    una toma aislada de «Continúa la música» para medir la interpretación de la
-   acción sin depender del nombre.
+   acción sin depender del nombre. En el piloto, Parakeet y Whisper Small
+   devolvieron la frase completa y simularon la reanudación en una toma real
+   con el micrófono JBL en silencio. El siguiente control agrega «Hola, Nyxia»
+   a la misma frase y puntúa el nombre y la orden por separado.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
