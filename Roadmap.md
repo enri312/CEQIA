@@ -1360,6 +1360,18 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    pero transcribieron el nombre como «Anicia» y quedaron descartados. El
    piloto permite medir «Hola, Nyxia» por separado y deja la activación
    automática pendiente de validación con voz real.
+   El procedimiento de [diagnóstico R9](.agents/skills/nyxia-r9-voice/SKILL.md)
+   registra por separado captura, transcripción, destinatario, orden y ejecución.
+   **Candidato ASR local:** Nemotron Labs Unified ASR 0.6B admite español y opera
+   por toma o en streaming. NVIDIA publica una comparación favorable frente a
+   Parakeet TDT 0.6B v3 en su evaluación por toma. Para el piloto en Windows,
+   `parakeet.cpp` documenta soporte del modelo y compilaciones x64 para CPU y CUDA.
+   Falta medir precisión en «Nyxia», aciertos de la orden, falsos positivos,
+   latencia y memoria con las mismas tomas. [Tarjeta ASR de NVIDIA](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) ·
+   [Compatibilidad de parakeet.cpp](https://github.com/mudler/parakeet.cpp/blob/master/README.md).
+   **Modelo de lenguaje:** NVIDIA posentrenó Nemotron 3.5 Bolt E4B a partir de
+   Gemma 4 E4B Instruct. Su ficha documenta entrada de texto. Gemma 4 sigue
+   siendo el modelo principal de Nyxia. [Tarjeta Bolt de NVIDIA](https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/modelcard).
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa

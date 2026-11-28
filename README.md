@@ -49,6 +49,8 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 
+La skill de Codex [`$nyxia-r9-voice`](.agents/skills/nyxia-r9-voice/SKILL.md) guía el diagnóstico de la voz local y la comparación de reconocedores en R9.
+
 ## Datos, respaldo y privacidad
 
 `data/` guarda la memoria, la auditoría y la bóveda privada. `runtime/` reúne los recursos y la configuración de la instalación. Clonar el repositorio recupera el código y las guías. Para recuperar también tus recuerdos, usá los respaldos del lanzador. [Datos](data/README.md) · [Recursos locales](runtime/README.md) · [Respaldar y restaurar](docs/runbooks/07-respaldo-integral.md).
