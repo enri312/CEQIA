@@ -153,6 +153,12 @@ Si la captura llega en estéreo, Nyxia mezcla los canales a mono antes de
 RNNoise. El formato de Windows puede seguir en 48 kHz y 16 bits.
 La comparación de Whisper y Parakeet en este equipo está en
 [las pruebas de voz de R9](Roadmap.md#próximo-paso-autorizado).
+En una prueba aislada en Windows con seis tomas sintéticas y fondo
+mezclado, Gemma 4 E2B con LiteRT-LM 0.20.0 reconoció una de tres órdenes
+positivas de Spotify. Con `llama.cpp` b10809 y con Transformers 5.24.1
+reconoció cero. Los tres motores conservaron la negación. Transformers
+usó CPU y lectura de pesos desde D:. El micrófono real y la
+repetibilidad con música siguen pendientes.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
