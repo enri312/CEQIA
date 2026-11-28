@@ -213,7 +213,8 @@ En Conversación, «Asistente, escucha mi voz. Poné la música en pausa» y
 «Asistente, escucha mi voz. Continúa la música» usan el control de Spotify
 y la confirmación hablada de Nyxia. La prueba nativa confirmó pausa y
 reanudación con micrófono real y una pausa al decir «Nyxia, pausa Spotify».
-Sigue pendiente comprobar la fluidez y la repetibilidad del nombre.
+Con el nombre se lograron 2/4 en una serie posterior. Se pueden probar
+«Nyxia, continúa la música» y «Nyxia, poné la música en pausa».
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,

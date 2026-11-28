@@ -48,6 +48,8 @@ describe("activación de Spotify con la frase probada en R9", () => {
     ["Asistente, escucha mi voz. Poned la música en pausa", "Nyxia, pausa Spotify."],
     ["Asistente, escucha mi voz. Continúa la música", "Nyxia, reanuda Spotify."],
     ["Asistente, escucha mi voz. Continúe la música", "Nyxia, reanuda Spotify."],
+    ["Nyxia, continúe la música", "Nyxia, reanuda Spotify."],
+    ["Nixia, poné la música en pausa", "Nyxia, pausa Spotify."],
   ])("traduce %s en una orden explícita", (spoken, command) => {
     expect(normalizeSpokenSpotifyRequest(spoken)).toBe(command);
     expect(isAddressedToAlice(command)).toBe(true);
@@ -55,6 +57,7 @@ describe("activación de Spotify con la frase probada en R9", () => {
   it.each([
     "Asistente, escucha mi voz",
     "Asistente, escucha la música. Poné la música en pausa",
+    "Alicia, continúa la música",
     "Asistente, escucha mi voz. No pauses Spotify",
     "Asistente, escucha mi voz. Pausa Spotify y abre Chrome",
     "¿Asistente, escucha mi voz. Pausa Spotify?",

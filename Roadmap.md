@@ -1557,9 +1557,12 @@ micrófono real, el propietario confirmó que Nyxia pausó y reanudó Spotify.
 La auditoría registró ambas acciones y ambas síntesis. En esos turnos, la
 transcripción tomó 2,40 s y 1,60 s y la síntesis tomó 1,23 s y 1,44 s. El
 propietario percibió algunas trabas. En una toma aparte, «Nyxia, pausa
-Spotify» pausó la reproducción al primer intento. Falta comprobar la
-fluidez y la repetibilidad del nombre en una serie. Se abrió una instancia con datos separados
-para esta prueba. El arranque normal detectó
+Spotify» pausó la reproducción al primer intento. En la serie siguiente con
+el nombre se ejecutaron 2/4 órdenes al primer intento. Se habilitaron las
+frases «Nyxia, continúa la música» y «Nyxia, poné la música en pausa» con
+las variantes de conjugación ya probadas. No se ampliaron los alias del
+nombre. Queda por medir la repetibilidad con esas frases. Se abrió una
+instancia con datos separados para esta prueba. El arranque normal detectó
 un desfase entre las fuentes y los artefactos Dioxus del checkout. La
 instancia de prueba usó los artefactos ya compilados y verificados contra su
 manifiesto.

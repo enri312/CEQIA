@@ -27,10 +27,10 @@ export function normalizeSpokenSpotifyRequest(text: string): string {
   const trimmed = text.trim();
   if (/^[\p{L}\s,.!¡]+$/u.test(trimmed)) {
     const words = normalize(trimmed);
-    if (/^asistente escucha mi voz (?:paus(?:a|e|en|ad) spotify|(?:pon|pone|ponga|pongan|poned) la musica en pausa)$/u.test(words)) {
+    if (/^(?:asistente escucha mi voz|alice) (?:paus(?:a|e|en|ad) spotify|(?:pon|pone|ponga|pongan|poned) la musica en pausa)$/u.test(words)) {
       return "Nyxia, pausa Spotify.";
     }
-    if (/^asistente escucha mi voz (?:reanud(?:a|e|en|ad) spotify|continu(?:a|e|en|ad) la musica)$/u.test(words)) {
+    if (/^(?:asistente escucha mi voz|alice) (?:reanud(?:a|e|en|ad) spotify|continu(?:a|e|en|ad) la musica)$/u.test(words)) {
       return "Nyxia, reanuda Spotify.";
     }
   }
