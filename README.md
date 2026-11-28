@@ -196,6 +196,8 @@ de la validación del destinatario.
 En una toma real en silencio con el JBL, Whisper Small conservó el nombre
 y la orden en «Hola, Nyxia. Continúa la música». Con música por auriculares,
 ambos reconocedores conservaron la orden y confundieron el nombre.
+El [ensayo local de Nemotron y el detector de activación en español](Roadmap.md#ensayos-de-activación-y-transcripción-en-español)
+compara candidatos para R9 con las mismas tomas.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,

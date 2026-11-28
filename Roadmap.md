@@ -1366,9 +1366,11 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    por toma o en streaming. NVIDIA publica una comparación favorable frente a
    Parakeet TDT 0.6B v3 en su evaluación por toma. Para el piloto en Windows,
    `parakeet.cpp` documenta soporte del modelo y compilaciones x64 para CPU y CUDA.
-   Falta medir precisión en «Nyxia», aciertos de la orden, falsos positivos,
-   latencia y memoria con las mismas tomas. [Tarjeta ASR de NVIDIA](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) ·
+   Queda por medir su fiabilidad con voz real en distintas condiciones y la
+   memoria con el modelo cargado. [Tarjeta ASR de NVIDIA](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) ·
    [Compatibilidad de parakeet.cpp](https://github.com/mudler/parakeet.cpp/blob/master/README.md).
+   La [primera comparación en español](#ensayos-de-activación-y-transcripción-en-español)
+   registra los resultados del candidato y de un detector de activación aparte.
    La [comparación local de modelos de conversación](#comparación-local-de-modelos-de-conversación)
    evalúa si Nemotron Bolt puede reemplazar a Gemma en las respuestas de Nyxia.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
@@ -1412,6 +1414,47 @@ comparte disco con el proyecto y no cubre por sí solo la pérdida de ese soport
 Los prototipos externos, el avatar y la sala de observación conservan su lugar
 posterior. No se amplían las materias del autoestudio ni se activa ninguna
 capacidad por la sola actualización de esta hoja de ruta.
+
+### Ensayos de activación y transcripción en español
+
+El piloto privado de R9 agrega Nemotron Labs Unified ASR 0.6B Q8_0 en Windows
+mediante `parakeet.cpp` 0.6.1. Los pesos se descargaron de Hugging Face y se
+verificaron por SHA-256. El piloto usa el mismo audio local para los tres
+motores y procesa Nemotron en CPU con español explícito. [Conversión GGUF](https://huggingface.co/mudler/parakeet-cpp-gguf) ·
+[Binarios de parakeet.cpp](https://github.com/mudler/parakeet.cpp/releases/tag/v0.6.1).
+
+Con las mismas 12 tomas sintéticas en español, seis dirigidas a Nyxia y seis
+de control, se obtuvieron estos resultados. La mediana incluye la carga del
+modelo por toma.
+
+| Motor | Conservó el nombre | Conservó el contenido | Conservó ambos | Mediana |
+| --- | ---: | ---: | ---: | ---: |
+| Parakeet TDT v3 | 1/6 | 2/6 | 0/6 | 2,82 s |
+| Whisper Small | 4/6 | 2/6 | 1/6 | 4,58 s |
+| Nemotron Unified ASR | 2/6 | 2/6 | 1/6 | 0,81 s |
+
+Los tres motores descartaron los seis controles y ninguna de las cuatro
+órdenes sintéticas de Spotify pasó la simulación completa. El piloto queda
+disponible con `--nemotron-preview` para contrastar la voz real en el puerto
+local 18097. Las acciones se simulan y el audio permanece en memoria.
+
+En una toma real sin música, «Hola, Nyxia. Continúa la música», los tres
+motores quedaron descartados. Nemotron tardó 1,1 s por pista frente a 3,3–3,9 s
+de Parakeet y 4,6–4,7 s de Whisper. Antes de RNNoise escribió «Hola Nicia,
+continúa la música»: conservó la orden y falló la validación del nombre.
+Después de RNNoise escribió «Por la Nicia continúa la música» y el piloto
+tampoco reconoció la orden. Una sola toma deja abierta la comparación con
+música y el efecto del filtro en cada modelo.
+
+Para separar la activación de la transcripción se probó el modelo comunitario
+Zipformer KWS INT8 en español con dos voces sintéticas. Detectó «Asistente,
+escucha mi voz» en 2/2 tomas y descartó sus 18 controles, entre ellos «Hola,
+Alicia» y «Asistente, escucha la música». Detectó 0/2 para «Hola, Nyxia» y
+0/2 para «Nyxia, estoy hablando contigo». Las cifras no cambiaron al bajar
+el umbral de 0,20 a 0,15 y duplicar el refuerzo. El control de referencia
+«Necesito ayuda» dio 2/2 detecciones y una activación falsa. Las muestras son
+exploratorias. El modo privado `--zipformer-preview` en el puerto 18098 mide
+la frase alternativa sin enviar órdenes. [Modelo Zipformer ES](https://huggingface.co/jguerrisi/sherpa-onnx-kws-zipformer-es-3M-2026-08-08).
 
 ### Comparación local de modelos de conversación
 
