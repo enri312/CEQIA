@@ -161,7 +161,7 @@ fn parse_transcript(value: &serde_json::Value) -> Result<(String, bool), String>
 pub(crate) async fn transcribe_voice_turn(
     app: AppHandle,
     input: VoiceTurnInput,
-    session: State<'_, crate::voice_session::VoiceSessionStore>,
+    session: State<'_, crate::voice::session::VoiceSessionStore>,
 ) -> Result<VoiceTurnTranscript, String> {
     if let Some(id) = &input.session_id {
         session.require(id)?;
@@ -185,7 +185,7 @@ pub(crate) async fn transcribe_voice_turn(
         "VOICE_TURN_TRANSCRIPTION_REQUESTED",
     )?;
     let started = Instant::now();
-    let configuration = crate::whisper_input::configuration();
+    let configuration = crate::voice::whisper::configuration();
     let model_name = configuration
         .as_ref()
         .ok()
@@ -214,7 +214,7 @@ pub(crate) async fn transcribe_voice_turn(
                                 let store = session.inner().clone();
                                 let id = input.session_id.clone();
                                 match tauri::async_runtime::spawn_blocking(move || {
-                                    crate::whisper_input::transcribe(&configuration, wav, || {
+                                    crate::voice::whisper::transcribe(&configuration, wav, || {
                                         id.as_ref().is_some_and(|id| store.require(id).is_err())
                                     })
                                 })

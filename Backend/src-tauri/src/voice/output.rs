@@ -147,7 +147,7 @@ fn voice_configuration_at(
     if !key_present {
         return VoiceConfiguration::MissingApiKey;
     }
-    if crate::voice_profile::resolve_at(root, inherited_reference).is_err() {
+    if crate::voice::profile::resolve_at(root, inherited_reference).is_err() {
         return VoiceConfiguration::MissingVoiceProfile;
     }
     VoiceConfiguration::Ready
@@ -336,7 +336,7 @@ pub(crate) struct SessionSpeechInput {
 pub(crate) async fn speak_voice_session_response(
     app: AppHandle,
     state: State<'_, VoiceOutputStore>,
-    session: State<'_, crate::voice_session::VoiceSessionStore>,
+    session: State<'_, crate::voice::session::VoiceSessionStore>,
     input: SessionSpeechInput,
 ) -> Result<VoiceOutputResult, String> {
     session.require(&input.session_id)?;
@@ -379,7 +379,7 @@ pub(crate) async fn confirm_voice_output(
         .ok_or("No se encontró la clave de Fish Audio en este proceso")?;
     let inherited_reference = std::env::var("ALICE_FISH_REFERENCE_ID").ok();
     let reference_id =
-        crate::voice_profile::resolve_at(&data_root, inherited_reference.as_deref())?;
+        crate::voice::profile::resolve_at(&data_root, inherited_reference.as_deref())?;
     let request = take_pending(&state, &input.request_id)?;
     let operation_id = new_operation_id();
     record_voice_audit(
@@ -548,7 +548,7 @@ pub(crate) async fn confirm_voice_output(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::voice_profile::valid_reference_id as valid_voice_profile;
+    use crate::voice::profile::valid_reference_id as valid_voice_profile;
 
     #[test]
     fn local_voice_profile_readiness_matches_the_reference_resolution_policy() {
@@ -590,7 +590,7 @@ mod tests {
             serde_json::to_value(configuration).unwrap(),
             serde_json::json!("missingVoiceProfile")
         );
-        assert!(crate::voice_profile::resolve_at(&root, Some("inherited_fixture_voice")).is_err());
+        assert!(crate::voice::profile::resolve_at(&root, Some("inherited_fixture_voice")).is_err());
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(root).unwrap();
     }

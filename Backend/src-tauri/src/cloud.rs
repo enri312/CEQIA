@@ -477,7 +477,7 @@ pub(crate) async fn send_cloud_message(
     app: AppHandle,
     working_memory: State<'_, WorkingMemoryStore>,
     request: CloudRequest,
-    voice_session: State<'_, crate::voice_session::VoiceSessionStore>,
+    voice_session: State<'_, crate::voice::session::VoiceSessionStore>,
     vision_session: State<'_, crate::conversation_vision::VisionSessionStore>,
 ) -> Result<CloudResponse, String> {
     if let Some(vision) = &request.vision {
@@ -649,7 +649,7 @@ async fn send_cloud_message_inner(
         if media.is_some() || clarification.is_some() {
             use tauri::Manager;
             let voice = app
-                .state::<crate::voice_session::VoiceSessionStore>()
+                .state::<crate::voice::session::VoiceSessionStore>()
                 .inner()
                 .clone();
             let vision = app
@@ -740,7 +740,7 @@ async fn send_cloud_message_inner(
             );
             use tauri::Manager;
             if let Some(id) = &request.voice_session_id {
-                app.state::<crate::voice_session::VoiceSessionStore>()
+                app.state::<crate::voice::session::VoiceSessionStore>()
                     .require(id)?;
             }
             if let Some(vision) = &request.vision {

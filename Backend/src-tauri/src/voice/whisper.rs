@@ -10,7 +10,7 @@ pub(crate) use process::WhisperFailure;
 
 const MAX_TEXT: usize = 6_000;
 const PARAKEET_LABEL: &str = "Parakeet TDT 0.6B v3 INT8 · local CPU";
-const PARAKEET_SCRIPT: &str = include_str!("../../adapters/parakeet_transcriber.py");
+const PARAKEET_SCRIPT: &str = include_str!("../../../adapters/parakeet_transcriber.py");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Recognizer {

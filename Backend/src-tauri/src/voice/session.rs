@@ -10,7 +10,7 @@ struct VoiceSession {
     id: String,
     started: Instant,
     #[cfg(windows)]
-    _spotify_volume: Option<crate::voice_spotify_volume::SpotifyVolumeGuard>,
+    _spotify_volume: Option<crate::voice::spotify_volume::SpotifyVolumeGuard>,
 }
 
 #[derive(Clone, Default)]
@@ -48,7 +48,7 @@ impl VoiceSessionStore {
             started: Instant::now(),
             #[cfg(windows)]
             _spotify_volume: _duck_spotify
-                .then(crate::voice_spotify_volume::SpotifyVolumeGuard::begin)
+                .then(crate::voice::spotify_volume::SpotifyVolumeGuard::begin)
                 .and_then(|result| {
                     result
                         .inspect_err(|error| eprintln!("No se pudo bajar Spotify: {error}"))
@@ -120,7 +120,7 @@ pub(crate) fn start_voice_session(
     state: State<'_, VoiceSessionStore>,
     duck_spotify: Option<bool>,
 ) -> Result<VoiceSessionStarted, String> {
-    if !crate::voice_output::voice_is_configured(&app) {
+    if !crate::voice::output::voice_is_configured(&app) {
         return Err(
             "Configura la clave y la voz de Fish antes de iniciar la conversación por voz.".into(),
         );

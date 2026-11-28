@@ -112,7 +112,7 @@ fn persist_checked_attempt_at(
 
 async fn run_cycle_at(
     root: &Path,
-    voice: crate::voice_session::VoiceSessionStore,
+    voice: crate::voice::session::VoiceSessionStore,
     emit: impl Fn(&StudySnapshot),
     ticket: u64,
 ) -> Result<StudySnapshot, String> {
@@ -346,7 +346,7 @@ fn launch_worker(app: AppHandle, ticket: u64) {
             Err(_) => return,
         };
         let voice = app
-            .state::<crate::voice_session::VoiceSessionStore>()
+            .state::<crate::voice::session::VoiceSessionStore>()
             .inner()
             .clone();
         if run_cycle_at(

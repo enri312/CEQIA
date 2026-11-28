@@ -52,13 +52,7 @@ mod tasks;
 mod tauri_acl_tests;
 mod util;
 mod visual_learning;
-mod voice_input;
-mod voice_output;
-mod voice_profile;
-mod voice_session;
-#[cfg(windows)]
-mod voice_spotify_volume;
-mod whisper_input;
+mod voice;
 mod working_memory;
 
 use audit::{audit_snapshot, record_process_started};
@@ -114,8 +108,8 @@ use tasks::{
 };
 use tauri::Manager;
 use visual_learning::analyze_screen_frame;
-use voice_input::transcribe_voice_turn;
-use voice_output::{
+use voice::input::transcribe_voice_turn;
+use voice::output::{
     cancel_voice_output, confirm_voice_output, preview_voice_output, VoiceOutputStore,
 };
 use working_memory::{clear_working_memory, working_memory_status, WorkingMemoryStore};
@@ -129,7 +123,7 @@ pub fn run() {
     let working_memory_store = WorkingMemoryStore::default();
     let task_engine_store = TaskEngineStore::default();
     let voice_output_store = VoiceOutputStore::default();
-    let voice_session_store = voice_session::VoiceSessionStore::default();
+    let voice_session_store = voice::session::VoiceSessionStore::default();
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .manage(observation_store.clone())
@@ -264,9 +258,9 @@ pub fn run() {
             preview_conversation_learning,
             confirm_conversation_learning,
             transcribe_voice_turn,
-            voice_session::start_voice_session,
-            voice_session::stop_voice_session,
-            voice_output::speak_voice_session_response,
+            voice::session::start_voice_session,
+            voice::session::stop_voice_session,
+            voice::output::speak_voice_session_response,
             preview_voice_output,
             confirm_voice_output,
             cancel_voice_output,
@@ -287,7 +281,7 @@ pub fn run() {
         .expect("No se pudo iniciar Nyxia")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
-                app.state::<voice_session::VoiceSessionStore>().end();
+                app.state::<voice::session::VoiceSessionStore>().end();
                 let _ = local_inference::runtime().stop();
             }
         });

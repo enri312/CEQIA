@@ -392,7 +392,7 @@ fn a_disabled_startup_does_not_start_the_model_or_advance_any_lesson() {
     let before = crate::local_inference::runtime().current_generation();
     let result = tauri::async_runtime::block_on(run_cycle_at(
         &store.0,
-        crate::voice_session::VoiceSessionStore::default(),
+        crate::voice::session::VoiceSessionStore::default(),
         |_| {},
         COORDINATOR.ticket(),
     ))
@@ -499,7 +499,7 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
     let store = Store::new();
     let result = tauri::async_runtime::block_on(run_cycle_at(
         &store.0,
-        crate::voice_session::VoiceSessionStore::default(),
+        crate::voice::session::VoiceSessionStore::default(),
         |_| {},
         COORDINATOR.ticket(),
     ));

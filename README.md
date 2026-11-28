@@ -98,6 +98,7 @@ Tauri y al WebView. Si WebAssembly falla, la interfaz permite reintentar y
 conserva los respaldos interactivos de Flujo, Estado y controles y relaciones
 entre recuerdos. El arranque y las recuperaciones funcionan sin React.
 `Backend/` contiene el núcleo nativo de Tauri y sus adaptadores.
+El código nativo de voz está agrupado en [`Backend/src-tauri/src/voice/`](Backend/src-tauri/src/voice/).
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema

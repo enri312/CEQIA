@@ -1,7 +1,7 @@
 //! WebKitGTK denies unhandled media requests. Bridge only Alice's local view;
 //! a voice session is already an explicit opt-in. Other captures require a
 //! native decision, and display/unrelated permissions keep their default denial.
-use crate::voice_session::VoiceSessionStore;
+use crate::voice::session::VoiceSessionStore;
 use gtk::prelude::*;
 use webkit2gtk::glib::{translate::ToGlibPtr, Cast};
 use webkit2gtk::{PermissionRequestExt, SettingsExt, UserMediaPermissionRequestExt, WebViewExt};

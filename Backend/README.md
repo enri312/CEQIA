@@ -1,10 +1,13 @@
-# Backend de Alice Continuum
+# Backend de Nyxia
 
 - `src-tauri/`: aplicación Rust/Tauri, comandos nativos, memoria, permisos,
   configuración, recursos y manifiestos Cargo. Tauri sigue descubriendo este proyecto
   al iniciarse desde la raíz.
-- `adapters/`: lectores de documentos y puente de medios Linux en Python, con sus
-  pruebas y requisitos. Rust incluye los dos scripts usados por la aplicación.
+- `src-tauri/src/voice/` reúne la entrada y salida de audio, las sesiones, el
+  perfil de voz, el ajuste de volumen de Spotify en Windows y la transcripción
+  con Whisper o Parakeet.
+- `adapters/`: adaptadores Python con sus pruebas y requisitos. Rust incorpora
+  el lector de documentos, el puente de medios de Linux y el transcriptor Parakeet.
   El formateador Obsidian se invoca desde el comando Node manual y usa sólo la
   biblioteca estándar de Python; no participa en el arranque automático.
   `r8_rerank_report.py` calcula métricas de evaluación bajo demanda desde Node;

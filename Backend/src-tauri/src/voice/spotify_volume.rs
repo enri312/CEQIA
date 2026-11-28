@@ -20,7 +20,7 @@ use windows::{
     },
 };
 
-use crate::voice_session::VOICE_SESSION_LIMIT;
+use crate::voice::session::VOICE_SESSION_LIMIT;
 
 // Keep some playback audible, but reduce the sound that physically enters
 // the mic when echo cancellation cannot use all of Windows' playback.
