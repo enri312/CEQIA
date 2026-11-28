@@ -10,12 +10,14 @@ pub(crate) use process::WhisperFailure;
 
 const MAX_TEXT: usize = 6_000;
 const PARAKEET_LABEL: &str = "Parakeet TDT 0.6B v3 INT8 · local CPU";
+const NEMOTRON_LABEL: &str = "Nemotron Unified ASR 0.6B Q8_0 · local CPU";
 const PARAKEET_SCRIPT: &str = include_str!("../../../adapters/parakeet_transcriber.py");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Recognizer {
     Whisper,
     Parakeet,
+    Nemotron,
 }
 
 /// A take keeps the same paths and display label through decode and recognition.
@@ -104,6 +106,21 @@ fn parakeet_configuration(home: &Path) -> Result<Configuration, String> {
 }
 
 pub(crate) fn configuration() -> Result<Option<Configuration>, String> {
+    let binary = std::env::var_os("ALICE_NEMOTRON_BIN").filter(|value| !value.is_empty());
+    let model = std::env::var_os("ALICE_NEMOTRON_MODEL").filter(|value| !value.is_empty());
+    if binary.is_some() || model.is_some() {
+        let binary = binary.map(PathBuf::from).unwrap_or_default();
+        let model = model.map(PathBuf::from).unwrap_or_default();
+        if !binary.is_absolute() || !model.is_absolute() || !binary.is_file() || !model.is_file() {
+            return Err("Para usar Nemotron, indica los archivos locales con rutas absolutas en ALICE_NEMOTRON_BIN y ALICE_NEMOTRON_MODEL.".into());
+        }
+        return Ok(Some(Configuration {
+            binary,
+            model,
+            label: NEMOTRON_LABEL,
+            recognizer: Recognizer::Nemotron,
+        }));
+    }
     if let Some(home) = std::env::var_os("ALICE_PARAKEET_HOME").filter(|value| !value.is_empty()) {
         return parakeet_configuration(Path::new(&home)).map(Some);
     }
@@ -170,6 +187,12 @@ fn command_for(configuration: &Configuration) -> Command {
                 .args(["-I", "-B", "-c", PARAKEET_SCRIPT])
                 .arg(&configuration.model);
         }
+        Recognizer::Nemotron => {
+            command
+                .args(["transcribe", "--model"])
+                .arg(&configuration.model)
+                .args(["--input", "-", "--lang", "es", "--threads", "4"]);
+        }
     }
     command
         .stdin(Stdio::piped())
@@ -192,6 +215,7 @@ pub(crate) fn transcribe(
     match configuration.recognizer {
         Recognizer::Whisper => result,
         Recognizer::Parakeet => result.map_err(WhisperFailure::for_parakeet),
+        Recognizer::Nemotron => result.map_err(WhisperFailure::for_nemotron),
     }
 }
 
@@ -206,7 +230,13 @@ fn transcribe_take(
     if pcm::is_silent(&wav) {
         return Ok((String::new(), true));
     }
-    pcm::trim_quiet_edges(&mut wav);
+    if configuration.recognizer == Recognizer::Nemotron {
+        if !pcm::finalize_sizes(&mut wav) {
+            return Err(WhisperFailure::new(FailureKind::Audio));
+        }
+    } else {
+        pcm::trim_quiet_edges(&mut wav);
+    }
     let bytes = process::run(
         command_for(configuration),
         wav,

@@ -36,6 +36,19 @@ pub(super) fn is_silent(wav: &[u8]) -> bool {
     })
 }
 
+pub(super) fn finalize_sizes(wav: &mut [u8]) -> bool {
+    let Some(data) = pcm_range(wav) else {
+        return false;
+    };
+    if data.is_empty() || data.end != wav.len() || !data.len().is_multiple_of(2) {
+        return false;
+    }
+    let riff_size = (wav.len() - 8) as u32;
+    wav[4..8].copy_from_slice(&riff_size.to_le_bytes());
+    wav[data.start - 4..data.start].copy_from_slice(&(data.len() as u32).to_le_bytes());
+    true
+}
+
 pub(super) fn trim_quiet_edges(wav: &mut Vec<u8>) {
     let Some(data) = pcm_range(wav) else { return };
     if data.end != wav.len() || !data.len().is_multiple_of(2) {
@@ -95,6 +108,22 @@ mod tests {
             }
         }
         wav
+    }
+
+    #[test]
+    fn fixes_streaming_lengths_without_trimming_the_audio() {
+        let mut wav = wav_with_frames(&[(25, 0), (50, 970), (30, 0)]);
+        let data = pcm_range(&wav).unwrap();
+        let audio = wav[data.clone()].to_vec();
+        assert!(finalize_sizes(&mut wav));
+        assert_eq!(wav[data.clone()], audio);
+        assert_eq!(wav[4..8], ((wav.len() - 8) as u32).to_le_bytes());
+        assert_eq!(
+            wav[data.start - 4..data.start],
+            (data.len() as u32).to_le_bytes()
+        );
+        let mut invalid = *b"invalid";
+        assert!(!finalize_sizes(&mut invalid));
     }
 
     #[test]

@@ -31,7 +31,7 @@ pub(super) enum FailureKind {
 pub(crate) struct WhisperFailure {
     kind: FailureKind,
     exit_code: Option<u32>,
-    parakeet: bool,
+    engine: (&'static str, &'static str),
 }
 
 impl WhisperFailure {
@@ -39,7 +39,7 @@ impl WhisperFailure {
         Self {
             kind,
             exit_code: None,
-            parakeet: false,
+            engine: ("WHISPER", "Whisper"),
         }
     }
 
@@ -47,12 +47,17 @@ impl WhisperFailure {
         Self {
             kind,
             exit_code,
-            parakeet: false,
+            engine: ("WHISPER", "Whisper"),
         }
     }
 
     pub(super) fn for_parakeet(mut self) -> Self {
-        self.parakeet = true;
+        self.engine = ("PARAKEET", "Parakeet");
+        self
+    }
+
+    pub(super) fn for_nemotron(mut self) -> Self {
+        self.engine = ("NEMOTRON", "Nemotron");
         self
     }
 
@@ -75,7 +80,7 @@ impl WhisperFailure {
             FailureKind::DiagnosticLimit => "DIAGNOSTIC_LIMIT",
             FailureKind::InvalidText => "TEXT_INVALID",
         };
-        let engine = if self.parakeet { "PARAKEET" } else { "WHISPER" };
+        let engine = self.engine.0;
         match self.exit_code {
             Some(code) => format!("VOICE_{engine}_{class}_EXIT_{code:08X}"),
             None => format!("VOICE_{engine}_{class}"),
@@ -101,8 +106,8 @@ impl WhisperFailure {
             FailureKind::DiagnosticLimit => "Whisper produjo un diagnóstico excesivo. El resultado fue descartado.",
             FailureKind::InvalidText => "Whisper devolvió texto inválido. El resultado fue descartado.",
         };
-        let message = if self.parakeet {
-            message.replace("Whisper", "Parakeet")
+        let message = if self.engine.1 != "Whisper" {
+            message.replace("Whisper", self.engine.1)
         } else {
             message.to_owned()
         };

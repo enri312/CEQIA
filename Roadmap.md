@@ -1547,6 +1547,18 @@ independiente indicó que Spotify quedó en pausa. Esta serie incluyó solo
 y el modo real descartó un control sintético sin enviar una orden. Queda
 validar este flujo desde la aplicación de escritorio y su confirmación oral.
 
+Nyxia ya puede seleccionar Nemotron en Windows con `ALICE_NEMOTRON_BIN` y
+`ALICE_NEMOTRON_MODEL`. Las frases completas de pausa y reanudación probadas
+se convierten en órdenes explícitas y pasan por el control multimedia y la
+salida de voz existentes. Una prueba automatizada en Tauri con una toma
+sintética pasó por Conversación, transcribió con Nemotron, reanudó Spotify,
+mostró la confirmación e inició la reproducción de voz de Fish Audio. Falta
+confirmarlo con el micrófono y la escucha del propietario. Se abrió una
+instancia con datos separados para esta prueba. El arranque normal detectó
+un desfase entre las fuentes y los artefactos Dioxus del checkout. La
+instancia de prueba usó los artefactos ya compilados y verificados contra su
+manifiesto.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen

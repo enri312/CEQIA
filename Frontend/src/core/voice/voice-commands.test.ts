@@ -41,3 +41,26 @@ describe("corrección acotada de la reanudación de Spotify por voz", () => {
     "Nixia, Spotify.", "Nixia Reynu Spotify.", "Mixia Rando Spotify.",
   ])("conserva la transcripción %s", text => expect(normalizeSpokenSpotifyRequest(text)).toBe(text));
 });
+
+describe("activación de Spotify con la frase probada en R9", () => {
+  it.each([
+    ["Asistente, escucha mi voz. Pone la música en pausa", "Nyxia, pausa Spotify."],
+    ["Asistente, escucha mi voz. Poned la música en pausa", "Nyxia, pausa Spotify."],
+    ["Asistente, escucha mi voz. Continúa la música", "Nyxia, reanuda Spotify."],
+    ["Asistente, escucha mi voz. Continúe la música", "Nyxia, reanuda Spotify."],
+  ])("traduce %s en una orden explícita", (spoken, command) => {
+    expect(normalizeSpokenSpotifyRequest(spoken)).toBe(command);
+    expect(isAddressedToAlice(command)).toBe(true);
+  });
+  it.each([
+    "Asistente, escucha mi voz",
+    "Asistente, escucha la música. Poné la música en pausa",
+    "Asistente, escucha mi voz. No pauses Spotify",
+    "Asistente, escucha mi voz. Pausa Spotify y abre Chrome",
+    "¿Asistente, escucha mi voz. Pausa Spotify?",
+    '«Asistente, escucha mi voz. Pausa Spotify»',
+  ])("ignora el control %s", spoken => {
+    expect(normalizeSpokenSpotifyRequest(spoken)).toBe(spoken);
+    expect(isAddressedToAlice(spoken)).toBe(false);
+  });
+});

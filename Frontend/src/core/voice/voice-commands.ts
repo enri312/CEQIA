@@ -25,6 +25,15 @@ export function isMicrophoneOffCommand(text: string): boolean {
 // Observed renderings of the name are accepted only in complete Spotify commands.
 export function normalizeSpokenSpotifyRequest(text: string): string {
   const trimmed = text.trim();
+  if (/^[\p{L}\s,.!¡]+$/u.test(trimmed)) {
+    const words = normalize(trimmed);
+    if (/^asistente escucha mi voz (?:paus(?:a|e|en|ad) spotify|(?:pon|pone|ponga|pongan|poned) la musica en pausa)$/u.test(words)) {
+      return "Nyxia, pausa Spotify.";
+    }
+    if (/^asistente escucha mi voz (?:reanud(?:a|e|en|ad) spotify|continu(?:a|e|en|ad) la musica)$/u.test(words)) {
+      return "Nyxia, reanuda Spotify.";
+    }
+  }
   const command = /^(?:a[ \t]+list|alista|mix(?:ia)?)(?:[ \t]*,[ \t]*|[ \t]+)(reproduce|pausa|reanuda)[ \t]+spotify\.?$/iu.exec(trimmed);
   // Parakeet can join the initial consonant of "reanuda" to the spoken name.
   if (/^mixier[ \t]+anuda[ \t]+spotify\.?$/iu.test(trimmed)) return "Nyxia, reanuda Spotify.";

@@ -206,8 +206,13 @@ intento con música de fondo y descartó un control hablado. En una serie real
 con música, el piloto simuló correctamente las cinco órdenes y descartó el
 control sin clics entre tomas. Un piloto separado verificó pausa y
 reanudación reales en Windows. Con voz real, Windows confirmó cinco de cinco
-transiciones sin clics entre tomas. Queda validar ese flujo desde Nyxia y su
-respuesta hablada.
+transiciones sin clics entre tomas. En Windows, `ALICE_NEMOTRON_BIN` y
+`ALICE_NEMOTRON_MODEL` permiten seleccionar Nemotron con las rutas absolutas
+al ejecutable local `parakeet-cli.exe` y al archivo GGUF de Unified ASR.
+En Conversación, «Asistente, escucha mi voz. Poné la música en pausa» y
+«Asistente, escucha mi voz. Continúa la música» usan el control de Spotify
+y la confirmación hablada de Nyxia. La prueba nativa con audio sintético ya
+verificó una reanudación y el inicio de la voz.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
