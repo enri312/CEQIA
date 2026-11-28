@@ -1498,10 +1498,19 @@ del servidor simularon correctamente pausa y reanudación y descartaron las
 acciones en un control parecido y en una orden negada. En la primera toma
 combinada con voz real y Spotify sonando, Nemotron transcribió «Asistente,
 escucha mi voz. Pone la música en pausa». El piloto detectó la activación y
-simuló la pausa al primer intento. Queda por comprobar con voz real la
-reanudación y el control con una frase incorrecta seguida de una orden. La
-aceptación de R9 requiere órdenes reales por voz y confirmación de sus
-resultados.
+simuló la pausa al primer intento. En una segunda sesión real con Spotify
+sonando, «Continúa la música» simuló la reanudación al primer intento. El
+control «Asistente, escucha la música. Poné la música en pausa» conservó la
+orden en la transcripción y quedó descartado por la frase de activación.
+
+El modo privado `--hands-free-preview` en el puerto 18102 inicia una serie
+guiada de cinco órdenes simuladas y un control con un solo clic inicial.
+Detecta el final de cada frase y rearma la escucha para la siguiente toma.
+El aviso «Escuchando» indica cuándo está listo el micrófono. La serie termina
+tras las seis tomas, al detenerla o al cumplirse dos minutos. La prueba
+automática en Edge, con micrófono simulado, comprobó dos tomas sucesivas con
+un clic de inicio y la detención manual de la escucha. La aceptación de R9
+requiere ejecutar órdenes reales por voz y confirmar sus resultados.
 
 ### Comparación local de modelos de conversación
 

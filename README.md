@@ -201,8 +201,9 @@ compara candidatos para R9 con las mismas tomas. La validación con voz real
 sigue abierta. Tras las omisiones de Zipformer, el piloto evalúa una frase
 completa transcrita por Nemotron como señal de activación. La regla ya
 detectó la frase en dos tomas reales, una en silencio y otra con Spotify
-sonando. Un control con música quedó descartado. El piloto de turno combinado
-simuló una pausa de Spotify al primer intento con voz real y música de fondo.
+sonando. El piloto de turno combinado simuló pausa y reanudación al primer
+intento con música de fondo y descartó un control hablado. Un segundo modo
+guía una serie de órdenes sin pulsar el botón entre tomas.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
