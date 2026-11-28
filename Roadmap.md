@@ -1495,9 +1495,13 @@ El modo privado `--wake-turn-preview` en el puerto 18101 prueba la frase de
 activación seguida de pausa o reanudación en la misma grabación. Registra la
 activación y la orden simulada por separado. Cuatro tomas sintéticas a través
 del servidor simularon correctamente pausa y reanudación y descartaron las
-acciones en un control parecido y en una orden negada. Queda por comprobar
-la toma combinada con voz real y música. La aceptación de R9 requiere órdenes
-reales por voz y confirmación de sus resultados.
+acciones en un control parecido y en una orden negada. En la primera toma
+combinada con voz real y Spotify sonando, Nemotron transcribió «Asistente,
+escucha mi voz. Pone la música en pausa». El piloto detectó la activación y
+simuló la pausa al primer intento. Queda por comprobar con voz real la
+reanudación y el control con una frase incorrecta seguida de una orden. La
+aceptación de R9 requiere órdenes reales por voz y confirmación de sus
+resultados.
 
 ### Comparación local de modelos de conversación
 
