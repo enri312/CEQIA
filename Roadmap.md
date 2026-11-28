@@ -1335,8 +1335,9 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    [Detección de palabras clave en sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html).
    El piloto privado `experiments/r9-voice-pilot/` separa auriculares de
    parlantes, muestra el modo de eco que declara el navegador y simula las
-   órdenes. La captura usa el micrófono elegido por el navegador y mantiene
-   el audio de la prueba en memoria.
+   órdenes. **Detectar micrófonos** solicita acceso para mostrar las entradas
+   de Edge. Una selección explícita se aplica a la siguiente toma y la ficha
+   muestra qué entrada se abrió. El audio de la prueba se mantiene en memoria.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa

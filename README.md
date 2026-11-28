@@ -187,6 +187,7 @@ Con 12 tomas sintéticas, Parakeet en CPU bajó la mediana de 2,47 s por toma
 a 0,16 s al mantener el reconocedor cargado. Las 12 transcripciones coincidieron
 entre ambos modos. El proceso cargado alcanzó un pico de 783 MiB de memoria
 física. [Comparación acústica y pasos de R9](Roadmap.md#próximo-paso-autorizado).
+El piloto local permite seleccionar el micrófono y muestra cuál abrió Edge.
 Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
