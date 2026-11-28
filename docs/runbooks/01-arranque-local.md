@@ -25,7 +25,7 @@ listo, `10` si hay una instancia del mismo checkout y `1` si falla una comprobac
 | Falta una dependencia | Revisá el nombre que indica el lanzador. Usá `npm ci` en la raíz para instalar las dependencias JavaScript del archivo de bloqueo. |
 | Nyxia ya está abierta o el puerto 5173 está ocupado | Buscá la ventana o la consola de una sesión anterior. Si la compilación sigue en curso, esperá a que abra la ventana. |
 | Nyxia abre, pero el proveedor local no está listo | Instalá el motor y el modelo adecuados para tu equipo. En una instalación nueva se buscan en `runtime/inference/`. Podés elegir otra ubicación mediante una ruta absoluta en `ALICE_INFERENCE_HOME`. Los cambios de entorno se aplican al volver a abrir Nyxia. |
-| Necesitás transcripción local | En PowerShell, ejecutá `& '.\scripts\bootstrap\install-whisper-local.ps1' -Model small`. El instalador comprueba las descargas. Para usar un modelo ya instalado, indicá su ruta absoluta en `ALICE_WHISPER_MODEL`. [Configuración de voz](03-conversacion-y-voz.md). |
+| Necesitás transcripción local | En PowerShell, ejecutá `& '.\scripts\bootstrap\install\install-whisper-local.ps1' -Model small`. El instalador comprueba las descargas. Para usar un modelo ya instalado, indicá su ruta absoluta en `ALICE_WHISPER_MODEL`. [Configuración de voz](03-conversacion-y-voz.md). |
 
 ## Datos de la instalación
 

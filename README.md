@@ -29,7 +29,8 @@ npm ci
 El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
 Los lanzadores internos y las utilidades de instalación están en
-[`scripts/bootstrap/`](scripts/bootstrap/). Si ya tenías un acceso directo de
+[`scripts/bootstrap/`](scripts/bootstrap/). Las herramientas de instalación
+están en [`scripts/bootstrap/install/`](scripts/bootstrap/install/). Si ya tenías un acceso directo de
 Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubuntu](docs/runbooks/04-ubuntu.md#abrir-desde-el-menú-y-el-escritorio).
 
 **Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí Nyxia con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).

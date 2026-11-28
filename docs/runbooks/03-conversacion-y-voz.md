@@ -119,7 +119,7 @@ ignoradas por no dirigirse a Alice no se muestran ahí. Este filtro opera sobre
 la transcripción; no es un detector acústico dedicado ni verifica quién habla.
 
 Whisper small se evalúa en este equipo junto a base. Para reproducir la instalación,
-ejecutar `scripts/bootstrap/install-whisper-local.ps1 -Model small` desde PowerShell. Descarga
+ejecutar `scripts/bootstrap/install/install-whisper-local.ps1 -Model small` desde PowerShell. Descarga
 únicamente fuentes oficiales y verifica los hashes; no cambia Gemma, Fish, PATH
 ni servicios. Si Whisper instalado falla, revisar el error y volver a iniciar;
 Alice no cambia silenciosamente de reconocedor. Small instalado tiene prioridad

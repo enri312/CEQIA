@@ -80,8 +80,10 @@ local se verifican en el recorrido Dioxus de Conversación y Configuración en
 | `scripts/testing/memory/` | Evaluaciones de recuperación R8 y generación de su informe. |
 | `scripts/testing/repository/` | Identidad, privacidad, recursos Rust y restricciones de acceso de Vite. |
 
-Los comandos de npm siguen disponibles desde la raíz. El instalador de Whisper
-está en `scripts/bootstrap/`, junto a las herramientas de preparación del entorno.
+Los comandos de npm siguen disponibles desde la raíz. `scripts/bootstrap/install/`
+agrupa la instalación de Whisper, los enlaces nativos de Node para Linux, el
+acceso directo de Ubuntu y la configuración de Fish. `scripts/bootstrap/`
+conserva los puntos de arranque que usan los lanzadores y el acceso directo.
 
 ## Orden y limpieza del 28 de noviembre
 
@@ -94,9 +96,9 @@ está en `scripts/bootstrap/`, junto a las herramientas de preparación del ento
   `Almacenamiento de Nyxia.md`. Se conservaron `Plantillas/`, `Adjuntos/` y la
   configuración de Obsidian.
 - Las cachés anteriores de npm y compilación de Node de `runtime/artifacts/`
-  se ubicaron en `runtime/cache/`. El registro de la revisión de iconos y la
-  salida de comprobación de Tauri quedaron en
-  `runtime/artifacts/organization/2026-11-28/`.
+  se ubicaron en `runtime/cache/` antes de vaciarla. Se conservó el registro de
+  la revisión de iconos en `runtime/artifacts/organization/2026-11-28/` y se
+  retiró la salida temporal de comprobación de Tauri.
 - Se retiraron el registro temporal de la generación de iconos Tauri y una
   captura duplicada con la misma huella SHA-256 que la copia conservada.
   Las pruebas de Edge descartan su perfil temporal al cerrar y conservan las

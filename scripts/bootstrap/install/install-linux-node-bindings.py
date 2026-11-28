@@ -16,7 +16,7 @@ import urllib.request
 def main():
     if sys.platform != "linux":
         raise RuntimeError("Este preparador sólo se ejecuta en Linux.")
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     lock = json.loads((root / "package-lock.json").read_text())
     names = (
         "@rolldown/binding-linux-x64-gnu",

@@ -81,7 +81,7 @@ El lanzador Windows no lee este archivo.
 Para configurar Fish sin editar archivos, ejecuta desde el escritorio Ubuntu:
 
 ```bash
-python3 scripts/bootstrap/configure-fish-ubuntu.py
+python3 scripts/bootstrap/install/configure-fish-ubuntu.py
 ```
 
 Dos cuadros locales de Zenity piden la clave API y el ID de la voz (reference_id).
@@ -97,7 +97,7 @@ Zenity suele estar instalado en Ubuntu Desktop; si falta, instala `zenity`.
 Para registrar el acceso directo y el icono existente en tu cuenta Ubuntu:
 
 ```bash
-python3 scripts/bootstrap/install-ubuntu-desktop.py
+python3 scripts/bootstrap/install/install-ubuntu-desktop.py
 ```
 
 Si instalaste el acceso directo antes de mover los scripts a `scripts/bootstrap/`,
@@ -127,7 +127,7 @@ binarios de la plataforma actual. En un checkout compartido deben estar presente
 ambas variantes nativas de Tauri, Rolldown, TypeScript y Lightning CSS; ejecutar
 `npm ci` de nuevo puede requerir reinstalar las variantes del otro sistema.
 Si `node_modules/` ya funciona en Windows, ejecuta
-`python3 scripts/bootstrap/install-linux-node-bindings.py` para añadir las cuatro
+`python3 scripts/bootstrap/install/install-linux-node-bindings.py` para añadir las cuatro
 variantes Linux x64/glibc verificadas contra el lockfile sin podar las de Windows.
 Utiliza motores compilados para Linux. Los GGUF sí son portables. Los activos privados y
 `data/` se copian sólo con Alice cerrada; conserva un respaldo del original.

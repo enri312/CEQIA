@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[3]
 app_id = "com.carlosnunez.alicecognitivecore"
 data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
 applications = data / "applications"
