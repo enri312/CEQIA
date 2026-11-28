@@ -1486,8 +1486,18 @@ aparte en 18100, en la página titulada «Activación por texto».
 Las dos primeras tomas reales de ese piloto produjeron 2/2 detecciones, una
 en silencio y otra con Spotify sonando. En ambas Nemotron transcribió
 «Asistente, escucha mi voz» y la regla simuló la activación. Falta comprobar
-un control hablado en ese mismo piloto. La aceptación de R9 requiere
-órdenes reales por voz y confirmación de sus resultados.
+la repetibilidad. En una sesión aparte con Spotify sonando, el control
+«Asistente, escucha la música» se descartó. Nemotron solo escribió
+«Asistentes», de modo que esa toma mide el descarte aunque la transcripción
+del control quedó incompleta.
+
+El modo privado `--wake-turn-preview` en el puerto 18101 prueba la frase de
+activación seguida de pausa o reanudación en la misma grabación. Registra la
+activación y la orden simulada por separado. Cuatro tomas sintéticas a través
+del servidor simularon correctamente pausa y reanudación y descartaron las
+acciones en un control parecido y en una orden negada. Queda por comprobar
+la toma combinada con voz real y música. La aceptación de R9 requiere órdenes
+reales por voz y confirmación de sus resultados.
 
 ### Comparación local de modelos de conversación
 
