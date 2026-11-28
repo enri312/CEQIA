@@ -112,9 +112,10 @@ indica dónde se verifican las asociaciones de memoria y los controles del motor
 local en Dioxus. Las pruebas de integración escriben sus resultados en
 `runtime/artifacts/`.
 
-La bóveda de Obsidian muestra la proyección en `data/obsidian/Memoria sincronizada/`.
-Los cambios de ubicación y la limpieza local están anotados en el
-[mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md#orden-y-limpieza-del-28-de-noviembre).
+La bóveda de Obsidian abre en `data/obsidian/Inicio.md`. Reúne las notas de
+consulta en `Guías/` y la proyección automática en `Memoria sincronizada/`.
+El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md) muestra cómo se
+conectan la interfaz, el núcleo nativo y los datos.
 
 La verificación posterior a la migración incluye el arranque en Tauri para
 Windows con datos aislados, las 15 pantallas en Edge y la recuperación con

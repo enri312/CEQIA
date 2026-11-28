@@ -45,6 +45,10 @@ conocimiento y diseño del cerebro de Alice en notas Markdown enlazadas.
 En Obsidian, elegir **Abrir carpeta como bóveda** y seleccionar `data/obsidian`.
 Después de la primera sincronización, abrí la nota `Inicio.md` dentro de esa bóveda local.
 
+`Guías/` reúne la documentación de arquitectura, almacenamiento, identidad,
+conocimiento y pendientes. `Plantillas/` contiene los formatos para notas
+manuales y `Adjuntos/` está disponible para los archivos de la bóveda.
+
 El origen es `data/memory/`: en la instalación principal,
 `D:\Alice Continuum\data\memory`. `Memoria sincronizada/` contiene la proyección
 de los recuerdos, el perfil, el autoestudio y las notas Markdown anteriores.

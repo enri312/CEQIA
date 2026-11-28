@@ -10,6 +10,10 @@ abrir `Inicio.md`. Si ya se abrió `data/` como bóveda, las notas también se p
 explorar dentro de su subcarpeta `obsidian/`; se recomienda abrir esta última
 directamente para centrar el grafo en las notas.
 
+En la bóveda local, `Inicio.md` enlaza las guías de consulta de `Guías/`, la
+proyección `Memoria sincronizada/` y `Plantillas/`. Obsidian guarda las
+preferencias y el espacio de trabajo en `.obsidian/`.
+
 ## Qué se sincroniza
 
 La fuente de los recuerdos es `<directorio de datos>/memory`, que en la

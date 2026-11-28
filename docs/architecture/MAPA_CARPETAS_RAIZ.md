@@ -28,6 +28,17 @@ Vite, TypeScript y la entrada HTML viven en `Frontend/`; las herramientas comune
 No debe borrarse una carpeta generada durante una ejecución. Antes de limpiar
 archivos privados o mover código, comprobar sus referencias y el respaldo.
 
+## Recorrido de la memoria
+
+```mermaid
+flowchart LR
+    UI["Interfaz · Frontend/"] -->|"Comandos Tauri por el puente TypeScript"| Core["Núcleo nativo · Backend/src-tauri/"]
+    Core -->|"Lee y guarda"| Data["Memoria original · data/memory/"]
+    Data -->|"Proyección en Markdown · scripts/obsidian/"| Vault["Consulta · data/obsidian/Memoria sincronizada/"]
+    Home["Inicio.md de la bóveda"] --> Vault
+    Home --> Guides["Documentación de consulta · Guías/"]
+```
+
 Las guías de [`runtime/`](../../runtime/README.md) y [`data/`](../../data/README.md)
 explican sus ubicaciones y límites. La [revisión del 15 de noviembre](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/LOCAL_DATA_ORGANIZATION_REPORT_2026-11-15.md)
 reubicó evidencias y auxiliares; mantuvo los datos operativos, modelos, entornos
@@ -65,6 +76,10 @@ local se verifican en el recorrido Dioxus de Conversación y Configuración en
   `Alice (sincronizado)/`. Se actualizaron el inicio, los enlaces y el espacio de
   trabajo de la bóveda local. Se verificaron 74 notas, 73 destinos de enlaces y
   la integridad de los 38 archivos de `data/memory/`.
+- Las cinco guías de la bóveda local quedaron en `Guías/`, enlazadas desde
+  `Inicio.md`. La antigua nota `Memoria de Alice.md` pasó a llamarse
+  `Almacenamiento de Nyxia.md`. Se conservaron `Plantillas/`, `Adjuntos/` y la
+  configuración de Obsidian.
 - Las cachés anteriores de npm y compilación de Node de `runtime/artifacts/`
   se ubicaron en `runtime/cache/`. El registro de la revisión de iconos y la
   salida de comprobación de Tauri quedaron en
