@@ -1539,6 +1539,14 @@ música», Nemotron conservó la conjugación y Windows confirmó la transición
 de pausa a reproducción. Ocho variantes y cinco controles pasaron las
 pruebas directas de texto.
 
+Con la regla corregida, la tercera serie con voz real obtuvo 5/5 detecciones
+y 5/5 transiciones confirmadas por Windows al primer intento. Se alternaron
+tres pausas y dos reanudaciones sin clics entre tomas. La lectura final
+independiente indicó que Spotify quedó en pausa. Esta serie incluyó solo
+órdenes positivas. El control en voz real se evaluó en el piloto simulado,
+y el modo real descartó un control sintético sin enviar una orden. Queda
+validar este flujo desde la aplicación de escritorio y su confirmación oral.
+
 ### Comparación local de modelos de conversación
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
