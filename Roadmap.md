@@ -1344,6 +1344,12 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    variante solo para la frase completa de reanudación. Falta comprobar que
    la voz real conserve la diferencia entre «Nyxia» y «Alicia», además de las
    frases negadas, antes de considerar un cambio en la aplicación.
+   En la siguiente toma dirigida a Nyxia se deformaron tanto el nombre como
+   el verbo con ambos reconocedores. El ensayo «Nizia» no recuperó la orden y
+   descartó el control dirigido a Alicia en ambos modelos. Una sola toma de
+   control no establece una tasa de falsos positivos. El piloto ofrece ahora
+   una toma aislada de «Continúa la música» para medir la interpretación de la
+   acción sin depender del nombre.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
 2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
