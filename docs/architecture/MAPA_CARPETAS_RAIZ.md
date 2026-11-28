@@ -46,6 +46,9 @@ y herramientas en sus rutas activas. Las nuevas pruebas Dioxus escriben en
 `runtime/artifacts/dioxus/{browser,native}/`. Los scripts privados de
 `runtime/maintenance/` son históricos y requieren revisar rutas antes de reutilizarlos.
 
+El [mapa del backend](../../Backend/README.md#de-la-orden-a-la-reproducción) muestra
+cómo se conectan la transcripción, Conversación y la reproducción de medios.
+
 ## Iconos de la interfaz
 
 - `Frontend/crates/dioxus-ui/src/navigation_ui.rs` carga los SVG de

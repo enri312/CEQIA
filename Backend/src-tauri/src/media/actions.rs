@@ -341,8 +341,8 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
     if service.is_none()
         && query.as_deref().is_some_and(|q| {
             likes(&folded(q))
-                || crate::spotify_playlists::refers_to_favorites(q)
-                || crate::spotify_playlists::refers_to_configured_playlist(q)
+                || crate::media::spotify_playlists::refers_to_favorites(q)
+                || crate::media::spotify_playlists::refers_to_configured_playlist(q)
         })
     {
         service = Some(MediaService::Spotify);
@@ -700,7 +700,7 @@ pub(crate) async fn execute(
 
     let spotify_target =
         if service == MediaService::Spotify && request.operation == MediaOperation::Play {
-            Some(crate::spotify_playlists::resolve_at(
+            Some(crate::media::spotify_playlists::resolve_at(
                 &crate::util::alice_data_root_path(app)?,
                 request.query.as_deref(),
             ))
@@ -717,28 +717,28 @@ pub(crate) async fn execute(
             MediaService::Spotify => {
                 #[cfg(target_os = "linux")]
                 {
-                    if matches!(spotify_target.transpose()?, Some(crate::spotify_playlists::SpotifyTarget::Playlist { .. })) {
+                    if matches!(spotify_target.transpose()?, Some(crate::media::spotify_playlists::SpotifyTarget::Playlist { .. })) {
                         return Err("La playlist de Spotify con nombre está preparada para Windows. En Ubuntu sigue disponible Tus me gusta, pausa y reanudación.".into());
                     }
-                    crate::media_linux::spotify(operation_kind, None, check).map(|text| (text, None))
+                    crate::media::linux::spotify(operation_kind, None, check).map(|text| (text, None))
                 }
                 #[cfg(not(target_os = "linux"))]
                 {
                     let target = spotify_target
                         .transpose()?
-                        .unwrap_or(crate::spotify_playlists::SpotifyTarget::LikedSongs);
-                    crate::media_windows::spotify(operation_kind, target, check)
+                        .unwrap_or(crate::media::spotify_playlists::SpotifyTarget::LikedSongs);
+                    crate::media::windows::spotify(operation_kind, target, check)
                         .map(|text| (text, None))
                 }
             }
             MediaService::Youtube => {
                 #[cfg(target_os = "linux")]
                 {
-                    crate::media_linux::youtube(operation_kind, query, previous_video, check)
+                    crate::media::linux::youtube(operation_kind, query, previous_video, check)
                 }
                 #[cfg(not(target_os = "linux"))]
                 {
-                    crate::media_windows::youtube(operation_kind, query, previous_video, check)
+                    crate::media::windows::youtube(operation_kind, query, previous_video, check)
                 }
             }
         }
@@ -823,7 +823,7 @@ mod tests {
             let request = parse_request(text).unwrap_or_else(|| panic!("{text}"));
             assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
             assert_eq!(request.operation, MediaOperation::Play, "{text}");
-            assert!(crate::spotify_playlists::refers_to_configured_playlist(
+            assert!(crate::media::spotify_playlists::refers_to_configured_playlist(
                 request.query.as_deref().unwrap()
             ));
         }
@@ -971,12 +971,12 @@ mod tests {
         let request = parse_request("Nixia reproducen mi playlist de Spotify.").unwrap();
         assert_eq!(request.service, Some(MediaService::Spotify));
         assert_eq!(request.operation, MediaOperation::Play);
-        let target = crate::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
+        let target = crate::media::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
         assert!(matches!(
             &target,
-            crate::spotify_playlists::SpotifyTarget::Playlist { name, .. } if name == &expected
+            crate::media::spotify_playlists::SpotifyTarget::Playlist { name, .. } if name == &expected
         ));
-        let receipt = crate::media_windows::spotify(request.operation, target, Arc::new(|| Ok(())))
+        let receipt = crate::media::windows::spotify(request.operation, target, Arc::new(|| Ok(())))
             .expect("Spotify debe confirmar la reproducción y la lista");
         assert_eq!(receipt, format!("Spotify está reproduciendo {expected}."));
         println!("{receipt}");

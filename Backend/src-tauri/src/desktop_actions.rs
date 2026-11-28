@@ -234,8 +234,8 @@ pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, 
     let launch = || {
         #[cfg(target_os = "linux")]
         if target == DesktopTarget::Spotify {
-            return crate::media_linux::spotify(
-                crate::media_actions::MediaOperation::Open,
+            return crate::media::linux::spotify(
+                crate::media::actions::MediaOperation::Open,
                 None,
                 std::sync::Arc::new(|| Ok(())),
             )

@@ -220,7 +220,7 @@ impl Drop for SpotifyVolumeGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{media_actions::MediaOperation, spotify_playlists::SpotifyTarget};
+    use crate::media::{actions::MediaOperation, spotify_playlists::SpotifyTarget};
     use std::sync::Arc;
 
     #[test]
@@ -254,7 +254,7 @@ mod tests {
         let count = sessions.len();
         lower_new_spotify_sessions(&devices, &mut sessions).unwrap();
         assert_eq!(sessions.len(), count);
-        let receipt = crate::media_windows::spotify(
+        let receipt = crate::media::windows::spotify(
             MediaOperation::Pause,
             SpotifyTarget::LikedSongs,
             Arc::new(|| Ok(())),

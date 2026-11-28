@@ -495,8 +495,8 @@ pub(crate) async fn send_cloud_message(
     validate_cloud_request(&request)?;
 
     let media_action = request.provider == "llamacpp"
-        && (crate::media_actions::parse_request(&request.message).is_some()
-            || crate::media_actions::clarification(&request.message).is_some());
+        && (crate::media::actions::parse_request(&request.message).is_some()
+            || crate::media::actions::clarification(&request.message).is_some());
     let desktop_action = request.provider == "llamacpp"
         && crate::desktop_actions::direct_target(&request.message).is_some();
     let audit_source = if desktop_action || media_action {
@@ -640,9 +640,9 @@ async fn send_cloud_message_inner(
         if let Some(response) = direct_reference_response(request) {
             return Ok(response);
         }
-        let media = crate::media_actions::parse_request(&request.message);
+        let media = crate::media::actions::parse_request(&request.message);
         let clarification = if media.is_none() {
-            crate::media_actions::clarification(&request.message)
+            crate::media::actions::clarification(&request.message)
         } else {
             None
         };
@@ -658,7 +658,7 @@ async fn send_cloud_message_inner(
                 .clone();
             let voice_id = request.voice_session_id.clone();
             let vision_id = request.vision.as_ref().map(|v| v.session_id.clone());
-            let check: crate::media_actions::CancellationCheck = std::sync::Arc::new(move || {
+            let check: crate::media::actions::CancellationCheck = std::sync::Arc::new(move || {
                 if let Some(id) = &voice_id {
                     voice.require(id)?;
                 }
@@ -671,13 +671,13 @@ async fn send_cloud_message_inner(
             let result = async {
                 let media = media.ok_or_else(|| clarification.unwrap_or_default().to_string())?;
                 check()?;
-                if crate::media_actions::asks_tool_choice(&request.message) {
+                if crate::media::actions::asks_tool_choice(&request.message) {
                     let selected = crate::local_inference::gemma_chat(
-                        crate::media_actions::tool_body(&request.message),
+                        crate::media::actions::tool_body(&request.message),
                     )
                     .await?;
                     check()?;
-                    crate::media_actions::validate_tool_call(&selected, &media)?;
+                    crate::media::actions::validate_tool_call(&selected, &media)?;
                     usage = (
                         selected
                             .pointer("/usage/prompt_tokens")
@@ -689,7 +689,7 @@ async fn send_cloud_message_inner(
                             .unwrap_or(0),
                     );
                 }
-                crate::media_actions::execute(app, media, check.clone()).await
+                crate::media::actions::execute(app, media, check.clone()).await
             }
             .await;
             check()?;
@@ -762,7 +762,7 @@ async fn send_cloud_message_inner(
             .map_err(|_| "Se interrumpió la apertura de la aplicación")??;
             if target == crate::desktop_actions::DesktopTarget::Spotify {
                 use tauri::Manager;
-                app.state::<crate::media_actions::MediaPlaybackStore>()
+                app.state::<crate::media::actions::MediaPlaybackStore>()
                     .opened_spotify();
             }
             return Ok(CloudResponse {
@@ -1324,7 +1324,7 @@ mod tests {
     fn behavior_preflight_rejects_invalid_settings_even_for_recognized_actions() {
         let mut request = conversational_request(false, false);
         request.message = "Alice pausa Spotify".into();
-        assert!(crate::media_actions::parse_request(&request.message).is_some());
+        assert!(crate::media::actions::parse_request(&request.message).is_some());
         for behavior in [
             ConversationBehavior {
                 creativity: -0.1,
@@ -1345,7 +1345,7 @@ mod tests {
         assert!(validate_cloud_request(&request).is_ok());
         // The deterministic router receives exactly the same message; its model
         // helper keeps its own temperature and never consumes conversational knobs.
-        let router = crate::media_actions::tool_body(&request.message);
+        let router = crate::media::actions::tool_body(&request.message);
         assert_eq!(router["temperature"], 0);
         assert_eq!(router["tool_choice"], "required");
     }

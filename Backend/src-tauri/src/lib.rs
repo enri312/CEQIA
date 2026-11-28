@@ -39,13 +39,9 @@ mod desktop_actions;
 mod linux_lifecycle;
 #[cfg(target_os = "linux")]
 mod linux_media;
-mod media_actions;
-#[cfg(target_os = "linux")]
-mod media_linux;
-mod media_windows;
+mod media;
 mod runtime_paths;
 mod skills;
-mod spotify_playlists;
 mod system_overview;
 mod tasks;
 #[cfg(test)]
@@ -136,7 +132,7 @@ pub fn run() {
         .manage(voice_output_store)
         .manage(voice_session_store.clone())
         .manage(conversation_vision::VisionSessionStore::default())
-        .manage(media_actions::MediaPlaybackStore::default())
+        .manage(media::actions::MediaPlaybackStore::default())
         .setup(move |app| {
             #[cfg(target_os = "linux")]
             linux_lifecycle::install(app.handle().clone())?;

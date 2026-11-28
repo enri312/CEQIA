@@ -1,6 +1,6 @@
 //! Desktop music is scoped inside the embedded helper; the native session owns
 //! its lifetime, cancellation and a bounded response channel.
-use crate::media_actions::{CancellationCheck, MediaOperation};
+use crate::media::actions::{CancellationCheck, MediaOperation};
 use serde::Deserialize;
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
@@ -35,7 +35,7 @@ fn execute(
         .args([
             "-I",
             "-c",
-            include_str!("../../adapters/linux_media_bridge.py"),
+            include_str!("../../../adapters/linux_media_bridge.py"),
         ])
         .env_remove("FISH_API_KEY")
         .env_remove("ALICE_FISH_REFERENCE_ID")

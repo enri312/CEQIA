@@ -1,11 +1,11 @@
 //! Narrow Windows adapters: Spotify's own collection and YouTube inside Chrome.
 //! No keyboard injection, debugging ports, arbitrary URLs or system-wide media keys.
 #[cfg(windows)]
-use crate::media_actions::{youtube_watch_url, YoutubeVideo};
+use crate::media::actions::{youtube_watch_url, YoutubeVideo};
 #[cfg(not(target_os = "linux"))]
-use crate::media_actions::{CancellationCheck, MediaOperation};
+use crate::media::actions::{CancellationCheck, MediaOperation};
 #[cfg(not(target_os = "linux"))]
-use crate::spotify_playlists::SpotifyTarget;
+use crate::media::spotify_playlists::SpotifyTarget;
 #[cfg(windows)]
 use std::{
     path::PathBuf,
@@ -587,7 +587,7 @@ mod platform {
         excluded: &[isize],
         check: &CancellationCheck,
     ) -> Result<YoutubeVideo, String> {
-        let url = crate::media_actions::youtube_search_url(query)?;
+        let url = crate::media::actions::youtube_search_url(query)?;
         check()?;
         open_chrome(url.as_str())?;
         let deadline = Instant::now() + Duration::from_secs(18);
@@ -596,7 +596,7 @@ mod platform {
             if let Some(document) = youtube_scope(ui, YoutubePage::Search(query), excluded)? {
                 let links = elements(ui, &document, UIA_HyperlinkControlTypeId);
                 let metadata: Vec<_> = links.iter().map(|link| (value(link), name(link))).collect();
-                if let Ok(video) = crate::media_actions::select_youtube_link(metadata, query) {
+                if let Ok(video) = crate::media::actions::select_youtube_link(metadata, query) {
                     if let Some(link) = links
                         .iter()
                         .find(|link| allowed_youtube_url(&value(link), Some(&video.id)))
