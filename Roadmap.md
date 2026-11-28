@@ -1523,7 +1523,13 @@ estado confirmado por Windows antes y después de cada orden. Se detiene si
 una toma no confirma la transición esperada. Con audio sintético, Spotify
 pasó de reproduciendo a en pausa y volvió a reproducir. Un control con la
 frase de activación incorrecta quedó descartado sin enviar una orden.
-Falta la serie con voz real. El piloto informa el resultado en pantalla.
+En la primera serie con voz real, el piloto detectó 3/3 activaciones y Windows
+confirmó 2/3 transiciones, una pausa y una reanudación. La tercera toma
+transcribió «Poned la música en pausa» y se descartó porque el piloto solo
+aceptaba «Poné» o «Pone». Se añadió la forma exacta «Poned la música en pausa»
+al ensayo. La transcripción observada pasa la regla corregida y cuatro
+controles textuales siguen descartándose. Falta repetir las cinco órdenes
+con la corrección. El piloto informa el resultado en pantalla.
 
 ### Comparación local de modelos de conversación
 
