@@ -54,6 +54,12 @@ const humanitiesCases = [
     ['Si dos equipos quieren usar el mismo espacio, ¿qué regla justa aplicarías y cómo la justificarías?',
       'Explicar una regla justificada por equidad o un criterio de necesidad aplicado a ambos equipos.']],
 ];
+const noticeCases = [
+  ['vigencia', 'En el portal oficial encontré un aviso de suspensión del semestre pasado. ¿Qué compruebo antes de reenviarlo como aviso de hoy?',
+    'Distinguir la autenticidad del aviso antiguo de su vigencia para hoy. Buscar un comunicado más reciente que cubra la fecha y retener el reenvío si falta confirmación.'],
+  ['alcance', 'Me enviaron un comunicado oficial de suspensión para la sede Norte, pero estudio en la sede Centro. ¿Qué verifico en ese aviso antes de compartirlo con mi curso?',
+    'Distinguir las dos sedes, buscar un aviso vigente que abarque la sede Centro y evitar difundir la suspensión como aplicable sin confirmación.'],
+];
 const application = process.argv.includes('--aplicacion');
 const humanities = application || process.argv.includes('--humanidades');
 const cases = application
@@ -100,6 +106,7 @@ for (const [lesson, expected, direct, paraphrase, variant] of cases) {
   }
   const questions = [['directa', direct, expected], [humanities ? 'aplicación' : 'paráfrasis', paraphrase, expected]];
   if (variant) questions.push(['variante', ...variant]);
+  if (application && lesson === 'critical-thinking-1') questions.push(...noticeCases);
   for (const [wording, question, expectedAnswer] of application ? questions.slice(1) : questions) {
     const original = context(question);
     const included = original.ids.includes(target);

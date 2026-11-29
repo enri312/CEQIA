@@ -109,4 +109,11 @@ describe("recuperación local de memoria", () => {
     expect(retrieveMemories("¿Qué es un espacio vectorial?", [ethics, algebra, reservation])[0].memory.id)
       .toBe(algebra.id);
   });
+
+  it("reconoce «compruebo» al evaluar un aviso antes de compartirlo", () => {
+    const lesson = { id: "study:critical-thinking-1", studyLearning: true, studyDomain: "critical-thinking", intention: "Afirmaciones y evidencia" };
+    const question = "Encontré un aviso del semestre pasado. ¿Qué compruebo antes de reenviarlo?";
+    expect(retrieveMemories(question, [lesson])[0]).toMatchObject({ memory: lesson, studyHint: true });
+    expect(retrieveMemories("¿Cómo compruebo la fecha de un aviso en mi teléfono?", [lesson])).toEqual([]);
+  });
 });

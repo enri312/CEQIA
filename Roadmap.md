@@ -1218,6 +1218,8 @@ La prueba nativa de Windows confirmó **9/9** respuestas del recorrido mediante 
 
 Cuando una guía del mensaje actual identifica una lección aprobada, la recuperación léxica acota las lecciones a su materia y mantiene los recuerdos pertinentes. Esto evitó que una lección de álgebra desplazara el criterio ético en el caso del espacio compartido. La recuperación conservó **17/17 primeras posiciones esperadas** en la batería de humanidades. Se comprobaron en solo lectura **47 notas de Obsidian**, con **42 lecciones disponibles** para Conversación.
 
+**Vigencia y alcance de avisos.** «¿Qué compruebo antes de reenviarlo?» ahora activa la recuperación guiada de *Afirmaciones y evidencia*. En `--aplicacion`, la lección esperada pasó de quedar primera en **6/7** consultas a **7/7** con el registro real. En las cuatro preguntas de verificación, Gemma local indicó comprobar la fecha efectiva y a quién se aplica el aviso, y recomendó esperar si faltaba confirmación. En los casos nuevos todavía respondió con formulaciones generales, sin mencionar el semestre pasado ni nombrar la sede Norte. La prueba evaluó orientación en texto, sin consultar ni certificar avisos externos.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización

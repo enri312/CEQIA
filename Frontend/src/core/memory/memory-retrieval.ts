@@ -92,7 +92,7 @@ const studyHints = [
   ] },
   { id: "study:critical-thinking-1", reason: "verificar un aviso antes de compartirlo", clues: [
     /\b(?:mensaje|aviso|cadena|rumor|noticia)\b/u,
-    /\b(?:comprob\w*|verific\w*|confirm\w*|fuente oficial)\b/u,
+    /\b(?:compr(?:ob|ueb)\w*|verific\w*|confirm\w*|fuente oficial)\b/u,
     /\b(?:compart\w*|reenv\w*|difund\w*)\b/u,
   ] },
   { id: "study:ethics-1", reason: "justificar un criterio justo para asignar un recurso compartido", clues: [
