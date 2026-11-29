@@ -145,7 +145,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   function context(input: ConversationPageInputs) {
     const history = input.messages.slice(-10);
     const query = buildRetrievalQuery(input.draft, history);
-    const lexical = retrieveMemories(query, input.memories, 3);
+    const lexical = retrieveMemories(query, input.memories, 3, input.draft);
     const ranked = hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model
       ? hybrid.preview.matches.flatMap(match => {
@@ -315,7 +315,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const input = read();
     if (disposed || isSending(input.cloudPending)) throw new Error("Ya hay un turno en curso.");
     const history = (includeHistory ? input.messages : input.messages.filter(item => !voiceHistoryBaseline.has(item.id))).slice(-10);
-    const matches = includeMemory ? retrieveMemories(buildRetrievalQuery(text, history), input.memories, 3) : [];
+    const matches = includeMemory ? retrieveMemories(buildRetrievalQuery(text, history), input.memories, 3, text) : [];
     const retrieval = prepareMemoryRetrieval(matches, "lexical", true, text.trim());
     const payload = buildCloudPayloadReview({
       draft: text, includeHistory: history.length > 0, includeAssistantDialogue: true, recentHistory: history,
@@ -447,7 +447,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       memoryCount: input.memories.length, dormantCount: input.memories.filter(item => item.accessibilityStatus === "dormant").length,
       suppressedCount: input.memories.filter(item => item.suppressionStatus === "suppressed").length,
       memoryMatches: matches.map(match => ({
-        title: match.memory.intention, rank: "rank" in match ? `#${match.rank}` : match.score.toFixed(3), reason: match.reason,
+        title: match.memory.intention, rank: "rank" in match ? `#${match.rank}` : "studyHint" in match ? "—" : match.score.toFixed(3), reason: match.reason,
       })),
       hybridCount: input.desktopApp && input.provider === "llamacpp" ? retrievalCandidates(input.memories).length : 0,
       hybridActive, hybridPending, hybridElapsed: hybridActive && hybrid ? formatCount(hybrid.preview.elapsedMs) : null,

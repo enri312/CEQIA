@@ -1,6 +1,7 @@
 export type RetrievableMemory = {
   id?: string;
   kind?: string;
+  studyLearning?: boolean;
   intention: string;
   summary?: string;
   nextStep?: string;
@@ -17,6 +18,7 @@ export type MemoryMatch<T extends RetrievableMemory = RetrievableMemory> = {
   score: number;
   matchedTerms: string[];
   reason: string;
+  studyHint?: true;
 };
 
 export type RetrievalHistoryMessage = { role: "user" | "assistant"; text: string };
@@ -64,7 +66,28 @@ function containsToken(value: string, token: string) {
   return tokens(value).includes(token);
 }
 
-export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3): MemoryMatch<T>[] {
+// Vocabulary for retrieval only. Each rule points to an existing curriculum lesson.
+const studyHints = [
+  { id: "study:geometry-1", reason: "cerrar un terreno de dos dimensiones", clues: [
+    /\b(?:cerca(?! de\b)|cercar|valla|vallar|alambre|alambrado|contorno|bordear)\b/u,
+    /\b(?:rectangul\w*|terreno|patio|parcela|jardin|huerta)\b/u,
+    /\b(?:metros por|metros de largo|largo|ancho|costados|lados)\b/u,
+  ], excluded: /\b(?:circular|redond[oa]|circunferencia|hexagon\w*|triangul\w*)\b/u },
+  { id: "study:algebra-1", reason: "hallar la cantidad de cada grupo con un sobrante aparte", clues: [
+    /\b(?:cajas|bolsas|paquetes|sobres|recipientes)\b/u,
+    /\b(?:iguales|identic[ao]s|misma cantidad|mismo contenido)\b/u,
+    /\b(?:suelt[ao]s?|aparte|sobran|fuera)\b/u,
+    /\b(?:cuant[oa]s?|cantidad|numero)\b/u,
+    /\bcada (?:caja|bolsa|paquete|sobre|recipiente|un[ao])\b/u,
+  ] },
+  { id: "study:statistics-1", reason: "repartir por igual varias cantidades observadas", clues: [
+    /\b(?:repart\w*|distribu\w*|igualar|uniformar)\b/u,
+    /\b(?:por igual|a partes iguales|igualar|uniformar|la misma cantidad)\b/u,
+    /\b(?:\d+ \d+(?: \d+)* y \d+|(?:varias|distintas|diferentes) (?:tandas|mediciones|observaciones)|(?:varios|distintos|diferentes) lotes)\b/u,
+  ] },
+];
+
+export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
   const queryTerms = readableTokens(query);
   const queryTokens = tokens(query);
   if (!queryTokens.length || !memories.length || limit <= 0) return [];
@@ -86,8 +109,12 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
   }
 
   const normalizedQuery = normalize(query);
+  const current = normalize(currentMessage);
+  const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
+  const hint = hints.length === 1 ? hints[0] : undefined;
   return eligibleMemories
     .map((memory, index): MemoryMatch<T> | null => {
+      const studyHint = memory.studyLearning && hint?.id === memory.id ? hint : undefined;
       const { title, summary, nextStep } = searchableFields(memory);
       const matchedTerms: string[] = [];
       const matchedFields = new Set<string>();
@@ -108,17 +135,18 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
 
       const fullText = normalize(`${title} ${summary} ${nextStep}`);
       if (normalizedQuery.length > 4 && fullText.includes(normalizedQuery)) score += 3;
-      if (!matchedTerms.length) return null;
+      if (!matchedTerms.length && !studyHint) return null;
 
-      score = score / Math.sqrt(queryTokens.length) + 0.04 / (index + 1);
+      score = matchedTerms.length ? score / Math.sqrt(queryTokens.length) + 0.04 / (index + 1) : 0;
       return {
         memory,
         score: Number(score.toFixed(3)),
         matchedTerms,
-        reason: `Coincidencia en ${[...matchedFields].join(" y ")}: ${matchedTerms.join(", ")}`,
+        ...(studyHint ? { studyHint: true } : {}),
+        reason: studyHint ? `Autoestudio · ${studyHint.reason}.` : `Coincidencia en ${[...matchedFields].join(" y ")}: ${matchedTerms.join(", ")}`,
       };
     })
     .filter((match): match is MemoryMatch<T> => Boolean(match))
-    .sort((left, right) => right.score - left.score)
+    .sort((left, right) => Number(Boolean(right.studyHint)) - Number(Boolean(left.studyHint)) || right.score - left.score)
     .slice(0, limit);
 }

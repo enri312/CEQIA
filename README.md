@@ -61,6 +61,8 @@ El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
+En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales y media aritmética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
+
 La skill de Codex [`$nyxia-r9-voice`](.agents/skills/nyxia-r9-voice/SKILL.md) guía el diagnóstico de la voz local y la comparación de reconocedores en R9.
 
 ## Datos, respaldo y privacidad

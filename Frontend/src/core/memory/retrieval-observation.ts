@@ -47,7 +47,7 @@ function contentKey(memory: ObservedMemoryInput): string {
 }
 
 export function prepareMemoryRetrieval(
-  matches: { memory: ObservedMemoryInput; score?: number; rank?: number }[],
+  matches: { memory: ObservedMemoryInput; score?: number; rank?: number; studyHint?: true }[],
   scoreKind: RetrievalScoreKind | null,
   queryPresent = true,
   queryKey = "",
@@ -63,7 +63,7 @@ export function prepareMemoryRetrieval(
     if (!id || seen.has(id) || !eligible.some(node => node.id === id && node.retrieved)) continue;
     seen.add(id);
     const candidate = scoreKind === "rank" ? match.rank : match.score;
-    const validScore = scoreKind !== null && typeof candidate === "number" && Number.isFinite(candidate) && candidate >= 0
+    const validScore = !match.studyHint && scoreKind !== null && typeof candidate === "number" && Number.isFinite(candidate) && candidate >= 0
       && (scoreKind !== "rank" || Number.isSafeInteger(candidate) && candidate >= 1);
     observation.references.push({ id, contentKey: contentKey(match.memory), score: validScore ? candidate : null, scoreKind: validScore ? scoreKind : null });
     observation.ids.push(id);

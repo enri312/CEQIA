@@ -1202,6 +1202,10 @@ Con las **42 lecciones disponibles** en el registro local, la búsqueda recuper�
 
 Con ese mismo registro, Gemma 4 E2B resolvió con claridad **2 de 6 ejercicios** en la recuperación normal. Cuando el control le entregó la lección aprobada correspondiente, acertó **2 de las 3 paráfrasis**. Volumen cognitivo muestra rutas respaldadas por R3 y conserva el mapa de recuerdos. Obsidian sigue consultando la proyección de la memoria local.
 
+**Recuperación por formulaciones indirectas.** Conversación prioriza una lección vigente cuando el mensaje actual contiene una combinación reconocible de pistas de perímetro rectangular, incógnita lineal o media aritmética. La revisión del envío explica la coincidencia y evita mostrarla como puntuación léxica. Con el registro real, el resultado esperado quedó primero en **3/3 preguntas directas, 3/3 paráfrasis y 3/3 variantes nuevas**. Pasaron siete controles de activación y la exclusión de los cinco registros pendientes o retirados. Las 47 notas de autoestudio de Obsidian coincidieron con el registro, su estado y sus huellas.
+
+Gemma resolvió **4/9 en cada una de dos pasadas** con el contexto recuperado, con aciertos distintos entre pasadas. El control con una única lección mejoró algunos casos y empeoró otros. Para las tandas de 9, 12 y 18, Gemma dio 9 con ambos contextos y el resultado es 13. El siguiente incremento debe comprobar la aplicación de las lecciones a ejercicios nuevos, empezando por resultados aritméticos verificables.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización
