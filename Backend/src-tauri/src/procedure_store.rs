@@ -120,6 +120,25 @@ struct StoredProcedureDecision {
     candidate: Option<ProcedureCandidate>,
 }
 
+struct CurrentProcedureEvidence<'a> {
+    registry: &'a CapabilityRegistrySnapshot,
+    events: &'a [AuditEvent],
+    patterns: &'a [DetectedProcedurePattern],
+}
+
+impl CurrentProcedureEvidence<'_> {
+    fn verifies(&self, decision: &StoredProcedureDecision) -> bool {
+        self.patterns
+            .iter()
+            .any(|pattern| pattern.fingerprint == decision.fingerprint)
+            && decision.candidate.as_ref().is_some_and(|candidate| {
+                candidate
+                    .validate_against(self.registry, self.events)
+                    .is_ok()
+            })
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ProcedureDecisionSummary {
@@ -236,11 +255,11 @@ pub(crate) fn procedure_candidate_store_status(
         detect_procedure_patterns(current_utc_timestamp()?, audit_healthy, &registry, &events)?;
     let _guard = store.lock()?;
     let conversions = procedure_draft_conversion_status_at(&data_root, &registry, &skill_store)?;
-    let current_fingerprints = detection
-        .patterns
-        .iter()
-        .map(|pattern| pattern.fingerprint.clone())
-        .collect::<HashSet<_>>();
+    let evidence = CurrentProcedureEvidence {
+        registry: &registry,
+        events: &events,
+        patterns: &detection.patterns,
+    };
     let converted_fingerprints = conversions
         .conversions
         .iter()
@@ -249,7 +268,7 @@ pub(crate) fn procedure_candidate_store_status(
     procedure_candidate_store_status_at(
         &data_root,
         audit_healthy,
-        &current_fingerprints,
+        &evidence,
         &converted_fingerprints,
     )
 }
@@ -341,25 +360,19 @@ pub(crate) fn convert_procedure_candidate_to_draft(
 ) -> Result<ProcedureDraftConversionResult, String> {
     let data_root = alice_data_root_path(&app)?;
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
+    let _guard = procedure_store.lock()?;
     let (audit_healthy, events) = crate::audit::validated_visible_events_at(&data_root)?;
     if !audit_healthy {
         return Err("R3 no está saludable; la conversión R5 permanece bloqueada".into());
     }
     let detection = detect_procedure_patterns(current_utc_timestamp()?, true, &registry, &events)?;
-    let current_fingerprints = detection
-        .patterns
-        .iter()
-        .map(|pattern| pattern.fingerprint.clone())
-        .collect::<HashSet<_>>();
+    let evidence = CurrentProcedureEvidence {
+        registry: &registry,
+        events: &events,
+        patterns: &detection.patterns,
+    };
     let now = current_utc_timestamp()?;
-    let _guard = procedure_store.lock()?;
-    let prepared = prepare_procedure_draft_at(
-        &data_root,
-        &registry,
-        input,
-        &now,
-        Some(&current_fingerprints),
-    )?;
+    let prepared = prepare_procedure_draft_at(&data_root, input, &now, &evidence)?;
     let operation_id = new_operation_id();
     append_audit_event(
         &app,
@@ -413,10 +426,9 @@ struct PreparedProcedureDraft {
 
 fn prepare_procedure_draft_at(
     data_root: &Path,
-    registry: &CapabilityRegistrySnapshot,
     input: ProcedureDraftConversionInput,
     now: &str,
-    current_fingerprints: Option<&HashSet<String>>,
+    evidence: &CurrentProcedureEvidence<'_>,
 ) -> Result<PreparedProcedureDraft, String> {
     validate_conversion_input(&input)?;
     let path = procedure_store_path(data_root);
@@ -432,7 +444,7 @@ fn prepare_procedure_draft_at(
     if decision.action != ProcedurePatternDecision::Retain {
         return Err("Un patrón descartado no puede convertirse en borrador".into());
     }
-    if current_fingerprints.is_some_and(|fingerprints| !fingerprints.contains(&input.fingerprint)) {
+    if !evidence.verifies(decision) {
         return Err(
             "La evidencia R3 del candidato quedó obsoleta; no puede convertirse en borrador".into(),
         );
@@ -453,7 +465,7 @@ fn prepare_procedure_draft_at(
     }
 
     let manifest = manifest_from_candidate(decision, candidate, &input, now)?;
-    manifest.validate_new_draft(registry)?;
+    manifest.validate_new_draft(evidence.registry)?;
     Ok(PreparedProcedureDraft {
         source_fingerprint: decision.fingerprint.clone(),
         source_candidate_id: candidate.candidate_id.clone(),
@@ -649,7 +661,7 @@ fn procedure_draft_conversion_status_at(
 fn procedure_candidate_store_status_at(
     data_root: &Path,
     audit_healthy: bool,
-    current_fingerprints: &HashSet<String>,
+    evidence: &CurrentProcedureEvidence<'_>,
     converted_fingerprints: &HashSet<String>,
 ) -> Result<ProcedureCandidateStoreSnapshot, String> {
     let path = procedure_store_path(data_root);
@@ -660,12 +672,7 @@ fn procedure_candidate_store_status_at(
         .map(|decision| {
             decision_summary(
                 decision,
-                decision_evidence_state(
-                    decision,
-                    audit_healthy,
-                    current_fingerprints,
-                    converted_fingerprints,
-                ),
+                decision_evidence_state(decision, audit_healthy, evidence, converted_fingerprints),
             )
         })
         .collect::<Vec<_>>();
@@ -680,7 +687,7 @@ fn procedure_candidate_store_status_at(
         existed,
         decisions,
         audit_healthy,
-        current_pattern_count: current_fingerprints.len(),
+        current_pattern_count: evidence.patterns.len(),
         stale_decision_count,
         blocked: !audit_healthy,
         execution_enabled: false,
@@ -847,7 +854,7 @@ fn candidate_from_pattern(
 fn decision_evidence_state(
     decision: &StoredProcedureDecision,
     audit_healthy: bool,
-    current_fingerprints: &HashSet<String>,
+    evidence: &CurrentProcedureEvidence<'_>,
     converted_fingerprints: &HashSet<String>,
 ) -> ProcedureDecisionEvidenceState {
     if decision.action == ProcedurePatternDecision::Dismiss {
@@ -856,7 +863,7 @@ fn decision_evidence_state(
         ProcedureDecisionEvidenceState::Converted
     } else if !audit_healthy {
         ProcedureDecisionEvidenceState::Blocked
-    } else if current_fingerprints.contains(&decision.fingerprint) {
+    } else if evidence.verifies(decision) {
         ProcedureDecisionEvidenceState::Current
     } else {
         ProcedureDecisionEvidenceState::Stale
@@ -1247,9 +1254,13 @@ mod tests {
     #[test]
     fn passive_status_does_not_create_storage() {
         let root = temp_root();
-        let status =
-            procedure_candidate_store_status_at(&root, true, &HashSet::new(), &HashSet::new())
-                .unwrap();
+        let status = procedure_candidate_store_status_at(
+            &root,
+            true,
+            &evidence_for(&registry(), &[], &[]),
+            &HashSet::new(),
+        )
+        .unwrap();
         assert!(!status.existed);
         assert!(status.decisions.is_empty());
         assert!(!root.exists());
@@ -1264,9 +1275,13 @@ mod tests {
         let path = procedure_store_path(&root);
         let parent_existed = path.parent().is_some_and(Path::exists);
         let before = fs::read(&path).ok();
-        let status =
-            procedure_candidate_store_status_at(&root, true, &HashSet::new(), &HashSet::new())
-                .expect("estado R5.5 canónico");
+        let status = procedure_candidate_store_status_at(
+            &root,
+            true,
+            &evidence_for(&registry(), &[], &[]),
+            &HashSet::new(),
+        )
+        .expect("estado R5.5 canónico");
         let after = fs::read(&path).ok();
 
         assert_eq!(after, before);
@@ -1324,7 +1339,7 @@ mod tests {
         let status = procedure_candidate_store_status_at(
             &root,
             true,
-            &HashSet::from([pattern.fingerprint.clone()]),
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
             &HashSet::new(),
         )
         .unwrap();
@@ -1338,10 +1353,13 @@ mod tests {
             "Revisar memoria y proveedores alterados",
         );
         fs::write(procedure_store_path(&root), tampered).unwrap();
-        assert!(
-            procedure_candidate_store_status_at(&root, true, &HashSet::new(), &HashSet::new(),)
-                .is_err()
-        );
+        assert!(procedure_candidate_store_status_at(
+            &root,
+            true,
+            &evidence_for(&registry(), &[], &[]),
+            &HashSet::new(),
+        )
+        .is_err());
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -1398,7 +1416,8 @@ mod tests {
         )
         .unwrap();
 
-        let current = HashSet::from([retained.fingerprint.clone()]);
+        let current_registry = registry();
+        let current = evidence_for(&current_registry, &events, std::slice::from_ref(&pattern));
         let status =
             procedure_candidate_store_status_at(&root, true, &current, &HashSet::new()).unwrap();
         assert_eq!(
@@ -1409,18 +1428,26 @@ mod tests {
         assert_eq!(status.stale_decision_count, 0);
         assert!(!status.blocked);
 
-        let stale =
-            procedure_candidate_store_status_at(&root, true, &HashSet::new(), &HashSet::new())
-                .unwrap();
+        let stale = procedure_candidate_store_status_at(
+            &root,
+            true,
+            &evidence_for(&registry(), &[], &[]),
+            &HashSet::new(),
+        )
+        .unwrap();
         assert_eq!(
             stale.decisions[0].evidence_state,
             ProcedureDecisionEvidenceState::Stale
         );
         assert_eq!(stale.stale_decision_count, 1);
 
-        let blocked =
-            procedure_candidate_store_status_at(&root, false, &HashSet::new(), &HashSet::new())
-                .unwrap();
+        let blocked = procedure_candidate_store_status_at(
+            &root,
+            false,
+            &evidence_for(&registry(), &[], &[]),
+            &HashSet::new(),
+        )
+        .unwrap();
         assert_eq!(
             blocked.decisions[0].evidence_state,
             ProcedureDecisionEvidenceState::Blocked
@@ -1428,8 +1455,13 @@ mod tests {
         assert!(blocked.blocked);
 
         let converted = HashSet::from([retained.fingerprint]);
-        let converted_status =
-            procedure_candidate_store_status_at(&root, true, &HashSet::new(), &converted).unwrap();
+        let converted_status = procedure_candidate_store_status_at(
+            &root,
+            true,
+            &evidence_for(&registry(), &[], &[]),
+            &converted,
+        )
+        .unwrap();
         assert_eq!(
             converted_status.decisions[0].evidence_state,
             ProcedureDecisionEvidenceState::Converted
@@ -1450,7 +1482,7 @@ mod tests {
         let dismissed = procedure_candidate_store_status_at(
             &dismissed_root,
             true,
-            &HashSet::from([pattern.fingerprint]),
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
             &HashSet::new(),
         )
         .unwrap();
@@ -1497,10 +1529,9 @@ mod tests {
         let procedure_bytes = fs::read(procedure_store_path(&root)).unwrap();
         let prepared = prepare_procedure_draft_at(
             &root,
-            &registry(),
             conversion_input(&stored),
             "2026-08-11T14:00:00Z",
-            None,
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
         )
         .unwrap();
         let skill_store = SkillDraftStore::default();
@@ -1557,10 +1588,9 @@ mod tests {
         let skill_store = SkillDraftStore::default();
         let first = prepare_procedure_draft_at(
             &root,
-            &registry(),
             conversion_input(&stored),
             "2026-08-11T14:00:00Z",
-            None,
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
         )
         .unwrap();
         save_procedure_draft_guarded_at(
@@ -1578,10 +1608,9 @@ mod tests {
         let before = fs::read(&index_path).unwrap();
         let second = prepare_procedure_draft_at(
             &root,
-            &registry(),
             conversion_input(&stored),
             "2026-08-11T14:01:00Z",
-            None,
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
         )
         .unwrap();
         assert!(save_procedure_draft_guarded_at(
@@ -1629,19 +1658,17 @@ mod tests {
         };
         assert!(prepare_procedure_draft_at(
             &root,
-            &registry(),
             request.clone(),
             "2026-08-11T14:00:00Z",
-            None,
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
         )
         .is_err());
         request.confirmation.confirmed = false;
         assert!(prepare_procedure_draft_at(
             &root,
-            &registry(),
             request,
             "2026-08-11T14:00:00Z",
-            None,
+            &evidence_for(&registry(), &events, std::slice::from_ref(&pattern)),
         )
         .is_err());
         assert!(!root.join("skills").exists());
@@ -1661,13 +1688,25 @@ mod tests {
             input(&pattern, ProcedurePatternDecision::Retain),
         )
         .unwrap();
+        let (new_events, new_pattern) = evidence_and_pattern();
+        assert_eq!(new_pattern.fingerprint, stored.fingerprint);
+        assert_ne!(new_pattern.occurrences, pattern.occurrences);
+        let snapshot = registry();
+        let current = evidence_for(&snapshot, &new_events, std::slice::from_ref(&new_pattern));
+        let status =
+            procedure_candidate_store_status_at(&root, true, &current, &HashSet::new()).unwrap();
+        assert_eq!(status.current_pattern_count, 1);
+        assert_eq!(
+            status.decisions[0].evidence_state,
+            ProcedureDecisionEvidenceState::Stale
+        );
+
         let before = tree_snapshot(&root);
         let error = match prepare_procedure_draft_at(
             &root,
-            &registry(),
             conversion_input(&stored),
             "2026-08-11T14:00:00Z",
-            Some(&HashSet::new()),
+            &current,
         ) {
             Ok(_) => panic!("la evidencia obsoleta no puede producir un borrador"),
             Err(error) => error,
@@ -1676,5 +1715,17 @@ mod tests {
         assert_eq!(tree_snapshot(&root), before);
         assert!(!root.join("skills").exists());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    fn evidence_for<'a>(
+        registry: &'a CapabilityRegistrySnapshot,
+        events: &'a [AuditEvent],
+        patterns: &'a [DetectedProcedurePattern],
+    ) -> CurrentProcedureEvidence<'a> {
+        CurrentProcedureEvidence {
+            registry,
+            events,
+            patterns,
+        }
     }
 }

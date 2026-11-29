@@ -21,6 +21,8 @@ En el autoestudio, Gemma resuelve cada ejercicio con una operación o una razón
 
 **Auditoría y diagnóstico** muestra cuándo empezó y cómo terminó cada ciclo de autoestudio. El registro guarda el resultado y la duración del ciclo. Las lecciones y sus ejercicios se consultan en **Memoria → Aprendizaje**.
 
+En **Procedimientos**, Nyxia verifica los eventos de auditoría que respaldan un candidato antes de convertirlo en un borrador del **Taller de habilidades**.
+
 El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama
 `nyxia.exe` en Windows y `nyxia` en Linux. La aplicación conserva el identificador
 de Tauri y las claves de almacenamiento para seguir abriendo los recuerdos,

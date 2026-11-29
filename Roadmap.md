@@ -1253,6 +1253,8 @@ La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas 
 
 **Autoestudio en R3.** Cada ciclo vigente registra inicio y cierre con un identificador compartido y un resultado técnico. Los ejercicios y las respuestas se manejan en el autoestudio. La escritura y la rotación del JSONL se coordinan dentro del proceso. La prueba concurrente conservó 64 eventos válidos en los dos archivos. En un ciclo con Gemma y una copia del avance real se calificaron 16 ejercicios, se aprobaron 12 y R3 registró un inicio y un cierre parcial correlacionados. [Contrato de auditoría](docs/architecture/UNIFIED_AUDIT_R3.md).
 
+**Evidencia entre R5 y R4.** La vigencia de un candidato conservado exige que sus eventos originales sigan verificables contra R3 y que las operaciones sigan registradas en R1. Las ejecuciones nuevas de la misma secuencia mantienen visible el patrón. Si la evidencia original ya salió de la ventana, la propuesta conservada queda obsoleta y la conversión se bloquea antes de crear el borrador.
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores
