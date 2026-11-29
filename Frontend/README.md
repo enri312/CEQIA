@@ -33,6 +33,27 @@ Vite también puede mantener caché regenerable en `Frontend/node_modules/.vite/
 `npm run dioxus:check` y `npm run dioxus:build` se ejecutan desde la raíz.
 Los scripts de aceptación de navegador y Tauri están en `scripts/testing/desktop/`.
 
+## Retiro de Legacy
+
+La entrada activa `src/main.ts` arranca Dioxus. Los archivos de `src/Legacy/`
+quedan fuera de la compilación TypeScript de la app. Vitest aún ejecuta
+diez archivos de pruebas de esas vistas. El
+[piloto histórico de sesión de voz](../scripts/testing/voice/conversation-session-pilot/client.tsx)
+todavía importa `HandsFreeVoice` desde `Legacy`. Para retirar la carpeta
+del repositorio hay que sustituir o retirar ese piloto y revisar qué casos
+de sus pruebas históricas necesitan cobertura en la implementación activa.
+
+La prueba del 29 de noviembre de 2026 compiló una copia del Frontend sin
+`Legacy` y la abrió en Tauri con datos aislados. Pasaron los recorridos de
+navegación, Memoria y consolidación. En esa misma copia, al compilar el piloto
+histórico de voz, Vite confirmó que faltaba su importación de `HandsFreeVoice`.
+
+Si el arranque avisa que el WASM no corresponde a las fuentes, ejecutá
+`npm run dioxus:build` con el target Rust `wasm32-unknown-unknown` y
+`wasm-bindgen` 0.2.105 disponibles. El script permite apuntar a instalaciones
+locales con `--rust-root` y `--bindgen`. `Iniciar Nyxia.cmd --check` comprueba
+el entorno y los artefactos sin abrir la aplicación.
+
 Los datos, Obsidian, modelos, credenciales, configuración privada y ensayos no
 pertenecen a este workspace: conservan sus ubicaciones en `data/`, `runtime/` y
 `experiments/`. El servidor Vite mantiene bloqueados esos directorios, incluso

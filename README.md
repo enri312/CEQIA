@@ -109,7 +109,9 @@ las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/sr
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema
 es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
 Las vistas React y sus pruebas históricas se conservan en `Frontend/src/Legacy/`.
-React sólo se declara como dependencia de desarrollo para ese archivo histórico.
+El piloto histórico de sesión de voz todavía importa un componente de esa
+carpeta y Vitest ejecuta sus diez pruebas. El [estado del Frontend](Frontend/README.md#retiro-de-legacy)
+detalla lo que falta para retirarla.
 [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md) · [Estado de Dioxus](docs/architecture/DIOXUS_MIGRATION_STATUS.md).
 
 ```sh
