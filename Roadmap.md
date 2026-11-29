@@ -1228,6 +1228,25 @@ Cuando una guía del mensaje actual identifica una lección aprobada, la recuper
 
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
+### Dependencias del núcleo entre R1 y R8
+
+| Fase | Qué aporta y de qué depende |
+|---|---|
+| [R1](docs/architecture/CAPABILITY_REGISTRY_R1.md) | Consulta el estado de proveedores, memoria y adaptadores. R2 valida recursos y operaciones contra este inventario. |
+| [R2](docs/architecture/PERMISSION_GATEWAY_R2.md) | Aplica permisos, vencimientos y revocación mediante reglas del backend. R3 registra las decisiones. |
+| [R3](docs/architecture/UNIFIED_AUDIT_R3.md) | Registra resultados y operaciones correlacionadas. R5 lee ejecuciones auditadas y el Núcleo deriva su actividad reciente de estos eventos. |
+| [R4](docs/architecture/SKILL_MANIFEST_R4.md) | Valida habilidades contra R1 y muestra permisos y precondiciones en el plan simulado. R5 puede entregar un candidato como borrador revisable. |
+| [R5](docs/architecture/GOVERNED_PROCEDURE_CANDIDATE_R5.md) | Busca patrones en ejecuciones reales de R3, revalida sus capacidades en R1 y requiere revisión para convertirlos en borradores R4. |
+| [R6](docs/architecture/MEMORY_SYSTEM.md) | Conserva recuerdos, versiones y estados de acceso. Conversación combina los registros recuperables con lecciones aprobadas y R8 deriva referencias de la memoria vigente. Obsidian consulta una proyección local. |
+| [R7](docs/architecture/TASK_INTENT_REGISTRY_R7.md) | El registro y el reloj gestionan tareas y recordatorios con confirmación y auditoría. Las comprobaciones de capacidades pasan por R1 y R2. |
+| [R8](docs/architecture/KNOWLEDGE_GRAPH_R8.md) | Reconstruye referencias y relaciones con datos vigentes de R6. Conversación puede ampliar la búsqueda a pedido con Gemma y Volumen cognitivo muestra las recuperaciones del turno. |
+
+Gemma interviene en respuestas, ejercicios de autoestudio y propuestas de aprendizaje o ampliación de búsqueda. Los permisos, el registro de auditoría y el reloj resuelven sus decisiones mediante contratos locales.
+
+**Conexión entre R6 y R8.** Un recibo de visión recortado conservaba los identificadores seleccionados y podía crear un enlace de recuperación aunque el modelo no hubiera recibido el recuerdo completo. La proyección que consultan Estado y controles y Volumen cognitivo conserva el estado de contexto limitado y descarta la atribución individual. La prueba de regresión recorre la lección aprobada, la búsqueda, el recibo y el grafo. La sesión real de Dioxus en WASM se comprobó en solo lectura con el registro de estudio local y tres modos de recibo de prueba. El grafo produjo un enlace con contexto completo y cero con contexto limitado o ausente. Los 47 nodos de estudio y sus 47 notas de Obsidian se conservaron.
+
+La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas adicionales de solo lectura con los datos reales. El detector R5 revisó 200 eventos y halló cero patrones válidos. El registro R7 todavía está ausente y el snapshot de relaciones R8 devolvió tres referencias canónicas sin aristas confirmadas. Estos resultados describen el estado actual de los datos.
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores

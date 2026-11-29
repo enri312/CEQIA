@@ -56,10 +56,13 @@ describe("observación efímera de recuperación", () => {
     expect(projectMemoryRetrieval(emptyMemoryRetrieval("failed"), [episode])).toMatchObject({ phase: "failed", count: 0, top: null });
   });
 
-  it("mantiene limitada la evidencia visual y distingue rango de puntuación", () => {
+  it("mantiene el recibo visual limitado sin atribuir recuerdos completos y distingue rango de puntuación", () => {
     const ranked = prepareMemoryRetrieval([{ memory: episode, rank: 2, score: 999 }], "rank");
-    const result = projectMemoryRetrieval(completeMemoryRetrieval(beginMemoryRetrieval(ranked), "vision:1", "limited"), [episode]);
-    expect(result).toMatchObject({ phase: "responded", contextMode: "limited", top: { score: 2, scoreKind: "rank" } });
+    const sent = beginMemoryRetrieval(ranked);
+    const receipt = completeMemoryRetrieval(sent, "vision:1", "limited");
+    expect(receipt.ids).toEqual([episode.id]);
+    expect(projectMemoryRetrieval(receipt, [episode])).toMatchObject({ phase: "responded", contextMode: "limited", responseId: "vision:1", count: 0, ids: [], top: null });
+    expect(projectMemoryRetrieval(sent, [episode]).top).toMatchObject({ score: 2, scoreKind: "rank" });
     expect(projectMemoryRetrieval(prepareMemoryRetrieval([{ memory: episode, score: NaN }], "lexical"), [episode]).top).toMatchObject({ score: null, scoreKind: null });
   });
 

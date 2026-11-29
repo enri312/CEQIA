@@ -63,6 +63,8 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 
+El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
+
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
 La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si Nyxia orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.

@@ -5,6 +5,8 @@ import { selectReinforceableMemoryIds } from "./memory-consolidation";
 import { buildCloudPayload } from "../conversation/cloud-payload";
 import { buildCognitiveMemoryNodes } from "./cognitive-memory";
 import { buildCognitiveVolumeGraph } from "../cognitive/cognitive-volume";
+import { buildBrainSnapshot } from "../cognitive/brain";
+import { beginMemoryRetrieval, completeMemoryRetrieval, prepareMemoryRetrieval } from "./retrieval-observation";
 import { createVolumeLearningCheckpoint, diffVolumeLearningCheckpoints } from "../cognitive/volume-learning";
 
 const record: SelfStudyRecord = {
@@ -98,6 +100,26 @@ describe("autoestudio separado y recuperable", () => {
       expect(nodes[0].id).toBe(approved[0].id);
       expect(nodes[0].retrieved).toBe(false);
       expect(selfStudyForConversation(changedSnapshot)).toEqual([]);
+    }
+  });
+
+  it("dibuja la conexión de una lección sólo si el recibo confirma su contexto completo", () => {
+    const query = "Explícame las fracciones equivalentes";
+    const matches = retrieveMemories(query, selfStudyForConversation(snapshot));
+    const sent = beginMemoryRetrieval(prepareMemoryRetrieval(matches, "lexical", true, query));
+    expect(sent.ids).toEqual([record.id]);
+    const memories = selfStudyForCognitiveVolume(snapshot);
+
+    for (const mode of ["full", "limited", "none"] as const) {
+      const receipt = completeMemoryRetrieval(sent, "response-1", mode);
+      const brain = buildBrainSnapshot({ memories, memoryRetrievalObservation: receipt, conversationCount: 2,
+        retrievedMemoryCount: sent.count, retrievedMemoryTop: sent.top, retrievedMemoryIds: sent.ids,
+        observerEnabled: false, foregroundContext: null, cloudConfigured: true, cloudPending: false });
+      const graph = buildCognitiveVolumeGraph(brain.memoryNodes, null);
+      expect(brain.retrievedMemory).toMatchObject({ contextMode: mode, responseId: "response-1" });
+      expect(graph.persistentNodeCount).toBe(1);
+      expect(graph.edges.filter(edge => edge.kind === "retrieval").map(edge => edge.from))
+        .toEqual(mode === "full" ? [`memory:${record.id}`] : []);
     }
   });
 

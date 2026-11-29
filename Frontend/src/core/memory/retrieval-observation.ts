@@ -109,6 +109,8 @@ const labels: Record<CognitiveMemoryLayer, string> = {
 export function projectMemoryRetrieval(observation: MemoryRetrievalObservation, memories: ObservedMemoryInput[]): RetrievedMemoryView {
   const view: RetrievedMemoryView = { phase: observation.phase, contextMode: observation.contextMode, responseId: observation.responseId, count: 0, ids: [], top: null };
   if (["idle", "bypassed", "failed"].includes(observation.phase)) return view;
+  // The session retains preview references, but a limited receipt cannot attest complete fragments.
+  if (observation.contextMode === "limited") return view;
   const nodes = buildCognitiveMemoryNodes(memories, observation.ids);
   for (const reference of observation.references) {
     const memory = memories.find(item => item.id === reference.id);
