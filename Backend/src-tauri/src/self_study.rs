@@ -1,10 +1,12 @@
 //! Startup study orchestration and Tauri commands for a closed, sourced curriculum.
+mod audit_trail;
 mod coordinator;
 mod domain;
 mod model;
 mod prompts;
 mod storage;
 
+use audit_trail::CycleAudit;
 use coordinator::Coordinator;
 use domain::{apply_answer, curriculum, plan, TRACKS};
 pub(crate) use model::{SetStudyEnabled, StudySnapshot};
@@ -17,6 +19,7 @@ use storage::{read_at, write_at, WRITE_LOCK};
 use tauri::{AppHandle, Emitter, Manager};
 
 static COORDINATOR: Coordinator = Coordinator::new();
+pub(crate) const SELF_STUDY_CAPABILITY: &str = "memory.selfstudy.manage";
 
 fn update_current_at(
     root: &Path,
@@ -134,6 +137,21 @@ async fn run_cycle_at(
         return Ok(state);
     }
     let selected = plan(&lessons, &state);
+    let audit = CycleAudit::start(root);
+    let result = study_selected_lessons(root, voice, emit, ticket, &selected).await;
+    if let Some(audit) = audit {
+        audit.finish(root, &result);
+    }
+    result
+}
+
+async fn study_selected_lessons(
+    root: &Path,
+    voice: crate::voice::session::VoiceSessionStore,
+    emit: impl Fn(&StudySnapshot),
+    ticket: u64,
+    selected: &[model::Lesson],
+) -> Result<StudySnapshot, String> {
     let runtime = crate::local_inference::runtime();
     let startup_generation = runtime.current_generation();
     let deadline = Instant::now() + Duration::from_secs(300);
@@ -179,7 +197,7 @@ async fn run_cycle_at(
     };
     let mut passed_count = 0;
     let mut attempted_count = 0;
-    for lesson in &selected {
+    for lesson in selected {
         let offset = usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3;
         let response = loop {
             if Instant::now() >= deadline

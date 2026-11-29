@@ -2,6 +2,7 @@ use super::domain::{lesson_digest, validate_state};
 use super::model::Lesson;
 use super::storage::FILE;
 use super::*;
+use crate::audit::{validated_visible_events_at, AuditOutcome, AuditSource, AuditStage};
 use std::sync::atomic::Ordering;
 use std::{collections::HashSet, fs, path::PathBuf};
 
@@ -38,6 +39,70 @@ fn approved_study_store() -> (Store, Lesson, StudySnapshot) {
     apply_answer(&mut state, &lesson, true, "2026-11-10T12:00:00Z").unwrap();
     write_at(&store.0, &state).unwrap();
     (store, lesson, state)
+}
+
+#[test]
+fn journal_correlates_auto_study_outcomes_without_recording_course_contents() {
+    for (phase, stage, outcome, reason) in [
+        (
+            "completed",
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            "SELF_STUDY_CYCLE_COMPLETED",
+        ),
+        (
+            "partial",
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            "SELF_STUDY_CYCLE_PARTIAL",
+        ),
+        (
+            "deferred",
+            AuditStage::Block,
+            AuditOutcome::Blocked,
+            "SELF_STUDY_CYCLE_DEFERRED",
+        ),
+        (
+            "disabled",
+            AuditStage::Stop,
+            AuditOutcome::Success,
+            "SELF_STUDY_CYCLE_STOPPED",
+        ),
+        (
+            "error",
+            AuditStage::Error,
+            AuditOutcome::Error,
+            "SELF_STUDY_CYCLE_FAILED",
+        ),
+    ] {
+        let (store, _lesson, mut state) = approved_study_store();
+        state.phase = phase.into();
+        CycleAudit::start(&store.0)
+            .unwrap()
+            .finish(&store.0, &Ok(state));
+        let (healthy, events) = validated_visible_events_at(&store.0).unwrap();
+        assert!(healthy);
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[0].stage, AuditStage::Request);
+        assert_eq!(events[0].outcome, AuditOutcome::Pending);
+        assert_eq!(events[0].operation_id, events[1].operation_id);
+        assert_eq!(
+            (
+                events[1].stage,
+                events[1].outcome,
+                events[1].reason_code.as_str()
+            ),
+            (stage, outcome, reason)
+        );
+        assert!(events[1].duration_ms.is_some());
+        assert!(events
+            .iter()
+            .all(|event| event.source == AuditSource::Memory
+                && event.capability_id.as_deref() == Some(SELF_STUDY_CAPABILITY)
+                && event.operation == "memory.selfstudy.cycle"
+                && event.subject_digest.is_none()
+                && event.decision.is_none()));
+    }
 }
 
 #[test]
@@ -499,6 +564,7 @@ fn a_disabled_startup_does_not_start_the_model_or_advance_any_lesson() {
     assert!(!result.enabled);
     assert_eq!(result.phase, "disabled");
     assert!(result.records.is_empty());
+    assert!(!store.0.join("audit").exists());
     assert_eq!(
         crate::local_inference::runtime().current_generation(),
         before
@@ -658,6 +724,20 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
         state.records.len()
     );
     assert!(!store.0.join("memory/records.json").exists());
+    let (audit_healthy, events) = validated_visible_events_at(&store.0).unwrap();
+    assert!(audit_healthy);
+    assert_eq!(events.len(), 2);
+    assert_eq!(events[0].reason_code, "SELF_STUDY_CYCLE_STARTED");
+    assert_eq!(events[0].operation_id, events[1].operation_id);
+    assert_eq!(events[1].stage, AuditStage::Execution);
+    assert_eq!(
+        events[1].reason_code,
+        if state.phase == "completed" {
+            "SELF_STUDY_CYCLE_COMPLETED"
+        } else {
+            "SELF_STUDY_CYCLE_PARTIAL"
+        }
+    );
     println!(
         "SELF_STUDY_LIVE attempted={} passed={passed} newlyApproved={} canonicalWrites=false",
         selected.len(),

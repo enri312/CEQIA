@@ -19,6 +19,8 @@ En **Núcleo de gobernanza → Capacidades y permisos**, la ficha de autoestudio
 
 En el autoestudio, Gemma resuelve cada ejercicio con una operación o una razón breve antes de elegir una opción. Nyxia califica esa opción con la respuesta del currículo y registra el resultado en el avance local.
 
+**Auditoría y diagnóstico** muestra cuándo empezó y cómo terminó cada ciclo de autoestudio. El registro guarda el resultado y la duración del ciclo. Las lecciones y sus ejercicios se consultan en **Memoria → Aprendizaje**.
+
 El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama
 `nyxia.exe` en Windows y `nyxia` en Linux. La aplicación conserva el identificador
 de Tauri y las claves de almacenamiento para seguir abriendo los recuerdos,

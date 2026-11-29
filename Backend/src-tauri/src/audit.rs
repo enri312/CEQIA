@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use tauri::AppHandle;
 use uuid::Uuid;
 
@@ -12,6 +13,7 @@ pub(crate) const AUDIT_VISIBLE_EVENT_LIMIT: usize = 200;
 const AUDIT_DIRECTORY: &str = "audit";
 const AUDIT_FILE: &str = "events-v1.jsonl";
 const AUDIT_ROTATED_FILE: &str = "events-v1.previous.jsonl";
+static AUDIT_IO_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -635,6 +637,9 @@ pub(crate) fn append_event_at(
         return Err("El evento excede el límite del archivo de auditoría".into());
     }
 
+    let _guard = AUDIT_IO_LOCK
+        .lock()
+        .map_err(|_| "La auditoría R3 está bloqueada")?;
     let (current, previous) = audit_paths(data_root);
     let directory = current
         .parent()
@@ -707,6 +712,9 @@ pub(crate) fn record_process_started(app: &AppHandle) -> Result<(), String> {
 }
 
 fn snapshot_at(data_root: &Path) -> Result<AuditSnapshot, String> {
+    let guard = AUDIT_IO_LOCK
+        .lock()
+        .map_err(|_| "La auditoría R3 está bloqueada")?;
     let (current, previous) = audit_paths(data_root);
     let current_bytes = fs::metadata(&current)
         .map(|metadata| metadata.len())
@@ -719,6 +727,7 @@ fn snapshot_at(data_root: &Path) -> Result<AuditSnapshot, String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(error) => return Err(format!("No se pudo leer la auditoría R3: {error}")),
     };
+    drop(guard);
 
     let mut valid_events = Vec::new();
     let mut invalid_lines = 0;
@@ -1024,6 +1033,37 @@ mod tests {
             result,
             Err("El productor R3 debe ser memory o cloud".into())
         );
+    }
+
+    #[test]
+    fn concurrent_producers_keep_each_line_and_rotate_once() {
+        let root = temp_root();
+        let line_size = (serde_json::to_vec(&test_event()).unwrap().len() + 1) as u64;
+        let limit = line_size * 40;
+        let start = std::sync::Barrier::new(8);
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    start.wait();
+                    for _ in 0..8 {
+                        append_event_at(&root, &test_event(), limit).unwrap();
+                    }
+                });
+            }
+        });
+        let (current, previous) = audit_paths(&root);
+        let mut ids = std::collections::HashSet::new();
+        for (path, expected) in [(previous, 40), (current, 24)] {
+            assert_eq!(fs::metadata(&path).unwrap().len(), line_size * expected);
+            for line in fs::read_to_string(path).unwrap().lines() {
+                let event: AuditEvent = serde_json::from_str(line).unwrap();
+                event.validate().unwrap();
+                assert!(ids.insert(event.event_id));
+            }
+        }
+        assert_eq!(ids.len(), 64);
+        assert!(snapshot_at(&root).unwrap().healthy);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

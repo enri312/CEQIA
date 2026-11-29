@@ -37,6 +37,7 @@ La deserialización rechaza campos desconocidos. Por diseño no existen propieda
 - Solo se conserva una rotación anterior; el máximo nominal es aproximadamente 10 MiB.
 - Actividad lee como máximo los 200 eventos válidos más recientes del archivo actual.
 - La lectura no crea carpetas ni archivos cuando todavía no existe auditoría.
+- El proceso serializa los anexos y la rotación. Una lectura toma la copia del archivo actual y sus tamaños bajo el mismo bloqueo.
 - La rotación nunca incluye señal cruda; descarta únicamente telemetría técnica antigua según esta política documentada.
 
 ## Productores reales
@@ -48,6 +49,8 @@ El Gateway R2 registra sus flujos con un UUID v4 interno compartido. Una repetic
 Si no puede escribirse el inicio de una capacidad sensible, el adaptador se detiene y el grant se revoca. Las operaciones que reducen acceso —detener, revocar o vencer— nunca se revierten por un fallo de telemetría.
 
 Memoria registra `memory.save`, `memory.export`, `memory.restore` y `memory.migrate` con sus capacidades canónicas R1. La solicitud se persiste antes de modificar el registro o crear una exportación. Solicitud y resultado comparten `operationId` y una huella SHA-256 del documento validado, pero no incluyen sesiones, títulos, resúmenes, fuentes ni cantidades.
+
+Autoestudio registra `memory.selfstudy.cycle` bajo `memory.selfstudy.manage`. El inicio y el resultado comparten `operationId`. El resultado distingue un ciclo aprobado, parcial, diferido, detenido o con error técnico. «Parcial» indica que se evaluó el plan con ejercicios pendientes de aprobación. El sobre conserva duración y códigos técnicos. Un cierre abrupto puede dejar un inicio pendiente. El progreso conserva los ejercicios evaluados hasta ese momento. R5 sólo busca procedimientos en operaciones registradas para usar como pasos, por lo que el ciclo interno queda fuera de la detección.
 
 Nube registra `cloud.send` bajo `cloud.conversation.send`. El evento inicial acredita que Rust recibió un contexto ya confirmado por la UI y debe escribirse antes de iniciar la red; no convierte la confirmación React actual en una autorización nativa. El resultado exitoso utiliza la huella de la respuesta y un fallo utiliza la huella de la solicitud. Proveedor, modelo, identificador remoto, tokens, texto y credenciales quedan fuera del sobre R3.
 

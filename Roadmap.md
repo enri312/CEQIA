@@ -1251,6 +1251,8 @@ La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas 
 
 **Base de autoestudio en R1 y R2.** R1 incorpora `memory.selfstudy.manage` y distingue pausa del propietario, instalación de Gemma, ciclo vigente y errores de lectura o ejecución. Memoria y el registro sólo consideran vigente un ciclo que conserva su turno en el coordinador. Si un cierre dejó «estudiando» en disco, la lectura devuelve el estado pendiente y conserva el avance. R2 mantiene cerrado su conjunto de operaciones y rechaza intentos de emitir permisos para cambiar esta preferencia, que se gestiona en Configuración. La comprobación del registro real mostró el autoestudio en reposo tras un ciclo parcial y 43 capacidades en R1. Se conservan 42 lecciones aprobadas.
 
+**Autoestudio en R3.** Cada ciclo vigente registra inicio y cierre con un identificador compartido y un resultado técnico. Los ejercicios y las respuestas se manejan en el autoestudio. La escritura y la rotación del JSONL se coordinan dentro del proceso. La prueba concurrente conservó 64 eventos válidos en los dos archivos. En un ciclo con Gemma y una copia del avance real se calificaron 16 ejercicios, se aprobaron 12 y R3 registró un inicio y un cierre parcial correlacionados. [Contrato de auditoría](docs/architecture/UNIFIED_AUDIT_R3.md).
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores

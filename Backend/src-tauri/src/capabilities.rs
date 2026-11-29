@@ -2,7 +2,9 @@ use crate::avatar::{avatar_capability_probe, AvatarCapabilityProbe};
 use crate::cloud::{cloud_capability_probe, CloudCapabilityProbe};
 use crate::memory::{memory_capability_probe, MemoryCapabilityProbe, MemoryResourceState};
 use crate::observation::{ObservationCapabilityProbe, ObservationStore};
-use crate::self_study::{capability_probe_at as self_study_probe_at, SelfStudyCapabilityProbe};
+use crate::self_study::{
+    capability_probe_at as self_study_probe_at, SelfStudyCapabilityProbe, SELF_STUDY_CAPABILITY,
+};
 use crate::sensory::{SensorCapabilityProbe, SensorLeaseStore};
 use crate::tasks::{task_capability_probe, TaskCapabilityProbe, TaskRegistryState};
 use crate::util::alice_data_root_path;
@@ -816,7 +818,7 @@ fn self_study_capability(
         ),
     };
     capability(
-        "memory.selfstudy.manage",
+        SELF_STUDY_CAPABILITY,
         "Gestionar autoestudio local",
         "Consulta el avance y permite pausar o reanudar los ejercicios del currículo con Gemma local.",
         CapabilityDomain::Memory,
