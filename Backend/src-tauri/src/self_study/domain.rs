@@ -140,34 +140,32 @@ pub(super) fn validate_state(state: &StudySnapshot, lessons: &[Lesson]) -> Resul
 }
 
 pub(super) fn plan(lessons: &[Lesson], state: &StudySnapshot) -> Vec<Lesson> {
+    let priority = |lesson: &Lesson| match state
+        .records
+        .iter()
+        .find(|record| record.lesson_id == lesson.id)
+    {
+        None => (0, "", lesson.level),
+        Some(record) if !record.last_passed => (1, record.studied_at.as_str(), lesson.level),
+        Some(record) => (2, record.studied_at.as_str(), lesson.level),
+    };
     let mut selected: Vec<Lesson> = TRACKS
         .iter()
         .filter_map(|track| {
-            let mut candidates: Vec<_> = lessons
+            lessons
                 .iter()
                 .filter(|lesson| &lesson.track == track)
-                .collect();
-            candidates.sort_by_key(|lesson| {
-                let record = state
-                    .records
-                    .iter()
-                    .find(|record| record.lesson_id == lesson.id);
-                match record {
-                    None => (0, String::new(), lesson.level),
-                    Some(record) if !record.last_passed => (0, String::new(), lesson.level),
-                    Some(record) => (1, record.studied_at.clone(), lesson.level),
-                }
-            });
-            candidates.first().map(|lesson| (*lesson).clone())
+                .min_by_key(|lesson| priority(lesson))
+                .cloned()
         })
         .collect();
-    // A time-limited startup cycle must not permanently starve new subjects.
-    // The stable sort preserves the curriculum order within each group.
+    // Give new areas a turn first, then unseen lessons and the oldest unmet exercises.
     selected.sort_by_key(|lesson| {
-        state
+        let studied_track = state
             .records
             .iter()
-            .any(|record| record.track == lesson.track)
+            .any(|record| record.track == lesson.track);
+        (studied_track, priority(lesson))
     });
     selected
 }

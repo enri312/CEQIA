@@ -1210,6 +1210,10 @@ Gemma resolvió **4/9 en cada una de dos pasadas** con el contexto recuperado, c
 
 La prueba nativa de Windows confirmó **9/9** respuestas del recorrido mediante el comando de Conversación. Cada cálculo tuvo su propio registro R3 y se ejecutó con datos aislados. Las **47 notas** de autoestudio de Obsidian se comprobaron aparte en solo lectura.
 
+**Evaluación de las siete materias no matemáticas.** En la medición inicial con el registro real, la lección esperada quedó primera en **7/7 preguntas directas** y **4/7 casos de aplicación**. Al reconocer formulaciones indirectas de humildad, pensamiento crítico y ética, quedó primera en **17/17 consultas**: siete directas, siete de aplicación y tres variantes. Se ejecuta con `node scripts/testing/memory/study-retrieval-baseline.mjs --humanidades`. Gemma local distinguió el sentido teológico del Génesis de una fecha científica y propuso apoyo sostenido en el caso de solidaridad. Aún atribuyó a Nyxia una acción que el usuario había descrito en primera persona y, en el caso del aula compartida, explicó la necesidad de un criterio ético sin proponerlo. El siguiente incremento debe medir la atribución al usuario y la concreción de las respuestas con la fuente presente.
+
+**Orden del autoestudio.** Había cinco lecciones para repaso y una sin registro. Derivada de una potencia acumulaba 63 intentos sin aprobar y Varianza muestral, 53. La selección ahora da un turno primero a las lecciones sin intento y después a los ejercicios pendientes más antiguos. La lectura nativa del registro real seleccionó **Integral definida** primero, con el archivo intacto. Los resultados se registrarán cuando Nyxia ejecute el siguiente ciclo real y evalúe los ejercicios.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización

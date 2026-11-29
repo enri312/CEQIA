@@ -18,11 +18,12 @@ Para las nuevas áreas se usan capítulos de OpenStax sobre [evaluación de
 fuentes](https://openstax.org/books/introduction-philosophy/pages/2-4-gathering-information-evaluating-sources-and-understanding-evidence)
 y [teorías éticas](https://openstax.org/books/introduction-philosophy/pages/9-1-requirements-of-a-normative-moral-theory).
 
-El currículo contiene 48 lecciones: tres niveles por cada una de las
-16 áreas. Cada sesión intenta estudiar una lección de cada área. Avanza por las
-que todavía no superó y, cuando termina una secuencia, repasa las anteriores.
-Las áreas sin intentos se priorizan para que las nuevas materias tengan una
-oportunidad de estudio aunque un ciclo alcance su límite de tiempo.
+El currículo contiene 48 lecciones, tres niveles por cada una de las 16 áreas.
+Cada sesión intenta estudiar una lección de cada área. Se atienden primero las
+áreas nuevas y las lecciones que nunca se intentaron. Luego se retoman los
+ejercicios pendientes, empezando por el intento más antiguo, y se programan los
+repasos de las lecciones aprobadas. Así, una lección difícil deja espacio para
+estudiar las demás aunque el ciclo tenga tiempo limitado.
 Este currículo inicial no equivale a cubrir todas las ramas de las matemáticas.
 
 Las fuentes y sus criterios están en

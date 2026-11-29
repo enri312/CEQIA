@@ -294,6 +294,76 @@ fn new_subjects_are_prioritized_when_existing_curriculum_is_already_studied() {
 }
 
 #[test]
+fn repeated_failures_do_not_block_unseen_lessons_or_older_retries() {
+    let lessons = curriculum().unwrap();
+    let first = lessons
+        .iter()
+        .find(|lesson| lesson.id == "calculus-1")
+        .unwrap();
+    let second = lessons
+        .iter()
+        .find(|lesson| lesson.id == "calculus-2")
+        .unwrap();
+    let third = lessons
+        .iter()
+        .find(|lesson| lesson.id == "calculus-3")
+        .unwrap();
+    let mut state = StudySnapshot::default();
+    for (lesson, passed, minute) in [
+        (first, true, "00"),
+        (second, false, "01"),
+        (second, false, "02"),
+    ] {
+        apply_answer(
+            &mut state,
+            lesson,
+            passed,
+            &format!("2026-11-10T12:{minute}:00Z"),
+        )
+        .unwrap();
+    }
+    let next_calculus = |state: &StudySnapshot| {
+        plan(&lessons, state)
+            .into_iter()
+            .find(|lesson| lesson.track == "calculus")
+            .unwrap()
+            .id
+    };
+    assert_eq!(next_calculus(&state), third.id);
+    apply_answer(&mut state, third, false, "2026-11-10T12:03:00Z").unwrap();
+    assert_eq!(next_calculus(&state), second.id);
+    apply_answer(&mut state, second, false, "2026-11-10T12:04:00Z").unwrap();
+    assert_eq!(next_calculus(&state), third.id);
+    assert!(state
+        .records
+        .iter()
+        .filter(|record| !record.last_passed)
+        .all(|record| !record.active));
+}
+
+#[test]
+#[ignore = "Lee el registro real de autoestudio y muestra sólo el plan, sin iniciar Gemma ni escribir"]
+fn live_canonical_study_plan_is_read_only() {
+    let root =
+        PathBuf::from(std::env::var_os("ALICE_LIVE_DATA_DIR").expect("authorized data root"));
+    assert!(root.is_absolute());
+    let file = root.join("memory").join(FILE);
+    let before = fs::read(&file).unwrap();
+    let state = read_at(&root).unwrap();
+    let selected = plan(&curriculum().unwrap(), &state);
+    assert_eq!(selected.len(), TRACKS.len());
+    assert_eq!(before, fs::read(&file).unwrap());
+    println!(
+        "PRIORITY: {}",
+        selected
+            .iter()
+            .map(|lesson| lesson.id.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+}
+
+#[test]
 fn shuffled_quiz_uses_a_hidden_key_and_rejects_fabricated_answers() {
     for lesson in curriculum().unwrap() {
         for offset in 0..3 {

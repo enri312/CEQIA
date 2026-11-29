@@ -85,6 +85,20 @@ const studyHints = [
     /\b(?:por igual|a partes iguales|igualar|uniformar|la misma cantidad)\b/u,
     /\b(?:\d+ \d+(?: \d+)* y \d+|(?:varias|distintas|diferentes) (?:tandas|mediciones|observaciones)|(?:varios|distintos|diferentes) lotes)\b/u,
   ] },
+  { id: "study:humility-1", reason: "pedir ayuda y reconocer un límite personal", clues: [
+    /\b(?:pedir|pido|pedirle|acept\w*) ayuda\b/u,
+    /\b(?:sin desvalorizar|sin negar mis capacidades|(?:reconoc\w*|admit\w*) (?:mis? |los propios )?limites?)\b/u,
+  ] },
+  { id: "study:critical-thinking-1", reason: "verificar un aviso antes de compartirlo", clues: [
+    /\b(?:mensaje|aviso|cadena|rumor|noticia)\b/u,
+    /\b(?:comprob\w*|verific\w*|confirm\w*|fuente oficial)\b/u,
+    /\b(?:compart\w*|reenv\w*|difund\w*)\b/u,
+  ] },
+  { id: "study:ethics-1", reason: "justificar un criterio justo para asignar un recurso compartido", clues: [
+    /\b(?:criterio justo|regla justa|decision justa)\b/u,
+    /\b(?:justific\w*|decid\w*)\b/u,
+    /\b(?:dos (?:grupos|equipos)|misma (?:aula|hora|sala)|mismo espacio|recurso compartido)\b/u,
+  ] },
 ];
 
 export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
