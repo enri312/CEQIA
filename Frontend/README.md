@@ -9,7 +9,6 @@ pantallas y mantienen disponibles los reintentos si falla WebAssembly.
 | `src/` | Entrada, navegación, pantallas, componentes, estilos, contratos y lógica TypeScript existente. |
 | `crates/dioxus-ui/` | Raíz de la aplicación, sesiones compartidas y vistas Rust/Dioxus. |
 | `src/dioxus/dioxus-ui/pkg/` | WASM y bindings versionados, verificados contra las fuentes. |
-| `src/Legacy/` | Entrada anterior, vistas React y pruebas históricas con configuración JSX propia. |
 | `icons/` | Catálogo SVG consumido por la interfaz. Los iconos nativos de Tauri siguen en el backend. |
 | `public/` | Recursos estáticos y licencias, publicados en las mismas URL que antes. |
 | `dist/` | Build regenerable que Tauri utiliza; excluido de Git. |
@@ -35,18 +34,15 @@ Los scripts de aceptación de navegador y Tauri están en `scripts/testing/deskt
 
 ## Retiro de Legacy
 
-La entrada activa `src/main.ts` arranca Dioxus. Los archivos de `src/Legacy/`
-quedan fuera de la compilación TypeScript de la app. Vitest aún ejecuta
-diez archivos de pruebas de esas vistas. El
-[piloto histórico de sesión de voz](../scripts/testing/voice/conversation-session-pilot/client.tsx)
-todavía importa `HandsFreeVoice` desde `Legacy`. Para retirar la carpeta
-del repositorio hay que sustituir o retirar ese piloto y revisar qué casos
-de sus pruebas históricas necesitan cobertura en la implementación activa.
+La carpeta `src/Legacy/` y las dependencias React se retiraron. El
+[piloto de sesión de voz](../scripts/testing/voice/conversation-session-pilot/client.ts)
+usa el `VoiceLoop` actual con muestras sintéticas. Las pruebas de las vistas
+React se pueden consultar en Git. Los recorridos de Tauri y las pruebas del
+núcleo TypeScript verifican los flujos activos.
 
-La prueba del 29 de noviembre de 2026 compiló una copia del Frontend sin
-`Legacy` y la abrió en Tauri con datos aislados. Pasaron los recorridos de
-navegación, Memoria y consolidación. En esa misma copia, al compilar el piloto
-histórico de voz, Vite confirmó que faltaba su importación de `HandsFreeVoice`.
+Con la carpeta retirada se verificaron el build del Frontend, la compilación
+del piloto y la apertura nativa en Windows, con navegación, Memoria y
+consolidación sobre datos aislados.
 
 Si el arranque avisa que el WASM no corresponde a las fuentes, ejecutá
 `npm run dioxus:build` con el target Rust `wasm32-unknown-unknown` y

@@ -160,8 +160,10 @@ aparición en Volumen cognitivo y comprobar qué persiste al reiniciar Alice.
 `app.rs` en Windows. Las pantallas montan Dioxus y los respaldos interactivos
 se ejecutan en el navegador incluso con WebAssembly bloqueado. `App.tsx`,
 la entrada anterior y sus hosts quedaron archivados en `Frontend/src/Legacy/`.
-Se retiraron el plugin React de Vite y JSX de la compilación activa. Las
-dependencias de React se reservan para las pruebas históricas de `Legacy`.
+Se retiraron el plugin React de Vite y JSX de la compilación activa. En el
+cierre de la limpieza, el piloto de voz pasó a `VoiceLoop` y se retiró el árbol
+`Legacy` junto con las dependencias de React. Las pruebas históricas quedaron
+en Git.
 La migración del arranque mantiene separadas las pruebas con servicios y
 dispositivos reales. [Inventario de la migración](docs/architecture/DIOXUS_MIGRATION_STATUS.md).
 

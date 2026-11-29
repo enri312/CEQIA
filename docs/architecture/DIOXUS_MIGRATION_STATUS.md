@@ -40,10 +40,9 @@ selección con un respaldo DOM. Relaciones mantiene borradores y revisiones al
 reintentar individualmente la lista, el formulario o la confirmación. Las
 escrituras siguen sujetas a la confirmación local y a la revisión vigente.
 
-`App.tsx`, la entrada React, el portal, los hosts y las vistas de respaldo
-anteriores están en [Legacy](../../Frontend/src/Legacy/), junto con sus
-pruebas históricas. React y React DOM se reservan para esas pruebas. Vite y la
-compilación principal usan la entrada TypeScript y WASM.
+La entrada React, el portal, los hosts anteriores y sus pruebas se retiraron
+del árbol activo y están disponibles en el historial de Git. La compilación
+usa la entrada TypeScript y WASM. El piloto de voz usa `VoiceLoop`.
 
 La compilación, los ensayos de navegador con WebAssembly bloqueado y el
 arranque nativo de Tauri en Windows comprueban esta etapa. La validación con
@@ -51,6 +50,9 @@ proveedores y dispositivos físicos conserva su propio alcance en el
 [Roadmap](../../Roadmap.md).
 
 ## Registro histórico por pantalla
+
+Las entradas fechadas describen el estado de cada etapa. Las referencias a
+`Legacy`, `App.tsx` y respaldos React corresponden a versiones disponibles en Git.
 
 ## Memoria y edición versionada (2026-11-19)
 

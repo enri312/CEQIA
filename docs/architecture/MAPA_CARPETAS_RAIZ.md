@@ -55,8 +55,8 @@ cómo se conectan la transcripción, Conversación y la reproducción de medios.
   `Frontend/icons/` para las pestañas de los núcleos cognitivo y de gobernanza.
 - `Frontend/src/core/navigation/routes.ts` importa los cinco SVG de cámara y los
   entrega a `volume_page_ui.rs` para los controles de Volumen cognitivo.
-- Los componentes React de iconos pertenecen a `Frontend/src/Legacy/`. Las vistas
-  activas reciben SVG incluidos durante la compilación.
+- Las vistas reciben los SVG durante la compilación. Los componentes React
+  anteriores están disponibles en el historial de Git.
 
 ## Verificación de rutas
 

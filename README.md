@@ -108,10 +108,9 @@ La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema
 es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
-Las vistas React y sus pruebas históricas se conservan en `Frontend/src/Legacy/`.
-El piloto histórico de sesión de voz todavía importa un componente de esa
-carpeta y Vitest ejecuta sus diez pruebas. El [estado del Frontend](Frontend/README.md#retiro-de-legacy)
-detalla lo que falta para retirarla.
+La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
+de voz usa el mismo `VoiceLoop` que la aplicación. Las vistas React y sus
+pruebas históricas quedaron en el historial de Git.
 [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md) · [Estado de Dioxus](docs/architecture/DIOXUS_MIGRATION_STATUS.md).
 
 ```sh
