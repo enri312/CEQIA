@@ -142,6 +142,20 @@ try {
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-metric dd").length'), 6);
   await screenshot('dashboard-native.png');
   assert.equal(await evaluate('document.querySelectorAll(".alice-dashboard textarea,.alice-dashboard form").length'), 0);
+  const dashboardDestinations = id => evaluate(`Array.from(document.querySelectorAll('[aria-labelledby="${id}"] [data-destination]'), button => button.dataset.destination)`);
+  assert.deepEqual(await dashboardDestinations('dashboard-daily-title'), ['identificacion', 'planificador', 'memoria']);
+  assert.deepEqual(await dashboardDestinations('dashboard-workspace-title'), ['nucleo', 'rostro', 'puentes']);
+  for (const [entry, renderer, labels] of [
+    ['nucleo', 'volume', ['Conversación', 'Volumen cognitivo', 'Flujo cognitivo', 'Estado y controles', 'Planificador', 'Memoria', 'Actividad']],
+    ['rostro', 'face', ['Rostro', 'Cuerpo', 'Avatar']],
+    ['puentes', 'registry', ['Capacidades y permisos', 'Auditoría y diagnóstico', 'Procedimientos', 'Taller de habilidades', 'Configuración']],
+  ]) {
+    await evaluate(`document.querySelector('.dashboard-shortcut[data-destination="${entry}"]').click()`);
+    await until(() => evaluate(`Boolean(document.querySelector('.shell[data-screen="${entry}"] [data-${renderer}-renderer="dioxus"]'))`), `Área de trabajo ${entry} disponible desde el Dashboard`);
+    assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".screen-tab-label"), label => label.textContent)'), labels);
+    await evaluate('document.querySelector(".dashboard-entry").click()');
+    await until(() => evaluate('Boolean(document.querySelector(".dashboard-shortcut"))'), 'Regreso al Dashboard desde el área');
+  }
   await evaluate('document.querySelector(".dashboard-shortcut").click()');
   await until(() => evaluate('Boolean(document.querySelector(\'[data-conversation-renderer="dioxus"] #alice-message\'))'), 'Dashboard abre Conversación en Dioxus');
   await evaluate('document.querySelector(\'button[aria-label="Flujo cognitivo"]\').click()');

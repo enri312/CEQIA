@@ -65,7 +65,6 @@
 .dashboard-assistant, .dashboard-system { padding: clamp(17px, 2.7vw, 27px); }
 .alice-dashboard h2 { margin: 0; color: var(--dash-text); font-weight: 650; letter-spacing: -.025em; }
 .dashboard-assistant h2 { font-size: 19px; }
-.dashboard-assistant p { margin: 16px 0 0; color: var(--dash-secondary); }
 .dashboard-assistant-summary { display: grid; gap: 8px; margin: 16px 0 0; }
 .dashboard-assistant-summary > div {
   display: flex;
@@ -163,7 +162,7 @@
 .dashboard-gauge-value span { margin-top: 4px; color: #bdd8e6; font: 500 10px/1.1 var(--dash-mono); }
 
 .dashboard-workspace { margin-top: 26px; }
-.dashboard-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; list-style: none; padding: 0; margin: 12px 0 0; }
+.dashboard-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; list-style: none; padding: 0; margin: 12px 0 0; }
 .dashboard-shortcuts li { min-width: 0; }
 .dashboard-shortcut {
   display: flex;
@@ -183,10 +182,6 @@
 .dashboard-shortcut-text small { display: block; margin-top: 4px; color: var(--dash-secondary); font: 400 11px/1.4 "Sora", sans-serif; }
 .dashboard-arrow { align-self: flex-start; margin-left: auto; color: var(--dash-cyan); line-height: 1; }
 
-@media (max-width: 1030px) {
-  .dashboard-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 800px) {
   .dashboard-overview { grid-template-columns: 1fr; }
 }
@@ -196,8 +191,11 @@
   .dashboard-system-content { grid-template-columns: minmax(0, 1fr) 91px; gap: 10px; }
   .dashboard-metric dt span { display: none; }
   .dashboard-metric :is(dt, dd) { font-size: 11px; }
-  .dashboard-shortcuts { grid-template-columns: 1fr; }
   .dashboard-shortcut { min-height: 78px; }
+}
+
+@media (max-width: 660px) {
+  .dashboard-shortcuts { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 360px) {

@@ -25,6 +25,8 @@ pub struct Assets {
     pub conversation: String,
     pub planner: String,
     pub memory: String,
+    pub volume: String,
+    pub face: String,
     pub permissions: String,
 }
 

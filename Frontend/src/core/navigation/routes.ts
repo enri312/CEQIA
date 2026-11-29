@@ -28,6 +28,8 @@ import emblem from "../../../icons/app-alice.svg?url";
 import conversation from "../../../icons/cognitive-conversation-channel.svg?url";
 import planner from "../../../icons/cognitive-action-planner.svg?url";
 import memory from "../../../icons/cognitive-memory-vault.svg?url";
+import volumeIcon from "../../../icons/cognitive-neural-volume.svg?url";
+import faceIcon from "../../../icons/embodiment-face-calibration.svg?url";
 import permissions from "../../../icons/governance-permissions-gateway.svg?url";
 import orbit from "../../../icons/camera-orbit-control.svg?raw";
 import pan from "../../../icons/camera-pan-control.svg?raw";
@@ -44,7 +46,7 @@ const runtime = () => import("../../components/cognitive/state-controls/runtime"
 type Query = URLSearchParams;
 
 function dashboard(): RouteOptions {
-  const destinations = new Set<Screen>(["identificacion", "planificador", "memoria", "puentes", "actividad", "configuracion"]);
+  const destinations = new Set<Screen>(["identificacion", "planificador", "memoria", "nucleo", "rostro", "puentes", "actividad", "configuracion"]);
   let reading: { snapshot: unknown; failed: boolean } = { snapshot: null, failed: false };
   const configuration = () => {
     const { cloudStatus, cloudSelection } = conversationSnapshot();
@@ -52,7 +54,7 @@ function dashboard(): RouteOptions {
     const provider = cloudStatus.providers.find(item => item.id === cloudSelection.provider)?.label ?? "Sin motor seleccionado";
     return {
       assistant: { provider, memoryCount: catalog.conversationalMemories.length, eventCount: activityCount() },
-      desktopApp, assets: { emblem, conversation, planner, memory, permissions }, ...reading,
+      desktopApp, assets: { emblem, conversation, planner, memory, volume: volumeIcon, face: faceIcon, permissions }, ...reading,
     };
   };
   return {

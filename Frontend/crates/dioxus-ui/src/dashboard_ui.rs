@@ -48,7 +48,7 @@ pub fn page(props: PageProps) -> Element {
     let view = payload.read();
     let metrics = view.metrics();
     let ram_style = format!("--ram-use: {}%", view.ram_percent().unwrap_or(0.0));
-    let shortcuts = [
+    let daily_tools = [
         (
             "identificacion",
             &view.assets.conversation,
@@ -67,11 +67,25 @@ pub fn page(props: PageProps) -> Element {
             "Memoria",
             "Consulta recuerdos, enseñanzas y aprendizaje.",
         ),
+    ];
+    let workspaces = [
+        (
+            "nucleo",
+            &view.assets.volume,
+            "Núcleo cognitivo",
+            "Volumen, flujo y controles del comportamiento.",
+        ),
+        (
+            "rostro",
+            &view.assets.face,
+            "Presencia y avatar",
+            "Calibración facial, cuerpo y avatar local.",
+        ),
         (
             "puentes",
             &view.assets.permissions,
-            "Capacidades y permisos",
-            "Revisa qué puede hacer Nyxia y qué acceso tiene.",
+            "Núcleo de gobernanza",
+            "Capacidades y permisos, auditoría, procedimientos y habilidades.",
         ),
     ];
 
@@ -86,13 +100,17 @@ pub fn page(props: PageProps) -> Element {
             }
             div { class: "dashboard-overview",
                 section { class: "dashboard-panel dashboard-assistant", "aria-labelledby": "dashboard-assistant-title",
-                    h2 { id: "dashboard-assistant-title", "Estado de Nyxia" }
+                    header { class: "dashboard-panel-heading",
+                        h2 { id: "dashboard-assistant-title", "Estado de Nyxia" }
+                        button { r#type: "button", class: "dashboard-link", onclick: navigation(props.on_action.clone(), "actividad"),
+                            "Ver actividad " span { "aria-hidden": "true", "↗" }
+                        }
+                    }
                     dl { class: "dashboard-assistant-summary",
                         div { dt { "Motor seleccionado" } dd { "{view.assistant.provider}" } }
                         div { dt { "Recuerdos disponibles" } dd { "{view.assistant.memory_count}" } }
                         div { dt { "Eventos de esta sesión" } dd { "{view.assistant.event_count}" } }
                     }
-                    p { "Usa las herramientas de abajo para pedir ayuda, consultar recuerdos y revisar acciones." }
                 }
                 section { class: "dashboard-panel dashboard-system", "aria-labelledby": "dashboard-system-title",
                     header { class: "dashboard-panel-heading",
@@ -115,20 +133,20 @@ pub fn page(props: PageProps) -> Element {
                     }
                 }
             }
-            section { class: "dashboard-workspace", "aria-labelledby": "dashboard-workspace-title",
-                div { class: "dashboard-panel-heading",
-                    h2 { id: "dashboard-workspace-title", "Herramientas de Nyxia" }
-                    button { r#type: "button", class: "dashboard-link", onclick: navigation(props.on_action.clone(), "actividad"),
-                        "Ver actividad " span { "aria-hidden": "true", "↗" }
-                    }
-                }
-                ul { class: "dashboard-shortcuts",
-                    for (screen, icon, title, detail) in shortcuts {
-                        li { key: "{screen}",
-                            button { r#type: "button", class: "dashboard-panel dashboard-shortcut", onclick: navigation(props.on_action.clone(), screen),
-                                img { src: icon.as_str(), width: "78", height: "78", alt: "" }
-                                span { class: "dashboard-shortcut-text", strong { "{title}" } small { "{detail}" } }
-                                span { class: "dashboard-arrow", "aria-hidden": "true", "↗" }
+            for (id, label, cards) in [
+                ("dashboard-daily-title", "Accesos rápidos", daily_tools),
+                ("dashboard-workspace-title", "Áreas de trabajo", workspaces),
+            ] {
+                section { key: "{id}", class: "dashboard-workspace", "aria-labelledby": id,
+                    header { class: "dashboard-panel-heading", h2 { id, "{label}" } }
+                    ul { class: "dashboard-shortcuts",
+                        for (screen, icon, title, detail) in cards {
+                            li { key: "{screen}",
+                                button { r#type: "button", class: "dashboard-panel dashboard-shortcut", "data-destination": screen, onclick: navigation(props.on_action.clone(), screen),
+                                    img { src: icon.as_str(), width: "78", height: "78", alt: "" }
+                                    span { class: "dashboard-shortcut-text", strong { "{title}" } small { "{detail}" } }
+                                    span { class: "dashboard-arrow", "aria-hidden": "true", "↗" }
+                                }
                             }
                         }
                     }

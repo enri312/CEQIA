@@ -52,8 +52,11 @@ el puerto local `5173` e impide duplicados del mismo proyecto.
 ## 2. Cómo está organizada Nyxia
 
 El **Dashboard** es la pantalla de inicio. **Estado de Nyxia** muestra el
-motor seleccionado, los recuerdos disponibles y los eventos de la sesión.
-Las tarjetas abren Conversación, Planificador, Memoria y Capacidades y permisos.
+motor seleccionado, los recuerdos disponibles y los eventos de la sesión. Desde
+ese panel podés abrir **Actividad**. **Configuración** está en la cabecera.
+En **Accesos rápidos** están Conversación, Planificador y Memoria. En
+**Áreas de trabajo**, las tarjetas abren Volumen cognitivo, Rostro o Capacidades
+y permisos. Las pestañas de cada área dan acceso al resto de sus pantallas.
 Para escribir o hablar con Nyxia, abrí **Conversación**. Usá **← Dashboard**
 desde cualquier pantalla para volver. El borrador se conserva en Conversación.
 
