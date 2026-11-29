@@ -133,6 +133,13 @@ Las pruebas se agrupan por función en `scripts/testing/`. El
 indica dónde buscar los recorridos de escritorio, voz, inferencia, memoria y
 comprobaciones del repositorio.
 
+Las skills de Codex del proyecto están en `.agents/skills/`.
+
+- [nyxia-dioxus](.agents/skills/nyxia-dioxus/SKILL.md) para pantallas, navegación y compilación WASM.
+- [nyxia-memory-data](.agents/skills/nyxia-memory-data/SKILL.md) para memoria, Obsidian y respaldos.
+- [nyxia-git-delivery](.agents/skills/nyxia-git-delivery/SKILL.md) para commits y publicaciones en GitHub.
+- [nyxia-r9-voice](.agents/skills/nyxia-r9-voice/SKILL.md) para diagnóstico y pruebas de voz.
+
 El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md#verificación-de-rutas)
 indica dónde se verifican las asociaciones de memoria y los controles del motor
 local en Dioxus. Las pruebas de integración escriben sus resultados en
