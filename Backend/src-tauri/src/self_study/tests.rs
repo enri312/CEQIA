@@ -24,7 +24,7 @@ impl Drop for Store {
     }
 }
 fn reply(lesson: &Lesson, choice: usize) -> serde_json::Value {
-    serde_json::json!({"choices":[{"message":{"content":serde_json::json!({"lessonId":lesson.id,"choice":choice}).to_string()}}]})
+    serde_json::json!({"choices":[{"message":{"content":serde_json::json!({"basis":"Se aplica la regla de la lección.","lessonId":lesson.id,"choice":choice}).to_string()}}]})
 }
 
 fn approved_study_store() -> (Store, Lesson, StudySnapshot) {
@@ -70,7 +70,7 @@ fn a_technical_failure_preserves_previously_approved_knowledge() {
 fn unevaluable_responses_preserve_results_and_do_not_copy_model_output_into_errors() {
     let responses = [
         serde_json::json!({"choices":[{"message":{"content":"raw-output-that-must-not-enter-error"}}]}),
-        serde_json::json!({"choices":[{"message":{"content":"{\"lessonId\":\"other\",\"choice\":0}"}}]}),
+        serde_json::json!({"choices":[{"message":{"content":"{\"basis\":\"Se aplica la regla.\",\"lessonId\":\"other\",\"choice\":0}"}}]}),
         serde_json::json!({"choices":[]}),
     ];
     for response in responses {
@@ -380,7 +380,11 @@ fn shuffled_quiz_uses_a_hidden_key_and_rejects_fabricated_answers() {
         }
     }
     let lesson = &curriculum().unwrap()[0];
-    assert!(checked_answer(&serde_json::json!({"choices":[{"message":{"content":"{\"lessonId\":\"other\",\"choice\":0}"}}]}), lesson, 0).is_err());
+    for basis in [" \t".to_owned(), "a".repeat(161)] {
+        let content = serde_json::json!({"basis":basis, "lessonId":lesson.id, "choice":lesson.correct_option});
+        let result = serde_json::json!({"choices":[{"message":{"content":content.to_string()}}]});
+        assert!(checked_answer(&result, lesson, 0).is_err());
+    }
     assert!(checked_answer(
         &serde_json::json!({"choices":[{"message":{"content":"respuesta sin JSON"}}]}),
         lesson,
@@ -558,7 +562,7 @@ fn paused_then_resumed_cycle_cannot_commit_an_old_answer_or_phase() {
 }
 
 #[test]
-#[ignore = "starts the installed Gemma; uses only an isolated temporary study store"]
+#[ignore = "starts installed Gemma; optionally resumes a read-only copy of a real study store"]
 fn live_self_study_checks_all_tracks_with_real_gemma() {
     assert_eq!(std::env::var("ALICE_SELF_STUDY_LIVE").as_deref(), Ok("1"));
     let runtime = crate::local_inference::runtime();
@@ -567,6 +571,18 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
         "The real probe must not take over an existing Gemma session"
     );
     let store = Store::new();
+    let source = std::env::var_os("ALICE_LIVE_DATA_DIR").map(|value| {
+        let root = PathBuf::from(value);
+        assert!(root.is_absolute());
+        let file = root.join("memory").join(FILE);
+        let original = fs::read(&file).unwrap();
+        let snapshot = read_at(&root).unwrap();
+        assert!(snapshot.enabled, "The source has auto-study paused");
+        write_at(&store.0, &snapshot).unwrap();
+        (file, original)
+    });
+    let before = read_at(&store.0).unwrap();
+    let selected = plan(&curriculum().unwrap(), &before);
     let result = tauri::async_runtime::block_on(run_cycle_at(
         &store.0,
         crate::voice::session::VoiceSessionStore::default(),
@@ -576,34 +592,50 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
     let stopped = runtime.stop();
     let state = result.unwrap();
     stopped.unwrap();
-    assert_eq!(
-        state.records.len(),
-        TRACKS.len(),
-        "Every mandatory track must be attempted"
+    if let Some((file, original)) = source {
+        assert_eq!(fs::read(file).unwrap(), original);
+    }
+    assert!(
+        matches!(state.phase.as_str(), "completed" | "partial"),
+        "{:?}",
+        state.last_error
     );
-    assert_eq!(
-        state
+    assert_eq!(selected.len(), TRACKS.len());
+    let mut passed = 0;
+    let mut newly_approved = Vec::new();
+    for lesson in &selected {
+        let prior = before
             .records
             .iter()
-            .map(|record| &record.track)
-            .collect::<HashSet<_>>()
-            .len(),
-        TRACKS.len()
-    );
-    let passed = state
-        .records
-        .iter()
-        .filter(|record| record.last_passed && record.active)
-        .count();
+            .find(|record| record.lesson_id == lesson.id);
+        let evaluated = state
+            .records
+            .iter()
+            .find(|record| record.lesson_id == lesson.id)
+            .unwrap();
+        assert_eq!(
+            evaluated.attempts,
+            prior.map_or(1, |record| record.attempts + 1)
+        );
+        if evaluated.last_passed && evaluated.active {
+            passed += 1;
+            if prior.is_none_or(|record| !record.last_passed) {
+                newly_approved.push(lesson.id.as_str());
+            }
+        }
+    }
     assert!(
         passed > 0,
         "A source projection alone must not count as real model learning"
     );
-    assert_eq!(read_at(&store.0).unwrap().records.len(), TRACKS.len());
+    assert_eq!(
+        read_at(&store.0).unwrap().records.len(),
+        state.records.len()
+    );
     assert!(!store.0.join("memory/records.json").exists());
     println!(
-        "SELF_STUDY_LIVE attempted={} passed={passed} tracks={} canonicalWrites=false",
-        TRACKS.len(),
-        TRACKS.len()
+        "SELF_STUDY_LIVE attempted={} passed={passed} newlyApproved={} canonicalWrites=false",
+        selected.len(),
+        newly_approved.join(",")
     );
 }

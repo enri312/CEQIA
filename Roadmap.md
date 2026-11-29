@@ -1220,6 +1220,12 @@ Cuando una guía del mensaje actual identifica una lección aprobada, la recuper
 
 **Vigencia y alcance de avisos.** «¿Qué compruebo antes de reenviarlo?» ahora activa la recuperación guiada de *Afirmaciones y evidencia*. En `--aplicacion`, la lección esperada pasó de quedar primera en **6/7** consultas a **7/7** con el registro real. En las cuatro preguntas de verificación, Gemma local indicó comprobar la fecha efectiva y a quién se aplica el aviso, y recomendó esperar si faltaba confirmación. En los casos nuevos todavía respondió con formulaciones generales, sin mencionar el semestre pasado ni nombrar la sede Norte. La prueba evaluó orientación en texto, sin consultar ni certificar avisos externos.
 
+**Resolución de ejercicios de autoestudio.** El registro real seguía en 42 lecciones vigentes y seis pendientes. Se compararon los seis ejercicios pendientes con Gemma local en las tres posiciones posibles de cada respuesta. Pedir una operación o razón breve antes del índice elevó los aciertos de **5/18 a 12/18**. Orden de operaciones, Área de un triángulo y Derivada de una potencia acertaron las tres posiciones. Varianza muestral siguió sin aprobar en ese ensayo. La aplicación continúa calificando con la clave interna del currículo y conserva el avance previo cuando la respuesta está incompleta.
+
+**Ciclo aislado con avance real.** El ensayo nativo `live_self_study_checks_all_tracks_with_real_gemma` leyó `ALICE_LIVE_DATA_DIR` y reanudó el avance en una copia temporal. Gemma aprobó **14 de 16 ejercicios** y la copia incorporó o reactivó Integral definida, Orden de operaciones y Área de un triángulo. El avance canónico conservó sus 42 lecciones disponibles. Las 47 notas de Obsidian coincidieron con el registro y las huellas del avance, del manifiesto y de la auditoría se mantuvieron intactas.
+
+**Alcance de la evidencia en R3.** La auditoría persistente conserva el resultado de `cloud.send` y las huellas de la solicitud y la respuesta. El recibo temporal de Conversación indica qué contexto se incluyó en el turno. Para evaluar si Gemma aplicó una lección hay que revisar la respuesta, como en el ensayo `--aplicacion --gemma`.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización
