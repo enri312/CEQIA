@@ -65,8 +65,8 @@ export function projectMemoryPage() {
       })),
     },
     automatic: {
-      ready: automaticMemory !== null, enabled: automaticMemory?.enabled ?? false, count: automaticMemory?.activeCount ?? 0, error: automaticError || "",
-      phase: automaticPhase === "evaluating" ? "Nyxia está evaluando qué merece conservar…" : automaticMemory?.enabled ? "Activo · evalúa las nuevas conversaciones con Gemma" : "Pausado",
+      count: automaticMemory?.activeCount ?? 0, error: automaticError || "",
+      phase: !automaticMemory ? "Esperando el estado local de aprendizaje…" : automaticPhase === "evaluating" ? "Nyxia está evaluando qué merece conservar…" : automaticMemory.enabled ? "Activo · evalúa las nuevas conversaciones con Gemma" : "Pausado",
       records: [...(automaticMemory?.records ?? [])].reverse().map(record => ({
         id: record.id, active: record.active, corrected: record.ownerCorrected, typeLabel: types[record.memoryType] === "Concepto" ? "Dato declarado" : types[record.memoryType],
         content: record.content, evidence: record.evidence, importance: record.importance, date: memoryDateLabel(record.createdAt), source: record.sourceExchangeId,

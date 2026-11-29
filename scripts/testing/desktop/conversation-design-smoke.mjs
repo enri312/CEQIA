@@ -167,6 +167,7 @@ try {
       }
       if(cmd==='automatic_memory_status')return automaticMemory;
       if(cmd==='set_self_study_enabled' && memoryFixture){
+        if(globalThis.__failStudyWrite)throw Error('Escritura de autoestudio interrumpida');
         selfStudy = {...selfStudy,enabled:args.input.enabled,phase:args.input.enabled?'idle':'disabled'};
         return selfStudy;
       }
@@ -228,7 +229,7 @@ try {
   assert.equal(await evaluate('document.querySelectorAll(".alice-dashboard textarea,.alice-dashboard form").length'),0,'La escritura vive en Conversación');
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-assistant-summary dd").length'),3);
   assert.equal(await evaluate('document.querySelector(".dashboard-gauge-value strong").textContent'),'38 %');
-  assert.equal(await evaluate('document.querySelectorAll(".dashboard-shortcut img").length'),4);
+  assert.equal(await evaluate('document.querySelectorAll(".dashboard-shortcut img").length'),6);
   assert.equal(await evaluate('__calls.filter(({cmd})=>cmd==="send_cloud_message").length'),0);
   await screenshot('dashboard-desktop.png');
   for (const width of [390,320]) {
@@ -524,8 +525,9 @@ try {
   assert.equal(await evaluate('document.querySelector(".memory-record .memory-body > p").textContent'),'Texto revisado');
 
   await memorySection('Aprendizaje');
-  const studySwitch = 'section[aria-labelledby=self-study-title] input[type=checkbox]';
-  const automaticSwitch = 'section[aria-labelledby=automatic-memory-title] input[type=checkbox]';
+  await click('section[aria-labelledby=self-study-title] header button');
+  const studySwitch = '#settings-self-study';
+  const automaticSwitch = '#settings-automatic-learning';
   const studyControl = prop => evaluate(`document.querySelector(${JSON.stringify(studySwitch)})?.${prop}`);
   await until(()=>evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(studySwitch + ',' + automaticSwitch)})).filter(control=>!control.disabled).length===2`),'dos fuentes nativas simuladas disponibles');
   assert.equal(await studyControl('checked'),false);
@@ -534,7 +536,14 @@ try {
   await click(studySwitch);
   await until(async()=>await studyControl('checked') && !await studyControl('disabled'),'preferencia aceptada por autoestudio');
   assert.equal(await evaluate('__calls.filter(({cmd})=>cmd==="set_self_study_enabled").length'),1);
+  await evaluate('globalThis.__failStudyWrite=true');
+  await click(studySwitch);
+  await until(()=>evaluate('document.querySelector(\'section[aria-labelledby="learning-settings-title"] [role=alert]\')?.textContent.includes("Escritura de autoestudio interrumpida")'),'fallo de escritura visible en Configuración');
+  assert.equal(await studyControl('checked'),true,'El control conserva el último estado confirmado después de un fallo');
+  await evaluate('globalThis.__failStudyWrite=false');
   await evaluate('globalThis.__failStudyRead=true');
+  await click('.core-system-selector .cognitive');
+  await until(()=>evaluate('Boolean(document.querySelector(\'.screen-tabs button[data-tooltip="Volumen cognitivo"]\'))'),'regreso al núcleo cognitivo');
   await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'acceso a estado de aprendizaje en Volumen');
   await click('.volume-learning-refresh button');
@@ -542,7 +551,7 @@ try {
   await click('.screen-tabs button[data-tooltip="Memoria"]');
   await until(()=>evaluate('Boolean(document.querySelector(".memory-section-nav"))'),'volver a Memoria');
   await memorySection('Aprendizaje');
-  await until(()=>studyControl('checked'),'se conserva la última preferencia confirmada');
+  await until(()=>evaluate('document.querySelector("#self-study-title").closest("section").querySelector("[role=status]").textContent.includes("Autoestudio activado")'),'se conserva la última preferencia confirmada');
   assert.ok(await evaluate('document.querySelector(\'section[aria-labelledby=self-study-title] [role=alert]\').textContent.includes("Lectura de autoestudio interrumpida")'));
   await evaluate('globalThis.__failStudyRead=false; globalThis.__volumeSignalMode="live"');
   await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');

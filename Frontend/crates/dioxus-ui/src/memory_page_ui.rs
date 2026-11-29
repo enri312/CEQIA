@@ -35,7 +35,6 @@ fn emit(callback: &js_sys::Function, action: Value) {
 pub enum Notice {
     #[default]
     Main,
-    Study,
     Automatic,
 }
 
@@ -43,6 +42,7 @@ pub enum Notice {
 enum Command {
     View(View),
     Edit(String),
+    OpenSettings,
     Run(Notice, Value),
     InvalidatePlan(&'static str),
 }
@@ -100,7 +100,6 @@ pub fn page(props: PageProps) -> Element {
     let mut sequence = use_signal(|| 0_u32);
     let mut pending = use_signal(|| None::<(u32, Notice)>);
     let mut message = use_signal(String::new);
-    let mut study_error = use_signal(String::new);
     let mut auto_error = use_signal(String::new);
     let mut layers = use_signal(|| None::<Layers>);
     let mut layers_loading = use_signal(|| false);
@@ -128,13 +127,13 @@ pub fn page(props: PageProps) -> Element {
                 editor.set(open_editor(&data.peek(), &id));
                 plan.set(None);
             }
+            Command::OpenSettings => emit(&callback, json!({ "type": "openSettings" })),
             Command::Run(notice, mut action) => {
                 let request = (*sequence.peek()).wrapping_add(1).max(1);
                 sequence.set(request);
                 pending.set(Some((request, notice)));
                 match notice {
                     Notice::Main => message.set(String::new()),
-                    Notice::Study => study_error.set(String::new()),
                     Notice::Automatic => auto_error.set(String::new()),
                 }
                 action["request"] = json!(request);
@@ -218,7 +217,6 @@ pub fn page(props: PageProps) -> Element {
                                     Notice::Main => {
                                         message.set(if error.is_empty() { detail } else { error })
                                     }
-                                    Notice::Study => study_error.set(error),
                                     Notice::Automatic => auto_error.set(error),
                                 }
                                 if close_edit {
@@ -318,6 +316,7 @@ pub fn page(props: PageProps) -> Element {
         _ => Vec::new(),
     };
     let run = use_callback(move |(notice, value)| command.call(Command::Run(notice, value)));
+    let open_learning_settings = use_callback(move |()| command.call(Command::OpenSettings));
     let invalidate = use_callback(move |group| command.call(Command::InvalidatePlan(group)));
     rsx! {
         section { class: "memory-page", "aria-labelledby": "memory-title",
@@ -353,7 +352,7 @@ pub fn page(props: PageProps) -> Element {
             }
             div { id: "memory-current-view", class: "memory-current-view",
                 {match current {
-                    View::Learning => learning_panel(&page.study, &page.automatic, auto_edit, running, &study_error.read(), &auto_error.read(), run),
+                    View::Learning => learning_panel(&page.study, &page.automatic, auto_edit, running, &auto_error.read(), run, open_learning_settings),
                     View::Records => records_panel(&page, query, editor, plan, busy, &note, command, run),
                     View::Profile => profile_panel(page.owner_profile.as_ref(), &page.owner_profile_error),
                     View::Working => working_panel(page.working.as_ref(), busy, &note, run),

@@ -2,6 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { RouteOptions, RouteTransport } from "../../core/navigation/view-mount";
 import { desktopApp } from "../../core/navigation/app-sources";
 import { microphonePreferences, spotifyDuckingAvailable, updateMicrophonePreferences } from "../../core/voice/microphone-preferences";
+import { learningSnapshot, toggleAutomaticMemory, toggleSelfStudy } from "../../core/memory/learning-session";
 import {
   conversationSnapshot, selectCloudProvider, selectConversationModel, setFullConversationHistory,
 } from "../../core/conversation/conversation-session";
@@ -11,7 +12,8 @@ type Operation = "start" | "stop";
 type Runtime = { running: boolean; pending: Operation | null; message: string };
 let runtime: Runtime = { running: false, pending: null, message: "" };
 let runtimeRevision = 0;
-let runtimeReply: ((value: unknown) => void) | undefined;
+let settingsReply: ((value: unknown) => void) | undefined;
+let learningOperation = { pending: false, error: "" };
 let microphoneDevices: { id: string; label: string }[] = [];
 
 function audioInput(message = "") {
@@ -21,7 +23,7 @@ function audioInput(message = "") {
 
 function publish(next: Runtime) {
   runtime = next;
-  runtimeReply?.({ type: "runtime", runtime });
+  settingsReply?.({ type: "runtime", runtime });
 }
 
 async function readRuntime(command: "local_runtime_status" | "start_local_runtime" | "stop_local_runtime") {
@@ -31,15 +33,16 @@ async function readRuntime(command: "local_runtime_status" | "start_local_runtim
 }
 
 function createSettingsTransport(): RouteTransport {
-  let mountedReply: typeof runtimeReply;
+  let mountedReply: typeof settingsReply;
   let refreshing = false;
   const dispatch: NonNullable<RouteTransport["dispatch"]> = (raw, reply) => {
     let action;
     try { action = JSON.parse(raw); } catch { return; }
     if (action?.type === "connect") {
       mountedReply = reply;
-      runtimeReply = reply;
+      settingsReply = reply;
       reply({ type: "runtime", runtime });
+      reply({ type: "learning", operation: learningOperation });
       reply(audioInput());
       if (!isTauri() || runtime.pending) return;
       const revision = ++runtimeRevision;
@@ -50,6 +53,21 @@ function createSettingsTransport(): RouteTransport {
       }).catch(error => {
         if (revision === runtimeRevision) publish({ ...runtime, message: String(error) });
       });
+      return;
+    }
+    if (action?.type === "learning") {
+      if (!desktopApp || learningOperation.pending || typeof action.enabled !== "boolean") return;
+      const { selfStudy, automaticMemory } = learningSnapshot();
+      const update = action.field === "selfStudy" && selfStudy ? toggleSelfStudy
+        : action.field === "automatic" && automaticMemory ? toggleAutomaticMemory : null;
+      if (!update) return;
+      learningOperation = { pending: true, error: "" };
+      reply({ type: "learning", operation: learningOperation });
+      void update(action.enabled).then(() => {
+        learningOperation = { pending: false, error: "" };
+      }, cause => {
+        learningOperation = { pending: false, error: `No se pudo guardar la preferencia. ${String(cause)}` };
+      }).finally(() => settingsReply?.({ type: "learning", operation: learningOperation }));
       return;
     }
     if (action?.type === "audioInput" && desktopApp && isTauri()) {
@@ -115,7 +133,7 @@ function createSettingsTransport(): RouteTransport {
     }
   };
   return { dispatch, dispose() {
-    if (runtimeReply === mountedReply) runtimeReply = undefined;
+    if (settingsReply === mountedReply) settingsReply = undefined;
     mountedReply = undefined;
   } };
 }
@@ -127,6 +145,8 @@ export const settingsRoute: RouteOptions = {
   createTransport: createSettingsTransport,
   configuration() {
     const { cloudStatus, cloudSelection: { provider, model }, showFullHistory } = conversationSnapshot();
-    return { type: "configure", settings: { desktopApp, provider, model, showFullHistory, providers: cloudStatus.providers } };
+    const { selfStudy, automaticMemory } = learningSnapshot();
+    return { type: "configure", settings: { desktopApp, provider, model, showFullHistory, providers: cloudStatus.providers,
+      selfStudyEnabled: selfStudy?.enabled ?? null, automaticLearningEnabled: automaticMemory?.enabled ?? null } };
   },
 };

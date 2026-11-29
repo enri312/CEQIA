@@ -266,8 +266,6 @@ pub struct Lesson {
 
 #[derive(Clone, Default, Deserialize)]
 pub struct Automatic {
-    pub ready: bool,
-    pub enabled: bool,
     pub count: u32,
     pub error: String,
     pub phase: String,

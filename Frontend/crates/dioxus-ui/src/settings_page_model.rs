@@ -19,6 +19,8 @@ pub struct Settings {
     pub provider: String,
     pub model: String,
     pub show_full_history: bool,
+    pub self_study_enabled: Option<bool>,
+    pub automatic_learning_enabled: Option<bool>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -30,10 +32,19 @@ pub enum Payload {
     Runtime {
         runtime: Runtime,
     },
+    Learning {
+        operation: LearningOperation,
+    },
     AudioInput {
         #[serde(rename = "audioInput")]
         audio_input: AudioInput,
     },
+}
+
+#[derive(Clone, Default, Deserialize)]
+pub struct LearningOperation {
+    pub pending: bool,
+    pub error: String,
 }
 
 #[derive(Clone, PartialEq, Deserialize)]

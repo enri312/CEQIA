@@ -1,4 +1,6 @@
-use crate::settings_page_model::{AudioInput, Payload, Runtime, RuntimeOperation};
+use crate::settings_page_model::{
+    AudioInput, LearningOperation, Payload, Runtime, RuntimeOperation,
+};
 use dioxus::prelude::*;
 use futures_channel::mpsc::UnboundedReceiver;
 use futures_util::StreamExt;
@@ -27,6 +29,7 @@ pub fn page(props: PageProps) -> Element {
     let mut settings = use_signal(|| settings.clone());
     let mut runtime = use_signal(Runtime::default);
     let mut audio_input = use_signal(|| None);
+    let mut learning = use_signal(LearningOperation::default);
     let rx = props.rx.clone();
     let callback = props.on_action.clone();
     use_future(move || {
@@ -49,6 +52,7 @@ pub fn page(props: PageProps) -> Element {
                             }
                         }
                         Payload::Runtime { runtime: next } => runtime.set(next),
+                        Payload::Learning { operation } => learning.set(operation),
                         Payload::AudioInput { audio_input: next } => audio_input.set(Some(next)),
                     }
                 }
@@ -67,6 +71,7 @@ pub fn page(props: PageProps) -> Element {
     let settings = settings.read();
     let runtime = runtime.read();
     let audio_input = audio_input.read();
+    let learning = learning.read();
     let count = settings
         .providers
         .iter()
@@ -113,6 +118,34 @@ pub fn page(props: PageProps) -> Element {
                     section { class: "settings-card audio-input-settings", "aria-labelledby": "audio-input-title",
                         header { div { h3 { id: "audio-input-title", "Audio de entrada" } } }
                         AudioInputControls { audio: audio.clone(), disabled: !settings.desktop_app, on_action: dispatch }
+                    }
+                }
+                section { class: "settings-card", "aria-labelledby": "learning-settings-title",
+                    header { div { h3 { id: "learning-settings-title", "Aprendizaje" } } }
+                    for (id, field, title, detail, enabled) in [
+                        ("settings-self-study", "selfStudy", "Autoestudio al iniciar", "Programa un ciclo de estudio al activar esta opción y al abrir Nyxia.", settings.self_study_enabled),
+                        ("settings-automatic-learning", "automatic", "Aprendizaje automático", "Evalúa las conversaciones nuevas para seleccionar recuerdos.", settings.automatic_learning_enabled),
+                    ] {
+                        label { key: "{id}", class: "context-toggle",
+                            input { id, r#type: "checkbox", checked: enabled.unwrap_or(false),
+                                disabled: !settings.desktop_app || enabled.is_none() || learning.pending,
+                                onclick: move |event| {
+                                    event.prevent_default();
+                                    if let Some(current) = enabled {
+                                        dispatch.call(json!({"type":"learning","field":field,"enabled":!current}));
+                                    }
+                                } }
+                            span { strong { "{title}" } small { "{detail}" } }
+                        }
+                    }
+                    if learning.pending {
+                        p { role: "status", "Guardando la preferencia…" }
+                    } else if !learning.error.is_empty() {
+                        p { role: "alert", "{learning.error}" }
+                    } else if !settings.desktop_app {
+                        p { "Disponible en la aplicación de escritorio." }
+                    } else if settings.self_study_enabled.is_none() || settings.automatic_learning_enabled.is_none() {
+                        p { role: "status", "Esperando el estado local de aprendizaje…" }
                     }
                 }
                 section { class: "settings-card inference-settings", "aria-labelledby": "inference-settings-title",

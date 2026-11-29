@@ -8,15 +8,10 @@ pub fn learning_panel(
     automatic: &Automatic,
     mut editor: Signal<Option<AutomaticEdit>>,
     running: Option<Notice>,
-    study_error: &str,
     auto_error: &str,
     run: EventHandler<(Notice, Value)>,
+    open_settings: EventHandler<()>,
 ) -> Element {
-    let study_error = if study_error.is_empty() {
-        &study.error
-    } else {
-        study_error
-    };
     let auto_error = if auto_error.is_empty() {
         &automatic.error
     } else {
@@ -35,18 +30,17 @@ pub fn learning_panel(
                 header {
                     div { span { class: "eyebrow", "AUTOESTUDIO CON FUENTES" } h3 { id: "self-study-title", "Lo que Nyxia está estudiando" }
                         p { "Matemáticas, historia bíblica de tradición católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Cada lección conserva su fuente y una comprobación mediante ejercicios." } }
-                    label {
-                        input { r#type: "checkbox", checked: study.enabled, disabled: !study.ready || busy,
-                            onchange: move |event| run.call((Notice::Study, json!({ "type": "toggleStudy", "enabled": event.checked() }))) }
-                        "Autoestudio al iniciar"
-                    }
+                    button { r#type: "button", disabled: busy, onclick: move |_| open_settings.call(()), "Ajustes de aprendizaje" }
                 }
                 div { class: "automatic-memory-summary",
                     strong { "{study.available} lecciones disponibles · {study.studied} estudiadas" }
-                    span { role: "status", "{phase}" }
+                    span { role: "status",
+                        if study.ready { if study.enabled { "Autoestudio activado · " } else { "Autoestudio pausado · " } }
+                        "{phase}"
+                    }
                 }
                 p { "Se recuperan en conversación las lecciones activas cuyo último ejercicio fue aprobado. El resultado comprueba ese ejercicio; no equivale a dominio general ni a una declaración tuya." }
-                if !study_error.is_empty() { p { role: "alert", "{study_error}" } }
+                if !study.error.is_empty() { p { role: "alert", "{study.error}" } }
                 details { summary { "Materias permitidas" } p { "{study.tracks}" } }
                 div { class: "automatic-memory-list",
                     if study.records.is_empty() {
@@ -70,11 +64,6 @@ pub fn learning_panel(
                 header {
                     div { span { class: "eyebrow", "APRENDER CONVERSANDO" } h3 { id: "automatic-memory-title", "Lo que Nyxia decide conservar" }
                         p { "Recuerdos seleccionados de tus palabras. Puedes corregirlos o retirarlos del contexto sin borrar su procedencia." } }
-                    label {
-                        input { r#type: "checkbox", checked: automatic.enabled, disabled: !automatic.ready || busy,
-                            onchange: move |event| run.call((Notice::Automatic, json!({ "type": "toggleAutomatic", "enabled": event.checked() }))) }
-                        "Aprendizaje automático"
-                    }
                 }
                 div { class: "automatic-memory-summary", strong { "{automatic.count} recuerdos activos" } span { role: "status", "{automatic.phase}" } }
                 if !auto_error.is_empty() { p { role: "alert", "{auto_error}" } }

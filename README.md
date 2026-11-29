@@ -13,6 +13,8 @@
 
 Desde el Dashboard, **Accesos rápidos** abre Conversación, Planificador y Memoria. **Áreas de trabajo** reúne el núcleo cognitivo, Presencia y avatar, y Gobernanza. La actividad de la sesión se abre desde **Estado de Nyxia** y **Configuración** está en la cabecera.
 
+En **Configuración → Aprendizaje** podés activar o pausar el autoestudio al iniciar y el aprendizaje de conversaciones. **Memoria → Aprendizaje** muestra las lecciones, sus fuentes y los recuerdos que podés revisar.
+
 El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama
 `nyxia.exe` en Windows y `nyxia` en Linux. La aplicación conserva el identificador
 de Tauri y las claves de almacenamiento para seguir abriendo los recuerdos,

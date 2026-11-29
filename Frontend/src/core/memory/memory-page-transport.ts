@@ -1,7 +1,8 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { resetConversationRetrieval } from "../conversation/conversation-session";
 import type { AutomaticMemoryReview } from "./automatic-memory";
-import { learningSnapshot, reviewAutomaticLearning, subscribeToLearning, toggleAutomaticMemory, toggleSelfStudy } from "./learning-session";
+import { navigate } from "../navigation/app-session";
+import { learningSnapshot, reviewAutomaticLearning, subscribeToLearning } from "./learning-session";
 import { parseLayeredMemorySnapshot, type LayeredMemorySnapshot } from "./layered-memory";
 import { parseMemoryLifecyclePreview } from "./memory-lifecycle";
 import { isLegacyMemoryDiscardable } from "./memory-discard";
@@ -157,14 +158,6 @@ export function createMemoryPageTransport() {
         const result = await clearWorkingMemory(snapshot.generation);
         return { message: result.warning ?? "Memoria de trabajo vaciada. Los recuerdos duraderos permanecen intactos." };
       }
-      case "toggleStudy":
-        if (typeof action.enabled !== "boolean" || !learningSnapshot().selfStudy) break;
-        await toggleSelfStudy(action.enabled);
-        return {};
-      case "toggleAutomatic":
-        if (typeof action.enabled !== "boolean" || !learningSnapshot().automaticMemory) break;
-        await toggleAutomaticMemory(action.enabled);
-        return { closeAutomaticEdit: true };
       case "reviewAutomatic": {
         const item = learningSnapshot().automaticMemory?.records.find(record => record.id === action.id);
         if (!item) break;
@@ -233,6 +226,10 @@ export function createMemoryPageTransport() {
       }
       if (action?.type === "invalidateRecordPlan") {
         if (!pending && view === "review") maintenance.dropPlan(action.group);
+        return;
+      }
+      if (action?.type === "openSettings" && view === "learning" && !pending) {
+        navigate("configuracion");
         return;
       }
       if (pending || !Number.isInteger(action?.request) || action.request <= 0 || action.request > 0xffff_ffff) return;

@@ -22,8 +22,9 @@ chat muestra si está evaluando y cuántos recuerdos automáticos conserva.
 
 En **Memoria → Aprendizaje → Lo que Nyxia decide conservar** podés leer la cita original,
 corregir el contenido, **Retirar del contexto** o **Volver a usar**. Retirar impide
-su recuperación sin destruirlo. La casilla **Aprendizaje automático** pausa o
-reanuda nuevas selecciones. **Recuerdos activos** en Conversación controla la
+su recuperación sin destruirlo. En **Configuración → Aprendizaje**, la casilla
+**Aprendizaje automático** pausa o reanuda nuevas selecciones y **Autoestudio al
+iniciar** controla el estudio de las materias permitidas. **Recuerdos activos** en Conversación controla la
 lectura RAG por separado y comienza activada.
 
 El Volumen muestra los recuerdos nuevos como nodos orgánicos. El contorno cerebral

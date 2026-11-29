@@ -185,8 +185,11 @@ try {
   await until(() => evaluate('Boolean(document.querySelector("[data-memory-renderer=dioxus] .memory-storage.storage-native"))'), 'Lectura de recuerdos locales en el panel Dioxus');
   const selectMemorySection = title => evaluate(`Array.from(document.querySelectorAll('.memory-section-nav button')).find(button=>button.querySelector('strong').textContent===${JSON.stringify(title)}).click()`);
   await selectMemorySection('Aprendizaje');
-  const studyToggle = 'section[aria-labelledby="self-study-title"] input';
-  const automaticToggle = 'section[aria-labelledby="automatic-memory-title"] input';
+  await until(() => evaluate('Boolean(document.querySelector("#self-study-title"))'), 'Panel de aprendizaje disponible');
+  assert.equal(await evaluate('document.querySelectorAll(".memory-learning-view input[type=checkbox]").length'), 0);
+  await evaluate('document.querySelector("#self-study-title").closest("header").querySelector("button").click()');
+  const studyToggle = '#settings-self-study';
+  const automaticToggle = '#settings-automatic-learning';
   const controlState = (selector, enabled) => evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)})?.matches('input:enabled:${enabled ? 'checked' : 'not(:checked)'}'))`);
   await until(() => controlState(studyToggle, false), 'Autoestudio local consultado y pausado');
   await until(() => controlState(automaticToggle, false), 'Aprendizaje automático local consultado y pausado');
@@ -197,6 +200,11 @@ try {
     assert.equal(automaticStore.enabled, enabled);
     assert.deepEqual(automaticStore.records, []);
   }
+  await screenshot('learning-settings-native.png');
+  await evaluate('document.querySelector(".core-system-selector .cognitive").click()');
+  await until(() => evaluate('Boolean(document.querySelector(\'.screen-tabs [data-tooltip="Memoria"]\'))'), 'Núcleo cognitivo disponible');
+  await evaluate('document.querySelector(\'.screen-tabs [data-tooltip="Memoria"]\').click()');
+  await until(() => evaluate('Boolean(document.querySelector(".memory-learning-view"))'), 'Lecciones y recuerdos siguen en Memoria');
   await screenshot('learning-session-native.png');
   await selectMemorySection('Recuerdos');
   await until(() => evaluate('document.querySelectorAll(".memory-record").length===2'), 'Dos recuerdos conservados en el archivo aislado');
