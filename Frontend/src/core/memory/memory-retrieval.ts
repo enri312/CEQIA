@@ -2,6 +2,7 @@ export type RetrievableMemory = {
   id?: string;
   kind?: string;
   studyLearning?: boolean;
+  studyDomain?: string;
   intention: string;
   summary?: string;
   nextStep?: string;
@@ -106,7 +107,14 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
   const queryTokens = tokens(query);
   if (!queryTokens.length || !memories.length || limit <= 0) return [];
 
-  const eligibleMemories = memories.filter((memory) => (memory.memoryStatus === undefined || memory.memoryStatus === "confirmed") && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed" && memory.archiveStatus !== "archived" && memory.deletionStatus !== "scheduled");
+  const current = normalize(currentMessage);
+  const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
+  const hint = hints.length === 1 ? hints[0] : undefined;
+  const available = memories.filter((memory) => (memory.memoryStatus === undefined || memory.memoryStatus === "confirmed") && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed" && memory.archiveStatus !== "archived" && memory.deletionStatus !== "scheduled");
+  const studyDomain = hint && available.find(memory => memory.studyLearning && memory.id === hint.id)?.studyDomain;
+  const eligibleMemories = studyDomain ? available.filter(memory =>
+    !memory.studyLearning || !memory.studyDomain || memory.studyDomain === studyDomain
+  ) : available;
   // En una conversación, `intention` es la entrada real del propietario y
   // `summary` contiene la antigua respuesta del modelo. Esa respuesta puede estar
   // equivocada o desactualizada y no debe funcionar como evidencia RAG.
@@ -123,9 +131,6 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
   }
 
   const normalizedQuery = normalize(query);
-  const current = normalize(currentMessage);
-  const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
-  const hint = hints.length === 1 ? hints[0] : undefined;
   return eligibleMemories
     .map((memory, index): MemoryMatch<T> | null => {
       const studyHint = memory.studyLearning && hint?.id === memory.id ? hint : undefined;

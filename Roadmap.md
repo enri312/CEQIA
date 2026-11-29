@@ -1214,6 +1214,10 @@ La prueba nativa de Windows confirmó **9/9** respuestas del recorrido mediante 
 
 **Orden del autoestudio.** Había cinco lecciones para repaso y una sin registro. Derivada de una potencia acumulaba 63 intentos sin aprobar y Varianza muestral, 53. La selección ahora da un turno primero a las lecciones sin intento y después a los ejercicios pendientes más antiguos. La lectura nativa del registro real seleccionó **Integral definida** primero, con el archivo intacto. Los resultados se registrarán cuando Nyxia ejecute el siguiente ciclo real y evalúe los ejercicios.
 
+**Aplicación de las lecciones en Conversación.** El ensayo local `node scripts/testing/memory/study-retrieval-baseline.mjs --aplicacion --gemma` usó el prompt de texto del backend y el registro real. Gemma atribuyó correctamente al usuario las habilidades emocionales antes y después del ajuste. En los dos casos éticos, pasó de proponer una prioridad sin explicar cómo aplicarla a indicar criterios de necesidad, urgencia o impacto y una alternativa si faltaban datos. Para verificar avisos, indicó consultar la fuente oficial y contrastar la información, aunque la variante sobre la suspensión no mencionó comprobar su vigencia.
+
+Cuando una guía del mensaje actual identifica una lección aprobada, la recuperación léxica acota las lecciones a su materia y mantiene los recuerdos pertinentes. Esto evitó que una lección de álgebra desplazara el criterio ético en el caso del espacio compartido. La recuperación conservó **17/17 primeras posiciones esperadas** en la batería de humanidades. Se comprobaron en solo lectura **47 notas de Obsidian**, con **42 lecciones disponibles** para Conversación.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización

@@ -96,4 +96,17 @@ describe("recuperación local de memoria", () => {
       { id: "scheduled", intention: "Proyecto Alice", memoryStatus: "confirmed" as const, deletionStatus: "scheduled" as const },
     ]).map(match => match.memory.id)).toEqual(["valid"]);
   });
+
+  it("acota el autoestudio a la materia guiada vigente y conserva los recuerdos pertinentes", () => {
+    const question = "Si dos equipos quieren usar el mismo espacio, ¿qué regla justa aplicarías y cómo la justificarías?";
+    const ethics = { id: "study:ethics-1", studyLearning: true, studyDomain: "ethics", intention: "Ética normativa" };
+    const algebra = { id: "study:linear-algebra-1", studyLearning: true, studyDomain: "mathematics", intention: "Espacio vectorial" };
+    const reservation = { id: "reservation", intention: "Reserva del mismo espacio" };
+    expect(retrieveMemories(question, [ethics, algebra, reservation]).map(match => match.memory.id))
+      .toEqual([ethics.id, reservation.id]);
+    expect(retrieveMemories(question, [algebra, reservation]).map(match => match.memory.id))
+      .toContain(algebra.id);
+    expect(retrieveMemories("¿Qué es un espacio vectorial?", [ethics, algebra, reservation])[0].memory.id)
+      .toBe(algebra.id);
+  });
 });

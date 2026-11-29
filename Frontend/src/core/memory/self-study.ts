@@ -78,7 +78,7 @@ export const studyIsAvailable = (record: SelfStudyRecord) => record.active && re
 /** Only lessons with a passed latest exercise enter conversation retrieval. */
 export function selfStudyForConversation(snapshot: Pick<SelfStudySnapshot, "records"> | null) {
   return (snapshot?.records ?? []).filter(studyIsAvailable).map(record => ({
-    id: record.id, kind: "Autoestudio" as const, studyLearning: true,
+    id: record.id, kind: "Autoestudio" as const, studyLearning: true, studyDomain: record.domain,
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.content,
     memoryType: "semantic" as const, startedAt: record.studiedAt, finishedAt: record.studiedAt,
     source: `${record.sourceTitle} · ${record.sourceUrl} · ${record.lessonSha256} · estudiado ${record.studiedAt}`,

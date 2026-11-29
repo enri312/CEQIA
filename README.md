@@ -38,6 +38,8 @@ Si el editor avisa que `Iniciar Nyxia.cmd` cambió en disco mientras lo tenías 
 
 Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.105 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.
 
+Nyxia usa las bibliotecas Dioxus 0.7.10. La versión 0.7.11 se publicó para `dioxus-cli` y corrige `dx components`. La compilación de Nyxia usa Cargo y `wasm-bindgen`. [Notas de Dioxus 0.7.11](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.11).
+
 Los lanzadores internos y las utilidades de instalación están en
 [`scripts/bootstrap/`](scripts/bootstrap/). Las herramientas de instalación
 están en [`scripts/bootstrap/install/`](scripts/bootstrap/install/). Si ya tenías un acceso directo de
@@ -60,6 +62,8 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
+
+La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Las respuestas se revisan con el criterio que imprime cada caso.
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 

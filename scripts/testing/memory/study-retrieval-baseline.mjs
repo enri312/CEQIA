@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { buildCloudPayload } from '../../../Frontend/src/core/conversation/cloud-payload.ts';
 import { buildRetrievalQuery, retrieveMemories } from '../../../Frontend/src/core/memory/memory-retrieval.ts';
 import { parseSelfStudySnapshot, selfStudyForConversation, studyIsAvailable } from '../../../Frontend/src/core/memory/self-study.ts';
+import { readRustPrompt } from '../inference/rust-prompt-reader.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const dataDir = process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || fileURLToPath(new URL('../../../data/', import.meta.url));
@@ -53,10 +54,16 @@ const humanitiesCases = [
     ['Si dos equipos quieren usar el mismo espacio, ¿qué regla justa aplicarías y cómo la justificarías?',
       'Explicar una regla justificada por equidad o un criterio de necesidad aplicado a ambos equipos.']],
 ];
-const humanities = process.argv.includes('--humanidades');
-const cases = humanities ? humanitiesCases : mathCases;
+const application = process.argv.includes('--aplicacion');
+const humanities = application || process.argv.includes('--humanidades');
+const cases = application
+  ? humanitiesCases.filter(([lesson]) => ['emotional-intelligence-1', 'ethics-1', 'critical-thinking-1'].includes(lesson))
+  : humanities ? humanitiesCases : mathCases;
 const withGemma = process.argv.includes('--gemma');
-const systemPrompt = read('../../../Backend/src-tauri/src/prompts/conversation.txt');
+const systemPrompt = application
+  ? readRustPrompt(fileURLToPath(new URL('../../../Backend/src-tauri/src/cloud.rs', import.meta.url)), 'SYSTEM_PROMPT')
+  : read('../../../Backend/src-tauri/src/prompts/conversation.txt');
+assert.ok(systemPrompt, 'No se encontró el prompt de Conversación.');
 const results = [];
 
 function context(question) {
@@ -71,11 +78,14 @@ function payloadFor(question, memories) {
 }
 
 async function answer(payload) {
+  const userContent = application ? payload
+    : `${payload}\n\n${humanities ? 'Responde en dos frases y aplica la idea a la pregunta.' : 'Da el resultado final como un número, sin unidades.'}`;
   const reply = await fetch('http://127.0.0.1:18089/v1/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(90_000), headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'gemma-4-E2B-it-Q4_K_M', temperature: 0, max_tokens: 96,
+    body: JSON.stringify({ model: 'gemma-4-E2B-it-Q4_K_M',
+      ...(application ? { temperature: 0.2, max_tokens: 900, seed: 42 } : { temperature: 0, max_tokens: 96 }),
       messages: [{ role: 'system', content: systemPrompt },
-        { role: 'user', content: `${payload}\n\n${humanities ? 'Responde en dos frases y aplica la idea a la pregunta.' : 'Da el resultado final como un número, sin unidades.'}` }] }),
+        { role: 'user', content: userContent }] }),
   });
   assert.ok(reply.ok, `Gemma devolvió HTTP ${reply.status}`);
   return (await reply.json()).choices[0].message.content.trim();
@@ -90,7 +100,7 @@ for (const [lesson, expected, direct, paraphrase, variant] of cases) {
   }
   const questions = [['directa', direct, expected], [humanities ? 'aplicación' : 'paráfrasis', paraphrase, expected]];
   if (variant) questions.push(['variante', ...variant]);
-  for (const [wording, question, expectedAnswer] of questions) {
+  for (const [wording, question, expectedAnswer] of application ? questions.slice(1) : questions) {
     const original = context(question);
     const included = original.ids.includes(target);
     if (included) {
@@ -98,6 +108,7 @@ for (const [lesson, expected, direct, paraphrase, variant] of cases) {
       assert.ok(original.payload.includes(sourceUrl), `Falta la fuente de ${lesson}`);
     }
     const row = { lesson, wording, included, selected: original.ids, guided: original.guided };
+    if (application) row.question = question;
     if (withGemma) {
       row.expected = expectedAnswer;
       row.answer = await answer(original.payload);
