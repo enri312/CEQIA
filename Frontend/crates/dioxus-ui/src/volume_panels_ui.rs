@@ -1,6 +1,6 @@
 use crate::volume_page_model::{
-    Dominant, Inspector, LearningActivity, LearningHistory, Legends, NodeLabel, Projection,
-    SignalState, Signals, Swatch,
+    Dominant, Inspector, LearningActivity, LearningHistory, Legends, Projection, SignalState,
+    Signals, Swatch,
 };
 use crate::volume_page_ui::Command;
 use dioxus::prelude::*;
@@ -258,15 +258,12 @@ pub fn color_guide(legends: &Legends) -> Element {
 
 pub fn signal_console(
     signals: &Signals,
-    demos: &[NodeLabel],
-    demo: bool,
     paused: bool,
     reduced: bool,
     now_ms: u64,
     command: EventHandler<Command>,
 ) -> Element {
     let (state, state_label) = signals.state.display();
-    let mode = if demo { "demo" } else { "recorded" };
     let static_view = paused || reduced;
     let has_sample = signals.generated_at.is_some();
     let no_sample = "—";
@@ -307,11 +304,6 @@ pub fn signal_console(
     } else {
         "Consulta nominal cada 5 s"
     };
-    let route_label = if demo {
-        "Rutas ilustrativas de la demostración"
-    } else {
-        "Rutas respaldadas por auditoría"
-    };
     let (pause_label, pause_note) = if reduced {
         (
             "Movimiento reducido",
@@ -326,35 +318,24 @@ pub fn signal_console(
         ("Pausar animación", "Pulsos visibles sobre las conexiones")
     };
     rsx! {
-        section { class: "volume-signal-console", "data-mode": mode, "data-state": state, "data-paused": "{static_view}", "aria-labelledby": "volume-signals-title",
+        section { class: "volume-signal-console", "data-state": state, "data-paused": "{static_view}", "aria-labelledby": "volume-signals-title",
             header { class: "volume-signal-console-header",
                 div { span { class: "eyebrow", "TRÁFICO DE SEÑALES" } h3 { id: "volume-signals-title", "Actividad y conexiones" }
-                    p { "Observa la evidencia reciente o explora un recorrido ilustrativo." } }
-                nav { class: "volume-signal-modes", "aria-label": "Origen de las señales",
-                    button { r#type: "button", "aria-pressed": "{!demo}", onclick: move |_| command.call(Command::Demo(false)), "Actividad registrada" }
-                    button { r#type: "button", "data-mode": "demo", "aria-pressed": "{demo}", onclick: move |_| command.call(Command::Demo(true)), "Demostración" }
-                }
+                    p { "Consulta las conexiones con evidencia reciente de auditoría." } }
             }
-            div { class: "volume-signal-status", "data-mode": mode, "data-state": state, role: "status",
+            div { class: "volume-signal-status", "data-state": state, role: "status",
                 i { "aria-hidden": "true" }
-                strong { if demo { "DEMOSTRACIÓN VISUAL" } else { "{state_label}" } }
-                span { if demo { "Rutas de ejemplo · los contadores reales se conservan" } else { "{signals.description}" } }
+                strong { "{state_label}" }
+                span { "{signals.description}" }
             }
-            dl { class: "volume-signal-metrics", "aria-label": "Actividad registrada, independiente de la demostración",
+            dl { class: "volume-signal-metrics", "aria-label": "Actividad registrada",
                 div { dt { "Eventos en la ventana" } dd { "{events}" } small { "{audited_minutes}" } }
                 div { dt { "Rutas con señal vigente" } dd { "{routes}" } small { "Evidencia por conexión" } }
                 div { dt { "Señal técnica R3" } dd { "{signal}" } small { "Índice heurístico · no es un porcentaje cerebral" } }
                 div { dt { "Edad de la muestra" } dd { "{age}" } small { "{age_label}" } }
             }
-            ul { class: "volume-signal-route-list", "aria-label": route_label,
-                if demo {
-                    for route in demos {
-                        li { key: "{route.id}", "data-animating": "{!static_view}", "data-demo": "true",
-                            div { strong { "{route.label}" } span { "Ejemplo visual" } }
-                            div { class: "signal-route-track", style: "--signal-strength:.65", "aria-hidden": "true", i {} }
-                        }
-                    }
-                } else if signals.routes.is_empty() {
+            ul { class: "volume-signal-route-list", "aria-label": "Rutas respaldadas por auditoría",
+                if signals.routes.is_empty() {
                     li { class: "volume-signal-note", "Las rutas registradas aparecerán cuando la aplicación pueda consultar la auditoría local." }
                 } else {
                     for route in &signals.routes {
@@ -376,8 +357,7 @@ pub fn signal_console(
                 span { "{pause_note}" }
             }
             p { class: "volume-signal-note",
-                if demo { "Esta demostración no ejecuta el modelo, no genera recuerdos y no envía datos. Las estaciones y los pulsos son ilustrativos." }
-                else { "Las rutas y sus conteos proceden de eventos de la aplicación. La velocidad y cantidad de partículas son ilustrativas; no muestran neuronas ni activaciones internas de Gemma." }
+                "Las rutas y sus conteos proceden de eventos de la aplicación. La velocidad y cantidad de partículas son ilustrativas; no muestran neuronas ni activaciones internas de Gemma."
             }
             details { class: "volume-signal-explanation", summary { "¿Qué representa esta actividad?" }
                 p { "Los nodos conservan los recuerdos y procesos que puedes inspeccionar. La evidencia reciente se resume en una ventana temporal; no indica que cada proceso siga ejecutándose ahora. Las asociaciones confirmadas y los recuerdos del mismo intercambio conservan sus significados y colores." }

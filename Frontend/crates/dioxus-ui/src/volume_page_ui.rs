@@ -26,7 +26,6 @@ impl PartialEq for PageProps {
 #[derive(Default)]
 struct Controls {
     selected: Option<String>,
-    demo: bool,
     paused: bool,
     orbit: bool,
     pan: bool,
@@ -39,7 +38,7 @@ fn emit(callback: &js_sys::Function, action: &str) {
 
 fn publish_view(callback: &js_sys::Function, view: &Controls, inspect: bool, focus: bool) {
     emit(callback, &json!({
-        "type": "view", "selected": view.selected, "demo": view.demo,
+        "type": "view", "selected": view.selected,
         "paused": view.paused, "orbit": view.orbit, "pan": view.pan, "inspect": inspect, "focus": focus,
     }).to_string());
 }
@@ -48,7 +47,6 @@ fn publish_view(callback: &js_sys::Function, view: &Controls, inspect: bool, foc
 pub enum Command {
     Select(Option<String>, bool),
     Pan(bool),
-    Demo(bool),
     Pause,
     Orbit,
     Browser(&'static str),
@@ -92,10 +90,6 @@ pub fn page(props: PageProps) -> Element {
             Command::Pan(pan) => {
                 view.write().pan = pan;
                 (false, true)
-            }
-            Command::Demo(demo) => {
-                view.write().demo = demo;
-                (false, false)
             }
             Command::Pause => {
                 let mut state = view.write();
@@ -216,19 +210,13 @@ pub fn page(props: PageProps) -> Element {
         ""
     };
     let mode = if state.pan { "pan" } else { "rotate" };
-    let signal_mode = if state.demo { "demo" } else { "recorded" };
     let has_graph = !data.nodes.is_empty();
-    let has_visual = has_graph || state.demo;
-    let (grid_class, scene_class, tab_index) = if has_visual {
+    let (grid_class, scene_class, tab_index) = if has_graph {
         ("has-graph", "has-activity", "0")
     } else {
         ("is-empty", "is-empty", "-1")
     };
-    let labels = if state.demo {
-        ("Demostración ilustrativa del flujo entre entrada, memoria, modelo, contexto y salida. No representa actividad cerebral medida.", "ESQUEMA FUNCIONAL · CONTADORES REALES CONSERVADOS")
-    } else {
-        ("Red 3D inspirada en formas neuronales. Los nodos muestran recuerdos y procesos registrados; el contorno cerebral es ilustrativo.", "MALLA ILUSTRATIVA · NODOS DE DATOS REALES")
-    };
+    let labels = ("Red 3D inspirada en formas neuronales. Los nodos muestran recuerdos y procesos registrados; el contorno cerebral es ilustrativo.", "MALLA ILUSTRATIVA · NODOS DE DATOS REALES");
     let totals = &data.totals;
     let associations = if totals.associations == 1 {
         "ASOCIACIÓN CONFIRMADA"
@@ -281,13 +269,12 @@ pub fn page(props: PageProps) -> Element {
                         }
                     }
                     div { class: "volume-workbench-grid {rail_class} {grid_class}",
-                        div { class: "neural-volume traceable-volume mode-{mode} {scene_class}", "data-signal-mode": signal_mode,
+                        div { class: "neural-volume traceable-volume mode-{mode} {scene_class}",
                             role: "group", "aria-label": "Volumen cognitivo tridimensional trazable de Nyxia",
                             div { class: "nucleus-panel-label", span { "3D" } strong { "RED DE RECUERDOS" } small { "ARRASTRA PARA EXPLORAR" } }
                             canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": labels.0,
                                 onmounted: move |_| command.call(Command::Browser("attachCanvas")),
                             }
-                            if state.demo { div { class: "volume-demo-badge", role: "status", "DEMOSTRACIÓN · rutas ilustrativas, sin eventos nuevos" } }
                             LearningPulse { history, now }
                             if canvas_unavailable {
                                 div { class: "volume-empty",
@@ -295,7 +282,7 @@ pub fn page(props: PageProps) -> Element {
                                     small { "Los recuerdos y procesos se pueden explorar con el selector." }
                                     button { r#type: "button", class: "console-button", onclick: move |_| command.call(Command::Browser("attachCanvas")), "Reintentar la vista 3D" }
                                 }
-                            } else if has_visual {
+                            } else if has_graph {
                                 div { class: "neural-visual-caption", "{labels.1}" }
                             } else {
                                 div { class: "volume-empty", span { "000" } strong { "SIN NODOS COGNITIVOS" }
@@ -304,7 +291,7 @@ pub fn page(props: PageProps) -> Element {
                         }
                         if let Some(detail) = details.as_ref() { {inspector_panel(detail, &setup.legends.affects, data.dominant.as_ref(), command)} }
                     }
-                    if has_visual {
+                    if has_graph {
                         {camera_controls(setup, &state, zoom(), canvas_unavailable, command)}
                         div { class: "volume-stats-strip",
                             span { class: "volume-stats-growth", "{totals.records} REGISTROS · {totals.retrieved} RECUPERADOS · {totals.processes} PROCESOS · {totals.associations} {associations}" }
@@ -317,10 +304,10 @@ pub fn page(props: PageProps) -> Element {
                         }
                         {color_guide(&setup.legends)}
                     }
-                    SignalPanel { signals, now, demos: setup.demos.clone(), demo: state.demo, paused: state.paused, reduced: state.reduced, command }
+                    SignalPanel { signals, now, paused: state.paused, reduced: state.reduced, command }
                 }
             }
-            p { class: "neuro-footnote", "Los nodos permiten inspeccionar recuerdos y procesos registrados. Verde: origen compartido; violeta: asociación confirmada; ámbar: demostración explícita. El contorno cerebral es ilustrativo y no mide neuronas, emociones ni conciencia." }
+            p { class: "neuro-footnote", "Los nodos permiten inspeccionar recuerdos y procesos registrados. Verde: origen compartido; violeta: asociación confirmada. El contorno cerebral es ilustrativo y no mide neuronas, emociones ni conciencia." }
         }
     }
 }
@@ -343,21 +330,11 @@ fn LearningPulse(history: Signal<LearningHistory>, now: Signal<u64>) -> Element 
 fn SignalPanel(
     signals: Signal<Signals>,
     now: Signal<u64>,
-    demos: Vec<crate::volume_page_model::NodeLabel>,
-    demo: bool,
     paused: bool,
     reduced: bool,
     command: EventHandler<Command>,
 ) -> Element {
-    signal_console(
-        &signals.read(),
-        &demos,
-        demo,
-        paused,
-        reduced,
-        now(),
-        command,
-    )
+    signal_console(&signals.read(), paused, reduced, now(), command)
 }
 
 fn camera_icon(svg: &str) -> Element {

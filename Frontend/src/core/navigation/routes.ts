@@ -2,7 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { activityCount, activityEvents, clearActivity } from "../cognitive/activity-session";
 import { affectPalette } from "../cognitive/affect";
 import { memoryLayerLegend, memoryVisualStates } from "../cognitive/cognitive-volume";
-import { illustrativeSignalRoutes } from "../cognitive/volume-signal-demo";
 import { createVolumeTransport, type VolumeInputs } from "../cognitive/volume-transport";
 import { behaviorKeyForControl, supportsConversationBehavior } from "../conversation/behavior-settings";
 import { changeConversationBehavior, conversationSnapshot } from "../conversation/conversation-session";
@@ -161,7 +160,6 @@ const legends = {
   affects: affectPalette.map(({ id, label, color }) => ({ id, label, color })),
   states: memoryVisualStates.map(item => ({ id: item.id, label: item.label, color: `rgb(${item.color.join(",")})`, dash: item.dash.join(" ") })),
 };
-const demos = illustrativeSignalRoutes.map(({ id, label }) => ({ id, label }));
 
 function volumeInputs(): VolumeInputs {
   const { memory, learning } = appData();
@@ -184,7 +182,7 @@ function volume(): RouteOptions {
   let canvasId = "";
   return {
     renderer: "volume", name: "Volumen cognitivo", load: () => runtime().then(module => module.loadVolumePageRuntime()),
-    configuration: () => ({ type: "configure", setup: { canvasId, legends, demos, icons: { orbit, pan, zoomIn, zoomOut, reset } } }),
+    configuration: () => ({ type: "configure", setup: { canvasId, legends, icons: { orbit, pan, zoomIn, zoomOut, reset } } }),
     createTransport(element) {
       canvasId = `${element.id}-canvas`;
       const controller = createVolumeTransport(canvasId, volumeInputs);

@@ -39,7 +39,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   let canvas: ReturnType<typeof mountVolumeScene>;
   let attaching = false;
   let arrivalBuffer: LearningArrival[] = [];
-  let view: Parameters<NonNullable<typeof canvas>["setView"]>[0] = { demo: false, paused: false, reduced: false, orbit: false, mode: "rotate", selected: null };
+  let view: Parameters<NonNullable<typeof canvas>["setView"]>[0] = { paused: false, reduced: false, orbit: false, mode: "rotate", selected: null };
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const formatClock = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
@@ -187,7 +187,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
           break;
         case "view":
           view = {
-            demo: action.demo === true, paused: action.paused === true, reduced: preference.matches,
+            paused: action.paused === true, reduced: preference.matches,
             orbit: action.orbit === true, mode: action.pan === true ? "pan" : "rotate",
             selected: typeof action.selected === "string" && nodes.has(action.selected) ? action.selected : null,
           };

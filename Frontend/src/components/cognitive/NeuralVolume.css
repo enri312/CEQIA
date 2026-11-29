@@ -207,15 +207,6 @@
   font-size: .62rem;
 }
 
-.volume-signal-modes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.volume-observatory .volume-signal-modes button,
 .volume-observatory .volume-signal-tools button {
   min-height: 40px;
   padding: 9px 13px;
@@ -224,22 +215,6 @@
   background-color: #132637;
   font: 600 .76rem/1.4 "Segoe UI", sans-serif;
   cursor: pointer;
-}
-
-.volume-observatory .volume-signal-modes button[aria-pressed="true"] {
-  border-color: #75e0d0;
-  color: #d5fff4;
-  background-color: #103c42;
-  box-shadow: inset 0 -2px #72dfcb;
-}
-
-.volume-observatory .volume-signal-modes button[aria-pressed="true"][data-mode="demo"] {
-  --alice-button-accent: #e9b86b;
-  --alice-button-accent-rgb: 233 184 107;
-  border-color: #dcb16d;
-  background-color: #3a2a17;
-  color: #ffe3af;
-  box-shadow: inset 0 -2px #dcb16d;
 }
 
 .volume-signal-status {
@@ -265,8 +240,7 @@
   background: #0b2929;
 }
 
-.volume-signal-status[data-state="stale"],
-.volume-signal-status[data-mode="demo"] {
+.volume-signal-status[data-state="stale"] {
   border-color: #806138;
   color: #f1cc8e;
   background: #2b2115;
@@ -489,22 +463,6 @@
   font-size: .6rem;
   line-height: 1.5;
   text-align: right;
-}
-
-.volume-demo-badge {
-  position: absolute;
-  top: 56px;
-  right: 20px;
-  z-index: 3;
-  max-width: calc(100% - 40px);
-  padding: 8px 11px;
-  border: 1px solid #bc9357;
-  border-radius: 6px;
-  background: #2c2114ed;
-  color: #ffe2ad;
-  font: 700 .64rem/1.5 Consolas, monospace;
-  letter-spacing: .04em;
-  pointer-events: none;
 }
 
 .volume-workbench.volume-observatory .volume-layer-legend {
@@ -970,8 +928,6 @@
   .volume-observatory .volume-signal-console { grid-template-columns: minmax(0, 1fr); gap: 15px; margin: 16px 12px; padding: 15px; }
   .volume-signal-console-header { flex-direction: column; }
   .volume-signal-console-header > * { max-width: 100%; }
-  .volume-signal-modes { width: 100%; }
-  .volume-observatory .volume-signal-modes button { flex: 1 1 115px; padding: 9px; }
   .volume-signal-metrics > div { padding: 12px; }
   .volume-signal-metrics dd { font-size: 1.2rem; }
   .volume-signal-route-list { padding: 13px; }
@@ -981,7 +937,6 @@
   .volume-page-stage .volume-workbench.volume-observatory .neural-volume { height: 440px; min-height: 440px; }
   .volume-workbench.volume-observatory .nucleus-panel-label { top: 17px; left: 16px; }
   .volume-observatory .neural-visual-caption { display: none; }
-  .volume-demo-badge { right: 16px; max-width: calc(100% - 32px); font-size: .59rem; }
   .volume-workbench.volume-observatory .volume-layer-legend { inset: auto 16px 16px; gap: 8px 12px; padding: 10px; }
   .volume-workbench.volume-observatory .volume-layer-legend span { font-size: .61rem; }
   .volume-workbench.volume-observatory .volume-inspector-rail { gap: 13px; padding: 17px; }

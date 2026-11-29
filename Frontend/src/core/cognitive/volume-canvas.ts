@@ -4,7 +4,6 @@ import {
 } from "./cognitive-volume";
 import { cortexPaths, neuralSeed } from "./neural-geometry";
 import { volumeLearningScale } from "./volume-learning";
-import { illustrativeSignalNodes, illustrativeSignalRoutes } from "./volume-signal-demo";
 
 type Camera = { yaw: number; pitch: number; zoom: number; panX: number; panY: number };
 type InteractionMode = "rotate" | "pan";
@@ -27,7 +26,6 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
   let animationClock = 0;
   let redraw = () => {};
   let hitsAtLastPaint: ProjectedNode[] = [];
-  let demoActive = false;
   let motionPaused = false;
   let reduceMotion = false;
   let learningPulseActive = false;
@@ -195,7 +193,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
   let envelopePaths: {path:Path2D;depth:number; points: {x:number;y:number;z:number}[]}[] = [];
 
   const draw = (time: number) => {
-    const hasSignal = !motionPaused && !reduceMotion && (demoActive || learningPulseActive || animateSignals);
+    const hasSignal = !motionPaused && !reduceMotion && (learningPulseActive || animateSignals);
     const interval = !motionPaused && (hasSignal || orbit || drag.active) ? 32 : 250;
     if (!reduceMotion && time - lastPaint < interval) {
       animationFrame = window.requestAnimationFrame(draw); return;
@@ -271,7 +269,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       context.quadraticCurveTo(controlX, controlY, to.x, to.y);
       context.stroke();
       const recordedRouteIsCurrent = edge.kind !== "audit" || animatedRouteIds.has(edge.id.slice("audit:".length));
-      if (animateSignals && !demoActive && !motionPaused && !reduceMotion && recordedRouteIsCurrent && edge.kind !== "association" && edge.kind !== "coLearning" && edge.signal > 0 && related) {
+      if (animateSignals && !motionPaused && !reduceMotion && recordedRouteIsCurrent && edge.kind !== "association" && edge.kind !== "coLearning" && edge.signal > 0 && related) {
         const phase = (animationTime * (.0002 + edge.signal * .0002) + edge.evidenceCount * .07) % 1;
         context.fillStyle = edge.kind === "retrieval" ? "rgba(224,242,254,.9)" : "rgba(45,212,191,.82)";
         context.shadowColor = context.fillStyle;
@@ -295,7 +293,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       const appearance = node.memory ? resolveCognitiveMemoryAppearance(node.memory) : null;
       const [red, green, blue] = appearance?.color ?? cognitiveVolumeNodeColor(node);
       const related = !focusId || node.id === focusId || neighbors.get(focusId)?.has(node.id) === true;
-      const activityPulse = node.signal > 0 && node.processRegion !== "runtime" && related && animateSignals && !demoActive && !motionPaused && !reduceMotion ? .85 + Math.sin(animationTime * .004 + node.x * 5) * .15 : 1;
+      const activityPulse = node.signal > 0 && node.processRegion !== "runtime" && related && animateSignals && !motionPaused && !reduceMotion ? .85 + Math.sin(animationTime * .004 + node.x * 5) * .15 : 1;
       const baseRadius = node.kind === "process" ? 4.6 + node.signal * 3.2 : cognitiveMemoryRadius(node.memory?.importance ?? null);
       const arrival = node.memory ? arrivals.get(node.memory.id) : undefined;
       const arrivalAge = arrival ? Date.now() - arrival.at : Infinity;
@@ -436,54 +434,6 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       }
       hits.push({ node, ...point, radius });
     }
-    if (demoActive) {
-      // Explicitly illustrative stations. Never add them to graph.nodes/hits,
-      // memory counters, associations, audit records or retrieval context.
-      context.save();
-      const stations = new Map(illustrativeSignalNodes.map(node => [node.id, { ...node, point: project(node, automaticYaw) }]));
-      illustrativeSignalRoutes.forEach((route, index) => {
-        const from = stations.get(route.from)!.point;
-        const to = stations.get(route.to)!.point;
-        const bendX = (from.x + to.x) / 2;
-        const bendY = (from.y + to.y) / 2 - 24;
-        context.lineWidth = 1.3;
-        context.strokeStyle = "rgba(251,191,36,.65)";
-        context.setLineDash([5, 6]);
-        context.beginPath(); context.moveTo(from.x, from.y);
-        context.quadraticCurveTo(bendX, bendY, to.x, to.y); context.stroke();
-        context.setLineDash([]);
-        const phase = (animationTime * .00024 + index * .17) % 1;
-        const x = (1-phase)**2*from.x + 2*(1-phase)*phase*bendX + phase**2*to.x;
-        const y = (1-phase)**2*from.y + 2*(1-phase)*phase*bendY + phase**2*to.y;
-        context.shadowColor = "#fbbf24"; context.shadowBlur = 18;
-        context.fillStyle = "#fde68a";
-        context.beginPath(); context.arc(x, y, 3.5, 0, Math.PI * 2); context.fill();
-      });
-      context.shadowBlur = 0;
-      for (const station of stations.values()) {
-        const point = station.point;
-        context.fillStyle = "#121b28"; context.strokeStyle = "#fbbf24"; context.lineWidth = 1.4;
-        context.beginPath(); context.arc(point.x, point.y, 10, 0, Math.PI * 2); context.fill(); context.stroke();
-        context.fillStyle = "#fbbf24";
-        context.beginPath(); context.arc(point.x, point.y, 3.5, 0, Math.PI * 2); context.fill();
-        context.font = "600 11px 'Segoe UI', sans-serif";
-        const labelWidth = context.measureText(station.label).width + 14;
-        const labelOffsets = {
-          permission: [-labelWidth - 14, -25], perception: [-labelWidth - 14, 8],
-          memory: [14, -33], language: [-labelWidth / 2, 18],
-          workspace: [14, -7], output: [14, 18],
-        };
-        const [offsetX, offsetY] = labelOffsets[station.id];
-        const labelX = clamp(point.x + offsetX, 4, Math.max(4, width - labelWidth - 4));
-        const labelY = clamp(point.y + offsetY, 18, height - 26);
-        context.strokeStyle = "rgba(251,191,36,.35)"; context.lineWidth = .7;
-        context.beginPath(); context.moveTo(point.x, point.y);
-        context.lineTo(clamp(point.x, labelX, labelX + labelWidth), clamp(point.y, labelY, labelY + 20)); context.stroke();
-        context.fillStyle = "rgba(12,18,29,.96)"; context.fillRect(labelX, labelY, labelWidth, 20);
-        context.fillStyle = "#fde68a"; context.fillText(station.label, labelX + 7, labelY + 14);
-      }
-      context.restore();
-    }
     hitsAtLastPaint = hits;
     if (!reduceMotion && (hasSignal || (orbit && !motionPaused) || drag.active)) animationFrame = window.requestAnimationFrame(draw);
   };
@@ -513,7 +463,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
     setGraph(next: CognitiveVolumeGraph) {
       graph = next;
       growthScale = volumeLearningScale(graph.persistentNodeCount);
-      hasVisual = graph.nodes.length > 0 || demoActive;
+      hasVisual = graph.nodes.length > 0;
       neighbors = collectNeighbors(graph);
       if (hoveredId && !neighbors.has(hoveredId)) {
         hoveredId = null;
@@ -527,14 +477,13 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       animatedRouteIds = routes;
       redraw();
     },
-    setView(next: { demo: boolean; paused: boolean; reduced: boolean; orbit: boolean; mode: InteractionMode; selected: string | null }) {
-      demoActive = next.demo;
+    setView(next: { paused: boolean; reduced: boolean; orbit: boolean; mode: InteractionMode; selected: string | null }) {
       motionPaused = next.paused;
       reduceMotion = next.reduced;
       orbit = next.orbit;
       mode = next.mode;
       selectedId = next.selected;
-      hasVisual = graph.nodes.length > 0 || demoActive;
+      hasVisual = graph.nodes.length > 0;
       redraw();
     },
     updateArrivals(changes: LearningArrival[]) {

@@ -243,13 +243,9 @@ consultas de aprendizaje se reintentan cada cinco segundos aunque falten eventos
 **Actualizar lectura** consulta estados y permite reintentar lecturas iniciales
 fallidas; no reinicia el autoestudio ni genera recuerdos de prueba.
 
-Debajo del volumen, **Actividad y conexiones** ofrece dos modos:
-
-- **Actividad registrada:** muestra conteos y rutas derivados de auditoría R3. Una
-  muestra congelada por más de 15 segundos o una auditoría no verificable detienen
-  los pulsos; la velocidad y cantidad de partículas son ilustrativas.
-- **Demostración:** dibuja un recorrido de ejemplo rotulado en ámbar. No ejecuta el
-  modelo ni agrega recuerdos, eventos o asociaciones.
+Debajo del volumen, **Actividad y conexiones** muestra conteos y rutas derivados
+de auditoría R3. Una muestra congelada por más de 15 segundos o una auditoría
+no verificable detiene los pulsos. La animación representa esas conexiones.
 
 **Pausar animación** detiene el movimiento y permite seguir inspeccionando los
 datos. Se respeta la preferencia de movimiento reducido del equipo. Girar, mover,

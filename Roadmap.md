@@ -1196,11 +1196,11 @@ conservan su política y procedencia; el avatar continúa al final.
 
 ## Próximo paso autorizado
 
-**Prioridad actual: cerebro de Nyxia.** Primero comprobamos el recorrido de una lección autorizada, desde el estado de aprobación hasta la recuperación y su uso en la respuesta. Medimos preguntas directas, paráfrasis, distractores y exclusión de lecciones retiradas o pendientes de repaso. La prueba vive en `scripts/testing/memory/study-retrieval-baseline.mjs` y usa el currículo público con aprobaciones ficticias.
+**Prioridad actual: cerebro de Nyxia.** La prueba de recuperación vive en `scripts/testing/memory/study-retrieval-baseline.mjs` y lee el progreso real del autoestudio. Mide preguntas directas, paráfrasis y exclusión de lecciones sin aprobación vigente. Comprueba que el registro conserve los mismos bytes durante la prueba.
 
-La primera medición recuperó la lección esperada en **3/3 preguntas directas** y **0/3 paráfrasis**, con geometría, álgebra y estadística. Los controles excluyeron las lecciones retiradas y las pendientes de repaso. Esto fija una referencia para evaluar cambios de recuperación con preguntas nuevas.
+Con las **42 lecciones disponibles** en el registro local, la búsqueda recuperó las lecciones esperadas de geometría, álgebra y estadística en **3/3 preguntas directas** y **0/3 paráfrasis**. También se comprobó la exclusión de los **5 registros no disponibles**. Es una referencia para evaluar cambios en la recuperación con preguntas nuevas.
 
-Con Gemma 4 E2B local, las tres respuestas directas dieron el resultado correcto. Con las paráfrasis, Gemma acertó estadística, pidió aclarar geometría y falló álgebra. Un control separado le entregó sólo la lección esperada en cada paráfrasis. Gemma falló geometría y estadística, y en álgebra dio el número por caja correcto junto con un sobrante incorrecto. La evaluación siguiente debe medir por separado la selección de la fuente y la aplicación a ejercicios nuevos.
+Con ese mismo registro, Gemma 4 E2B resolvió con claridad **2 de 6 ejercicios** en la recuperación normal. Cuando el control le entregó la lección aprobada correspondiente, acertó **2 de las 3 paráfrasis**. Volumen cognitivo muestra rutas respaldadas por R3 y conserva el mapa de recuerdos. Obsidian sigue consultando la proyección de la memoria local.
 
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 

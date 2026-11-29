@@ -43,7 +43,6 @@ impl Payload {
 pub struct Setup {
     pub canvas_id: String,
     pub legends: Legends,
-    pub demos: Vec<NodeLabel>,
     pub icons: Icons,
 }
 

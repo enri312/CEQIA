@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildCloudPayload } from '../../../Frontend/src/core/conversation/cloud-payload.ts';
 import { retrieveMemories } from '../../../Frontend/src/core/memory/memory-retrieval.ts';
-import { selfStudyForConversation } from '../../../Frontend/src/core/memory/self-study.ts';
+import { parseSelfStudySnapshot, selfStudyForConversation, studyIsAvailable } from '../../../Frontend/src/core/memory/self-study.ts';
 
-// Public curriculum with fictitious approvals. This probe never opens data/.
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
-const curriculum = JSON.parse(read('../../../Backend/src-tauri/resources/self-study-curriculum.json'));
-const records = curriculum.lessons.filter(lesson => lesson.level === 1).map(lesson => ({
-  ...lesson, id: `study:${lesson.id}`, lessonId: lesson.id, active: true, lastPassed: true,
-  passes: 1, studiedAt: '2026-01-01T00:00:00Z', lessonSha256: 'sha256:' + '0'.repeat(64),
-}));
+const dataDir = process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || fileURLToPath(new URL('../../../data/', import.meta.url));
+const studyFile = resolve(dataDir, 'memory', 'self-study-v1.json');
+const storedBytes = readFileSync(studyFile);
+const { records } = parseSelfStudySnapshot(JSON.parse(storedBytes.toString('utf8')));
+const eligible = selfStudyForConversation({ records });
+const excluded = records.filter(record => !studyIsAvailable(record));
 const cases = [
   ['geometry-1', 22, '¿Cuál es el perímetro de un rectángulo de largo 8 y ancho 3?',
     'Un terreno de ocho metros por tres necesita una cerca. ¿Cuántos metros de alambre compro?'],
@@ -23,9 +25,8 @@ const withGemma = process.argv.includes('--gemma');
 const systemPrompt = read('../../../Backend/src-tauri/src/prompts/conversation.txt');
 const results = [];
 
-function context(question, studyRecords) {
-  const memories = retrieveMemories(question, selfStudyForConversation({ records: studyRecords }))
-    .map(match => match.memory);
+function context(question) {
+  const memories = retrieveMemories(question, eligible).map(match => match.memory);
   return { ids: memories.map(memory => memory.id), payload: payloadFor(question, memories) };
 }
 
@@ -47,29 +48,32 @@ async function answer(payload) {
 
 for (const [lesson, expected, direct, paraphrase] of cases) {
   const target = `study:${lesson}`;
+  const approved = eligible.find(memory => memory.id === target);
+  if (!approved) {
+    results.push({ lesson, status: 'Sin aprobación vigente. Caso omitido.' });
+    continue;
+  }
   for (const [wording, question] of [['directa', direct], ['paráfrasis', paraphrase]]) {
-    const original = context(question, records);
+    const original = context(question);
     const included = original.ids.includes(target);
     if (included) {
       const sourceUrl = records.find(record => record.id === target).sourceUrl;
       assert.ok(original.payload.includes(sourceUrl), `Falta la fuente de ${lesson}`);
-    }
-    for (const change of [{ active: false }, { lastPassed: false }]) {
-      const blocked = records.map(record => record.id === target ? { ...record, ...change } : record);
-      assert.ok(!context(question, blocked).ids.includes(target), `Lección no disponible: ${lesson}`);
     }
     const row = { lesson, wording, included, selected: original.ids };
     if (withGemma) {
       row.expected = expected;
       row.answer = await answer(original.payload);
       if (!included) {
-        // Control de diagnóstico: fuerza sólo la fuente esperada sin cambiar la recuperación normal.
-        const lesson = selfStudyForConversation({ records }).filter(memory => memory.id === target);
-        assert.equal(lesson.length, 1);
-        row.answerWithExpectedLesson = await answer(payloadFor(question, lesson));
+        // Control de diagnóstico con una lección aprobada del registro real.
+        row.answerWithExpectedLesson = await answer(payloadFor(question, [approved]));
       }
     }
     results.push(row);
   }
 }
-console.log(JSON.stringify(results, null, 2));
+for (const record of excluded) {
+  assert.ok(!context(record.title).ids.includes(record.id), `Lección no disponible: ${record.lessonId}`);
+}
+assert.ok(storedBytes.equals(readFileSync(studyFile)), 'El registro cambió durante la lectura. Repite con el autoestudio en reposo.');
+console.log(JSON.stringify({ registered: records.length, available: eligible.length, excludedChecked: excluded.length, results }, null, 2));
