@@ -79,6 +79,7 @@ export const studyIsAvailable = (record: SelfStudyRecord) => record.active && re
 export function selfStudyForConversation(snapshot: Pick<SelfStudySnapshot, "records"> | null) {
   return (snapshot?.records ?? []).filter(studyIsAvailable).map(record => ({
     id: record.id, kind: "Autoestudio" as const, studyLearning: true, studyDomain: record.domain,
+    studyState: "available" as const, studyPasses: record.passes,
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.content,
     memoryType: "semantic" as const, startedAt: record.studiedAt, finishedAt: record.studiedAt,
     source: `${record.sourceTitle} · ${record.sourceUrl} · ${record.lessonSha256} · estudiado ${record.studiedAt}`,

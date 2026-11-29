@@ -1,5 +1,6 @@
 import { parseMemoryAffects, type MemoryAffect } from "../cognitive/affect";
 import { neuralMemoryPosition } from "../cognitive/neural-geometry";
+import { memoryCanEnterContext } from "./memory-retrieval";
 export type CognitiveMemoryLayer = "episodic" | "semantic" | "procedural" | "preference" | "self" | "unclassified";
 export type CognitiveMemoryStatus = "confirmed" | "conflict" | "archived" | "historical" | "learned";
 export type CognitiveMemoryOrigin = "study" | "automatic" | "profile" | "record";
@@ -8,6 +9,7 @@ export type CognitiveMemoryStudyState = "available" | "review" | "withdrawn";
 
 export type CognitiveMemoryInput = {
   studyLearning?: boolean;
+  studyDomain?: string;
   studyState?: CognitiveMemoryStudyState | null;
   studyPasses?: number;
   automaticLearning?: boolean;
@@ -167,8 +169,7 @@ export function buildCognitiveMemoryNodes(memories: CognitiveMemoryInput[], retr
       importance,
       successfulRecalls: nonNegativeInteger(memory.successfulRecalls),
       successfulReviews: nonNegativeInteger(memory.successfulReviews),
-      retrieved: !archived && status !== "conflict" && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed" && memory.deletionStatus !== "scheduled"
-        && (!memory.studyLearning || study.studyState === "available") && retrieved.has(id),
+      retrieved: memoryCanEnterContext(memory) && retrieved.has(id),
       ...neuralMemoryPosition(id),
     });
   }

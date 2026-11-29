@@ -124,7 +124,10 @@ describe("autoestudio separado y recuperable", () => {
   });
 
   it("preserva la compatibilidad de la proyección aprobada anterior sin adivinar un número de aprobaciones", () => {
-    const [node] = buildCognitiveMemoryNodes(selfStudyForConversation(snapshot), [record.id]);
+    const [current] = selfStudyForConversation(snapshot);
+    expect(current).toMatchObject({ studyState: "available", studyPasses: record.passes });
+    const { studyState, studyPasses, ...legacy } = current;
+    const [node] = buildCognitiveMemoryNodes([legacy], [record.id]);
     expect(node).toMatchObject({ status: "learned", studyState: "available", studyPasses: null, retrieved: true });
   });
 

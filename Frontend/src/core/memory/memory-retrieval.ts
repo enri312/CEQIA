@@ -3,6 +3,8 @@ export type RetrievableMemory = {
   kind?: string;
   studyLearning?: boolean;
   studyDomain?: string;
+  studyState?: "available" | "review" | "withdrawn" | null;
+  studyPasses?: number;
   intention: string;
   summary?: string;
   nextStep?: string;
@@ -102,19 +104,31 @@ const studyHints = [
   ] },
 ];
 
-export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
-  const queryTerms = readableTokens(query);
-  const queryTokens = tokens(query);
-  if (!queryTokens.length || !memories.length || limit <= 0) return [];
+export function memoryCanEnterContext(memory: RetrievableMemory) {
+  return (memory.memoryStatus === undefined || memory.memoryStatus === "confirmed")
+    && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed"
+    && memory.archiveStatus !== "archived" && memory.deletionStatus !== "scheduled"
+    && (!memory.studyLearning || (memory.studyState === undefined && memory.studyPasses === undefined)
+      || (memory.studyState === "available" && Number.isSafeInteger(memory.studyPasses) && (memory.studyPasses ?? 0) > 0));
+}
 
+export function selectRetrievableMemories<T extends RetrievableMemory>(currentMessage: string, memories: T[]) {
   const current = normalize(currentMessage);
   const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
   const hint = hints.length === 1 ? hints[0] : undefined;
-  const available = memories.filter((memory) => (memory.memoryStatus === undefined || memory.memoryStatus === "confirmed") && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed" && memory.archiveStatus !== "archived" && memory.deletionStatus !== "scheduled");
+  const available = memories.filter(memoryCanEnterContext);
   const studyDomain = hint && available.find(memory => memory.studyLearning && memory.id === hint.id)?.studyDomain;
   const eligibleMemories = studyDomain ? available.filter(memory =>
     !memory.studyLearning || !memory.studyDomain || memory.studyDomain === studyDomain
   ) : available;
+  return { eligibleMemories, hint };
+}
+
+export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
+  const queryTerms = readableTokens(query);
+  const queryTokens = tokens(query);
+  if (!queryTokens.length || !memories.length || limit <= 0) return [];
+  const { eligibleMemories, hint } = selectRetrievableMemories(currentMessage, memories);
   // En una conversación, `intention` es la entrada real del propietario y
   // `summary` contiene la antigua respuesta del modelo. Esa respuesta puede estar
   // equivocada o desactualizada y no debe funcionar como evidencia RAG.

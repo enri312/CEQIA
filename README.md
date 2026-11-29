@@ -71,6 +71,8 @@ La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto 
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 
+**Ampliar con Gemma** está disponible con Recuerdos activos. Si apagás Historial reciente, la búsqueda usa el mensaje actual. Si cambia un recuerdo seleccionado o su estado de acceso, Nyxia vuelve a comprobar el contexto antes del envío.
+
 La opción `--humanidades` de la comprobación evalúa preguntas sobre las siete materias no matemáticas del currículo. El informe incluye las lecciones que siguen sin aprobación vigente. El ciclo de autoestudio da prioridad a las lecciones sin intento antes de repetir los ejercicios pendientes. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
 Con Gemma local seleccionado, Nyxia muestra **Cálculo local** para preguntas escritas que Rust puede resolver de forma exacta. Esto incluye medias de enteros, perímetros rectangulares con unidades compatibles y ecuaciones de la forma `ax + b = c`. Para cercar un terreno, la respuesta explicita cuándo el cálculo supone un rectángulo cerrado.

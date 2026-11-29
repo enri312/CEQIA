@@ -2,7 +2,7 @@ import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, Hyb
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
 import { buildCloudPayloadReview } from "./cloud-payload";
 import { affectPalette } from "../cognitive/affect";
-import { buildRetrievalQuery, retrieveMemories } from "../memory/memory-retrieval";
+import { buildRetrievalQuery, retrieveMemories, selectRetrievableMemories } from "../memory/memory-retrieval";
 import type { CognitiveMemoryInput } from "../memory/cognitive-memory";
 import { prepareMemoryRetrieval, type MemoryRetrievalObservation } from "../memory/retrieval-observation";
 import { selectReinforceableMemoryIds, type RetrievalOutcome } from "../memory/memory-consolidation";
@@ -54,12 +54,11 @@ const memoryTypes = { semantic: "SEMÁNTICA", preference: "PREFERENCIA", episodi
 const isLocal = (provider: string) => provider === "ollama" || provider === "llamacpp";
 const formatCount = (value: number) => value.toLocaleString("es-PY");
 
-function retrievalCandidates(memories: MemoryExcerpt[]) {
-  return memories.filter(memory => !memory.automaticLearning && Boolean(memory.id)
-    && (memory.memoryStatus === undefined || memory.memoryStatus === "confirmed")
-    && memory.accessibilityStatus !== "dormant" && memory.suppressionStatus !== "suppressed"
-    && memory.archiveStatus !== "archived" && memory.deletionStatus !== "scheduled")
+function retrievalCandidates(draft: string, memories: MemoryExcerpt[]) {
+  return selectRetrievableMemories(draft, memories).eligibleMemories
+    .filter(memory => !memory.automaticLearning && Boolean(memory.id))
     .slice(0, 24).map(memory => ({
+      memory,
       id: memory.id!,
       text: memory.kind === "Conversación" ? memory.intention.trim()
         : [memory.intention, memory.summary, memory.nextStep].filter(value => value?.trim()).join("\n"),
@@ -76,7 +75,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   let error = "";
   let disposed = false;
   let hybridPending = false;
-  let hybrid: { query: string; input: ConversationPageInputs; preview: HybridRetrievalPreview } | null = null;
+  let hybridRevision = 0;
+  let hybrid: { query: string; input: ConversationPageInputs; candidates: HybridRetrievalRequest["candidates"]; preview: HybridRetrievalPreview } | null = null;
   let learning: ConversationLearningPreview | null = null;
   let learningPending: string | null = null;
   let learningMessage = "";
@@ -91,17 +91,20 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     return sending || cloudPending;
   }
 
+  function invalidateHybrid() {
+    hybrid = null;
+    hybridRevision++;
+  }
+
   function read() {
     const input = getInputs();
     if (input.provider !== previousInputs.provider) {
       includeHistory = isLocal(input.provider);
       includeMemory = includeHistory;
-      review = null;
-      hybrid = null;
     }
-    if (input.model !== previousInputs.model || input.memories !== previousInputs.memories) {
+    if (input.provider !== previousInputs.provider || input.model !== previousInputs.model || input.memories !== previousInputs.memories) {
       review = null;
-      hybrid = null;
+      invalidateHybrid();
     }
     if (previousInputs.observationEnabled && !input.observationEnabled) {
       includeWindow = false;
@@ -128,7 +131,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     enteredDraft = { base: inputs.draft, value };
     inputs.onDraftChange(value);
     review = null;
-    hybrid = null;
+    invalidateHybrid();
     changed();
   }
 
@@ -144,13 +147,16 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
 
   function context(input: ConversationPageInputs) {
     const history = input.messages.slice(-10);
-    const query = buildRetrievalQuery(input.draft, history);
+    const query = buildRetrievalQuery(input.draft, includeHistory ? history : []);
     const lexical = retrieveMemories(query, input.memories, 3, input.draft);
-    const ranked = hybrid && hybrid.query === query && hybrid.input.memories === input.memories
-      && hybrid.input.provider === input.provider && hybrid.input.model === input.model
-      ? hybrid.preview.matches.flatMap(match => {
-        const memory = input.memories.find(item => item.id === match.id);
-        return memory ? [{ memory, score: 4 - match.rank, matchedTerms: [], reason: match.reason, rank: match.rank }] : [];
+    const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
+      && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
+    const candidates = activePreview ? retrievalCandidates(input.draft, input.memories) : [];
+    const ranked = activePreview
+      ? activePreview.preview.matches.flatMap(match => {
+        const reviewed = activePreview.candidates.find(candidate => candidate.id === match.id);
+        const current = candidates.find(candidate => candidate.id === match.id && candidate.text === reviewed?.text);
+        return current ? [{ memory: current.memory, score: 4 - match.rank, matchedTerms: [], reason: match.reason, rank: match.rank }] : [];
       }) : [];
     const hybridActive = ranked.length === 3;
     const matches = hybridActive ? ranked : lexical;
@@ -177,25 +183,27 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   async function runHybrid(input: ConversationPageInputs) {
+    if (!includeMemory || input.voice.active || isSending(input.cloudPending) || hybridPending || !input.desktopApp || input.provider !== "llamacpp") return;
     const { query } = context(input);
-    const candidates = retrievalCandidates(input.memories);
-    if (isSending(input.cloudPending) || hybridPending || !input.desktopApp || input.provider !== "llamacpp" || !query.trim() || candidates.length < 3) return;
+    const candidates = retrievalCandidates(input.draft, input.memories).map(({ id, text }) => ({ id, text }));
+    if (!query || candidates.length < 3) return;
+    const revision = hybridRevision;
     hybridPending = true;
     review = null;
     error = "";
     changed();
     try {
       const preview = await input.onHybridRetrieve({ query, candidates });
-      if (disposed) return;
+      if (disposed || !includeMemory || context(read()).query !== query || revision !== hybridRevision) return;
       const validIds = new Set(candidates.map(candidate => candidate.id));
       if (preview.persisted || preview.truthVerified || !preview.requiresOwnerReview || preview.matches.length !== 3
           || new Set(preview.matches.map(match => match.id)).size !== 3 || preview.matches.some(match => !validIds.has(match.id))) {
         throw new Error("Gemma devolvió una previsualización que no cumple el contrato local de R8.3.");
       }
-      hybrid = { query, input, preview };
+      hybrid = { query, input, candidates, preview };
     } catch (cause) {
       hybrid = null;
-      error = `No se pudo ampliar la búsqueda con Gemma: ${String(cause)}`;
+      if (!disposed && revision === hybridRevision) error = `No se pudo ampliar la búsqueda con Gemma: ${String(cause)}`;
     } finally {
       hybridPending = false;
       changed();
@@ -272,7 +280,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       const current = prepare(inputs);
       return prepared.request.provider === inputs.provider && prepared.request.model === inputs.model
         && prepared.request.message === current.request.message && prepared.request.payload === current.request.payload
-        && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds);
+        && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds)
+        && JSON.stringify(prepared.retrieval.references) === JSON.stringify(current.retrieval.references);
     }
     const reviewChanged = "Cambió el motor o el contexto. Revisá nuevamente el mensaje antes de procesarlo.";
     if (!stillMatches(input)) {
@@ -352,8 +361,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       case "memory":
       case "window":
         if (sendPending || input.voice.active || typeof action.included !== "boolean") return true;
-        if (action.type === "history") includeHistory = action.included;
-        if (action.type === "memory") includeMemory = action.included;
+        if (action.type === "history") { includeHistory = action.included; invalidateHybrid(); }
+        if (action.type === "memory") { includeMemory = action.included; invalidateHybrid(); }
         if (action.type === "window" && input.observationEnabled && input.foregroundContext) includeWindow = action.included;
         invalidateReview();
         break;
@@ -449,7 +458,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       memoryMatches: matches.map(match => ({
         title: match.memory.intention, rank: "rank" in match ? `#${match.rank}` : "studyHint" in match ? "—" : match.score.toFixed(3), reason: match.reason,
       })),
-      hybridCount: input.desktopApp && input.provider === "llamacpp" ? retrievalCandidates(input.memories).length : 0,
+      hybridCount: includeMemory && input.desktopApp && input.provider === "llamacpp" ? retrievalCandidates(input.draft, input.memories).length : 0,
       hybridActive, hybridPending, hybridElapsed: hybridActive && hybrid ? formatCount(hybrid.preview.elapsedMs) : null,
       messages: latest.map(item => ({
         id: item.id, role: item.role, text: item.text, model: item.model ?? null,

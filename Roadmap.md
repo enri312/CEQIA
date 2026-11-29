@@ -1247,6 +1247,8 @@ Gemma interviene en respuestas, ejercicios de autoestudio y propuestas de aprend
 
 La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas adicionales de solo lectura con los datos reales. El detector R5 revisó 200 eventos y halló cero patrones válidos. El registro R7 todavía está ausente y el snapshot de relaciones R8 devolvió tres referencias canónicas sin aristas confirmadas. Estos resultados describen el estado actual de los datos.
 
+**Reglas compartidas de recuperación.** La búsqueda léxica, la ampliación con Gemma y la visualización ahora aplican la misma regla de acceso a los recuerdos. Una guía de autoestudio acota ambas búsquedas a la misma materia. Las proyecciones nuevas indican qué lecciones están aprobadas y sus aprobaciones. Apagar Recuerdos bloquea la ampliación y descarta el resultado pendiente. Apagar Historial reciente excluye mensajes anteriores de la consulta. La revisión del envío vuelve a comprobar las coincidencias si cambia su acceso o el texto que Gemma clasificó. Con el registro real, el controlador propuso tres lecciones vigentes de pensamiento crítico y excluyó el historial apagado en una prueba con el clasificador sustituido. Se verificaron en solo lectura las 47 notas de Obsidian.
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores
