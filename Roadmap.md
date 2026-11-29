@@ -1249,6 +1249,8 @@ La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas 
 
 **Reglas compartidas de recuperación.** La búsqueda léxica, la ampliación con Gemma y la visualización ahora aplican la misma regla de acceso a los recuerdos. Una guía de autoestudio acota ambas búsquedas a la misma materia. Las proyecciones nuevas indican qué lecciones están aprobadas y sus aprobaciones. Apagar Recuerdos bloquea la ampliación y descarta el resultado pendiente. Apagar Historial reciente excluye mensajes anteriores de la consulta. La revisión del envío vuelve a comprobar las coincidencias si cambia su acceso o el texto que Gemma clasificó. Con el registro real, el controlador propuso tres lecciones vigentes de pensamiento crítico y excluyó el historial apagado en una prueba con el clasificador sustituido. Se verificaron en solo lectura las 47 notas de Obsidian.
 
+**Base de autoestudio en R1 y R2.** R1 incorpora `memory.selfstudy.manage` y distingue pausa del propietario, instalación de Gemma, ciclo vigente y errores de lectura o ejecución. Memoria y el registro sólo consideran vigente un ciclo que conserva su turno en el coordinador. Si un cierre dejó «estudiando» en disco, la lectura devuelve el estado pendiente y conserva el avance. R2 mantiene cerrado su conjunto de operaciones y rechaza intentos de emitir permisos para cambiar esta preferencia, que se gestiona en Configuración. La comprobación del registro real mostró el autoestudio en reposo tras un ciclo parcial y 43 capacidades en R1. Se conservan 42 lecciones aprobadas.
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores

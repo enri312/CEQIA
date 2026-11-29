@@ -249,9 +249,57 @@ async fn run_cycle_at(
     Ok(state)
 }
 
+fn observed_status_at(root: &Path, coordinator: &Coordinator) -> Result<StudySnapshot, String> {
+    let schedule = coordinator
+        .schedule
+        .lock()
+        .map_err(|_| "El coordinador de estudio esta ocupado")?;
+    let _lock = WRITE_LOCK
+        .lock()
+        .map_err(|_| "El avance de estudio esta ocupado")?;
+    let mut snapshot = read_at(root)?;
+    if snapshot.phase == "studying"
+        && !schedule
+            .active
+            .is_some_and(|ticket| coordinator.current(ticket))
+    {
+        // The last saved phase can survive an interrupted shutdown. Only a current worker is active.
+        snapshot.phase = "deferred".into();
+    }
+    Ok(snapshot)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SelfStudyCapabilityProbe {
+    Paused,
+    Ready,
+    Studying,
+    Completed,
+    Partial,
+    Deferred,
+    Failed,
+    Unreadable,
+}
+
+pub(crate) fn capability_probe_at(root: &Path) -> SelfStudyCapabilityProbe {
+    use SelfStudyCapabilityProbe::*;
+    match observed_status_at(root, &COORDINATOR) {
+        Err(_) => Unreadable,
+        Ok(snapshot) if !snapshot.enabled => Paused,
+        Ok(snapshot) => match snapshot.phase.as_str() {
+            "studying" => Studying,
+            "completed" => Completed,
+            "partial" => Partial,
+            "deferred" => Deferred,
+            "error" => Failed,
+            _ => Ready,
+        },
+    }
+}
+
 #[tauri::command]
 pub(crate) fn self_study_status(app: AppHandle) -> Result<StudySnapshot, String> {
-    read_at(&crate::util::alice_data_root_path(&app)?)
+    observed_status_at(&crate::util::alice_data_root_path(&app)?, &COORDINATOR)
 }
 #[tauri::command]
 pub(crate) fn set_self_study_enabled(

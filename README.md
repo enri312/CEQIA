@@ -15,6 +15,8 @@ Desde el Dashboard, **Accesos rápidos** abre Conversación, Planificador y Memo
 
 En **Configuración → Aprendizaje** podés activar o pausar el autoestudio al iniciar y el aprendizaje de conversaciones. **Memoria → Aprendizaje** muestra las lecciones, sus fuentes y los recuerdos que podés revisar.
 
+En **Núcleo de gobernanza → Capacidades y permisos**, la ficha de autoestudio distingue un ciclo vigente, una pausa, una instalación incompleta y un error. El cambio de preferencia se realiza en Configuración.
+
 En el autoestudio, Gemma resuelve cada ejercicio con una operación o una razón breve antes de elegir una opción. Nyxia califica esa opción con la respuesta del currículo y registra el resultado en el avance local.
 
 El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama

@@ -2,6 +2,7 @@ use crate::avatar::{avatar_capability_probe, AvatarCapabilityProbe};
 use crate::cloud::{cloud_capability_probe, CloudCapabilityProbe};
 use crate::memory::{memory_capability_probe, MemoryCapabilityProbe, MemoryResourceState};
 use crate::observation::{ObservationCapabilityProbe, ObservationStore};
+use crate::self_study::{capability_probe_at as self_study_probe_at, SelfStudyCapabilityProbe};
 use crate::sensory::{SensorCapabilityProbe, SensorLeaseStore};
 use crate::tasks::{task_capability_probe, TaskCapabilityProbe, TaskRegistryState};
 use crate::util::alice_data_root_path;
@@ -167,6 +168,7 @@ pub(crate) struct CapabilityProbeSnapshot {
     pub(crate) cloud: CloudCapabilityProbe,
     pub(crate) observation: Result<ObservationCapabilityProbe, String>,
     pub(crate) memory: MemoryCapabilityProbe,
+    pub(crate) self_study: SelfStudyCapabilityProbe,
     pub(crate) avatar: Result<AvatarCapabilityProbe, String>,
     pub(crate) sensory: Result<SensorCapabilityProbe, String>,
     pub(crate) tasks: TaskCapabilityProbe,
@@ -185,6 +187,7 @@ impl CapabilityProbeSnapshot {
             cloud: cloud_capability_probe(),
             observation: observation_store.capability_probe(),
             memory: memory_capability_probe(data_root),
+            self_study: self_study_probe_at(data_root),
             avatar: avatar_capability_probe(),
             sensory: sensor_store.capability_probe(),
             tasks: task_capability_probe(data_root),
@@ -196,7 +199,7 @@ pub(crate) fn capability_registry_from_probes(
     generated_at: String,
     probes: &CapabilityProbeSnapshot,
 ) -> Result<CapabilityRegistrySnapshot, String> {
-    let mut capabilities = Vec::with_capacity(42);
+    let mut capabilities = Vec::with_capacity(43);
     let document_available = probes.document_available;
     capabilities.push(capability(
         "memory.document.preview",
@@ -241,6 +244,11 @@ pub(crate) fn capability_registry_from_probes(
         &generated_at,
         &probes.memory,
         probes.cloud.ollama_configured,
+        probes.gemma_installed,
+    ));
+    capabilities.push(self_study_capability(
+        &generated_at,
+        probes.self_study,
         probes.gemma_installed,
     ));
     capabilities.extend(avatar_capabilities(&generated_at, &probes.avatar));
@@ -752,6 +760,79 @@ fn observation_capabilities(
             health(status, read_summary, Some(checked_at)),
         ),
     ]
+}
+
+fn self_study_capability(
+    checked_at: &str,
+    probe: SelfStudyCapabilityProbe,
+    gemma_installed: bool,
+) -> CapabilityDescriptor {
+    use SelfStudyCapabilityProbe::*;
+    let (state, status, summary) = match probe {
+        Unreadable => (
+            CapabilityState::Error,
+            CapabilityHealthStatus::Error,
+            "No se pudo validar o leer el avance local de autoestudio.",
+        ),
+        Paused => (
+            CapabilityState::Disabled,
+            CapabilityHealthStatus::Unchecked,
+            "Autoestudio pausado en Configuración. Las lecciones ya aprobadas siguen disponibles.",
+        ),
+        Studying => (
+            CapabilityState::Active,
+            CapabilityHealthStatus::Healthy,
+            "Hay un ciclo vigente de autoestudio. Puede estar esperando un turno del motor local.",
+        ),
+        _ if !gemma_installed => (
+            CapabilityState::Unavailable,
+            CapabilityHealthStatus::Unavailable,
+            "Faltan el motor, el modelo o el proyector de Gemma local.",
+        ),
+        Failed => (
+            CapabilityState::Error,
+            CapabilityHealthStatus::Error,
+            "El último ciclo de autoestudio terminó con un error técnico.",
+        ),
+        Completed => (
+            CapabilityState::Idle,
+            CapabilityHealthStatus::Healthy,
+            "El último ciclo terminó y todos sus ejercicios se aprobaron.",
+        ),
+        Partial => (
+            CapabilityState::Idle,
+            CapabilityHealthStatus::Healthy,
+            "El último ciclo terminó con ejercicios pendientes de aprobación.",
+        ),
+        Deferred => (
+            CapabilityState::Idle,
+            CapabilityHealthStatus::Unchecked,
+            "El ciclo quedó pendiente o fue interrumpido. No hay un ciclo en ejecución.",
+        ),
+        Ready => (
+            CapabilityState::Idle,
+            CapabilityHealthStatus::Unchecked,
+            "La instalación de Gemma está presente. El motor se comprueba al iniciar un ciclo.",
+        ),
+    };
+    capability(
+        "memory.selfstudy.manage",
+        "Gestionar autoestudio local",
+        "Consulta el avance y permite pausar o reanudar los ejercicios del currículo con Gemma local.",
+        CapabilityDomain::Memory,
+        CapabilityKind::Process,
+        CapabilityMaturity::Implemented,
+        "self-study",
+        &["self_study_status", "set_self_study_enabled"],
+        state,
+        CapabilityRisk::Low,
+        &[CapabilityEffect::LocalRead, CapabilityEffect::LocalWrite, CapabilityEffect::ProcessLaunch, CapabilityEffect::NetworkSend],
+        &["selfStudyProgress", "curatedCurriculum", "localInference"],
+        &["Gemma local instalada", "Preferencia del propietario en Configuración"],
+        permission(CapabilityPermissionMode::ExplicitConfirmation, CapabilityPermissionEnforcer::CurrentUi,
+            "El interruptor de Configuración aplica y guarda la decisión del propietario."),
+        health(status, summary, (status != CapabilityHealthStatus::Unchecked).then_some(checked_at)),
+    )
 }
 
 fn memory_capabilities(
@@ -1984,6 +2065,7 @@ mod tests {
                 records: MemoryResourceState::Missing,
                 backup: MemoryResourceState::Missing,
             },
+            self_study: SelfStudyCapabilityProbe::Ready,
             avatar: Ok(AvatarCapabilityProbe {
                 available: false,
                 size_bytes: 0,
@@ -2303,7 +2385,7 @@ mod tests {
     fn registry_contains_the_approved_inventory_without_invented_activity() {
         let snapshot = registry(&unavailable_probes());
 
-        assert_eq!(snapshot.capabilities.len(), 42);
+        assert_eq!(snapshot.capabilities.len(), 43);
         let hybrid = registered(&snapshot, "memory.retrieval.hybrid.preview");
         assert_eq!(hybrid.operations, vec!["preview_hybrid_memory_retrieval"]);
         assert_eq!(
@@ -2649,8 +2731,114 @@ mod tests {
         );
         let snapshot = registry(&probes);
 
-        assert_eq!(snapshot.capabilities.len(), 42);
+        assert_eq!(snapshot.capabilities.len(), 43);
         assert!(!root.exists());
+    }
+
+    #[test]
+    fn registry_distinguishes_study_lifecycle_from_engine_installation() {
+        let mut probes = unavailable_probes();
+        for (probe, installed, state, health) in [
+            (
+                SelfStudyCapabilityProbe::Ready,
+                false,
+                CapabilityState::Unavailable,
+                CapabilityHealthStatus::Unavailable,
+            ),
+            (
+                SelfStudyCapabilityProbe::Ready,
+                true,
+                CapabilityState::Idle,
+                CapabilityHealthStatus::Unchecked,
+            ),
+            (
+                SelfStudyCapabilityProbe::Paused,
+                false,
+                CapabilityState::Disabled,
+                CapabilityHealthStatus::Unchecked,
+            ),
+            (
+                SelfStudyCapabilityProbe::Studying,
+                true,
+                CapabilityState::Active,
+                CapabilityHealthStatus::Healthy,
+            ),
+            (
+                SelfStudyCapabilityProbe::Completed,
+                true,
+                CapabilityState::Idle,
+                CapabilityHealthStatus::Healthy,
+            ),
+            (
+                SelfStudyCapabilityProbe::Partial,
+                true,
+                CapabilityState::Idle,
+                CapabilityHealthStatus::Healthy,
+            ),
+            (
+                SelfStudyCapabilityProbe::Deferred,
+                true,
+                CapabilityState::Idle,
+                CapabilityHealthStatus::Unchecked,
+            ),
+            (
+                SelfStudyCapabilityProbe::Failed,
+                true,
+                CapabilityState::Error,
+                CapabilityHealthStatus::Error,
+            ),
+            (
+                SelfStudyCapabilityProbe::Unreadable,
+                false,
+                CapabilityState::Error,
+                CapabilityHealthStatus::Error,
+            ),
+        ] {
+            probes.self_study = probe;
+            probes.gemma_installed = installed;
+            let snapshot = registry(&probes);
+            let study = registered(&snapshot, "memory.selfstudy.manage");
+            assert_eq!(
+                (study.state, study.health.status),
+                (state, health),
+                "{probe:?}"
+            );
+            assert_eq!(
+                study.operations,
+                vec!["self_study_status", "set_self_study_enabled"]
+            );
+            assert_eq!(
+                study.permission.enforced_by,
+                CapabilityPermissionEnforcer::CurrentUi
+            );
+            assert!(study.last_execution.is_none());
+        }
+    }
+
+    #[test]
+    #[ignore = "requiere ALICE_LIVE_DATA_DIR; sólo lectura del avance real"]
+    fn live_canonical_auto_study_registry_is_read_only() {
+        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+            .map(std::path::PathBuf::from)
+            .unwrap();
+        assert!(root.is_absolute());
+        let file = root.join("memory/self-study-v1.json");
+        let before = std::fs::read(&file).unwrap();
+        let probes = CapabilityProbeSnapshot::collect(
+            &root,
+            &ObservationStore::default(),
+            &SensorLeaseStore::default(),
+        );
+        let snapshot = registry(&probes);
+        let study = registered(&snapshot, "memory.selfstudy.manage");
+        assert_ne!(probes.self_study, SelfStudyCapabilityProbe::Unreadable);
+        assert_eq!(std::fs::read(file).unwrap(), before);
+        println!(
+            "Autoestudio R1: {:?}, salud {:?}. {} capacidades.",
+            study.state,
+            study.health.status,
+            snapshot.capabilities.len()
+        );
     }
 
     #[test]

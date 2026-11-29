@@ -13,7 +13,7 @@ const types = { semantic: "Concepto", procedural: "Procedimiento", preference: "
 const validity = { confirmed: "REGISTRADA", conflict: "EN CONFLICTO", archived: "ARCHIVADA" };
 const phases: Record<SelfStudyPhase, string> = {
   idle: "Preparado para el próximo ciclo", studying: "Estudiando lecciones y resolviendo ejercicios…", completed: "Ciclo completado",
-  partial: "Ciclo parcial · quedan lecciones por repasar", deferred: "Estudio diferido · conversación y voz tienen prioridad",
+  partial: "Ciclo parcial · quedan lecciones por repasar", deferred: "Estudio pendiente · sin ciclo en curso",
   error: "No se pudo completar el ciclo", disabled: "Autoestudio pausado",
 };
 

@@ -41,6 +41,31 @@ fn approved_study_store() -> (Store, Lesson, StudySnapshot) {
 }
 
 #[test]
+fn observed_phase_requires_a_current_worker_and_preserves_the_saved_progress() {
+    let (store, _, saved) = approved_study_store();
+    let coordinator = Coordinator::new();
+    let file = store.0.join("memory").join(FILE);
+    let before = fs::read(&file).unwrap();
+    let interrupted = observed_status_at(&store.0, &coordinator).unwrap();
+    assert_eq!(interrupted.phase, "deferred");
+    assert_eq!(interrupted.records.len(), saved.records.len());
+    assert!(interrupted.records[0].last_passed);
+
+    let ticket = coordinator.ticket();
+    coordinator.schedule.lock().unwrap().request(ticket, false);
+    assert_eq!(
+        observed_status_at(&store.0, &coordinator).unwrap().phase,
+        "studying"
+    );
+    coordinator.control(false);
+    assert_eq!(
+        observed_status_at(&store.0, &coordinator).unwrap().phase,
+        "deferred"
+    );
+    assert_eq!(fs::read(file).unwrap(), before);
+}
+
+#[test]
 fn a_technical_failure_preserves_previously_approved_knowledge() {
     let (store, lesson, before) = approved_study_store();
     let records_before = serde_json::to_vec(&before.records).unwrap();

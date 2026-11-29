@@ -45,10 +45,12 @@ Adaptadores Rust existentes
      capability_registry_status
                   |
                   v
-       React / pantalla Puentes
+       Dioxus / Capacidades y permisos
 ```
 
 `capabilities.rs` derivará cada estado mediante sondas específicas que no deben llamar a comandos con efectos secundarios. En particular, consultar el registro no podrá crear carpetas, migrar memoria, abrir Explorer, cargar el VRM completo ni realizar solicitudes de red.
+
+La ficha `memory.selfstudy.manage` lee la preferencia y el avance de autoestudio. La sonda comprueba si hay un ciclo vigente y si están instalados los archivos de Gemma. La comprobación del motor se realiza al iniciar un ciclo. El interruptor de **Configuración → Aprendizaje** aplica la decisión del propietario.
 
 ## Contrato lógico v1
 

@@ -2027,6 +2027,22 @@ mod tests {
     }
 
     #[test]
+    fn listing_auto_study_in_r1_does_not_allow_r2_to_change_the_preference() {
+        let gateway = PermissionGateway::default();
+        let input = serde_json::from_value(json!({
+            "idempotencyKey": "prepare-study-settings-test",
+            "capabilityId": "memory.selfstudy.manage",
+            "operation": "set_self_study_enabled",
+            "purpose": "Comprobar los límites del registro.",
+            "parameters": { "enabled": true }
+        }))
+        .unwrap();
+        assert!(prepare_supported_permission_request(&gateway, input).is_err());
+        let status = gateway.status().unwrap();
+        assert!(status.requests.is_empty() && status.grants.is_empty());
+    }
+
+    #[test]
     fn preparation_input_rejects_unknown_top_level_and_parameter_fields() {
         let input = json!({
             "idempotencyKey": "prepare-context-003",

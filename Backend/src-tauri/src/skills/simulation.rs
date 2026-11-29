@@ -522,6 +522,7 @@ mod tests {
             "2026-08-10T00:00:00-03:00".into(),
             &CapabilityProbeSnapshot {
                 gemma_installed: false,
+                self_study: crate::self_study::SelfStudyCapabilityProbe::Ready,
                 document_available: false,
                 voice_configured: false,
                 cloud: CloudCapabilityProbe {
