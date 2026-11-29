@@ -2,7 +2,9 @@ use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
 use crate::conversation::behavior::ConversationBehavior;
-use crate::conversation::history::{record_real_conversation_exchange, ConversationHistorySnapshot};
+use crate::conversation::history::{
+    record_real_conversation_exchange, ConversationHistorySnapshot,
+};
 use crate::util::{alice_data_root, timestamp_ms};
 use crate::working_memory::{
     record_real_cloud_exchange, WorkingMemorySnapshot, WorkingMemoryStore,
@@ -51,11 +53,41 @@ fn direct_reference_response(request: &CloudRequest) -> Option<CloudResponse> {
         return None;
     }
     let text = crate::conversation::reference::direct_reply(&request.message)?;
-    Some(CloudResponse {
+    Some(local_conversation_response(
         text,
-        provider: "Referencia explícita del mensaje".into(),
-        model: "Lectura local de cita".into(),
-        response_id: format!("reference:{}", new_operation_id()),
+        "Referencia explícita del mensaje",
+        "Lectura local de cita",
+        "reference",
+    ))
+}
+
+fn direct_average_response(request: &CloudRequest) -> Option<CloudResponse> {
+    if request.provider != "llamacpp"
+        || request.vision.is_some()
+        || request.voice_session_id.is_some()
+    {
+        return None;
+    }
+    let text = crate::conversation::arithmetic::mean_reply(&request.message)?;
+    Some(local_conversation_response(
+        text,
+        "Cálculo local",
+        "Media aritmética exacta",
+        "calculation",
+    ))
+}
+
+fn local_conversation_response(
+    text: String,
+    provider: &str,
+    model: &str,
+    namespace: &str,
+) -> CloudResponse {
+    CloudResponse {
+        text,
+        provider: provider.into(),
+        model: model.into(),
+        response_id: format!("{namespace}:{}", new_operation_id()),
         input_tokens: 0,
         output_tokens: 0,
         memory_context_mode: MemoryContextMode::None,
@@ -63,7 +95,7 @@ fn direct_reference_response(request: &CloudRequest) -> Option<CloudResponse> {
         working_memory_error: None,
         conversation_history: None,
         conversation_history_error: None,
-    })
+    }
 }
 
 const OLLAMA_LOCAL_CHAT_ENDPOINT: &str = "http://127.0.0.1:11434/api/chat";
@@ -494,10 +526,14 @@ pub(crate) async fn send_cloud_message(
     }
     validate_cloud_request(&request)?;
 
-    let media_action = request.provider == "llamacpp"
+    let calculation = direct_average_response(&request);
+    let calculated = calculation.is_some();
+    let media_action = !calculated
+        && request.provider == "llamacpp"
         && (crate::media::actions::parse_request(&request.message).is_some()
             || crate::media::actions::clarification(&request.message).is_some());
-    let desktop_action = request.provider == "llamacpp"
+    let desktop_action = !calculated
+        && request.provider == "llamacpp"
         && crate::desktop_actions::direct_target(&request.message).is_some();
     let audit_source = if desktop_action || media_action {
         AuditSource::Capability
@@ -519,9 +555,14 @@ pub(crate) async fn send_cloud_message(
         "cloud.send"
     };
     let operation_id = new_operation_id();
+    let audited_input = if calculated {
+        &request.message
+    } else {
+        &request.payload
+    };
     let request_digest = format!(
         "sha256:{}",
-        crate::util::encode_hex_lower(Sha256::digest(request.payload.as_bytes()))
+        crate::util::encode_hex_lower(Sha256::digest(audited_input.as_bytes()))
     );
     record_producer_audit(
         &app,
@@ -533,11 +574,18 @@ pub(crate) async fn send_cloud_message(
         AuditOutcome::Pending,
         None,
         Some(request_digest.clone()),
-        "OUTBOUND_REQUEST_ACCEPTED",
+        if calculated {
+            "LOCAL_CALCULATION_ACCEPTED"
+        } else {
+            "OUTBOUND_REQUEST_ACCEPTED"
+        },
     )?;
 
     let started = Instant::now();
-    let result = send_cloud_message_inner(&app, &request).await;
+    let result = match calculation {
+        Some(response) => Ok(response),
+        None => send_cloud_message_inner(&app, &request).await,
+    };
     let result = if let Some(id) = &request.voice_session_id {
         voice_session.complete(id, result)
     } else {
@@ -570,7 +618,11 @@ pub(crate) async fn send_cloud_message(
                 },
                 Some(duration_ms),
                 Some(response_digest),
-                "CLOUD_RESPONSE_RECEIVED",
+                if calculated {
+                    "LOCAL_CALCULATION_VERIFIED"
+                } else {
+                    "CLOUD_RESPONSE_RECEIVED"
+                },
             ) {
                 eprintln!("La respuesta de nube llegó, pero R3 no registró el resultado: {error}");
             }
@@ -597,7 +649,8 @@ pub(crate) async fn send_cloud_message(
                 &response.model,
             ) {
                 Ok(snapshot) => {
-                    if request.provider == "llamacpp"
+                    if !calculated
+                        && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")
                     {
                         if let Some(exchange) =
@@ -1209,6 +1262,51 @@ mod tests {
             history_count: 0,
             memory_count: 0,
         }
+    }
+
+    #[test]
+    fn current_text_averages_use_a_verified_local_result() {
+        let mut request = valid_cloud_request("llamacpp");
+        request.memory_count = 1;
+        request.payload = "El historial contiene otros valores: 100 y 200.".into();
+        for (question, result) in [
+            ("¿Cómo se calcula la media aritmética de 3, 5 y 10?", "6"),
+            ("Si reparto por igual 3, 5 y 10 canicas entre tres personas, ¿cuántas tocan a cada una?", "6"),
+            ("Recogí 9, 12 y 18 naranjas en tres tandas. Si las distribuyo por igual, ¿cuántas tendrá cada tanda?", "13"),
+            ("Dime el promedio de -5, -2 y 3", "-4/3"),
+            ("Dame la media de 2 y 3.", "5/2"),
+        ] {
+            request.message = question.into();
+            let response = direct_average_response(&request).unwrap();
+            assert!(response.text.contains(&format!("**{result}**.")), "{question}");
+            assert!(!response.text.contains("300"));
+            assert!(response.response_id.starts_with("calculation:"));
+            assert_eq!(response.memory_context_mode, MemoryContextMode::None);
+            assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
+        }
+    }
+
+    #[test]
+    fn unsupported_averages_preserve_the_conversation_route() {
+        let mut request = valid_cloud_request("llamacpp");
+        for question in [
+            "¿Qué es la media aritmética de una población?",
+            "Calcula el promedio de 3,5 y 10",
+            "Calcula el promedio de 3.5 y 10",
+            "Calcula el promedio de 3 y 10 y reproduce Spotify",
+            "Si reparto por igual 3, 5 y 10 canicas entre dos personas, ¿cuántas tocan a cada una?",
+            "Si reparto por igual 3, 5 y 11 canicas entre tres personas, ¿cuántas tocan a cada una?",
+            "Si reparto por igual -3, 5 y 10 canicas entre tres personas, ¿cuántas tocan a cada una?",
+        ] {
+            request.message = question.into();
+            assert!(direct_average_response(&request).is_none(), "{question}");
+        }
+        request.message = "La media de 3 y 5".into();
+        request.voice_session_id = Some("current-voice-session".into());
+        assert!(direct_average_response(&request).is_none());
+        request.voice_session_id = None;
+        request.provider = "openai".into();
+        assert!(direct_average_response(&request).is_none());
     }
 
     fn conversational_request(oral: bool, vision: bool) -> CloudRequest {

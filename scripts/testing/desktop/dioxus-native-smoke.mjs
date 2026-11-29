@@ -662,8 +662,22 @@ try {
   await evaluate('document.querySelector(\'button[aria-label="Configuración"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-settings-renderer=dioxus] .settings-runtime"))'), 'Configuración nativa en Dioxus');
   await screenshot('configuracion-dioxus.png');
+  const studyQuestion = 'Recogí 9, 12 y 18 naranjas en tres tandas. Si las distribuyo por igual, ¿cuántas tendrá cada tanda?';
+  const mathRequest = { message: studyQuestion, payload: studyQuestion, provider: 'llamacpp',
+    model: 'gemma-4-E2B-it-Q4_K_M', historyCount: 0, memoryCount: 0 };
+  const verifiedMean = await evaluate(`__TAURI_INTERNALS__.invoke('send_cloud_message', {request:${JSON.stringify(mathRequest)}})`);
+  assert.match(verifiedMean.text, /\*\*13\*\*/);
+  assert.equal(verifiedMean.provider, 'Cálculo local');
+  assert.equal(verifiedMean.memoryContextMode, 'none');
+  assert.equal(verifiedMean.outputTokens, 0);
+  assert.equal(verifiedMean.conversationHistoryError, null);
+  const audit = (await fs.readFile(path.join(data, 'audit', 'events-v1.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  const calculationEvent = audit.find(event => event.reasonCode === 'LOCAL_CALCULATION_VERIFIED');
+  assert.ok(calculationEvent, 'La auditoría distingue la respuesta calculada en Rust');
+  assert.deepEqual(audit.filter(event => event.operationId === calculationEvent.operationId).map(event => event.reasonCode),
+    ['LOCAL_CALCULATION_ACCEPTED', 'LOCAL_CALCULATION_VERIFIED']);
   const result = { passed: true, nativeWindow: true, nativePid: native.id, realIpc: true, dashboardHostTelemetry: true, conversationDraftPreserved: true, memorySession: true, learningSession: true, verifiedProfile: true, memoryLayersReversible: true, versionedMemoryEdited: true, memoryExportAndRestore: true, memoryLifecycleDioxus: true, consolidationRecoveredAndResolved: true, plannerConfirmedAndCancelled: true, settingsDioxus: true, nodes: 11,
-    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, sourceUnchanged: true, isolatedData: true };
+    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, verifiedLocalMean: true, sourceUnchanged: true, isolatedData: true };
   await fs.writeFile(path.join(artifacts, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(`Tauri nativo: navegación, Memoria, ciclo y recuperación de consolidación comprobados con datos aislados. Evidencia: ${artifacts}`);
 } catch (error) {

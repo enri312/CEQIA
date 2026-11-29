@@ -2384,6 +2384,7 @@ dependencies = [
  "base64 0.22.1",
  "gtk",
  "image",
+ "regex",
  "reqwest",
  "serde",
  "serde_json",

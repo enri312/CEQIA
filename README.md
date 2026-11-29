@@ -63,6 +63,8 @@ La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales y media aritmética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 
+Con Gemma local seleccionado, Nyxia resuelve en Rust las preguntas de texto inequívocas sobre la media de números enteros. Por ejemplo, «¿Cuál es la media aritmética de 9, 12 y 18?». La respuesta muestra la suma, la división y el origen **Cálculo local**.
+
 La skill de Codex [`$nyxia-r9-voice`](.agents/skills/nyxia-r9-voice/SKILL.md) guía el diagnóstico de la voz local y la comparación de reconocedores en R9.
 
 ## Datos, respaldo y privacidad

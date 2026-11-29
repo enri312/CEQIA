@@ -1206,6 +1206,8 @@ Con ese mismo registro, Gemma 4 E2B resolvió con claridad **2 de 6 ejercicios**
 
 Gemma resolvió **4/9 en cada una de dos pasadas** con el contexto recuperado, con aciertos distintos entre pasadas. El control con una única lección mejoró algunos casos y empeoró otros. Para las tandas de 9, 12 y 18, Gemma dio 9 con ambos contextos y el resultado es 13. El siguiente incremento debe comprobar la aplicación de las lecciones a ejercicios nuevos, empezando por resultados aritméticos verificables.
 
+**Cálculo verificable.** Conversación por texto deriva la media aritmética de listas explícitas de enteros mediante Rust. Reconoce también repartos completos con el mismo número de grupos y cantidades. La respuesta muestra la operación y atribuye el resultado al cálculo local. R3 registra un resultado local y el turno se guarda en el historial. Las formulaciones ambiguas, los decimales y las operaciones fuera de ese alcance siguen la ruta habitual. Queda pendiente verificar por separado perímetro y ecuaciones lineales.
+
 Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 ### Plan anterior de aceptación y organización
