@@ -96,14 +96,14 @@ export async function confirmConversationLearning(preview: ConversationLearningP
 }
 
 export async function previewVoiceOutput(exchangeId: string): Promise<VoiceOutputPreview> {
-  if (!isTauri()) throw new Error("La voz de Alice requiere la aplicación de escritorio.");
+  if (!isTauri()) throw new Error("La voz de Nyxia requiere la aplicación de escritorio.");
   const preview = parseVoiceOutputPreview(await invoke<unknown>("preview_voice_output", { input: { exchangeId } }));
   recordEvent("OUTPUT", "VOICE_OUTPUT_PREVIEW", `${preview.characterCount}/${preview.characterLimit} caracteres · Fish Audio · sin audio persistente`);
   return preview;
 }
 
 export async function confirmVoiceOutput(requestId: string): Promise<VoiceOutputResult> {
-  if (!isTauri()) throw new Error("La voz de Alice requiere la aplicación de escritorio.");
+  if (!isTauri()) throw new Error("La voz de Nyxia requiere la aplicación de escritorio.");
   const result = parseVoiceOutputResult(await invoke<unknown>("confirm_voice_output", { input: { requestId, confirmed: true } }));
   recordEvent("OUTPUT", "VOICE_OUTPUT_COMPLETE", `${result.characterCount} caracteres · ${result.durationMs} ms · MP3 temporal · sin memoria ni archivo`);
   return result;

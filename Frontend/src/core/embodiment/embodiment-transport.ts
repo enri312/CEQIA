@@ -68,7 +68,7 @@ export function createEmbodimentTransport(view: EmbodimentView, sceneId: string)
     try {
       if (command === "prepare") {
         request = parsePreparedPermissionRequest(await invoke("prepare_permission_request", {
-          input: createFaceLandmarkPreparation(`face-${crypto.randomUUID()}`, "Derivar movimiento facial efímero para controlar expresiones de Alice.", 60),
+          input: createFaceLandmarkPreparation(`face-${crypto.randomUUID()}`, "Derivar movimiento facial efímero para controlar expresiones de Nyxia.", 60),
         }));
         permissionText = "Solicitud preparada · cámara cerrada · decisión requerida";
       } else if (command === "cancel" && pending) {

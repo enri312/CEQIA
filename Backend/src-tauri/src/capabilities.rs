@@ -247,7 +247,7 @@ pub(crate) fn capability_registry_from_probes(
     capabilities.extend(sensory_capabilities(&generated_at, &probes.sensory));
     capabilities.push(capability(
         "perception.conversation.vision",
-        "Vista de Alice en conversación",
+        "Vista de Nyxia en conversación",
         "Conversa con Gemma sobre fotogramas efímeros de la cámara elegida y los monitores visibles.",
         CapabilityDomain::Perception, CapabilityKind::Observation, CapabilityMaturity::Implemented,
         "WebView2 cámara + Windows GDI + Gemma local",
@@ -368,7 +368,7 @@ fn sensory_capabilities(
             permission(
                 CapabilityPermissionMode::SessionOptIn,
                 CapabilityPermissionEnforcer::OperatingSystem,
-                "Windows limita la sesión a la pantalla o ventana elegida; Alice expone Detener y no persiste capturas.",
+                "Windows limita la sesión a la pantalla o ventana elegida; Nyxia expone Detener y no persiste capturas.",
             ),
             health(
                 CapabilityHealthStatus::Healthy,
@@ -815,7 +815,7 @@ fn memory_capabilities(
             CapabilityRisk::Low,
             &[CapabilityEffect::None],
             &["volatileConversationText", "workingMemoryAuditDigests"],
-            &["Proceso de Alice activo", "Respuesta real recibida para registrar"],
+            &["Proceso de Nyxia activo", "Respuesta real recibida para registrar"],
             permission(
                 CapabilityPermissionMode::ExplicitPreview,
                 CapabilityPermissionEnforcer::CurrentUi,
@@ -1102,7 +1102,7 @@ fn memory_capabilities(
             permission(
                 CapabilityPermissionMode::ExplicitPreview,
                 CapabilityPermissionEnforcer::CurrentUi,
-                "El propietario pulsa una acción visible; la respuesta de Alice queda excluida y confirmar exige otra decisión visible.",
+                "El propietario pulsa una acción visible; la respuesta de Nyxia queda excluida y confirmar exige otra decisión visible.",
             ),
             health(
                 if records_state == CapabilityState::Idle && gemma_installed {

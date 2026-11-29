@@ -12,7 +12,7 @@ describe("Identidad de Nyxia", () => {
     const frontend = JSON.parse(read("Frontend/package.json"));
     const lock = JSON.parse(read("package-lock.json"));
     expect(project.workspaces).toEqual(["Frontend"]);
-    expect(frontend.name).toBe("@alice-continuum/frontend");
+    expect(frontend.name).toBe("@nyxia/frontend");
     expect(lock.packages.Frontend.name).toBe(frontend.name);
     expect(project.scripts.dev).toContain("--workspace=Frontend");
     expect(project.scripts.build).toContain("--workspace=Frontend");
@@ -31,14 +31,15 @@ describe("Identidad de Nyxia", () => {
     expect(existsSync(path.join(root, "src-tauri"))).toBe(false);
     expect(existsSync(path.join(root, "scripts/adapters"))).toBe(false);
   });
-  it("mantiene los identificadores técnicos y aplica Nyxia al producto", () => {
-    expect(JSON.parse(read("package.json")).name).toBe("alice-continuum");
+  it("usa Nyxia en los paquetes y la ventana de escritorio", () => {
+    expect(JSON.parse(read("package.json")).name).toBe("nyxia");
     const lock = JSON.parse(read("package-lock.json"));
-    expect(lock.name).toBe("alice-continuum");
-    expect(lock.packages[""].name).toBe("alice-continuum");
-    expect(read("Backend/src-tauri/Cargo.toml")).toContain('name = "alice-continuum"');
-    expect(read("Backend/src-tauri/Cargo.toml")).toContain('name = "alice_continuum_lib"');
-    expect(read("Backend/src-tauri/src/main.rs")).toContain("alice_continuum_lib::run()");
+    expect(lock.name).toBe("nyxia");
+    expect(lock.packages[""].name).toBe("nyxia");
+    expect(read("Backend/src-tauri/Cargo.toml")).toContain('name = "nyxia"');
+    expect(read("Backend/src-tauri/Cargo.toml")).toContain('name = "nyxia_lib"');
+    expect(read("Backend/src-tauri/src/main.rs")).toContain("nyxia_lib::run()");
+    expect(read("scripts/testing/desktop/dioxus-native-smoke.mjs")).toContain('title: \'Nyxia — PRUEBA AISLADA DIOXUS\'');
     const config = JSON.parse(read("Backend/src-tauri/tauri.conf.json"));
     expect(config.productName).toBe("Nyxia");
     expect(config.app.windows[0].title).toContain("Nyxia");
@@ -71,6 +72,7 @@ describe("Identidad de Nyxia", () => {
     expect(windowsLauncher).toContain("[NYXIA]");
     expect(windowsLauncher).not.toContain("[ALICE]");
     const observer = read("Backend/src-tauri/src/observation.rs");
+    expect(observer).toContain('eq_ignore_ascii_case("nyxia.exe")');
     expect(observer).toContain('eq_ignore_ascii_case("alice-continuum.exe")');
     expect(observer).toContain('eq_ignore_ascii_case("alice-cognitive-core.exe")');
   });

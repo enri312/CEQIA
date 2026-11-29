@@ -55,7 +55,7 @@ const port = await new Promise((resolve, reject) => {
   const server = net.createServer(); server.once('error', reject);
   server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(error => error ? reject(error) : resolve(port)); });
 });
-const binary = path.join(root, '.cargo-target/debug/alice-continuum.exe');
+const binary = path.join(root, '.cargo-target/debug/nyxia.exe');
 const env = { ...process.env };
 for (const name of Object.keys(env)) {
   if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name)
@@ -67,17 +67,17 @@ Object.assign(env, { ALICE_PROJECT_ROOT: root, ALICE_DATA_DIR: data, ALICE_NATIV
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` });
 function processes() {
   const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-    "@(Get-Process -Name alice-continuum -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:ALICE_NATIVE_TEST_EXE } | ForEach-Object { [pscustomobject]@{ id=$_.Id; title=$_.MainWindowTitle; handle=$_.MainWindowHandle.ToInt64() } }) | ConvertTo-Json -Compress"],
+    "@(Get-Process -Name nyxia -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:ALICE_NATIVE_TEST_EXE } | ForEach-Object { [pscustomobject]@{ id=$_.Id; title=$_.MainWindowTitle; handle=$_.MainWindowHandle.ToInt64() } }) | ConvertTo-Json -Compress"],
   { env, encoding: 'utf8', windowsHide: true });
   if (result.status !== 0) throw Error('No se pudo comprobar el proceso nativo.');
   if (!result.stdout.trim()) return [];
   const parsed = JSON.parse(result.stdout); return Array.isArray(parsed) ? parsed : [parsed];
 }
-assert.equal(processes().length, 0, 'Cierra Alice antes de la prueba para evitar dos instancias del mismo ejecutable.');
+assert.equal(processes().length, 0, 'Cierra Nyxia antes de la prueba para evitar dos instancias del mismo ejecutable.');
 preview.searchParams.delete('screen');
 const config = path.join(artifacts, 'tauri.json');
 await fs.writeFile(config, JSON.stringify({ build: { beforeDevCommand: '', devUrl: preview.href },
-  app: { windows: [{ label: 'main', title: 'Alice Continuum — PRUEBA AISLADA DIOXUS', width: 1000, height: 800, resizable: true }] } }));
+  app: { windows: [{ label: 'main', title: 'Nyxia — PRUEBA AISLADA DIOXUS', width: 1000, height: 800, resizable: true }] } }));
 const log = await fs.open(path.join(artifacts, 'tauri.log'), 'a');
 const child = spawn(process.execPath, [path.join(root, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev', '--no-watch', '--config', config],
   { cwd: root, env, windowsHide: true, stdio: ['ignore', log.fd, log.fd] });

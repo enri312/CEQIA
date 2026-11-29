@@ -1662,7 +1662,7 @@ privados; las copias Git y los respaldos integrales tienen alcances diferentes.
 [Recuperación y límites](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/WINDOWS_RECOVERY_READINESS_REPORT_2026-11-09.md) ·
 [Respaldo integral](docs/runbooks/07-respaldo-integral.md).
 
-## Identidad vigente: Alice Continuum
+## Identidad histórica: Alice Continuum
 
 Desde el 2026-09-16 la plataforma se denomina **Alice Continuum**; Alice mantiene
 su nombre como personaje. Esta adopción no modifica el alcance ni el estado de

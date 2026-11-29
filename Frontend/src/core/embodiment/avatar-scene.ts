@@ -137,7 +137,7 @@ function readTelemetry(vrm: VRM): AvatarTelemetry {
   const meta = vrm.meta;
   const isVrm1 = "authors" in meta;
   return {
-    name: isVrm1 ? meta.name || "Alice" : meta.title || "Alice",
+    name: isVrm1 ? meta.name || "Nyxia" : meta.title || "Nyxia",
     authors: isVrm1 ? meta.authors : meta.author ? [meta.author] : [],
     copyright: isVrm1 ? meta.copyrightInformation ?? "No indicado" : "No indicado",
     metaVersion: meta.metaVersion,
@@ -396,7 +396,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.domElement.setAttribute("aria-label", "Visor tridimensional local del avatar Alice");
+  renderer.domElement.setAttribute("aria-label", "Visor tridimensional local del avatar Nyxia");
   renderer.domElement.tabIndex = 0;
   host.appendChild(renderer.domElement);
 

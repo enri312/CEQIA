@@ -82,9 +82,9 @@ fn install(view: &webkit2gtk::WebView, session: VoiceSessionStore) {
                     gtk::DialogFlags::MODAL,
                     gtk::MessageType::Question,
                     gtk::ButtonsType::None,
-                    &format!("¿Permitir que Alice use {device} para esta captura?"),
+                    &format!("¿Permitir que Nyxia use {device} para esta captura?"),
                 );
-                dialog.set_title("Alice · Permiso de captura");
+                dialog.set_title("Nyxia · Permiso de captura");
                 dialog.add_button("Cancelar", gtk::ResponseType::Cancel);
                 dialog.add_button("Permitir", gtk::ResponseType::Accept);
                 dialog.set_default_response(gtk::ResponseType::Cancel);

@@ -1,12 +1,12 @@
-# Manual de uso de Alice Continuum
+# Manual de uso de Nyxia
 
 **Actualización de rutas y controles:** 9 de noviembre de 2026; los apartados históricos conservan sus alcances documentados.  
-**Dirigido a:** Carlos Nuñez, propietario y operador de Alice  
+**Dirigido a:** Carlos Nuñez, propietario y operador de Nyxia  
 **Carpeta canónica en Windows:** `D:\Alice Continuum`
 
 Este manual explica **qué hace cada parte visible**, cuándo conviene usarla y qué
 consecuencias tiene cada acción. No hace falta conocer TypeScript, Rust ni los
-códigos internos R1–R6 para operar Alice.
+códigos internos R1–R6 para operar Nyxia.
 
 > **Regla principal:** iniciar una sesión de voz autoriza sus turnos y respuestas
 > Fish hasta detenerla. Los recuerdos nuevos y las acciones conservan sus
@@ -16,11 +16,11 @@ códigos internos R1–R6 para operar Alice.
 ### Aprender conversando
 
 El aprendizaje automático está activado para las nuevas conversaciones con Gemma.
-Después de responder, Alice decide si tu mensaje contiene algo útil para conservar.
+Después de responder, Nyxia decide si tu mensaje contiene algo útil para conservar.
 No guarda cada saludo ni necesita que confirmes cada recuerdo. El indicador del
 chat muestra si está evaluando y cuántos recuerdos automáticos conserva.
 
-En **Memoria → Aprendizaje → Lo que Alice decide conservar** podés leer la cita original,
+En **Memoria → Aprendizaje → Lo que Nyxia decide conservar** podés leer la cita original,
 corregir el contenido, **Retirar del contexto** o **Volver a usar**. Retirar impide
 su recuperación sin destruirlo. La casilla **Aprendizaje automático** pausa o
 reanuda nuevas selecciones. **Recuerdos activos** en Conversación controla la
@@ -35,9 +35,9 @@ y procedencia. Guardar información no entrena los pesos de Gemma.
 
 1. Abrí `D:\Alice Continuum`.
 2. Hacé doble clic en **Iniciar Nyxia.cmd**.
-3. Dejá abierta la terminal negra mientras uses Alice.
+3. Dejá abierta la terminal negra mientras uses Nyxia.
 4. Esperá a que se abra la ventana de la aplicación.
-5. Usá el **Dashboard** para revisar el estado de Alice o abrir una herramienta.
+5. Usá el **Dashboard** para revisar el estado de Nyxia o abrir una herramienta.
 6. Entrá en **Configuración** si necesitás revisar el proveedor de conversación.
 
 Para revisar el entorno sin abrir la aplicación:
@@ -46,19 +46,19 @@ Para revisar el entorno sin abrir la aplicación:
 & 'D:\Alice Continuum\Iniciar Nyxia.cmd' --check
 ```
 
-Si Alice ya está abierta, no vuelvas a iniciar otra instancia. El lanzador protege
+Si Nyxia ya está abierta, no vuelvas a iniciar otra instancia. El lanzador protege
 el puerto local `5173` e impide duplicados del mismo proyecto.
 
-## 2. Cómo está organizada Alice
+## 2. Cómo está organizada Nyxia
 
-El **Dashboard** es la pantalla de inicio. **Estado de Alice** muestra el
+El **Dashboard** es la pantalla de inicio. **Estado de Nyxia** muestra el
 motor seleccionado, los recuerdos disponibles y los eventos de la sesión.
 Las tarjetas abren Conversación, Planificador, Memoria y Capacidades y permisos.
-Para escribir o hablar con Alice, abrí **Conversación**. Usá **← Dashboard**
+Para escribir o hablar con Nyxia, abrí **Conversación**. Usá **← Dashboard**
 desde cualquier pantalla para volver. El borrador se conserva en Conversación.
 
 **Estado del equipo** muestra CPU, RAM, espacio ocupado en el volumen donde se
-guardan los datos de Alice, tráfico recibido y enviado, energía y tiempo
+guardan los datos de Nyxia, tráfico recibido y enviado, energía y tiempo
 encendido. El anillo muestra uso de RAM. CPU y red tardan unas muestras en
 aparecer. Las lecturas se actualizan cada cinco segundos con el panel visible.
 Un guion indica que la métrica aún no está disponible. La lectura de energía
@@ -70,7 +70,7 @@ Los tres núcleos reúnen el resto de las herramientas de la asistente.
 |---|---|---|
 | **Cognitive Core** | Conversación, memoria, estado y actividad cognitiva observable. | No mueve el avatar ni cambia permisos. |
 | **Embodiment Core** | Rostro, cuerpo y avatar. | No decide qué recordar ni autoriza capacidades. |
-| **Núcleo de gobernanza** | Permisos, auditoría, diagnóstico, habilidades, procedimientos y configuración. | No forma parte de la personalidad o memoria de Alice. Es control del propietario. |
+| **Núcleo de gobernanza** | Permisos, auditoría, diagnóstico, habilidades, procedimientos y configuración. | No forma parte de la personalidad o memoria de Nyxia. Es control del propietario. |
 
 No es necesario visitar todas las páginas en cada sesión. Para un uso normal basta
 con **Configuración**, **Conversación**, **Memoria** cuando haya algo que
@@ -79,7 +79,7 @@ revisar y **Actividad** si querés comprobar qué ocurrió.
 ## 3. Conversación escrita con revisión
 
 Para conversar hablando sin confirmar cada turno, usá **Iniciar escucha de
-Alice**, explicado en el apartado siguiente.
+Nyxia**, explicado en el apartado siguiente.
 
 1. En **Configuración**, elegí el proveedor y el modelo.
 2. En **Conversación**, escribí el mensaje.
@@ -88,7 +88,7 @@ Alice**, explicado en el apartado siguiente.
 4. Leé la vista previa. Ahí se muestra qué recuerdos o contexto participarán.
 5. Recién entonces pulsá **Autorizar y procesar localmente** o **Autorizar y enviar
    a la nube**, según corresponda.
-6. Leé la respuesta de Alice.
+6. Leé la respuesta de Nyxia.
 7. El intercambio exitoso queda en el historial local y reaparece al reiniciar.
 8. Si aparece **¿ESTE RECUERDO AYUDÓ?**, marcá **Sí, fue útil** o **No ayudó**. Esa
    evaluación real sirve para ajustar la recuperación futura.
@@ -102,15 +102,15 @@ Alice**, explicado en el apartado siguiente.
    Si el mensaje declara una emoción, también puede aparecer una interpretación
    con color, intensidad y cita literal. Revisala: confirmar guarda esa asociación
    junto al recuerdo. Si no aparece, queda sin evaluación emocional. Esto no es
-   todavía el estado emocional actual de Alice.
+   todavía el estado emocional actual de Nyxia.
 
 La vista previa corresponde al modo escrito/manual. En una sesión de voz,
 el inicio autoriza el ciclo y **Apagar micrófono** lo termina.
 
 ### Proveedor recomendado actualmente
 
-- **Gemma 4 local:** modelo principal de conversación y visión. **Iniciar escucha de Alice** prepara el motor antes de solicitar el micrófono.
-- **Whisper base local:** transcribe la voz en español por CPU. Gemma conserva la ruta de transcripción anterior si Whisper no está instalado. **Último mensaje atendido** permite revisar el texto reconocido y las demoras; si Fish falla, la respuesta queda en texto y Alice vuelve a escuchar.
+- **Gemma 4 local:** modelo principal de conversación y visión. **Iniciar escucha de Nyxia** prepara el motor antes de solicitar el micrófono.
+- **Whisper base local:** transcribe la voz en español por CPU. Gemma conserva la ruta de transcripción anterior si Whisper no está instalado. **Último mensaje atendido** permite revisar el texto reconocido y las demoras; si Fish falla, la respuesta queda en texto y Nyxia vuelve a escuchar.
 - **Ollama local:** ruta alternativa existente; no cargar otro modelo mientras Gemma esté activo.
 - **OpenRouter:** permanece desactivado por decisión del propietario.
 - **RAG:** aporta recuerdos relevantes al modelo local; no reemplaza la memoria ni
@@ -128,17 +128,17 @@ aparece arriba y el cuadro de mensaje debajo. El estado indica qué operación
 está ocurriendo: micrófono apagado, captura, transcripción, preparación de la
 respuesta o reproducción de voz. Abrir el panel de voz no abre el micrófono.
 
-Para hablar sin revisar cada turno, pulsá **Iniciar escucha de Alice**.
-Alice prepara Gemma y queda **En espera · di Alice para hablarme**. Detecta una
+Para hablar sin revisar cada turno, pulsá **Iniciar escucha de Nyxia**.
+Nyxia prepara Gemma y queda **En espera · di Nyxia para hablarme**. Detecta una
 pausa de un segundo, transcribe localmente y atiende sólo frases dirigidas a ella.
 Las otras frases se descartan. Una frase atendida usa Gemma y su respuesta se
 envía a Fish; después vuelve a esperar. **Apagar micrófono** termina la escucha.
-También termina al salir de la pantalla, cerrar Alice o llegar a dos horas.
+También termina al salir de la pantalla, cerrar Nyxia o llegar a dos horas.
 El micrófono se apaga mientras transcribe, procesa o habla.
 
-En espera, **«Detén la conversación, Alice»** vuelve a esperar sin responder ni
+En espera, **«Detén la conversación, Nyxia»** vuelve a esperar sin responder ni
 apagar el micrófono. También reconoce la grafía «Detend» observada en la prueba.
-**«Apaga el micrófono, Alice»** o **«Deja de escuchar, Alice»** cierran la sesión.
+**«Apaga el micrófono, Nyxia»** o **«Deja de escuchar, Nyxia»** cierran la sesión.
 Durante procesamiento o reproducción, usá el botón: todavía no hay interrupción
 por voz. Pausar la conversación no renueva el límite de dos horas.
 
@@ -154,8 +154,8 @@ nombres pueden aparecer después de la primera toma. El filtro local funciona
 en ambos modos de voz y no requiere otra IA de conversación ni confirmaciones
 por turno. Durante su arranque aparece **Preparando micrófono y filtro**.
 
-Incluí «Alice» en cada frase que quieras que atienda, por ejemplo «Alice, abre
-Spotify» o «¿Me escuchas, Alice?». Es el comportamiento predeterminado de esta
+Incluí «Nyxia» en cada frase que quieras que atienda, por ejemplo «Nyxia, abre
+Spotify» o «¿Me escuchas, Nyxia?». Es el comportamiento predeterminado de esta
 primera espera dirigida. Las otras frases no entran al chat, herramientas ni Fish.
 No identifica quién habla: otra persona que formule una llamada directa puede
 activarla. Este filtro posterior a ASR no es un detector acústico de palabra clave.
@@ -165,7 +165,7 @@ El filtro reduce ruido y no identifica tu voz. La eliminación de música de la
 notebook depende de la cancelación de eco que confirme el equipo; la música
 externa con voces todavía puede interferir. Acercar el micrófono a tu boca o
 usar auriculares mejora la relación entre voz y música. Si falla el filtro,
-Alice descarta la toma y avisa. [Contrato de audio](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-105-supresion-local-ruido-vite.md).
+Nyxia descarta la toma y avisa. [Contrato de audio](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-105-supresion-local-ruido-vite.md).
 
 Al pie hay dos accesos opcionales:
 
@@ -200,7 +200,7 @@ R6 deberá ser explícita y revisable.
 
 ### Volumen cognitivo
 
-Representa el cerebro lógico de Alice mediante un volumen bilateral de registros.
+Representa el cerebro lógico de Nyxia mediante un volumen bilateral de registros.
 Permite ver qué conserva y cómo cambia al
 incorporar experiencias o enseñanzas.
 
@@ -214,7 +214,7 @@ incorporar experiencias o enseñanzas.
 - Las lecciones pendientes o retiradas siguen visibles con su estado. Su presencia
   no las habilita para responder; RAG mantiene sus filtros de ejercicios aprobados.
 - El tamaño de cada recuerdo representa su importancia registrada. Los colores
-  emocionales usan asociaciones revisadas, no sentimientos atribuidos a Alice.
+  emocionales usan asociaciones revisadas, no sentimientos atribuidos a Nyxia.
   La escala global crece lentamente con los registros; no mide inteligencia.
 - El lienzo ocupa el ancho disponible; al seleccionar un nodo se abre su ficha.
   El mapa de módulos permanece en **Flujo cognitivo**.
@@ -295,7 +295,7 @@ El registro inferior muestra sólo tareas reales. **Preparar cancelación** tamp
 cambia nada hasta completar la misma revisión y confirmación.
 
 **Sentido temporal R7.3-A** puede comparar el reloj con esas tareas. Empieza
-**APAGADO** cada vez que se abre Alice. **Activar reloj interno** inicia sólo la
+**APAGADO** cada vez que se abre Nyxia. **Activar reloj interno** inicia sólo la
 evaluación local; muestra futuras, vencidas, excluidas, próximo vencimiento y último
 pulso. **Detener evaluación** la apaga por completo. Esta función no notifica, no
 marca tareas como completadas, no registra intentos y no ejecuta acciones.
@@ -309,7 +309,7 @@ manual y tiene dos pasos deliberados:
 
 **ACEPTADO POR WINDOWS** significa que el sistema operativo recibió el aviso, no que
 la persona necesariamente lo leyó. **FALLO TERMINAL** no se reintenta solo. Si aparece
-**ENTREGA INCIERTA**, Alice se cerró después de iniciar la operación y bloqueó otra
+**ENTREGA INCIERTA**, Nyxia se cerró después de iniciar la operación y bloqueó otra
 entrega para no duplicarla. El reloj no despacha avisos automáticamente y reinicia
 apagado.
 
@@ -333,7 +333,7 @@ o quieras comprobar qué operación ocurrió realmente.
 
 ## 5. Memoria: qué significa cada pestaña
 
-La memoria de Alice no es un formulario para llenar datos. Es un sistema de ciclo de
+La memoria de Nyxia no es un formulario para llenar datos. Es un sistema de ciclo de
 vida: una experiencia puede permanecer activa, perder accesibilidad, entrar en
 conflicto, corregirse, archivarse o eliminarse bajo control.
 
@@ -370,7 +370,7 @@ sin convertir cada frase en recuerdo permanente.
 - Puede caducar o limpiarse.
 - Limpiar RAM no elimina recuerdos durables.
 - RAM no significa memoria física del equipo reservada permanentemente; es el
-  espacio de trabajo temporal de Alice.
+  espacio de trabajo temporal de Nyxia.
 - Limpiar RAM ya no elimina el historial local de conversación.
 
 ### 5.3 Perfil
@@ -401,7 +401,7 @@ Estados habituales:
 | **No disponible / unavailable** | El backend o la función no está accesible. | Verificar que usás la app de escritorio y no sólo el navegador. |
 
 **Actualizar vista previa** sólo calcula y muestra el resultado. **Activar** cambia
-la revisión derivada que consulta Alice, pero no reescribe el contenido de
+la revisión derivada que consulta Nyxia, pero no reescribe el contenido de
 `records.json`.
 
 ### 5.5 Ciclo
@@ -430,7 +430,7 @@ debe interpretar el análisis como autorización para cambiar la memoria canóni
 Permite abrir la carpeta de memoria, exportar o restaurar datos. Antes de una
 operación importante, conservá un respaldo fuera del disco principal.
 
-No edites manualmente los JSON mientras Alice esté abierta. Si la recuperación
+No edites manualmente los JSON mientras Nyxia esté abierta. Si la recuperación
 requiere intervención, cerrá la aplicación y seguí el runbook de memoria enlazado al
 final de este manual.
 
@@ -460,7 +460,7 @@ esos fragmentos nunca ingresaron al ciclo durable completo.
 ### Rostro
 
 Agrupa señales y diagnósticos destinados a expresiones faciales. Las Meta Quest Pro
-no son obligatorias para seguir desarrollando Alice; cámara, estimación facial por
+no son obligatorias para seguir desarrollando Nyxia; cámara, estimación facial por
 software y futuras alternativas pueden aportar señales limitadas.
 
 ### Cuerpo
@@ -471,7 +471,7 @@ incorporadas— son habilidades motoras, no decisiones autónomas.
 
 ### Avatar
 
-Carga el VRM privado de Alice y permite comprobar animaciones y mando.
+Carga el VRM privado de Nyxia y permite comprobar animaciones y mando.
 
 - El test técnico de 10 segundos prueba el movimiento disponible.
 - El gamepad puede dirigir el avatar cuando el enlace está activo.
@@ -533,7 +533,7 @@ No es necesariamente un error. Ocurre después de confirmar, corregir, archivar 
 descartar recuerdos. Pulsá **Actualizar vista previa**, revisá el resultado actual y
 activá la nueva revisión sólo si coincide con el estado que esperabas.
 
-### Alice pierde rápido el contexto
+### Nyxia pierde rápido el contexto
 
 El historial de conversación, la RAM y la memoria R6 son cosas diferentes. Un
 modelo local pequeño puede olvidar partes del diálogo aunque el historial esté
@@ -557,7 +557,7 @@ acciones reales registradas.
 
 ### El lanzador informa puerto ocupado o instancia existente
 
-Cerrá la ventana anterior de Alice y su terminal. Si no sabés qué proceso sigue
+Cerrá la ventana anterior de Nyxia y su terminal. Si no sabés qué proceso sigue
 activo, ejecutá primero `Iniciar Nyxia.cmd --check` y no finalices procesos al azar.
 
 ## 10. Datos, respaldo y privacidad
@@ -572,7 +572,7 @@ D:\Alice Continuum\data\memory
 Reglas de seguridad:
 
 1. No borres `E:\Proyecto P` hasta completar y verificar el respaldo externo.
-2. No edites la memoria canónica con Alice abierta.
+2. No edites la memoria canónica con Nyxia abierta.
 3. No subas el avatar, claves de API, conversaciones privadas ni perfiles del
    propietario a Git.
 4. Antes de restaurar, exportar o borrar de forma permanente, verificá la ruta
@@ -621,13 +621,13 @@ En **Conversación**, abrí **Documentos locales** para acceder a **Documento lo
 4. **Descartar vista previa** quita el contenido de esa vista. El original no cambia.
 
 La lectura es local: no llama a Ollama ni a servicios externos, no enseña hechos
-a Alice y no adjunta el documento al chat. Su finalidad actual es comprobar la
+a Nyxia y no adjunta el documento al chat. Su finalidad actual es comprobar la
 extracción y procedencia antes de integrar conocimiento. Sólo se registra la huella
 del archivo y el resultado en auditoría, no su texto ni su nombre.
 
 Si falta el entorno documental, seguí la [preparación del lector](../Backend/adapters/README.md).
 No hace falta cambiar el Python principal. Después de actualizar el backend,
-cerrá y volvé a iniciar Alice para cargar los nuevos comandos.
+cerrá y volvé a iniciar Nyxia para cargar los nuevos comandos.
 
 ## 14. Relacionar dos experiencias
 
@@ -684,23 +684,23 @@ Después de iniciar Gemma, seleccioná **Gemma local · llama.cpp**, volvé a Co
 
 Detalles y límites: [Gemma en Configuración y conversación](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/GEMMA_SETTINGS_CHAT_2026-09-05.md).
 
-## Ver con Alice: cámara y escritorio
+## Ver con Nyxia: cámara y escritorio
 
 1. Abre **Conversación** usando Gemma local.
-2. Pulsa **Activar cámara**. Si Windows pide acceso, concede el permiso para Alice.
-   Revisa el selector **Cámara para Alice**: puedes cambiar del celular conectado
+2. Pulsa **Activar cámara**. Si Windows pide acceso, concede el permiso para Nyxia.
+   Revisa el selector **Cámara para Nyxia**: puedes cambiar del celular conectado
    a la cámara integrada de la notebook. **Ver vistas** muestra la imagen.
 3. Pulsa **Compartir escritorio** para incluir lo visible en todos tus monitores.
    La miniatura es la captura inicial; cada pregunta toma otra imagen.
 4. Escribe o inicia la conversación por voz y pregunta, por ejemplo:
-   «Alice, ¿qué objeto tengo frente a la cámara?» o «¿Qué ventana ves en mi pantalla?».
+   «Nyxia, ¿qué objeto tengo frente a la cámara?» o «¿Qué ventana ves en mi pantalla?».
 5. Usa **Apagar cámara**, **Dejar de compartir** o **Detener vistas** cuando termines.
-   Salir de Conversación también detiene ambas fuentes. No se reactivan al abrir Alice.
+   Salir de Conversación también detiene ambas fuentes. No se reactivan al abrir Nyxia.
 
 La vista se mantiene hasta dos horas y no pide autorización en cada turno. Las
 imágenes se procesan localmente con el mismo Gemma; sus respuestas quedan en el
 chat normal. El modo de voz conserva el uso autorizado de Fish para leerlas.
-No se guardan imágenes como recuerdos. Alice ve capturas, no vídeo continuo:
+No se guardan imágenes como recuerdos. Nyxia ve capturas, no vídeo continuo:
 puede confundirse con detalles pequeños y no puede abrir archivos o ver ventanas
 minimizadas. Esta vista todavía no verifica tu identidad ni bloquea a terceros.
 
@@ -714,15 +714,15 @@ las fuentes. Contrato: [ADR-P-102](https://github.com/enri312/nyxia/blob/99e67bf
 
 Con Gemma seleccionado, puedes decir en la sesión de voz o escribir:
 
-- «Alice, abre Spotify».
+- «Nyxia, abre Spotify».
 - «Abre el disco E».
 - «Abre la unidad D».
-- «Alice, me abres la aplicación Spotify en mi equipo» (selección por tool calling).
+- «Nyxia, me abres la aplicación Spotify en mi equipo» (selección por tool calling).
 
 Pide un destino por vez. Las órdenes simples evitan una inferencia adicional;
 las frases naturales reconocidas requieren Gemma iniciado. En texto se conserva
 la revisión manual del mensaje; en la sesión de voz la apertura no pide otra
-confirmación. Windows recibe la orden de apertura; Alice no confirma que la
+confirmación. Windows recibe la orden de apertura; Nyxia no confirma que la
 ventana esté visible sin observarla. La reproducción musical se amplía en la
 sección siguiente; siguen sin habilitarse consola, otras unidades o archivos
 arbitrarios.
@@ -736,7 +736,7 @@ Ver [ADR-P-103](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b64
 
 Puedes escribir o decir durante la sesión de voz:
 
-- «Alice, reproduce mis me gusta»: abre Spotify y reproduce **Tus me gusta**.
+- «Nyxia, reproduce mis me gusta»: abre Spotify y reproduce **Tus me gusta**.
 - «Abre Spotify y reproduce mi música» o «abres Spotify y reproduces mi playlist»:
   abre y reproduce esa misma colección. También admite repeticiones de voz como
   «abre abre» y «mi mi música».
@@ -746,22 +746,22 @@ Puedes escribir o decir durante la sesión de voz:
 - «Abre YouTube»: abre su inicio; tú eliges después la canción.
 
 Después de una apertura o reproducción correcta también puedes decir «reproduce»,
-«pausa» o «continúa» para el último servicio controlado por Alice. Tras reiniciar
+«pausa» o «continúa» para el último servicio controlado por Nyxia. Tras reiniciar
 nombra Spotify o YouTube. Spotify utiliza tu colección Tus me gusta; todavía no
 admite elegir otras playlists por nombre.
 
 «Mi música» y «mi playlist» significan **Tus me gusta**, según tu elección para
 este proyecto. No necesitas memorizar una única frase exacta. Si una orden queda
-incompleta, Alice indica que no la ejecutó y muestra ejemplos. Decir sólo
+incompleta, Nyxia indica que no la ejecutó y muestra ejemplos. Decir sólo
 «Spotify» no ejecuta una acción pendiente del historial. Una promesa generada
 por el modelo no cuenta como comprobación de reproducción.
 
-Si Spotify estaba cerrado puede tardar en cargar o actualizarse: Alice espera
+Si Spotify estaba cerrado puede tardar en cargar o actualizarse: Nyxia espera
 hasta un minuto para encontrar el reproductor. Con Spotify abierto, el límite
 es de 18 segundos; normalmente termina antes. Si aparece un error de espera,
 deja que Spotify termine de iniciar y vuelve a pedir la reproducción.
 
-Para pausa y continuación Alice consulta primero el control multimedia de
+Para pausa y continuación Nyxia consulta primero el control multimedia de
 Windows. Si no está disponible, utiliza los botones del reproductor de Spotify
 y comprueba el resultado; puede restaurar su ventana si estaba minimizada.
 
@@ -772,7 +772,7 @@ del mensaje escrito y la continuidad de la sesión de voz ya iniciada.
 
 Debes tener Spotify con tu cuenta y Google Chrome disponibles. Si YouTube pide
 iniciar sesión, muestra un consentimiento o impide comprobar el reproductor,
-Alice comunica el fallo. Tampoco afirma éxito ante ventanas ambiguas. No cambies
+Nyxia comunica el fallo. Tampoco afirma éxito ante ventanas ambiguas. No cambies
 de ventana durante la selección del vídeo. La reproducción de Spotify se probó
 con Tus me gusta; la primera prueba real de YouTube queda para tu canción.
 

@@ -50,7 +50,7 @@ export function automaticMemoryForConversation(snapshot: AutomaticMemorySnapshot
     intention: Array.from(r.content).slice(0, 84).join("") + (Array.from(r.content).length > 84 ? "…" : ""),
     summary: r.content, memoryType: r.memoryType, importance: r.importance,
     startedAt: r.createdAt, finishedAt: r.createdAt,
-    source: `${r.ownerCorrected ? "Corregido por Carlos" : "Selección automática de Alice · declaración literal de Carlos"} · ${r.updatedAt} · intercambio ${r.sourceExchangeId}`,
+    source: `${r.ownerCorrected ? "Corregido por Carlos" : "Selección automática de Nyxia · declaración literal de Carlos"} · ${r.updatedAt} · intercambio ${r.sourceExchangeId}`,
     automaticLearning: true,
     accessibilityStatus: "accessible" as const,
     conversationExchangeId: r.sourceExchangeId,

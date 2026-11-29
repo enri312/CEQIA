@@ -527,7 +527,7 @@ pub(crate) fn tool_body(message: &str) -> serde_json::Value {
         .unwrap_or(serde_json::Value::Null);
     serde_json::json!({"model":crate::local_inference::GEMMA_MODEL,"stream":false,"temperature":0,"max_tokens":220,"parallel_tool_calls":false,"tool_choice":"required",
         "tools":[{"type":"function","function":{"name":"control_media","description":"Controla exclusivamente Spotify o YouTube en Chrome con los argumentos autorizados.","parameters":{"type":"object","properties":{"service":{"type":"string","enum":["spotify","youtube","last"]},"operation":{"type":"string","enum":["open","play","resume","pause"]},"query":{"type":"string"}},"required":["service","operation","query"],"additionalProperties":false}}}],
-        "messages":[{"role":"system","content":format!("Eres Alice. Emite una sola llamada control_media. Copia exactamente estos argumentos ya validados de la petición actual: {authorized}. query es una cadena vacía cuando no hay título. No traduzcas el título ni cambies el servicio. No escribas explicaciones.")},{"role":"user","content":message}]
+        "messages":[{"role":"system","content":format!("Eres Nyxia. Emite una sola llamada control_media. Copia exactamente estos argumentos ya validados de la petición actual: {authorized}. query es una cadena vacía cuando no hay título. No traduzcas el título ni cambies el servicio. No escribas explicaciones.")},{"role":"user","content":message}]
     })
 }
 pub(crate) fn validate_tool_call(

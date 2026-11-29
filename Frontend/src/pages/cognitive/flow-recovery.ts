@@ -82,7 +82,7 @@ function drawGraph(host: HTMLElement, read: () => RecoveryData, getSelected: () 
     const focused = stage.contains(document.activeElement) ? document.activeElement?.getAttribute("data-node") : null;
     stage.replaceChildren(element("div", "cognitive-flow",
       element("header", "flow-heading", element("h3", "", "Rutas del espacio de trabajo"), element("span", "", summary)),
-      attributes(element("div", "flow-viewport", svg("svg", { viewBox: "0 0 1000 430", role: "group", "aria-label": "Flujo funcional verificable de Alice" }, paths, nodes)),
+      attributes(element("div", "flow-viewport", svg("svg", { viewBox: "0 0 1000 430", role: "group", "aria-label": "Flujo funcional verificable de Nyxia" }, paths, nodes)),
         { role: "region", tabindex: 0, "aria-label": "Mapa de conexiones" }),
       element("div", "flow-legend", element("span", "ready", "Señal reciente"), element("span", "", "Sin señal"), element("span", "planned", "Ruta prevista"))));
     if (focused) stage.querySelector<SVGElement>(`[data-node="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });

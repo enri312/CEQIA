@@ -1,4 +1,4 @@
-"""Install per-user Ubuntu launchers and the existing Alice icon; no sudo."""
+"""Install per-user Ubuntu launchers and the Nyxia icon; no sudo."""
 import os
 from pathlib import Path
 import shutil
@@ -27,7 +27,7 @@ entry.write_text(
     "Name=Nyxia\nComment=Asistente personal con conversación y memoria local\n"
     "Exec=/bin/bash " + quoted(root / "scripts/bootstrap/launch-ubuntu-desktop.sh") + "\n"
     "Icon=" + app_id + "\nTerminal=false\nStartupNotify=true\n"
-    "StartupWMClass=alice-continuum\nCategories=Utility;\nKeywords=Alice;Asistente;Voz;\n",
+    "StartupWMClass=nyxia\nCategories=Utility;\nKeywords=Nyxia;Asistente;Voz;\n",
     encoding="utf-8",
 )
 entry.chmod(0o755)
@@ -50,7 +50,7 @@ subprocess.run(["gtk-update-icon-cache", "--force", "--ignore-theme-index", str(
 result = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, check=True)
 desktop = Path(result.stdout.strip())
 if desktop.is_dir() and desktop != Path.home():
-    shortcut = desktop / "Alice Continuum.desktop"
+    shortcut = desktop / "Nyxia.desktop"
     shutil.copyfile(entry, shortcut)
     shortcut.chmod(0o755)
     subprocess.run(["gio", "set", str(shortcut), "metadata::trusted", "true"], check=False)

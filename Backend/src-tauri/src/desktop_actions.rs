@@ -133,7 +133,7 @@ pub(crate) fn tool_body(message: &str) -> serde_json::Value {
         "parallel_tool_calls":false,"tool_choice":"required",
         "tools":[{"type":"function","function":{"name":"open_desktop_destination","description":"Abre el destino que el propietario acaba de pedir. Sólo Spotify o las unidades D y E.",
             "parameters":{"type":"object","properties":{"target":{"type":"string","enum":["spotify","drive_d","drive_e"]}},"required":["target"],"additionalProperties":false}}}],
-        "messages":[{"role":"system","content":"Eres Alice. Usa una sola llamada open_desktop_destination para la petición directa del propietario. Spotify=spotify; disco/unidad D=drive_d; disco/unidad E=drive_e. No añadas rutas, comandos ni otros argumentos."},{"role":"user","content":message}]
+        "messages":[{"role":"system","content":"Eres Nyxia. Usa una sola llamada open_desktop_destination para la petición directa del propietario. Spotify=spotify; disco/unidad D=drive_d; disco/unidad E=drive_e. No añadas rutas, comandos ni otros argumentos."},{"role":"user","content":message}]
     })
 }
 

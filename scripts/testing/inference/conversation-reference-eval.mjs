@@ -37,7 +37,7 @@ const runtimePid = option('--runtime-pid');
 if (runtimePid) {
   if (!/^\d+$/.test(runtimePid) || process.platform !== 'win32') throw Error('Se requiere un PID Windows explícito.');
   const identity = JSON.parse(execFileSync('powershell.exe', ['-NoProfile', '-Command', `$p=Get-CimInstance Win32_Process -Filter 'ProcessId=${runtimePid}'; $owner=Get-CimInstance Win32_Process -Filter ('ProcessId='+$p.ParentProcessId); @{engine=$p.Name; command=$p.CommandLine; owner=$owner.ExecutablePath} | ConvertTo-Json -Compress`], { encoding: 'utf8', windowsHide: true }));
-  if (identity.engine !== 'llama-server.exe' || !identity.command?.includes('--port 18089') || !identity.command?.includes('gemma-4-E2B-it-Q4_K_M.gguf') || path.resolve(identity.owner ?? '').toLowerCase() !== path.join(root,'.cargo-target/debug/alice-continuum.exe').toLowerCase()) throw Error('El PID no pertenece al motor de esta copia de Alice.');
+  if (identity.engine !== 'llama-server.exe' || !identity.command?.includes('--port 18089') || !identity.command?.includes('gemma-4-E2B-it-Q4_K_M.gguf') || path.resolve(identity.owner ?? '').toLowerCase() !== path.join(root,'.cargo-target/debug/nyxia.exe').toLowerCase()) throw Error('El PID no pertenece al motor de esta copia de Nyxia.');
 } else try {
   await fetchLocal(`${endpoint}/health`, { signal: AbortSignal.timeout(2000) });
   throw Error('Motor ocupado: no se adopta una sesión ajena.');

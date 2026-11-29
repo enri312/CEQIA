@@ -22,7 +22,7 @@ describe("observación efímera de recuperación", () => {
   });
   it("distingue una coincidencia preparada de contexto proporcionado y conserva puntuación léxica sin normalizar", () => {
     expect(projectMemoryRetrieval(prepared(), [episode])).toMatchObject({ phase: "prepared", contextMode: null, count: 1,
-      top: { id: episode.id, layer: "episodic", typeLabel: "EPISÓDICA", text: "USUARIO: Quiero practicar fracciones → Alice", source: "Conversación local", origin: "record", score: 7.425, scoreKind: "lexical" } });
+      top: { id: episode.id, layer: "episodic", typeLabel: "EPISÓDICA", text: "USUARIO: Quiero practicar fracciones → Nyxia", source: "Conversación local", origin: "record", score: 7.425, scoreKind: "lexical" } });
     const sent = beginMemoryRetrieval(prepared());
     const completed = completeMemoryRetrieval(sent, "response-1", "full");
     expect(projectMemoryRetrieval(completed, [episode])).toMatchObject({ phase: "responded", contextMode: "full", responseId: "response-1", count: 1 });

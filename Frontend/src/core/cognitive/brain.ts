@@ -74,7 +74,7 @@ type BrainInputs = {
   cloudPending: boolean;
 };
 
-// Traduce únicamente estados comprobables de Alice al mapa del Núcleo.
+// Traduce únicamente estados comprobables de Nyxia al mapa del Núcleo.
 export function buildBrainSnapshot(inputs: BrainInputs): BrainSnapshot {
   const observation = inputs.memoryRetrievalObservation ?? prepareMemoryRetrieval(inputs.retrievedMemoryIds.flatMap(id => {
     const memory = inputs.memories.find(item => item.id === id);
@@ -126,7 +126,7 @@ export function buildBrainSnapshot(inputs: BrainInputs): BrainSnapshot {
     retrievedMemory,
     focus: shortFocus,
     focusStatus: inputs.cloudPending ? "consultando la nube" : inputs.retrievedMemoryCount ? "recuperando memoria" : inputs.lastUserMessage ? "conversación activa" : "en espera",
-    focusDetail: inputs.retrievedMemoryCount ? `La búsqueda local encontró ${inputs.retrievedMemoryCount} recuerdos relacionados. Principal: ${inputs.retrievedMemoryTop}.` : inputs.lastUserMessage ? `Último mensaje autorizado de Carlos Nuñez: ${focus}` : "Alice espera una pregunta; ya no hace falta iniciar una misión.",
+    focusDetail: inputs.retrievedMemoryCount ? `La búsqueda local encontró ${inputs.retrievedMemoryCount} recuerdos relacionados. Principal: ${inputs.retrievedMemoryTop}.` : inputs.lastUserMessage ? `Último mensaje autorizado de Carlos Nuñez: ${focus}` : "Nyxia espera una pregunta; ya no hace falta iniciar una misión.",
     nodes: [
       { id: "chat", label: "Entrada", value: inputs.lastUserMessage ? "mensaje recibido" : "disponible", detail: inputs.lastUserMessage ? `Entrada local más reciente: ${focus}` : "El canal de conversación está disponible.", group: "input", x: 12, y: 31 },
       { id: "window", label: "Ventana", value: inputs.observerEnabled ? inputs.foregroundContext?.processName ?? "esperando" : "apagada", detail: hasWindow ? `Contexto visible: ${inputs.foregroundContext?.windowTitle}` : "La observación de ventana no aporta datos a la nube salvo autorización expresa.", group: "input", x: 17, y: 68 },
@@ -134,7 +134,7 @@ export function buildBrainSnapshot(inputs: BrainInputs): BrainSnapshot {
       { id: "memory", label: "Memoria", value: hasRetrievedMemory ? `${inputs.retrievedMemoryCount} recuperados` : `${memoryCount} recuerdos`, detail: hasRetrievedMemory ? `Recuperación local activa. Coincidencia principal: ${inputs.retrievedMemoryTop}.` : memoryCount ? "Los recuerdos son locales y solo salen si se seleccionan en la revisión." : "Aún no hay recuerdos locales.", group: "memory", x: 34, y: 77 },
       { id: "workspace", label: "Contexto", value: inputs.cloudPending ? "en uso" : "local", detail: "El contexto se compone en el equipo y se muestra antes de enviarse.", group: "memory", x: 62, y: 50 },
       { id: "reply", label: "Respuesta", value: inputs.cloudPending ? "esperando" : `${inputs.conversationCount} mensajes`, detail: inputs.cloudPending ? "Existe una solicitud autorizada en curso." : "Las respuestas se muestran en Conversación y no ejecutan acciones.", group: "output", x: 78, y: 25 },
-      { id: "retention", label: "Retención", value: "store: false", detail: "Alice solicita no persistir estado de respuesta, sin prometer que el proveedor carece de registros operativos.", group: "output", x: 86, y: 59 },
+      { id: "retention", label: "Retención", value: "store: false", detail: "Nyxia solicita no persistir estado de respuesta, sin prometer que el proveedor carece de registros operativos.", group: "output", x: 86, y: 59 },
       { id: "actions", label: "Acciones", value: "bloqueadas", detail: "El modelo solo puede responder texto; no tiene herramientas ni permisos para modificar Windows.", group: "output", x: 75, y: 79 },
     ],
     flowNodes: [
@@ -142,11 +142,11 @@ export function buildBrainSnapshot(inputs: BrainInputs): BrainSnapshot {
       { id: "flow-language", label: "Lenguaje", value: inputs.cloudConfigured ? "proveedor listo" : "sin proveedor", detail: inputs.cloudConfigured ? "El proveedor de lenguaje está configurado, pero solo se activa con un envío autorizado." : "Se necesita configurar una API para procesar lenguaje en la nube.", group: "input", activation: inputs.cloudPending ? .94 : hasConversation ? .54 : 0, availability: "ready", x: 25, y: 20 },
       { id: "flow-memory", label: "Memoria", value: hasRetrievedMemory ? `${inputs.retrievedMemoryCount} recuperados` : `${memoryCount} recuerdos`, detail: hasRetrievedMemory ? `Se encontraron recuerdos relacionados; el principal es “${inputs.retrievedMemoryTop}”. Aún requieren autorización para salir.` : hasMemory ? "Memoria local disponible para una consulta autorizada." : "No hay recuerdos guardados.", group: "memory", activation: memoryActivation, availability: "ready", x: 25, y: 78 },
       { id: "flow-social", label: "Social", value: hasConversation ? "conversación" : "sin interacción", detail: hasConversation ? "Hay contexto de conversación disponible." : "Aún no hubo una interacción para evaluar.", group: "input", activation: hasConversation ? .61 : 0, availability: "ready", x: 45, y: 34 },
-      { id: "flow-self", label: "Modelo propio", value: "planificado", detail: "Alice todavía no posee un modelo propio persistente. Este módulo queda reservado para una fase futura.", group: "memory", activation: 0, availability: "planned", x: 64, y: 18 },
-      { id: "flow-affect", label: "Afecto", value: "planificado", detail: "No existe todavía un sistema emocional. Alice no debe representar emociones como estados reales.", group: "memory", activation: 0, availability: "planned", x: 45, y: 68 },
+      { id: "flow-self", label: "Modelo propio", value: "planificado", detail: "Nyxia todavía no posee un modelo propio persistente. Este módulo queda reservado para una fase futura.", group: "memory", activation: 0, availability: "planned", x: 64, y: 18 },
+      { id: "flow-affect", label: "Afecto", value: "planificado", detail: "No existe todavía un sistema emocional. Nyxia no debe representar emociones como estados reales.", group: "memory", activation: 0, availability: "planned", x: 45, y: 68 },
       { id: "flow-inhibition", label: "Inhibición", value: hasActivity ? "límites activos" : "en espera", detail: "Representa las restricciones: sin herramientas autónomas, revisión previa y acciones bloqueadas.", group: "output", activation: hasActivity ? .58 : 0, availability: "ready", x: 64, y: 82 },
       { id: "flow-workspace", label: "Contexto", value: inputs.cloudPending ? "en uso" : "local", detail: "Espacio temporal donde se prepara el contexto autorizado de una solicitud.", group: "memory", activation: inputs.cloudPending ? .91 : inputs.lastUserMessage ? .42 : 0, availability: "ready", x: 79, y: 50 },
-      { id: "flow-response", label: "Respuesta", value: hasConversation ? `${inputs.conversationCount} mensajes` : "sin salida", detail: hasConversation ? "Hay mensajes en la conversación actual." : "Alice todavía no generó ninguna respuesta.", group: "output", activation: responseActivation, availability: "ready", x: 94, y: 23 },
+      { id: "flow-response", label: "Respuesta", value: hasConversation ? `${inputs.conversationCount} mensajes` : "sin salida", detail: hasConversation ? "Hay mensajes en la conversación actual." : "Nyxia todavía no generó ninguna respuesta.", group: "output", activation: responseActivation, availability: "ready", x: 94, y: 23 },
       { id: "flow-face", label: "Rostro", value: "futuro", detail: "Salida facial reservada para una etapa posterior con avatar.", group: "output", activation: 0, availability: "planned", x: 94, y: 50 },
       { id: "flow-body", label: "Cuerpo manual", value: "repertorio local", detail: "El visor dispone de una máquina corporal manual y diagnóstica. El puente de decisiones output.avatar.body continúa desconectado.", group: "output", activation: 0, availability: "ready", x: 94, y: 78 },
     ],

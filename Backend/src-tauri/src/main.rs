@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    alice_continuum_lib::run();
+    nyxia_lib::run();
 }

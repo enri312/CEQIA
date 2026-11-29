@@ -201,7 +201,7 @@ export function createMemoryPageTransport() {
       case "openDirectory": return { message: `Carpeta de memoria abierta: ${await openMemoryDirectory()}` };
       case "export": return { message: `Exportación creada en: ${await exportMemory()}` };
       case "restore": {
-        if (!window.confirm("¿Restaurar el respaldo anterior? Alice guardará primero la memoria actual en backups/records.pre-restore.json.")) return {};
+        if (!window.confirm("¿Restaurar el respaldo anterior? Nyxia guardará primero la memoria actual en backups/records.pre-restore.json.")) return {};
         const count = await restoreMemory();
         version = null;
         return { closeEdit: true, message: `Respaldo restaurado correctamente: ${count} recuerdos cargados.` };

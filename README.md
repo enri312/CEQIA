@@ -11,8 +11,10 @@
 
 **Nyxia (Ník-sia) es una asistente personal de escritorio.** Podés conversar con ella, revisar qué recuerda y pedirle acciones autorizadas, como reproducir una playlist. El Dashboard muestra el estado del motor, los recuerdos y los recursos del equipo.
 
-El código se publica en `enri312/nyxia`. La instalación usa el almacenamiento
-existente para conservar recuerdos, historial y configuración.
+El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama
+`nyxia.exe` en Windows y `nyxia` en Linux. La aplicación conserva el identificador
+de Tauri y las claves de almacenamiento para seguir abriendo los recuerdos,
+el historial y la configuración existentes.
 
 [Manual de uso](docs/MANUAL_DE_USO.md) · [Guías por tarea](docs/README.md) · [Roadmap](Roadmap.md)
 

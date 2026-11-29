@@ -1,4 +1,4 @@
-# Frontend de Alice Continuum
+# Frontend de Nyxia
 
 Workspace de la interfaz. `src/main.ts` arranca la raíz Dioxus desde
 `crates/dioxus-ui/src/app.rs`. Los adaptadores TypeScript conectan sus

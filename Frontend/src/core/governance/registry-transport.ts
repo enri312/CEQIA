@@ -176,7 +176,7 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
 
   async function prepare(enabled: boolean) {
     const purpose = enabled
-      ? "Observar temporalmente los metadatos de la aplicación activa para aportar contexto local a Alice."
+      ? "Observar temporalmente los metadatos de la aplicación activa para aportar contexto local a Nyxia."
       : "Detener la observación de los metadatos de la aplicación activa.";
     pending = parsePreparedPermissionRequest(await invoke("prepare_permission_request", {
       input: createForegroundControlPreparation(`permission-${crypto.randomUUID()}`, purpose, enabled),
