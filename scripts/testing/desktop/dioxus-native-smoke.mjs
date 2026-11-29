@@ -662,22 +662,36 @@ try {
   await evaluate('document.querySelector(\'button[aria-label="Configuración"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-settings-renderer=dioxus] .settings-runtime"))'), 'Configuración nativa en Dioxus');
   await screenshot('configuracion-dioxus.png');
-  const studyQuestion = 'Recogí 9, 12 y 18 naranjas en tres tandas. Si las distribuyo por igual, ¿cuántas tendrá cada tanda?';
-  const mathRequest = { message: studyQuestion, payload: studyQuestion, provider: 'llamacpp',
-    model: 'gemma-4-E2B-it-Q4_K_M', historyCount: 0, memoryCount: 0 };
-  const verifiedMean = await evaluate(`__TAURI_INTERNALS__.invoke('send_cloud_message', {request:${JSON.stringify(mathRequest)}})`);
-  assert.match(verifiedMean.text, /\*\*13\*\*/);
-  assert.equal(verifiedMean.provider, 'Cálculo local');
-  assert.equal(verifiedMean.memoryContextMode, 'none');
-  assert.equal(verifiedMean.outputTokens, 0);
-  assert.equal(verifiedMean.conversationHistoryError, null);
+  const verifiedProblems = [
+    ['¿Cómo se calcula la media aritmética de 3, 5 y 10?', '**6**'],
+    ['Si reparto por igual 3, 5 y 10 canicas entre tres personas, ¿cuántas tocan a cada una?', '**6**'],
+    ['Recogí 9, 12 y 18 naranjas en tres tandas. Si las distribuyo por igual, ¿cuántas tendrá cada tanda?', '**13**'],
+    ['¿Cuál es el perímetro de un rectángulo de largo 8 y ancho 3?', '**22**'],
+    ['Un terreno de ocho metros por tres necesita una cerca. ¿Cuántos metros de alambre compro?', '**22 m**'],
+    ['Quiero vallar un patio que mide 12 metros por 4. ¿Cuánto material compro para cerrarlo?', '**32 m**'],
+    ['¿Cómo despejo una incógnita en 4x+3=19?', '**x = 4**'],
+    ['Tengo cuatro cajas idénticas y tres fichas sueltas. Entre todo hay diecinueve fichas. ¿Cuántas contiene cada caja?', '**4 fichas**'],
+    ['Entre cinco bolsas iguales y siete monedas aparte cuento treinta y dos. ¿Cuántas monedas puse dentro de cada bolsa?', '**5 monedas**'],
+  ];
+  for (const [question, expected] of verifiedProblems) {
+    const request = { message: question, payload: question, provider: 'llamacpp',
+      model: 'gemma-4-E2B-it-Q4_K_M', historyCount: 0, memoryCount: 0 };
+    const result = await evaluate(`__TAURI_INTERNALS__.invoke('send_cloud_message', {request:${JSON.stringify(request)}})`);
+    assert.ok(result.text.includes(expected), result.text);
+    assert.equal(result.provider, 'Cálculo local');
+    assert.equal(result.memoryContextMode, 'none');
+    assert.equal(result.outputTokens, 0);
+    assert.equal(result.conversationHistoryError, null);
+  }
   const audit = (await fs.readFile(path.join(data, 'audit', 'events-v1.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
-  const calculationEvent = audit.find(event => event.reasonCode === 'LOCAL_CALCULATION_VERIFIED');
-  assert.ok(calculationEvent, 'La auditoría distingue la respuesta calculada en Rust');
-  assert.deepEqual(audit.filter(event => event.operationId === calculationEvent.operationId).map(event => event.reasonCode),
-    ['LOCAL_CALCULATION_ACCEPTED', 'LOCAL_CALCULATION_VERIFIED']);
+  const calculationEvents = audit.filter(event => event.reasonCode === 'LOCAL_CALCULATION_VERIFIED');
+  assert.equal(calculationEvents.length, verifiedProblems.length, 'R3 distingue las respuestas calculadas en Rust');
+  for (const event of calculationEvents) {
+    assert.deepEqual(audit.filter(item => item.operationId === event.operationId).map(item => item.reasonCode),
+      ['LOCAL_CALCULATION_ACCEPTED', 'LOCAL_CALCULATION_VERIFIED']);
+  }
   const result = { passed: true, nativeWindow: true, nativePid: native.id, realIpc: true, dashboardHostTelemetry: true, conversationDraftPreserved: true, memorySession: true, learningSession: true, verifiedProfile: true, memoryLayersReversible: true, versionedMemoryEdited: true, memoryExportAndRestore: true, memoryLifecycleDioxus: true, consolidationRecoveredAndResolved: true, plannerConfirmedAndCancelled: true, settingsDioxus: true, nodes: 11,
-    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, verifiedLocalMean: true, sourceUnchanged: true, isolatedData: true };
+    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, verifiedLocalMean: true, verifiedLocalCalculations: verifiedProblems.length, sourceUnchanged: true, isolatedData: true };
   await fs.writeFile(path.join(artifacts, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(`Tauri nativo: navegación, Memoria, ciclo y recuperación de consolidación comprobados con datos aislados. Evidencia: ${artifacts}`);
 } catch (error) {

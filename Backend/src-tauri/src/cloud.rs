@@ -61,18 +61,18 @@ fn direct_reference_response(request: &CloudRequest) -> Option<CloudResponse> {
     ))
 }
 
-fn direct_average_response(request: &CloudRequest) -> Option<CloudResponse> {
+fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> {
     if request.provider != "llamacpp"
         || request.vision.is_some()
         || request.voice_session_id.is_some()
     {
         return None;
     }
-    let text = crate::conversation::arithmetic::mean_reply(&request.message)?;
+    let (model, text) = crate::conversation::arithmetic::calculation_reply(&request.message)?;
     Some(local_conversation_response(
         text,
         "Cálculo local",
-        "Media aritmética exacta",
+        model,
         "calculation",
     ))
 }
@@ -526,7 +526,7 @@ pub(crate) async fn send_cloud_message(
     }
     validate_cloud_request(&request)?;
 
-    let calculation = direct_average_response(&request);
+    let calculation = direct_calculation_response(&request);
     let calculated = calculation.is_some();
     let media_action = !calculated
         && request.provider == "llamacpp"
@@ -1277,12 +1277,54 @@ mod tests {
             ("Dame la media de 2 y 3.", "5/2"),
         ] {
             request.message = question.into();
-            let response = direct_average_response(&request).unwrap();
+            let response = direct_calculation_response(&request).unwrap();
             assert!(response.text.contains(&format!("**{result}**.")), "{question}");
             assert!(!response.text.contains("300"));
             assert!(response.response_id.starts_with("calculation:"));
             assert_eq!(response.memory_context_mode, MemoryContextMode::None);
             assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
+        }
+    }
+
+    #[test]
+    fn current_text_geometry_and_algebra_use_exact_local_results() {
+        let mut request = valid_cloud_request("llamacpp");
+        for (question, expected) in [
+            ("¿Cuál es el perímetro de un rectángulo de largo 8 y ancho 3?", "**22**"),
+            ("Un terreno de ocho metros por tres necesita una cerca. ¿Cuántos metros de alambre compro?", "**22 m**"),
+            ("Quiero vallar un patio que mide 12 metros por 4. ¿Cuánto material compro para cerrarlo?", "**32 m**"),
+            ("Calcula el perímetro de un rectángulo de largo 7 cm y ancho 3 centímetros", "**20 cm**"),
+            ("¿Cómo despejo una incógnita en 4x+3=19?", "**x = 4**"),
+            ("Tengo cuatro cajas idénticas y tres fichas sueltas. Entre todo hay diecinueve fichas. ¿Cuántas contiene cada caja?", "**4 fichas**"),
+            ("Entre cinco bolsas iguales y siete monedas aparte cuento treinta y dos. ¿Cuántas monedas puse dentro de cada bolsa?", "**5 monedas**"),
+            ("Despeja x en -2x + 4 = 9", "**x = -5/2**"),
+            ("Resuelve -x = -3", "**x = 3**"),
+        ] {
+            request.message = question.into();
+            let response = direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
+            assert!(response.text.contains(expected), "{}", response.text);
+            assert_eq!(response.memory_context_mode, MemoryContextMode::None);
+        }
+    }
+
+    #[test]
+    fn geometry_and_algebra_fall_back_on_unsupported_or_mixed_requests() {
+        let mut request = valid_cloud_request("llamacpp");
+        for question in [
+            "Perímetro de un rectángulo de largo 5 m y ancho 30 cm",
+            "Perímetro de un rectángulo de largo 0 y ancho 3",
+            "Quiero vallar un patio que mide 12 por 4. ¿Cuánto material compro para cerrarlo?",
+            "Un terreno de ocho centímetros por tres necesita una cerca. ¿Cuántos metros de alambre compro?",
+            "¿Cuál es el perímetro de un terreno circular de radio 4?",
+            "Resuelve 0x+4=9",
+            "Resuelve 4x^2+3=19",
+            "Resuelve 4x+3=19 y abre Spotify",
+            "Tengo cuatro cajas iguales y tres fichas sueltas. Entre todo hay dieciocho fichas. ¿Cuántas contiene cada caja?",
+            "Tengo cuatro cajas iguales y tres fichas sueltas. Entre todo hay diecinueve monedas. ¿Cuántas contiene cada caja?",
+            "Tengo cuatro cajas iguales y tres fichas sueltas. Entre todo hay diecinueve fichas. ¿Cuántas monedas hay en cada caja?",
+        ] {
+            request.message = question.into();
+            assert!(direct_calculation_response(&request).is_none(), "{question}");
         }
     }
 
@@ -1299,14 +1341,14 @@ mod tests {
             "Si reparto por igual -3, 5 y 10 canicas entre tres personas, ¿cuántas tocan a cada una?",
         ] {
             request.message = question.into();
-            assert!(direct_average_response(&request).is_none(), "{question}");
+            assert!(direct_calculation_response(&request).is_none(), "{question}");
         }
         request.message = "La media de 3 y 5".into();
         request.voice_session_id = Some("current-voice-session".into());
-        assert!(direct_average_response(&request).is_none());
+        assert!(direct_calculation_response(&request).is_none());
         request.voice_session_id = None;
         request.provider = "openai".into();
-        assert!(direct_average_response(&request).is_none());
+        assert!(direct_calculation_response(&request).is_none());
     }
 
     fn conversational_request(oral: bool, vision: bool) -> CloudRequest {
