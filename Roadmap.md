@@ -1,9 +1,9 @@
 # Roadmap de Nyxia
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-11-20**.  
+Última actualización: **2026-11-29**.  
 Producto: **0.1.0** · documento maestro: **0.65**.  
-Estado: R1 a R8 cerradas en sus alcances documentados; **R9 en progreso**; R10 futura.
+Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
 **Identidad vigente.** Nyxia (Ník-sia) adopta el nombre visible y conversacional.
 La instalación usa los identificadores y las rutas existentes de Alice Continuum
@@ -25,8 +25,8 @@ pasó `--check`. Pasaron la compilación, `npm test`, 478 pruebas Rust
 (421 del backend y 57 de Dioxus) y 29 pruebas de los adaptadores Python.
 Edge comprobó las 15 pantallas y los reintentos con WebAssembly bloqueado.
 Tauri abrió con datos aislados y completó navegación, Memoria, permisos y
-recuperación de consolidación. La siguiente prueba es la aceptación real de
-R9, con un turno de texto y cinco turnos por voz en Windows. [Criterios de R9](docs/plans/R9-presence-voice-body.md).
+recuperación de consolidación. Al retomar R9, la aceptación sigue requiriendo
+un turno de texto y cinco turnos por voz en Windows. [Criterios de R9](docs/plans/R9-presence-voice-body.md).
 
 **Navegación general en Dioxus (2026-11-19).** El crate `dioxus-ui` administra
 la ruta activa, el regreso al Dashboard, los tres núcleos y sus 15 pestañas.
@@ -1045,6 +1045,8 @@ Plan: [R8-knowledge-graph.md](https://github.com/enri312/nyxia/blob/99e67bf0b261
 
 ### Fase R9 — Presencia, voz y cuerpo mediante puentes
 
+**Pausa acordada el 29 de noviembre de 2026.** El desarrollo vuelve cuando se retome R9. Las funciones implementadas siguen disponibles y sus resultados y pendientes quedan documentados aquí.
+
 **Alcance activo confirmado:** hacer fiable a Alice como asistente antes de
 conectar un cuerpo. El avatar expresará mediante gestos y movimiento las salidas
 del sistema en una etapa posterior. Su integración queda fuera del cálculo de
@@ -1193,6 +1195,16 @@ El autoestudio posterior se describe en las ampliaciones de R6. Ambas fuentes
 conservan su política y procedencia; el avatar continúa al final.
 
 ## Próximo paso autorizado
+
+**Prioridad actual: cerebro de Nyxia.** Primero comprobamos el recorrido de una lección autorizada, desde el estado de aprobación hasta la recuperación y su uso en la respuesta. Medimos preguntas directas, paráfrasis, distractores y exclusión de lecciones retiradas o pendientes de repaso. La prueba vive en `scripts/testing/memory/study-retrieval-baseline.mjs` y usa el currículo público con aprobaciones ficticias.
+
+La primera medición recuperó la lección esperada en **3/3 preguntas directas** y **0/3 paráfrasis**, con geometría, álgebra y estadística. Los controles excluyeron las lecciones retiradas y las pendientes de repaso. Esto fija una referencia para evaluar cambios de recuperación con preguntas nuevas.
+
+Con Gemma 4 E2B local, las tres respuestas directas dieron el resultado correcto. Con las paráfrasis, Gemma acertó estadística, pidió aclarar geometría y falló álgebra. Un control separado le entregó sólo la lección esperada en cada paráfrasis. Gemma falló geometría y estadística, y en álgebra dio el número por caja correcto junto con un sobrante incorrecto. La evaluación siguiente debe medir por separado la selección de la fuente y la aplicación a ejercicios nuevos.
+
+Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
+
+### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores
 están en `Backend/`. La [revisión de organización](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/REORGANIZACION_2026-11-14.md)

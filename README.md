@@ -55,9 +55,11 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 | Memoria y aprendizaje | Revisar recuerdos y sus fuentes, retirar información del contexto o consultar la bóveda de Obsidian. El autoestudio ofrece matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. |
 | Núcleo cognitivo | Explorar los recuerdos y sus asociaciones en **Volumen cognitivo**. **Flujo cognitivo** muestra qué rutas tienen evidencia reciente. |
 | Acciones y permisos | Usar los controles de Spotify disponibles en tu sistema, revisar las capacidades, autorizar o revocar permisos y consultar su historial. |
-| Presencia física | Inspeccionar el avatar local y los controles disponibles en el equipo. El desarrollo de voz y acciones está en la fase R9. |
+| Presencia física | Inspeccionar el avatar local y los controles disponibles en el equipo. El desarrollo de R9 está en pausa mientras se valida el núcleo cognitivo. |
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
+
+La primera comprobación del núcleo cognitivo ejecuta la recuperación de lecciones y verifica las fuentes y las exclusiones con `node scripts/testing/memory/study-retrieval-baseline.mjs`. La opción `--gemma` usa el servidor local de Gemma en el puerto 18089 para evaluar también la respuesta.
 
 La skill de Codex [`$nyxia-r9-voice`](.agents/skills/nyxia-r9-voice/SKILL.md) guía el diagnóstico de la voz local y la comparación de reconocedores en R9.
 
