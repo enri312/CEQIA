@@ -1,6 +1,6 @@
 //! Path-based record persistence. The command facade owns locking and R3 auditing.
 use super::model::MemorySession;
-use super::storage::{append_memory_audit, atomic_replace_text_file};
+use super::storage::{append_memory_audit, atomic_replace_text_file, memory_subject_digest};
 use super::validation::{validate_generic_memory_update, validate_memory_sessions};
 use crate::util::timestamp_ms;
 use std::{
@@ -12,10 +12,21 @@ use std::{
 pub(super) fn prepare_validated_save_at(
     path: &Path,
     sessions: &[MemorySession],
+    expected_source_sha256: Option<&str>,
 ) -> Result<String, String> {
-    if path.exists() {
-        let existing_content = fs::read_to_string(path)
-            .map_err(|error| format!("No se pudo verificar la memoria anterior: {error}"))?;
+    let existing_content = match fs::read_to_string(path) {
+        Ok(content) => Some(content),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => return Err(format!("No se pudo verificar la memoria anterior: {error}")),
+    };
+    if expected_source_sha256.is_some_and(|digest| {
+        digest != memory_subject_digest(existing_content.as_deref().unwrap_or_default())
+    }) {
+        return Err(
+            "La memoria local cambió antes de guardar. Volvé a revisar el recuerdo.".into(),
+        );
+    }
+    if let Some(existing_content) = existing_content {
         let existing: Vec<MemorySession> = serde_json::from_str(&existing_content)
             .map_err(|error| format!("La memoria anterior no es válida: {error}"))?;
         validate_memory_sessions(&existing)?;
@@ -222,6 +233,7 @@ mod tests {
         let snapshot = super::super::queries::load_memory_at(&path).unwrap();
         assert!(!snapshot.existed);
         assert!(snapshot.sessions.is_empty());
+        assert_eq!(snapshot.source_sha256, memory_subject_digest(""));
         assert!(!path.parent().unwrap().exists());
     }
 
@@ -270,7 +282,7 @@ mod tests {
         fs::write(&path, &original).unwrap();
         let next = source("Cambio sin reconsolidar", true);
         validate_memory_sessions(&next).unwrap();
-        assert!(prepare_validated_save_at(&path, &next).is_err());
+        assert!(prepare_validated_save_at(&path, &next, None).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), original);
         assert!(!path.with_extension("tmp").exists());
         assert!(!path
@@ -291,7 +303,9 @@ mod tests {
         fs::write(&path, &original).unwrap();
         let next = source("Actualizado", false);
         validate_memory_sessions(&next).unwrap();
-        let prepared = prepare_validated_save_at(&path, &next).unwrap();
+        let prepared =
+            prepare_validated_save_at(&path, &next, Some(&memory_subject_digest(&original)))
+                .unwrap();
         save_prepared_at(&path, &prepared, next.len()).unwrap();
         assert_eq!(
             fs::read_to_string(path.parent().unwrap().join("backups/records.backup.json")).unwrap(),
@@ -310,6 +324,29 @@ mod tests {
             .unwrap(),
             prepared
         );
+    }
+
+    #[test]
+    fn stale_save_cannot_replace_a_newer_revision_or_create_a_backup() {
+        let store = fixture();
+        let path = store.path();
+        let original = serde_json::to_string(&source("Original", false)).unwrap();
+        fs::write(&path, original).unwrap();
+        let snapshot = super::super::queries::load_memory_at(&path).unwrap();
+        let newer =
+            serde_json::to_string_pretty(&source("Guardado por otra operación", false)).unwrap();
+        fs::write(&path, &newer).unwrap();
+
+        let error =
+            prepare_validated_save_at(&path, &snapshot.sessions, Some(&snapshot.source_sha256))
+                .unwrap_err();
+        assert!(error.contains("cambió antes de guardar"));
+        assert_eq!(fs::read_to_string(&path).unwrap(), newer);
+        assert!(!path
+            .parent()
+            .unwrap()
+            .join("backups/records.backup.json")
+            .exists());
     }
 
     #[test]
@@ -350,7 +387,7 @@ mod tests {
                     if restore {
                         restore_prepared_at(&path, &prepare_restore_at(&path)?)
                     } else {
-                        let content = prepare_validated_save_at(&path, &next)?;
+                        let content = prepare_validated_save_at(&path, &next, None)?;
                         save_prepared_at(&path, &content, next.len())
                     }
                 };
@@ -392,7 +429,7 @@ mod tests {
         let stale = path.with_extension("write.tmp");
         fs::write(&stale, "temporal ajeno a esta operación").unwrap();
         let next = source("Nuevo", false);
-        let content = prepare_validated_save_at(&path, &next).unwrap();
+        let content = prepare_validated_save_at(&path, &next, None).unwrap();
         assert!(save_prepared_at(&path, &content, next.len()).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), previous);
         assert_eq!(
@@ -419,7 +456,7 @@ mod tests {
         // An independently blocked recovery destination must not be hidden by the audit error.
         fs::create_dir(path.with_extension("rollback.tmp")).unwrap();
         let next = source("Nuevo", false);
-        let content = prepare_validated_save_at(&path, &next).unwrap();
+        let content = prepare_validated_save_at(&path, &next, None).unwrap();
         let error = save_prepared_at(&path, &content, next.len()).unwrap_err();
         assert!(error.contains("auditoría"), "{error}");
         assert!(error.contains("falló la recuperación"), "{error}");

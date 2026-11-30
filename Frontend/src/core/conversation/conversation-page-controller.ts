@@ -2,9 +2,9 @@ import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, Hyb
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
 import { buildCloudPayloadReview } from "./cloud-payload";
 import { affectPalette } from "../cognitive/affect";
-import { buildRetrievalQuery, retrieveMemories, selectRetrievableMemories } from "../memory/memory-retrieval";
+import { buildRetrievalQuery, memoryCanEnterContext, retrieveMemories, selectRetrievableMemories } from "../memory/memory-retrieval";
 import type { CognitiveMemoryInput } from "../memory/cognitive-memory";
-import { prepareMemoryRetrieval, type MemoryRetrievalObservation } from "../memory/retrieval-observation";
+import { memoryContentKey, prepareMemoryRetrieval, type MemoryRetrievalObservation } from "../memory/retrieval-observation";
 import { selectReinforceableMemoryIds, type RetrievalOutcome } from "../memory/memory-consolidation";
 
 type MemoryExcerpt = CognitiveMemoryInput & { nextStep?: string };
@@ -37,7 +37,7 @@ export type ConversationPageInputs = {
   onPreviewConversationLearning: (exchangeId: string) => Promise<ConversationLearningPreview>;
   onConfirmConversationLearning: (preview: ConversationLearningPreview, candidate: ConversationLearningCandidate, approval: ConversationLearningApproval) => Promise<{ recordId: string; recordCount: number; alreadyConfirmed: boolean }>;
   onSend: (request: CloudRequest, recalledMemoryIds: string[], retrieval?: MemoryRetrievalObservation, authorization?: SendAuthorization) => Promise<CloudResponse>;
-  onRetrievalOutcome: (recordId: string, outcome: RetrievalOutcome) => Promise<void>;
+  onRetrievalOutcome: (recordId: string, contentKey: string, outcome: RetrievalOutcome) => Promise<void>;
   onOpenSettings: () => void;
 };
 
@@ -48,6 +48,12 @@ type PreparedReview = {
   memoryIds: string[];
   retrieval: MemoryRetrievalObservation;
 };
+type FeedbackReference = { key: string; recordId: string; contentKey: string };
+
+function locateFeedbackMemory(memories: MemoryExcerpt[], reference: FeedbackReference) {
+  return memories.find(memory => memory.id === reference.recordId && memory.memoryStatus === "confirmed" && memoryCanEnterContext(memory)
+    && memoryContentKey(memory) === reference.contentKey);
+}
 
 const time = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit" });
 const memoryTypes = { semantic: "SEMÁNTICA", preference: "PREFERENCIA", episodic: "EPISÓDICA" };
@@ -81,7 +87,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   let learningPending: string | null = null;
   let learningMessage = "";
   let importance: Record<string, number> = Object.create(null) as Record<string, number>;
-  let retrievals: { key: string; recordId: string }[] = [];
+  let retrievals: FeedbackReference[] = [];
   let feedbackPending: string | null = null;
   let voiceHistoryBaseline = new Set<string>();
   let enteredDraft: { base: string; value: string } | null = null;
@@ -257,11 +263,16 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   async function rate(input: ConversationPageInputs, key: string, outcome: RetrievalOutcome) {
     const item = retrievals.find(entry => entry.key === key);
     if (!input.desktopApp || !item || feedbackPending) return;
+    if (!locateFeedbackMemory(input.memories, item)) {
+      retrievals = retrievals.filter(entry => entry.key !== key);
+      changed();
+      return;
+    }
     feedbackPending = key;
     error = "";
     changed();
     try {
-      await input.onRetrievalOutcome(item.recordId, outcome);
+      await input.onRetrievalOutcome(item.recordId, item.contentKey, outcome);
       retrievals = retrievals.filter(entry => entry.key !== key);
     } catch (cause) {
       error = `No se guardó la evaluación del recuerdo: ${String(cause)}`;
@@ -306,7 +317,11 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         },
       });
       if (prepared.memoryIds.length && response.memoryContextMode === "full") {
-        retrievals.push(...prepared.memoryIds.map(recordId => ({ key: `${response.responseId}:${recordId}:${crypto.randomUUID()}`, recordId })));
+        for (const reference of prepared.retrieval.references) {
+          if (prepared.memoryIds.includes(reference.id)) retrievals.push({
+            key: `${response.responseId}:${reference.id}:${crypto.randomUUID()}`, recordId: reference.id, contentKey: reference.contentKey,
+          });
+        }
       }
       if (response.workingMemoryError) error = `La respuesta llegó, pero la memoria de trabajo informó: ${response.workingMemoryError}`;
       if (response.conversationHistoryError) error = `La respuesta llegó, pero el historial local no pudo guardarse: ${response.conversationHistoryError}`;
@@ -477,7 +492,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
             intensity: Math.round(item.intensity * 100), evidence: item.evidence };
         }),
       })) ?? null,
-      retrievals: retrievals.map(item => ({ key: item.key, title: input.memories.find(memory => memory.id === item.recordId)?.intention ?? item.recordId })),
+      retrievals: retrievals.flatMap(item => {
+        const memory = locateFeedbackMemory(input.memories, item);
+        return memory ? [{ key: item.key, title: memory.intention }] : [];
+      }),
       feedbackPending,
     };
   }

@@ -6,9 +6,11 @@ import { loadCompatibleArray } from "../shared/storage-migration";
 import { applyMemoryRetrievalOutcome, applyMemoryReview, type RetrievalOutcome, type ReviewOutcome } from "./memory-consolidation";
 import { isLegacyMemoryDiscardable } from "./memory-discard";
 import type { MemoryRecordChanges, MemorySession } from "./memory-record";
+import { memoryCanEnterContext } from "./memory-retrieval";
+import { memoryContentKey } from "./retrieval-observation";
 import { parseWorkingMemoryOperationResult, parseWorkingMemorySnapshot, type WorkingMemorySnapshot } from "./working-memory";
 
-type NativeRecords = { sessions: MemorySession[]; storagePath: string; existed: boolean };
+type NativeRecords = { sessions: MemorySession[]; storagePath: string; existed: boolean; sourceSha256: string };
 type StoredRecords = {
   sessions: MemorySession[];
   memoryStatus: "browser" | "loading" | "native" | "error";
@@ -133,8 +135,8 @@ function readRecords() {
   return invoke<NativeRecords>("load_memory");
 }
 
-async function persistRecords(sessions: MemorySession[]) {
-  if (desktopApp) return invoke<string>("save_memory", { sessions });
+async function persistRecords(sessions: MemorySession[], expectedSourceSha256?: string) {
+  if (desktopApp) return invoke<string>("save_memory", { sessions, expectedSourceSha256 });
   localStorage.setItem(storageKey, JSON.stringify(sessions));
   return "";
 }
@@ -147,7 +149,7 @@ export function startMemorySession() {
     const snapshot = await readRecords();
     const legacy = snapshot.existed ? [] : loadBrowserRecords();
     if (legacy.length) {
-      showStoredRecords(legacy, await persistRecords(legacy));
+      showStoredRecords(legacy, await persistRecords(legacy, snapshot.sourceSha256));
       recordEvent("MEMORY", "MEMORY_MIGRATION", `${legacy.length} recuerdos migrados desde el navegador`);
       return;
     }
@@ -170,16 +172,26 @@ export function startMemorySession() {
 
 function changeRecord(id: string, change: (record: MemorySession) => MemorySession | null) {
   return enqueue(async () => {
+    // Read after previous queued operations and let the native writer check this same revision.
+    const snapshot = desktopApp ? await readRecords().catch(error => {
+      reportStorageError("MEMORY_LOAD_ERROR", error);
+      throw error;
+    }) : null;
+    const records = snapshot?.sessions ?? current.sessions;
+    const index = records.findIndex(record => record.id === id);
+    let replacement: MemorySession | null;
     try {
-      // Read the native source after previously queued operations, including restorations.
-      const records = desktopApp ? (await readRecords()).sessions : current.sessions;
-      const index = records.findIndex(record => record.id === id);
       const record = records[index];
       if (!record) throw new Error("El recuerdo ya no aparece en la memoria local.");
-      const replacement = change(record);
-      const next = [...records];
-      next.splice(index, 1, ...(replacement ? [replacement] : []));
-      return showStoredRecords(next, await persistRecords(next));
+      replacement = change(record);
+    } catch (error) {
+      if (snapshot) showStoredRecords(records, snapshot.storagePath);
+      throw error;
+    }
+    const next = [...records];
+    next.splice(index, 1, ...(replacement ? [replacement] : []));
+    try {
+      return showStoredRecords(next, await persistRecords(next, snapshot?.sourceSha256));
     } catch (error) {
       reportStorageError("MEMORY_SAVE_ERROR", error);
       throw error;
@@ -213,10 +225,11 @@ export async function reviewMemory(id: string, outcome: ReviewOutcome) {
     `${outcome === "confirmed" ? "Vigencia confirmada" : "Corrección solicitada"}: ${id}`, outcome === "confirmed" ? "INFO" : "WARN");
 }
 
-export async function assessRetrievalOutcome(id: string, outcome: RetrievalOutcome) {
+export async function assessRetrievalOutcome(id: string, contentKey: string, outcome: RetrievalOutcome) {
   await changeRecord(id, record => {
-    if (record.kind !== "Enseñanza" || record.memoryStatus !== "confirmed" || record.archiveStatus === "archived") {
-      throw new Error("El recuerdo ya no admite una evaluación de recuperación.");
+    if (record.kind !== "Enseñanza" || record.memoryStatus !== "confirmed"
+      || !memoryCanEnterContext(record) || memoryContentKey(record) !== contentKey) {
+      throw new Error("El recuerdo cambió o dejó de estar disponible para esta evaluación.");
     }
     return applyMemoryRetrievalOutcome(record, outcome);
   });

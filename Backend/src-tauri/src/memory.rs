@@ -540,11 +540,16 @@ pub(crate) fn rollback_layered_memory(
 }
 
 #[tauri::command]
-pub(crate) fn save_memory(app: AppHandle, sessions: Vec<MemorySession>) -> Result<String, String> {
+pub(crate) fn save_memory(
+    app: AppHandle,
+    sessions: Vec<MemorySession>,
+    expected_source_sha256: Option<String>,
+) -> Result<String, String> {
     validate_memory_sessions(&sessions)?;
     let _write_guard = acquire_memory_write_lock()?;
     let path = memory_file(&app)?;
-    let content = records::prepare_validated_save_at(&path, &sessions)?;
+    let content =
+        records::prepare_validated_save_at(&path, &sessions, expected_source_sha256.as_deref())?;
     let digest = memory_subject_digest(&content);
     audited_memory_operation(
         &app,
@@ -591,6 +596,7 @@ pub(crate) fn restore_memory_backup(app: AppHandle) -> Result<MemorySnapshot, St
         sessions: prepared.sessions,
         storage_path: path.display().to_string(),
         existed: true,
+        source_sha256: digest,
     })
 }
 

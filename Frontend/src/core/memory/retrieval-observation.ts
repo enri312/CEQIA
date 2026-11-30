@@ -41,7 +41,7 @@ export function emptyMemoryRetrieval(phase: RetrievalPhase = "idle"): MemoryRetr
   return { phase, queryPresent: false, queryKey: "", count: 0, top: "", ids: [], references: [], contextMode: null, responseId: null };
 }
 
-function contentKey(memory: ObservedMemoryInput): string {
+export function memoryContentKey(memory: ObservedMemoryInput): string {
   return JSON.stringify([memory.id, memory.kind, memory.intention, memory.summary, memory.nextStep,
     memory.memoryType, memory.source, memory.memoryVersion, memory.studyLearning, memory.automaticLearning, memory.ownerReviewed]);
 }
@@ -65,7 +65,7 @@ export function prepareMemoryRetrieval(
     const candidate = scoreKind === "rank" ? match.rank : match.score;
     const validScore = !match.studyHint && scoreKind !== null && typeof candidate === "number" && Number.isFinite(candidate) && candidate >= 0
       && (scoreKind !== "rank" || Number.isSafeInteger(candidate) && candidate >= 1);
-    observation.references.push({ id, contentKey: contentKey(match.memory), score: validScore ? candidate : null, scoreKind: validScore ? scoreKind : null });
+    observation.references.push({ id, contentKey: memoryContentKey(match.memory), score: validScore ? candidate : null, scoreKind: validScore ? scoreKind : null });
     observation.ids.push(id);
     if (!observation.top) observation.top = match.memory.intention;
   }
@@ -115,7 +115,7 @@ export function projectMemoryRetrieval(observation: MemoryRetrievalObservation, 
   for (const reference of observation.references) {
     const memory = memories.find(item => item.id === reference.id);
     const node = nodes.find(item => item.id === reference.id);
-    if (!memory || !node?.retrieved || reference.contentKey !== contentKey(memory)) continue;
+    if (!memory || !node?.retrieved || reference.contentKey !== memoryContentKey(memory)) continue;
     view.ids.push(reference.id);
     if (!view.top) view.top = {
       id: node.id, layer: node.layer, typeLabel: labels[node.layer],

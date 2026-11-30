@@ -79,6 +79,8 @@ En Conversación, algunas formulaciones indirectas sobre perímetro rectangular,
 
 **Ampliar con Gemma** está disponible con Recuerdos activos. Si apagás Historial reciente, la búsqueda usa el mensaje actual. Si cambia un recuerdo seleccionado o su estado de acceso, Nyxia vuelve a comprobar el contexto antes del envío.
 
+Al evaluar si una enseñanza fue útil en Conversación, Nyxia comprueba que siga vigente y que sea la misma versión que recibió el modelo. Si otro cambio se guarda primero, Memoria rechaza la escritura antigua y conserva el avance más reciente.
+
 La opción `--humanidades` de la comprobación evalúa preguntas sobre las siete materias no matemáticas del currículo. El informe incluye las lecciones que siguen sin aprobación vigente. El ciclo de autoestudio da prioridad a las lecciones sin intento antes de repetir los ejercicios pendientes. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
 Con Gemma local seleccionado, Nyxia muestra **Cálculo local** para preguntas escritas que Rust puede resolver de forma exacta. Esto incluye medias de enteros, perímetros rectangulares con unidades compatibles y ecuaciones de la forma `ax + b = c`. Para cercar un terreno, la respuesta explicita cuándo el cálculo supone un rectángulo cerrado.

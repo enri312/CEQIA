@@ -64,6 +64,7 @@ pub(crate) struct MemorySnapshot {
     pub(super) sessions: Vec<MemorySession>,
     pub(super) storage_path: String,
     pub(super) existed: bool,
+    pub(super) source_sha256: String,
 }
 
 #[derive(Clone, Debug)]

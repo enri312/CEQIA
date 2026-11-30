@@ -1255,6 +1255,8 @@ La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas 
 
 **Evidencia entre R5 y R4.** La vigencia de un candidato conservado exige que sus eventos originales sigan verificables contra R3 y que las operaciones sigan registradas en R1. Las ejecuciones nuevas de la misma secuencia mantienen visible el patrón. Si la evidencia original ya salió de la ventana, la propuesta conservada queda obsoleta y la conversión se bloquea antes de crear el borrador.
 
+**Versiones y guardado de R6.** La evaluación de utilidad en Conversación conserva una referencia efímera al contenido y la versión que se incluyeron en el turno. Memoria vuelve a comprobar la referencia y el acceso antes de aplicar la evaluación. La lectura nativa entrega la huella de los bytes de `records.json`, y el guardado de la interfaz comprueba esa huella bajo el bloqueo de escritura. Un cambio concurrente rechaza el guardado antiguo antes de escribir el respaldo o el archivo. Los registros existentes conservan su formato.
+
 ### Plan anterior de aceptación y organización
 
 Organización del proyecto (14 de noviembre): el backend nativo y sus adaptadores

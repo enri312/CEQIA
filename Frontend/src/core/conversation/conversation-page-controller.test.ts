@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createConversationPage, type ConversationPageInputs } from "./conversation-page-controller";
 import type { HybridRetrievalPreview, HybridRetrievalRequest } from "./conversation-contracts";
+import { memoryContentKey } from "../memory/retrieval-observation";
 
 const unavailable = async (): Promise<never> => { throw new Error("Operación fuera de esta prueba"); };
 const external = { voice: null, vision: null, document: null, identification: null };
@@ -77,5 +78,28 @@ describe("autorización de la recuperación en Conversación", () => {
     expect(send).not.toHaveBeenCalled();
     expect(current).toMatchObject({ hybridActive: false, review: null });
     expect(current.memoryMatches.map(match => match.title)).not.toContain("Reserva del espacio para dos equipos");
+  });
+
+  it.each(["vigente", "corregido", "suprimido"] as const)("vincula la evaluación al recuerdo %s", async (state) => {
+    const { inputs, page } = conversation();
+    const record = { id: "teaching", intention: "Turnos para reservar el espacio", kind: "Enseñanza", memoryStatus: "confirmed" as const };
+    inputs.memories = [record];
+    const feedback = vi.fn(async () => {});
+    inputs.onRetrievalOutcome = feedback;
+    inputs.onSend = async () => ({ memoryContextMode: "full", text: "Respuesta de prueba", provider: "llamacpp", model: "gemma",
+      responseId: "test-turn", inputTokens: 10, outputTokens: 5, workingMemory: null, workingMemoryError: null,
+      conversationHistory: null, conversationHistoryError: null });
+
+    page.dispatch({ type: "review" });
+    page.dispatch({ type: "authorize" });
+    await vi.waitFor(() => expect(page.snapshot(external).retrievals).toHaveLength(1));
+    const [{ key }] = page.snapshot(external).retrievals;
+    if (state === "corregido") inputs.memories = [{ ...record, memoryVersion: 2, summary: "Contenido corregido" }];
+    if (state === "suprimido") inputs.memories = [{ ...record, suppressionStatus: "suppressed" }];
+
+    page.dispatch({ type: "feedback", key, value: "helpful" });
+    await vi.waitFor(() => expect(page.snapshot(external).retrievals).toHaveLength(0));
+    if (state === "vigente") expect(feedback).toHaveBeenCalledExactlyOnceWith(record.id, memoryContentKey(record), "helpful");
+    else expect(feedback).not.toHaveBeenCalled();
   });
 });

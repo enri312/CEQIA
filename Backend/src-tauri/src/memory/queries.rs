@@ -6,6 +6,7 @@ use super::model::{
     MemoryGraphReference, MemoryResourceState, MemoryRetrievalPolicy, MemorySession,
     MemoryValidityState,
 };
+use super::storage::memory_subject_digest;
 use super::validation::validate_memory_sessions;
 use sha2::Digest;
 use sha2::Sha256;
@@ -176,20 +177,23 @@ pub(super) fn collect_markdown_notes(
 }
 
 pub(super) fn load_memory_at(path: &Path) -> Result<super::model::MemorySnapshot, String> {
-    let existed = path.exists();
-    let sessions = if existed {
-        let content = fs::read_to_string(path).map_err(|error| error.to_string())?;
-        let sessions: Vec<MemorySession> = serde_json::from_str(&content)
-            .map_err(|error| format!("La memoria local no es válida: {error}"))?;
-        validate_memory_sessions(&sessions)?;
-        sessions
-    } else {
-        Vec::new()
+    let (sessions, source_sha256, existed) = match fs::read_to_string(path) {
+        Ok(content) => {
+            let sessions: Vec<MemorySession> = serde_json::from_str(&content)
+                .map_err(|error| format!("La memoria local no es válida: {error}"))?;
+            validate_memory_sessions(&sessions)?;
+            (sessions, memory_subject_digest(&content), true)
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            (Vec::new(), memory_subject_digest(""), false)
+        }
+        Err(error) => return Err(error.to_string()),
     };
     Ok(super::model::MemorySnapshot {
         sessions,
         storage_path: path.display().to_string(),
         existed,
+        source_sha256,
     })
 }
 
