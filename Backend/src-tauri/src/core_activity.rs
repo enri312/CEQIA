@@ -186,6 +186,17 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
             }
             AuditSource::Procedure => {}
             AuditSource::Permission | AuditSource::Capability => {
+                if event.source == AuditSource::Capability
+                    && event.capability_id.as_deref() == Some("workspace.files.operate")
+                {
+                    if event.stage == AuditStage::Execution
+                        && event.outcome == AuditOutcome::Success
+                        && event.reason_code == "NOD_TOOL_COMPLETED"
+                    {
+                        add_region(&mut regions, "workspace", event, weight);
+                    }
+                    continue;
+                }
                 if matches!(
                     event.capability_id.as_deref(),
                     Some("desktop.approved.open" | "desktop.approved.media")
@@ -338,6 +349,45 @@ mod tests {
         assert!(link(&snapshot, "permission-perception").signal > 0.0);
         assert!(link(&snapshot, "perception-workspace").signal > 0.0);
         assert_eq!(link(&snapshot, "workspace-output").signal, 0.0);
+    }
+
+    #[test]
+    fn workspace_tool_execution_and_its_permission_have_distinct_regions() {
+        let mut request = event(
+            AuditSource::Capability,
+            Some("workspace.files.operate"),
+            AuditStage::Request,
+            AuditOutcome::Pending,
+            2_000,
+        );
+        request.operation = "write_file".into();
+        request.reason_code = "NOD_TOOL_REQUESTED".into();
+        let mut approval = event(
+            AuditSource::Permission,
+            Some("workspace.files.operate"),
+            AuditStage::Authorization,
+            AuditOutcome::Success,
+            1_500,
+        );
+        approval.operation = "operateWorkspaceFiles".into();
+        approval.reason_code = "USER_APPROVED".into();
+        let mut failed = request.clone();
+        failed.stage = AuditStage::Error;
+        failed.outcome = AuditOutcome::Error;
+        failed.reason_code = "NOD_TOOL_FAILED".into();
+        let pending = derive_at(&[request.clone(), approval.clone(), failed], true, NOW);
+        assert_eq!(region(&pending, "permission").event_count, 1);
+        assert_eq!(region(&pending, "workspace").event_count, 0);
+
+        let mut completed = request;
+        completed.stage = AuditStage::Execution;
+        completed.outcome = AuditOutcome::Success;
+        completed.reason_code = "NOD_TOOL_COMPLETED".into();
+        let finished = derive_at(&[approval, completed], true, NOW);
+        assert_eq!(region(&finished, "workspace").event_count, 1);
+        assert_eq!(region(&finished, "permission").event_count, 1);
+        assert_eq!(region(&finished, "memory").event_count, 0);
+        assert!(finished.links.iter().all(|entry| entry.evidence_count == 0));
     }
 
     #[test]

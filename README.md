@@ -73,6 +73,8 @@ El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El
 
 En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 
+El Núcleo distingue la ejecución completada de una herramienta del espacio de trabajo de la autorización que la precedió. El puente local inspirado en Nod se evalúa por separado de Conversación y de R9. [Estado del puente](Roadmap.md#evaluar-nod-de-n8n-labs).
+
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
 La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si Nyxia orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.

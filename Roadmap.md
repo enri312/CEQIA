@@ -1713,13 +1713,25 @@ las credenciales y el control de escritorio de Alice. Las conexiones gestionadas
 de Nod pasan por un servicio de n8n y Composio por defecto.
 [Flujo de datos](https://nod.n8n.io/docs/trust/security-review/).
 
-El prototipo local inspirado en Nod cubre seis operaciones sobre documentos y
-una herramienta de terminal con tareas predefinidas. Las operaciones que
-cambian archivos y la terminal se prueban con autorización para cada llamada
-sobre carpetas ficticias. Para integrar estas herramientas en Nyxia, falta definir
-el aislamiento del proceso y conectar la aprobación del propietario con la
-petición concreta y su resultado. El control de Chrome por voz se evaluará
-aparte después de validar R9, empezando por órdenes y destinos explícitos.
+El prototipo local inspirado en Nod tiene seis herramientas sobre documentos y
+una de terminal con dos tareas fijas. Su borrador de backend usa
+`<directorio de datos>/workspace`. Gemma puede entregar una propuesta de mutación
+para R2 y Rust compara la herramienta y la huella de sus argumentos con el
+permiso de un solo uso. Todavía falta un flujo visible que muestre al propietario
+los argumentos exactos antes de aprobar y una comprobación del aislamiento del
+proceso antes de usar datos del propietario. La revisión del puente se hace con
+archivos ficticios mientras R9 sigue en pausa.
+
+El Núcleo registra por separado una autorización R2 y el cierre exitoso de la
+herramienta. La autorización aporta señal a permisos y el cierre al espacio de
+trabajo. Los intentos pendientes y fallidos son consultables en Auditoría y
+carecen de señal en el espacio de trabajo. Estas operaciones
+quedan fuera de la memoria, sus asociaciones y el autoestudio.
+
+En el ensayo del 1 de diciembre, Gemma 4 E2B recibió el esquema de siete
+herramientas por loopback. Propuso una llamada a `list_dir` y, en otro turno,
+una llamada a `write_file`. El ensayo comprobó la selección de herramientas
+sin ejecutar las propuestas.
 
 ## Identidad previa — Alice Continuum
 
