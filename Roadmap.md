@@ -1737,6 +1737,30 @@ herramientas por loopback. Propuso una llamada a `list_dir` y, en otro turno,
 una llamada a `write_file`. El ensayo comprobó la selección de herramientas
 sin ejecutar las propuestas.
 
+El ensayo nativo de Windows probó R2 por IPC con una carpeta temporal.
+Denegar la solicitud dejó la carpeta sin el archivo. Aprobarla por sí solo
+tampoco escribió. La ejecución rechazó una ruta cambiada y el segundo uso del
+permiso. Con los argumentos exactos escribió y releyó el archivo. La auditoría
+conservó los metadatos del resultado, y la memoria de prueba mantuvo su huella.
+La prueba envió las decisiones por IPC. La revisión visual de argumentos
+continúa pendiente.
+
+#### Consulta web pública
+
+La primera herramienta seleccionada es `fetch_content` de Nod. El alcance
+inicial para Nyxia es recibir un enlace público HTTPS indicado por el usuario y
+devolver texto, título y URL como fuente del turno. El texto de una página se
+trata como datos externos y la lectura tiene límites de tiempo y tamaño.
+[Herramientas web de Nod](https://nod.n8n.io/docs/how-it-works/agent-runtime/#tools).
+
+Una prueba de conectividad desde Windows recibió HTTP 200 al consultar la
+documentación pública de Nod. El ensayo de red se ejecutó fuera de Nyxia.
+
+`web_search` sirve para encontrar enlaces cuando el usuario todavía no tiene
+una fuente. La configuración predeterminada de Nod usa Exa y envía la consulta
+al proveedor. La elección del proveedor y el alcance de la búsqueda quedan
+pendientes. [Privacidad de la búsqueda de Nod](https://nod.n8n.io/docs/trust/privacy/#built-in-web-search-and-retention).
+
 ## Identidad previa — Alice Continuum
 
 El proyecto se recuperó con el nombre técnico **Alice Continuum** y la marca
