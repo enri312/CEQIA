@@ -3,7 +3,7 @@ import registryIcon from "../../../icons/governance-capability-registry.svg?url"
 import permissionsIcon from "../../../icons/governance-permissions-gateway.svg?url";
 import { startSerializedPolling } from "../shared/polling";
 import { effectLabel, grantStateLabel, permissionModeLabel, resourceKindLabel, riskLabel } from "./display-labels";
-import { createWebDevelopmentCapabilityRegistry, parseCapabilityRegistrySnapshot, summarizeCapabilityRegistry, type CapabilityDescriptor, type CapabilityDomain } from "./capabilities";
+import { createWebDevelopmentCapabilityRegistry, parseCapabilityRegistrySnapshot, summarizeCapabilityRegistry, type CapabilityDescriptor, type CapabilityDomain, type CapabilityLastExecution } from "./capabilities";
 import {
   createCancelPermissionInput, createExecutePermissionInput, createForegroundControlPreparation, createPermissionDecisionInput,
   createRevokePermissionInput, parseContextObservationExecutionResult, parsePermissionGrant, parsePreparedPermissionRequest,
@@ -48,6 +48,9 @@ const maturityLabels: Record<CapabilityDescriptor["maturity"], string> = {
 const healthLabel: Record<CapabilityDescriptor["health"]["status"], string> = {
   unchecked: "Sin comprobar", healthy: "Saludable", degraded: "Degradada", unavailable: "No disponible", error: "Error",
 };
+const executionLabel: Record<CapabilityLastExecution["outcome"], string> = {
+  succeeded: "Completada", partial: "Parcial", failed: "Fallida",
+};
 const enforcerLabel: Record<CapabilityDescriptor["permission"]["enforcedBy"], string> = {
   native: "aplicación nativa", currentUi: "interfaz", operatingSystem: "sistema operativo", none: "ninguno",
 };
@@ -62,6 +65,7 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
   let registry = createWebDevelopmentCapabilityRegistry().snapshot;
   let registryReady = false;
   let registryError = "";
+  let registryReading = false;
   let gateway: Awaited<ReturnType<typeof readObservationGateway>> | null = null;
   let pending: PreparedPermissionRequest | null = null;
   let visible = false;
@@ -86,6 +90,9 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
           ["Operaciones", item.operations.join(", ")], ["Riesgo", riskLabel[item.risk]],
           ["Permiso", `${permissionModeLabel[item.permission.mode]} · ${enforcerLabel[item.permission.enforcedBy]}`],
           ["Efectos", item.effects.map(effect => effectLabel[effect]).join(", ")], ["Salud", healthLabel[item.health.status]],
+          ["Última ejecución registrada", item.lastExecution
+            ? `${executionLabel[item.lastExecution.outcome]} · ${formatTimestamp(item.lastExecution.occurredAt)}`
+            : "Sin evidencia disponible"],
         ],
         health: item.health.summary, permission: item.permission.summary,
       })),
@@ -99,6 +106,21 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
         ["PLANIFICADAS", "sin adaptador", summary.planned], ["ERROR / DEGRADADA", "requieren revisión", summary.unhealthy],
       ].map(([label, detail, count]) => [label, registryReady ? String(count).padStart(2, "0") : "—", detail]),
     });
+  }
+
+  async function refreshRegistry() {
+    if (!isTauri() || registryReading) return;
+    registryReading = true;
+    try {
+      registry = parseCapabilityRegistrySnapshot(await invoke("capability_registry_status"));
+      registryReady = true;
+      registryError = "";
+    } catch (cause) {
+      registryError = String(cause);
+    } finally {
+      registryReading = false;
+      if (!disposed) publishRegistry();
+    }
   }
 
   function publishPermissions() {
@@ -217,14 +239,13 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
         send = reply;
         publishRegistry();
         publishPermissions();
-        if (isTauri()) void invoke("capability_registry_status").then(parseCapabilityRegistrySnapshot).then(snapshot => {
-          registry = snapshot; registryReady = true; publishRegistry();
-        }).catch(cause => { registryError = String(cause); publishRegistry(); });
+        void refreshRegistry();
         return;
       }
       if (type === "audit" && (!id || registry.capabilities.some(item => item.id === id))) openAudit(id || undefined);
       if (type === "section") {
         visible = id === "permissions";
+        if (!visible) void refreshRegistry();
         fresh = false;
         publishPermissions();
         if (!busy) pollPermissions();

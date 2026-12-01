@@ -318,6 +318,9 @@ try {
   await evaluate('document.querySelector(".core-system-selector .governance").click()');
   await until(()=>evaluate('Boolean(document.querySelector(\'button[aria-label="Auditoría y diagnóstico"]\'))'),'gobierno para aislar teclado');
   await until(()=>evaluate('document.querySelectorAll("[data-registry-renderer=dioxus] #registry-panel .capability-domain button").length > 0'), 'inventario de capacidades nativo en Dioxus');
+  const registryExecution = () => evaluate('Array.from(document.querySelectorAll(".bridge-inspector dt")).find(term => term.textContent === "Última ejecución registrada")?.nextElementSibling?.textContent');
+  await evaluate('Array.from(document.querySelectorAll("#registry-panel .bridge-grid button")).find(button => button.querySelector("strong")?.textContent === "Leer memoria local").click()');
+  await until(async () => (await registryExecution())?.startsWith('Completada · '), 'R1 muestra el resultado y la fecha registrados en R3');
   await evaluate('document.querySelector(\'[aria-controls="permissions-panel"]\').click()');
   await until(()=>evaluate('document.querySelector("#permission-gateway-title").checkVisibility() && document.querySelector(".permission-status")?.textContent.includes("Permisos locales actualizados")'), 'lectura de permisos nativos');
   async function permissionButton(label) {
@@ -341,6 +344,7 @@ try {
   await screenshot('gobernanza-permisos.png');
   await evaluate('document.querySelector(\'[aria-controls="registry-panel"]\').click()');
   await evaluate('Array.from(document.querySelectorAll("#registry-panel .bridge-grid button")).find(b=>b.querySelector("strong")?.textContent==="Controlar observación de ventana").click()');
+  await until(async () => (await registryExecution()) === 'Sin evidencia disponible', 'aprobar o revocar no cuenta como ejecución');
   await screenshot('gobernanza-inventario.png');
   await evaluate('document.querySelector(".bridge-inspector button").click()');
   await until(()=>evaluate('Boolean(document.querySelector(\'[data-audit-renderer="dioxus"] .native-audit\'))&&!document.querySelector("[data-activity-renderer]")'),'auditoría en Dioxus');

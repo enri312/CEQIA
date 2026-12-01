@@ -1,3 +1,4 @@
+use crate::audit::{validated_visible_events_at, AuditEvent, AuditOutcome, AuditStage};
 use crate::avatar::{avatar_capability_probe, AvatarCapabilityProbe};
 use crate::cloud::{cloud_capability_probe, CloudCapabilityProbe};
 use crate::memory::{memory_capability_probe, MemoryCapabilityProbe, MemoryResourceState};
@@ -63,7 +64,19 @@ pub(crate) struct CapabilityHealth {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) enum CapabilityLastExecution {}
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct CapabilityLastExecution {
+    occurred_at: String,
+    outcome: CapabilityExecutionOutcome,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum CapabilityExecutionOutcome {
+    Succeeded,
+    Partial,
+    Failed,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -564,7 +577,49 @@ pub(crate) fn capability_registry_status(
             view.state = CapabilityState::Active;
         }
     }
+    if let Ok((true, events)) = validated_visible_events_at(&alice_data_root_path(&app)?) {
+        attach_last_executions(&mut snapshot, &events);
+    }
     Ok(snapshot)
+}
+
+fn attach_last_executions(snapshot: &mut CapabilityRegistrySnapshot, events: &[AuditEvent]) {
+    for capability in &mut snapshot.capabilities {
+        if capability.maturity == CapabilityMaturity::Planned {
+            continue;
+        }
+        capability.last_execution = events
+            .iter()
+            .filter(|event| event.capability_id.as_deref() == Some(capability.id.as_str()))
+            .filter_map(|event| {
+                let outcome = match (event.stage, event.outcome, event.reason_code.as_str()) {
+                    (AuditStage::Execution, AuditOutcome::Success, "SELF_STUDY_CYCLE_PARTIAL")
+                        if capability.id == SELF_STUDY_CAPABILITY =>
+                    {
+                        CapabilityExecutionOutcome::Partial
+                    }
+                    (AuditStage::Execution, AuditOutcome::Success, _) => {
+                        CapabilityExecutionOutcome::Succeeded
+                    }
+                    (AuditStage::Execution, AuditOutcome::Error, _) => {
+                        CapabilityExecutionOutcome::Failed
+                    }
+                    (AuditStage::Error, AuditOutcome::Error, "SELF_STUDY_CYCLE_FAILED")
+                        if capability.id == SELF_STUDY_CAPABILITY =>
+                    {
+                        CapabilityExecutionOutcome::Failed
+                    }
+                    _ => return None,
+                };
+                // Keep timestamps within the four-digit ISO year of the IPC contract.
+                (event.timestamp_ms <= 253_402_300_799_999).then_some((event.timestamp_ms, outcome))
+            })
+            .max_by_key(|(timestamp, _)| *timestamp)
+            .map(|(timestamp, outcome)| CapabilityLastExecution {
+                occurred_at: format_utc_timestamp((timestamp / 1000) as i64),
+                outcome,
+            });
+    }
 }
 
 pub(crate) fn current_capability_registry(
@@ -1729,11 +1784,14 @@ impl CapabilityDescriptor {
 
         self.validate_health()?;
 
-        if self.last_execution.is_some() {
-            return Err(format!(
-                "La capacidad '{}' debe mantener lastExecution en null durante R1",
-                self.id
-            ));
+        if let Some(execution) = &self.last_execution {
+            if self.maturity == CapabilityMaturity::Planned {
+                return Err(format!(
+                    "La capacidad planificada '{}' no puede tener una ejecución registrada",
+                    self.id
+                ));
+            }
+            validate_timestamp("lastExecution.occurredAt", &execution.occurred_at)?;
         }
 
         if self.maturity == CapabilityMaturity::Planned {
@@ -2338,15 +2396,114 @@ mod tests {
     }
 
     #[test]
-    fn validation_keeps_last_execution_null_during_r1() {
+    fn execution_contract_rejects_unknown_fields() {
         let mut value = serde_json::to_value(snapshot(vec![implemented_capability()])).unwrap();
         value["capabilities"][0]["lastExecution"] = json!({
-            "correlationId": "event-1",
+            "privateText": "no pertenece al contrato",
             "occurredAt": "2026-08-08T18:00:00Z",
             "outcome": "succeeded"
         });
 
         assert!(serde_json::from_value::<CapabilityRegistrySnapshot>(value).is_err());
+    }
+
+    #[test]
+    fn registry_prefers_terminal_execution_evidence_over_requests_and_blocks() {
+        use crate::audit::{new_operation_id, AuditSource};
+
+        let mut study = implemented_capability();
+        study.id = SELF_STUDY_CAPABILITY.into();
+        let mut registry = snapshot(vec![implemented_capability(), study, planned_capability()]);
+        let event = |id: &str, offset: u64, stage, outcome, reason| {
+            let mut event = AuditEvent::producer(
+                new_operation_id(),
+                AuditSource::Memory,
+                id.into(),
+                if id == SELF_STUDY_CAPABILITY {
+                    "memory.selfstudy.cycle".into()
+                } else {
+                    "load_memory".into()
+                },
+                stage,
+                outcome,
+                None,
+                None,
+                reason,
+            )
+            .unwrap();
+            event.timestamp_ms = 1_786_278_400_000 + offset;
+            event
+        };
+        let read = "memory.records.read";
+        let study = SELF_STUDY_CAPABILITY;
+        let events = [
+            event(
+                read,
+                2_000,
+                AuditStage::Execution,
+                AuditOutcome::Success,
+                "MEMORY_READ_COMPLETED",
+            ),
+            event(
+                study,
+                3_000,
+                AuditStage::Execution,
+                AuditOutcome::Success,
+                "SELF_STUDY_CYCLE_PARTIAL",
+            ),
+            event(
+                read,
+                1_000,
+                AuditStage::Execution,
+                AuditOutcome::Success,
+                "MEMORY_READ_COMPLETED",
+            ),
+            event(
+                study,
+                4_000,
+                AuditStage::Block,
+                AuditOutcome::Blocked,
+                "SELF_STUDY_CYCLE_DEFERRED",
+            ),
+            event(
+                study,
+                5_000,
+                AuditStage::Request,
+                AuditOutcome::Pending,
+                "SELF_STUDY_CYCLE_STARTED",
+            ),
+        ];
+        attach_last_executions(&mut registry, &events);
+        let read_result = registry.capabilities[0].last_execution.as_ref().unwrap();
+        assert_eq!(read_result.occurred_at, format_utc_timestamp(1_786_278_402));
+        assert_eq!(read_result.outcome, CapabilityExecutionOutcome::Succeeded);
+        assert_eq!(
+            registry.capabilities[1]
+                .last_execution
+                .as_ref()
+                .unwrap()
+                .outcome,
+            CapabilityExecutionOutcome::Partial
+        );
+        assert!(registry.capabilities[2].last_execution.is_none());
+        registry.validate().unwrap();
+
+        let failure = event(
+            study,
+            6_000,
+            AuditStage::Error,
+            AuditOutcome::Error,
+            "SELF_STUDY_CYCLE_FAILED",
+        );
+        attach_last_executions(&mut registry, &[failure]);
+        assert_eq!(
+            registry.capabilities[1]
+                .last_execution
+                .as_ref()
+                .unwrap()
+                .outcome,
+            CapabilityExecutionOutcome::Failed
+        );
     }
 
     #[test]

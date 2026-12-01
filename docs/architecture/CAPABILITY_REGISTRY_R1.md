@@ -83,7 +83,7 @@ Cada `CapabilityDescriptor` tendrá:
 | `requirements` | lista | Requisitos públicos; nunca contiene valores de claves. |
 | `permission` | objeto | Describe el control vigente y dónde se aplica. R1 no lo reemplaza. |
 | `health` | objeto | Resultado de una sonda local sin efectos secundarios. |
-| `lastExecution` | objeto o `null` | Permanecerá `null` hasta que R3 aporte auditoría correlacionada. |
+| `lastExecution` | objeto o `null` | Fecha `occurredAt` en ISO-8601 y `outcome` con valor `succeeded`, `partial` o `failed`. El escritorio lo proyecta desde R3 al consultar el inventario. |
 
 ### Estado operativo
 
@@ -210,6 +210,15 @@ Si una de estas funciones comienza a observar datos nuevos, persistir informaci�
 2. `schemaVersion` y todas las versiones de capacidad son enteros positivos.
 3. Una capacidad `planned` no puede declarar adaptador, estado activo ni última ejecución.
 4. `lastExecution` es `null` cuando no existe evidencia correlacionada.
+
+El inventario de escritorio consulta la ventana válida de R3 y elige por fecha el
+último resultado de ejecución de cada capacidad implementada o parcial. El proyecto
+reconoce también el cierre parcial y el fallo de ciclo del autoestudio. Las
+solicitudes, autorizaciones, revocaciones, bloqueos y errores fuera de la etapa de
+ejecución se consultan en Auditoría, salvo el cierre de autoestudio. Si la lectura de
+R3 falla o contiene líneas inválidas, las fichas siguen mostrando disponibilidad y
+salud, con la ejecución sin evidencia disponible. Las capacidades planificadas
+conservan `lastExecution: null`.
 5. Un estado `active` requiere una señal de ejecución real y actual.
 6. `critical` no puede usarse para dramatizar una capacidad; requiere una amenaza documentada.
 7. Una sonda de salud no escribe, migra, lanza procesos ni usa la red.

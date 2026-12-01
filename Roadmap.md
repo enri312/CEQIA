@@ -742,7 +742,7 @@ Cada capacidad tendrá como mínimo:
 - [x] Hay pruebas de serialización, estados y compatibilidad.
 - [x] El documento maestro y una ADR describen el contrato adoptado.
 
-**Pendiente de integración con R3.** El contrato R1 vigente exige que `lastExecution` sea nulo. La evidencia de ejecución se consulta en **Auditoría y diagnóstico**, con el filtro de la capacidad. Mostrar la última ejecución en la ficha R1 requiere coordinar el contrato Rust, el transporte y Dioxus para distinguir ejecuciones verificadas de solicitudes, bloqueos y fallos.
+**Integración con R3.** Las fichas muestran la fecha y el resultado de la última ejecución disponible en la ventana de auditoría. Las solicitudes, aprobaciones y los bloqueos conservan su propio significado en **Auditoría y diagnóstico**. El autoestudio distingue un ciclo parcial de un ciclo completado y de un fallo con cierre registrado. Si la auditoría carece de evidencia utilizable, el registro de capacidades sigue disponible.
 
 ### Fase R2 — Gateway de permisos
 
@@ -1232,7 +1232,9 @@ Cuando una guía del mensaje actual identifica una lección aprobada, la recuper
 
 **Alcance de la evidencia en R3.** La auditoría persistente conserva el resultado de `cloud.send` y las huellas de la solicitud y la respuesta. El recibo temporal de Conversación indica qué contexto se incluyó en el turno. Para evaluar si Gemma aplicó una lección hay que revisar la respuesta, como en el ensayo `--aplicacion --gemma`.
 
-Después revisaremos el progreso del autoestudio y la calidad de la recuperación antes de retomar R9. La revisión pendiente de R3 y otras fases partirá de sus contratos y pruebas. Para cada fase se comprobará qué entradas acepta, qué registra o modifica y qué depende de ella.
+R9 queda en pausa mientras se completa la validación del cerebro de Nyxia. La revisión vigente cubre el progreso del autoestudio, la calidad de la recuperación y las dependencias entre R1 y R8. Para cada fase se comprueba qué entradas acepta, qué registra o modifica y qué depende de ella.
+
+La prueba de recuperación en solo lectura del 30 de noviembre incluyó la lección aprobada esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. El registro aportó 42 lecciones disponibles y quedaron 6 del currículo sin aprobación vigente. La prueba midió la selección de contexto para Conversación.
 
 ### Dependencias del núcleo entre R1 y R8
 

@@ -31,7 +31,7 @@ function plannedCapability(id = "perception.camera.observe") {
   };
 }
 
-function snapshot(capabilities = [plannedCapability()]) {
+function snapshot(capabilities: unknown[] = [plannedCapability()]) {
   return {
     schemaVersion: 1,
     generatedAt: "2026-08-09T03:00:00Z",
@@ -66,6 +66,16 @@ describe("capability registry contract", () => {
     const capability = { ...plannedCapability(), inventedLatency: 2 };
 
     expect(() => parseCapabilityRegistrySnapshot(snapshot([capability]))).toThrow(/campos desconocidos/);
+  });
+
+  it("admite evidencia R3 fechada en capacidades con adaptador y rechaza resultados abiertos", () => {
+    const lastExecution = { occurredAt: "2026-08-08T18:00:00Z", outcome: "partial" };
+    const capability = { ...plannedCapability(), maturity: "partial", adapter: "captura local", lastExecution };
+    expect(parseCapabilityRegistrySnapshot(snapshot([capability])).capabilities[0].lastExecution).toEqual(lastExecution);
+    expect(() => parseCapabilityRegistrySnapshot(snapshot([{ ...plannedCapability(), lastExecution }]))).toThrow(/planificada/);
+    expect(() => parseCapabilityRegistrySnapshot(snapshot([
+      { ...capability, lastExecution: { ...lastExecution, outcome: "pending" } },
+    ]))).toThrow(/outcome/);
   });
 
   it("marca el fallback vacío como desarrollo web y no como backend real", () => {

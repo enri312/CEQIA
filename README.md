@@ -71,7 +71,7 @@ El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](
 
 El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
 
-En **Capacidades y permisos** podés consultar qué funciones están disponibles y gestionar los permisos cubiertos por el gateway. **Auditoría y diagnóstico** muestra los eventos recientes y permite filtrar por capacidad. El historial de ejecución se consulta en ese filtro. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
+En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 

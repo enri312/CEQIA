@@ -34,6 +34,13 @@ export type CapabilityHealth = {
   checkedAt: string | null;
 };
 
+const executionOutcomes = ["succeeded", "partial", "failed"] as const;
+
+export type CapabilityLastExecution = {
+  occurredAt: string;
+  outcome: typeof executionOutcomes[number];
+};
+
 export type CapabilityDescriptor = {
   id: string;
   version: number;
@@ -51,7 +58,7 @@ export type CapabilityDescriptor = {
   requirements: string[];
   permission: CapabilityPermission;
   health: CapabilityHealth;
-  lastExecution: null;
+  lastExecution: CapabilityLastExecution | null;
 };
 
 export type CapabilityRegistrySnapshot = {
@@ -149,6 +156,17 @@ function parseHealth(value: unknown, id: string): CapabilityHealth {
   return parsed;
 }
 
+function parseLastExecution(value: unknown, id: string): CapabilityLastExecution | null {
+  if (value === null) return null;
+  const field = `${id}.lastExecution`;
+  const execution = record(value, field);
+  exactKeys(execution, ["occurredAt", "outcome"], field);
+  return {
+    occurredAt: isoTimestamp(execution.occurredAt, `${field}.occurredAt`),
+    outcome: enumValue(execution.outcome, executionOutcomes, `${field}.outcome`),
+  };
+}
+
 function parseCapability(value: unknown): CapabilityDescriptor {
   const input = record(value, "capability");
   exactKeys(input, capabilityKeys, "capability");
@@ -175,12 +193,13 @@ function parseCapability(value: unknown): CapabilityDescriptor {
     requirements: textList(input.requirements, `${id}.requirements`),
     permission: parsePermission(input.permission, id),
     health: parseHealth(input.health, id),
-    lastExecution: input.lastExecution === null ? null : fail(`${id}.lastExecution debe ser null durante R1`),
+    lastExecution: parseLastExecution(input.lastExecution, id),
   };
 
   if (!parsed.effects.length) fail(`${id}.effects debe contener al menos un efecto`);
   if (parsed.effects.includes("none") && parsed.effects.length !== 1) fail(`${id} no puede combinar none con otros efectos`);
   if (parsed.maturity === "planned") {
+    if (parsed.lastExecution) fail(`${id}: una capacidad planificada no puede tener una ejecución registrada`);
     if (parsed.adapter !== "none" || parsed.state !== "unavailable") fail(`${id}: una capacidad planificada debe usar adapter none y estado unavailable`);
     if (parsed.health.status !== "unavailable" || parsed.health.checkedAt !== null) fail(`${id}: una capacidad planificada debe tener salud unavailable sin sonda`);
   } else if (parsed.adapter === "none") fail(`${id}: una capacidad implementada o parcial requiere un adaptador real`);
