@@ -690,8 +690,25 @@ try {
     assert.deepEqual(audit.filter(item => item.operationId === event.operationId).map(item => item.reasonCode),
       ['LOCAL_CALCULATION_ACCEPTED', 'LOCAL_CALCULATION_VERIFIED']);
   }
+  const snapshot = await evaluate('__TAURI_INTERNALS__.invoke("load_memory")');
+  assert.equal(snapshot.sourceSha256, digest(await fs.readFile(sourcePath)));
+  const save = (sessions, expectedSourceSha256) => evaluate(
+    `__TAURI_INTERNALS__.invoke("save_memory", ${JSON.stringify({ sessions, expectedSourceSha256 })})
+      .then(() => ({ saved: true }), error => ({ saved: false, error: String(error) }))`);
+  const newRecord = { ...records[0], id: randomUUID(), intention: 'Registro concurrente del ensayo nativo' };
+  assert.deepEqual(await save([...snapshot.sessions, newRecord], snapshot.sourceSha256), { saved: true });
+  const savedBytes = await fs.readFile(sourcePath);
+  assert.ok(JSON.parse(savedBytes).some(record => record.id === newRecord.id));
+  const backupPath = path.join(backups, 'records.backup.json');
+  const backupBytes = await fs.readFile(backupPath);
+  const staleSave = await save(snapshot.sessions, snapshot.sourceSha256);
+  assert.equal(staleSave.saved, false);
+  assert.match(staleSave.error, /La memoria local cambió antes de guardar/);
+  assert.deepEqual(await fs.readFile(sourcePath), savedBytes);
+  assert.deepEqual(await fs.readFile(backupPath), backupBytes);
+
   const result = { passed: true, nativeWindow: true, nativePid: native.id, realIpc: true, dashboardHostTelemetry: true, conversationDraftPreserved: true, memorySession: true, learningSession: true, verifiedProfile: true, memoryLayersReversible: true, versionedMemoryEdited: true, memoryExportAndRestore: true, memoryLifecycleDioxus: true, consolidationRecoveredAndResolved: true, plannerConfirmedAndCancelled: true, settingsDioxus: true, nodes: 11,
-    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, verifiedLocalMean: true, verifiedLocalCalculations: verifiedProblems.length, sourceUnchanged: true, isolatedData: true };
+    governanceRegistryAndPermissions: true, permissionDeniedApprovedRevoked: true, noObservationFromApproval: true, capabilityAuditFilter: true, r3Validated: true, timelineDioxusKeyboardAndClear: true, relationPersistedAndReloaded: true, volumeCanvasDrawn: true, volumeReflectsAssociation: true, verifiedLocalMean: true, verifiedLocalCalculations: verifiedProblems.length, sourceUnchanged: true, staleMemorySaveRejected: true, isolatedData: true };
   await fs.writeFile(path.join(artifacts, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(`Tauri nativo: navegación, Memoria, ciclo y recuperación de consolidación comprobados con datos aislados. Evidencia: ${artifacts}`);
 } catch (error) {

@@ -714,7 +714,7 @@ la aceptación de R9 ni la distribución de R10.
 ### Fase R1 — Registro de capacidades
 
 **Estado:** completada el 2026-08-09 · evidencia real y checkpoint Git aprobados  
-**Objetivo:** crear una fuente de verdad sobre lo que Alice realmente puede observar o hacer.
+**Objetivo:** crear una fuente de verdad sobre lo que Nyxia realmente puede observar o hacer.
 
 Cada capacidad tendrá como mínimo:
 
@@ -727,7 +727,7 @@ Cada capacidad tendrá como mínimo:
 - requisitos y permisos necesarios;
 - contrato de entrada y salida;
 - comprobación de salud;
-- fecha y resultado de la última ejecución real.
+- campo reservado para fecha y resultado de la última ejecución real.
 
 **Primer alcance:** registrar capacidades que ya existen, como conversación de nube, memoria local, observación autorizada de ventana y visor VRM. Los futuros puentes de voz, rostro, cuerpo o archivos y las entradas sensoriales definidas en ADR-P-043 aparecerán como planificadas y no disponibles, sin abrir dispositivos ni producir telemetría simulada.
 
@@ -736,11 +736,13 @@ Cada capacidad tendrá como mínimo:
 **Criterios de aceptación:**
 
 - [x] Existe un contrato tipado y versionado para describir capacidades.
-- [x] El backend produce el estado; React no lo inventa ni duplica.
-- [x] La pestaña Puentes consume el registro y distingue disponibilidad de activación.
+- [x] Rust produce el estado y Dioxus presenta el resultado.
+- [x] Capacidades y permisos consume el registro y distingue disponibilidad de activación.
 - [x] Una capacidad desconocida o mal formada queda rechazada.
 - [x] Hay pruebas de serialización, estados y compatibilidad.
 - [x] El documento maestro y una ADR describen el contrato adoptado.
+
+**Pendiente de integración con R3.** El contrato R1 vigente exige que `lastExecution` sea nulo. La evidencia de ejecución se consulta en **Auditoría y diagnóstico**, con el filtro de la capacidad. Mostrar la última ejecución en la ficha R1 requiere coordinar el contrato Rust, el transporte y Dioxus para distinguir ejecuciones verificadas de solicitudes, bloqueos y fallos.
 
 ### Fase R2 — Gateway de permisos
 
@@ -773,11 +775,13 @@ preparar, aprobar, denegar, cancelar y revocar; aprobar todavía no abre la cám
 El ejecutor sensorial genérico rechaza el grant facial y la capacidad R1 continúa planificada hasta
 incorporar un adaptador dedicado con indicador, parada y auditoría operacional.
 
+**Alcance actual del gateway.** Los grants del gateway cubren ventana y sesiones sensoriales de cámara y micrófono, más la autorización facial separada. La exportación y restauración de memoria, el guardado y el envío a un proveedor tienen controles propios. Su incorporación al gateway central sigue pendiente según el [contrato R2](docs/architecture/PERMISSION_GATEWAY_R2.md).
+
 ### Fase R3 — Auditoría unificada y diagnóstico
 
 **Estado:** completada · cinco incrementos implementados y validados  
 **Dependencia:** Fase R2  
-**Objetivo:** demostrar qué solicitó Alice, qué política se aplicó y cuál fue el resultado.
+**Objetivo:** demostrar qué solicitó Nyxia, qué política se aplicó y cuál fue el resultado.
 
 Se unificará un sobre de eventos para memoria, nube, capacidades y permisos. Registrará metadatos mínimos: identificador, fecha, origen, capacidad, decisión, resultado, duración y huellas cuando sean necesarias. No guardará claves ni copiará automáticamente contenido privado.
 
@@ -792,6 +796,8 @@ La pestaña Actividad será una lectura comprensible de eventos reales; los arch
 - [x] El diagnóstico es de solo lectura y no expone secretos.
 - [x] La rotación o crecimiento de auditorías tiene una política documentada.
 - [x] El Núcleo deriva regiones, enlaces e intensidad de eventos R3 recientes y etiqueta la heurística.
+
+**Ventana de auditoría.** El JSONL local rota al llegar al límite de 5 MiB y conserva un archivo anterior. El snapshot entrega hasta 200 eventos válidos recientes y señala si detecta líneas inválidas. La señal del Núcleo y el filtro por capacidad dependen de esa ventana.
 
 ### Línea transversal — Simulación afectiva explicable
 
@@ -1256,6 +1262,8 @@ La revisión ejecutó 232 pruebas nativas de los módulos R1–R8 y seis sondas 
 **Evidencia entre R5 y R4.** La vigencia de un candidato conservado exige que sus eventos originales sigan verificables contra R3 y que las operaciones sigan registradas en R1. Las ejecuciones nuevas de la misma secuencia mantienen visible el patrón. Si la evidencia original ya salió de la ventana, la propuesta conservada queda obsoleta y la conversión se bloquea antes de crear el borrador.
 
 **Versiones y guardado de R6.** La evaluación de utilidad en Conversación conserva una referencia efímera al contenido y la versión que se incluyeron en el turno. Memoria vuelve a comprobar la referencia y el acceso antes de aplicar la evaluación. La lectura nativa entrega la huella de los bytes de `records.json`, y el guardado de la interfaz comprueba esa huella bajo el bloqueo de escritura. Un cambio concurrente rechaza el guardado antiguo antes de escribir el respaldo o el archivo. Los registros existentes conservan su formato.
+
+El ensayo de Windows verificó por IPC la huella de lectura y el rechazo de un guardado obsoleto. Comparó los bytes de la fuente y del respaldo tras el rechazo. La misma ejecución comprobó el inventario R1, la cancelación, el rechazo y la revocación en R2, y la auditoría filtrada y el diagnóstico R3 en la ventana Dioxus. Usó un directorio de datos aislado.
 
 ### Plan anterior de aceptación y organización
 
