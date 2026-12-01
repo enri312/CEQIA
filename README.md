@@ -77,6 +77,8 @@ La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `
 
 La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si Nyxia orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.
 
+En Windows, `powershell -File scripts/testing/inference/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `ALICE_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\Nyxia-model-evaluation`.
+
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 
 **Ampliar con Gemma** está disponible con Recuerdos activos. Si apagás Historial reciente, la búsqueda usa el mensaje actual. Si cambia un recuerdo seleccionado o su estado de acceso, Nyxia vuelve a comprobar el contexto antes del envío.

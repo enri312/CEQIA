@@ -6,9 +6,9 @@ Los botones de exportación/restauración descritos aquí cubren la memoria conf
 
 ## Localizar los datos
 
-Abrir la pestaña Memoria y usar `Abrir carpeta de memoria`. Al arrancar mediante `Iniciar Nyxia.cmd`, la ruta activa en Windows es `D:\Alice Continuum\data\memory`.
+Abrir la pestaña Memoria y usar `Abrir carpeta de memoria`. En esta instalación, la ruta predeterminada de `Iniciar Nyxia.cmd` es `D:\NYXIA\data\memory`.
 
-La variable `ALICE_DATA_DIR` controla la raíz. No cambiarla con Alice abierta. Para trasladar datos: cerrar Alice, copiar la carpeta completa, validar `records.json`, cambiar la variable y confirmar desde la pantalla Memoria antes de borrar la fuente anterior.
+El lanzador consulta `NYXIA_DATA_DIR` y luego `ALICE_DATA_DIR`. Para trasladar los datos, cerrar Nyxia, copiar la carpeta completa, validar `records.json`, cambiar la ruta y comprobar que Memoria cargue los registros antes de borrar la fuente anterior.
 
 ## Crear una enseñanza
 

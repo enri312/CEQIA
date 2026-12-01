@@ -1236,6 +1236,8 @@ R9 queda en pausa mientras se completa la validación del cerebro de Nyxia. La r
 
 La prueba de recuperación en solo lectura del 30 de noviembre incluyó la lección aprobada esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. El registro aportó 42 lecciones disponibles y quedaron 6 del currículo sin aprobación vigente. La prueba midió la selección de contexto para Conversación.
 
+El 1 de diciembre se repitió `--aplicacion --gemma` desde `D:\NYXIA` con Gemma 4 E2B local. Los siete casos incluyeron la lección esperada. Con el ejemplo añadido al prompt, Gemma distinguió explícitamente la sede Norte de la sede Centro. Para el aviso del semestre pasado recomendó buscar un comunicado vigente y esperar antes de reenviarlo, con una explicación general del período. El ensayo conservó los bytes del registro de autoestudio.
+
 ### Dependencias del núcleo entre R1 y R8
 
 | Fase | Qué aporta y de qué depende |
@@ -1724,9 +1726,9 @@ aparte después de validar R9, empezando por órdenes y destinos explícitos.
 El proyecto se recuperó con el nombre técnico **Alice Continuum** y la marca
 visible **Alice**. Desde el 20 de noviembre de 2026 se presenta como **Nyxia**.
 
-La raíz vigente es **`D:\Alice Continuum`**, con rama principal `master`. El
-lanzador resuelve su propia carpeta, usa `data/` por defecto, respeta
-`ALICE_DATA_DIR` y conserva la identidad persistente de Tauri. Modelos y motores se configuran fuera
+La raíz vigente es **`D:\NYXIA`**, con rama principal `master`. El
+lanzador resuelve su propia carpeta, usa `data/` por defecto, consulta
+`NYXIA_DATA_DIR` antes de `ALICE_DATA_DIR` y conserva la identidad persistente de Tauri. Modelos y motores se configuran fuera
 de Git. Las rutas anteriores se conservan únicamente como antecedentes en los
 informes de recuperación.
 

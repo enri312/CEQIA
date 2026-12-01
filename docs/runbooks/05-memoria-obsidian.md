@@ -1,9 +1,9 @@
 # Memoria guardada de Alice en Obsidian
 
 La bóveda está en `<directorio de datos>/obsidian`. En esta instalación, el
-directorio de datos del lanzador es `D:\Alice Continuum\data`; si se configura
-`ALICE_DATA_DIR`, se utiliza esa ubicación. Un checkout distinto usa su propia
-carpeta `data/` salvo configuración expresa.
+directorio predeterminado del lanzador es `D:\NYXIA\data`. El lanzador consulta
+`NYXIA_DATA_DIR` y luego `ALICE_DATA_DIR`. Cada checkout usa su propia carpeta
+`data/` si ambas variables están vacías.
 
 En Obsidian, elegir **Abrir carpeta como bóveda**, seleccionar esa carpeta y
 abrir `Inicio.md`. Si ya se abrió `data/` como bóveda, las notas también se pueden
@@ -17,7 +17,7 @@ preferencias y el espacio de trabajo en `.obsidian/`.
 ## Qué se sincroniza
 
 La fuente de los recuerdos es `<directorio de datos>/memory`, que en la
-instalación principal es `D:\Alice Continuum\data\memory`. El índice y el
+instalación principal es `D:\NYXIA\data\memory`. El índice y el
 **Mapa de la memoria** muestran esa ruta de forma explícita. La sincronización
 consulta los almacenes de datos; no lee módulos TypeScript para crear recuerdos.
 
@@ -71,7 +71,7 @@ Vite requiere ejecutar el comando de sincronización o el observador por separad
 También se pueden seleccionar explícitamente el proyecto y los datos:
 
 ```powershell
-node scripts/obsidian/sync.mjs --project-root "D:\Alice Continuum" --data-root "D:\Alice Continuum\data"
+node scripts/obsidian/sync.mjs --project-root "D:\NYXIA" --data-root "D:\NYXIA\data"
 ```
 
 ## Formateo manual con Python
