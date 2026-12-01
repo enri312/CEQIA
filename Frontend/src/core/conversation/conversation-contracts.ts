@@ -3,6 +3,12 @@ import type { ConversationHistorySnapshot } from "./conversation-history";
 import type { ConversationBehaviorSettings } from "./behavior-settings";
 import type { PayloadWindow } from "./cloud-payload";
 
+export const PUBLIC_WEB_RESPONSE_PREFIX = "public-web:";
+
+export function isPublicWebCommand(message: string) {
+  return /^\/leer-web(?:\s|$)/u.test(message.trim());
+}
+
 export type ConversationMessage = {
   id: string;
   role: "user" | "assistant";

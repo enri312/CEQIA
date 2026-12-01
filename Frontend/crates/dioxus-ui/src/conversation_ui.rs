@@ -341,12 +341,20 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
             div { class: "review-heading",
                 div { p { class: "eyebrow", "PREVISUALIZACIÓN OBLIGATORIA" }
                     h3 {
-                        if review.local { "Esto se procesará localmente con " } else { "Esto se enviará a " }
-                        "{review.provider}"
+                        if review.public_web {
+                            "Leer una página pública"
+                        } else {
+                            if review.local { "Esto se procesará localmente con " } else { "Esto se enviará a " }
+                            "{review.provider}"
+                        }
                     }
                 }
                 span { "{review.model}" }
             }
+            if review.public_web {
+                p { class: "review-note", "Nyxia solicitará la página indicada y mostrará el extracto en esta sesión." }
+                pre { "{review.payload}" }
+            } else {
             div { class: "payload-budget", "aria-label": "Presupuesto del texto autorizado",
                 header {
                     strong { if review.local { "PRESUPUESTO DE CONTEXTO LOCAL" } else { "PRESUPUESTO DE SALIDA" } }
@@ -379,10 +387,14 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
             p { class: "review-note",
                 "Además se incluye una política breve: responder en español, describir las acciones realizadas y pedir aprobación antes de acciones externas o costosas. La respuesta se guardará en el historial local de Nyxia."
             }
-            if !view.desktop_app {
-                p { class: "cloud-error", "La inferencia sólo funciona desde la aplicación de escritorio." }
             }
-            if view.desktop_app && !view.configured {
+            if !view.desktop_app {
+                p { class: "cloud-error",
+                    if review.public_web { "La lectura web requiere la aplicación de escritorio." }
+                    else { "La inferencia sólo funciona desde la aplicación de escritorio." }
+                }
+            }
+            if view.desktop_app && !view.configured && !review.public_web {
                 p { class: "cloud-error",
                     if review.local { "El motor local no está disponible. Verificá que esté instalado e iniciá Nyxia desde su lanzador." }
                     else { "Configurá las variables de entorno de este proveedor para poder enviar la consulta." }
@@ -397,7 +409,10 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
                 }
                 button { r#type: "button", class: "primary", disabled: !review.can_send,
                     onclick: move |_| dispatch.call(json!({"type":"authorize"})),
-                    if view.sending { "Consultando…" } else if review.local { "Autorizar y procesar localmente" } else { "Autorizar y enviar a la nube" }
+                    if view.sending { "Consultando…" }
+                    else if review.public_web { "Autorizar lectura web" }
+                    else if review.local { "Autorizar y procesar localmente" }
+                    else { "Autorizar y enviar a la nube" }
                 }
             }
         }

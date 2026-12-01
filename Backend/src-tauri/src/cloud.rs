@@ -17,6 +17,8 @@ use std::io::Write;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, State};
 
+mod public_web;
+
 const SYSTEM_PROMPT: &str = concat!(
     include_str!("prompts/personality.txt"),
     "\n\n",
@@ -512,6 +514,11 @@ pub(crate) async fn send_cloud_message(
     voice_session: State<'_, crate::voice::session::VoiceSessionStore>,
     vision_session: State<'_, crate::conversation::vision::VisionSessionStore>,
 ) -> Result<CloudResponse, String> {
+    if request.voice_session_id.is_none() {
+        if let Some(argument) = public_web::command_argument(&request.message) {
+            return read_public_web_turn(&app, argument).await;
+        }
+    }
     if let Some(vision) = &request.vision {
         crate::conversation::vision::validate_input(&vision_session, vision, &request.provider)?;
         if request.message.chars().count() > 1600 {
@@ -683,6 +690,64 @@ pub(crate) async fn send_cloud_message(
             Err(error)
         }
     }
+}
+
+async fn read_public_web_turn(app: &AppHandle, argument: &str) -> Result<CloudResponse, String> {
+    let url = public_web::parse_url(argument)?;
+    let operation_id = new_operation_id();
+    let audit = |stage, outcome, duration, reason| {
+        record_producer_audit(
+            app,
+            operation_id.clone(),
+            AuditSource::Cloud,
+            public_web::CAPABILITY.into(),
+            public_web::CAPABILITY.into(),
+            stage,
+            outcome,
+            duration,
+            None,
+            reason,
+        )
+    };
+    audit(
+        AuditStage::Request,
+        AuditOutcome::Pending,
+        None,
+        "PUBLIC_WEB_READ_REQUESTED",
+    )?;
+    let started = Instant::now();
+    let result = public_web::read(&url).await;
+    let (stage, outcome, reason) = match &result {
+        Ok(_) => (
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            "PUBLIC_WEB_READ_COMPLETED",
+        ),
+        Err(_) => (
+            AuditStage::Error,
+            AuditOutcome::Error,
+            "PUBLIC_WEB_READ_FAILED",
+        ),
+    };
+    audit(
+        stage,
+        outcome,
+        Some(started.elapsed().as_millis().min(86_400_000) as u64),
+        reason,
+    )?;
+    Ok(CloudResponse {
+        text: result?,
+        provider: "Lectura web".into(),
+        model: "Fuente pública".into(),
+        response_id: format!("{}{operation_id}", public_web::RESPONSE_PREFIX),
+        input_tokens: 0,
+        output_tokens: 0,
+        memory_context_mode: MemoryContextMode::None,
+        working_memory: None,
+        working_memory_error: None,
+        conversation_history: None,
+        conversation_history_error: None,
+    })
 }
 
 async fn send_cloud_message_inner(

@@ -2382,6 +2382,7 @@ name = "nyxia"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "dom_query",
  "gtk",
  "image",
  "regex",
@@ -2394,6 +2395,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-notification",
+ "tokio",
  "uuid",
  "webkit2gtk",
  "windows 0.62.2",

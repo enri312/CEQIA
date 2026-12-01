@@ -169,6 +169,15 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                 add_link(&mut links, "memory-workspace", weight);
             }
             AuditSource::Cloud => {
+                if event.capability_id.as_deref() == Some("web.public.read") {
+                    if event.stage == AuditStage::Execution
+                        && event.outcome == AuditOutcome::Success
+                        && event.reason_code == "PUBLIC_WEB_READ_COMPLETED"
+                    {
+                        add_region(&mut regions, "workspace", event, weight);
+                    }
+                    continue;
+                }
                 add_region(&mut regions, "language", event, weight);
                 add_region(&mut regions, "workspace", event, weight);
                 add_link(&mut links, "language-workspace", weight);

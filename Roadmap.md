@@ -1747,14 +1747,27 @@ continúa pendiente.
 
 #### Consulta web pública
 
-La primera herramienta seleccionada es `fetch_content` de Nod. El alcance
-inicial para Nyxia es recibir un enlace público HTTPS indicado por el usuario y
-devolver texto, título y URL como fuente del turno. El texto de una página se
-trata como datos externos y la lectura tiene límites de tiempo y tamaño.
+La lectura web sigue el alcance de `fetch_content` de Nod. En Conversación,
+`/leer-web https://ejemplo.org/pagina` abre la revisión del destino. Al
+autorizar, Rust lee el texto o HTML UTF-8 de un dominio público HTTPS con
+IPv4, hasta 256 KiB y con diez segundos de tiempo para la solicitud tras
+resolver el dominio. Las redirecciones piden usar la dirección final. Nyxia
+muestra título, URL y un extracto de hasta 3000 caracteres.
+
+El turno usa únicamente el enlace indicado. El extracto queda en la sesión de
+Conversación y se excluye del contexto de turnos posteriores, la memoria y el
+autoestudio. R3 registra el pedido y su resultado con metadatos, y proyecta una
+lectura exitosa al Espacio de trabajo.
 [Herramientas web de Nod](https://nod.n8n.io/docs/how-it-works/agent-runtime/#tools).
 
 Una prueba de conectividad desde Windows recibió HTTP 200 al consultar la
 documentación pública de Nod. El ensayo de red se ejecutó fuera de Nyxia.
+
+El ensayo nativo de Nyxia en Windows leyó `https://example.org/` desde la
+ventana de Conversación, después de la autorización visible. Verificó título,
+fuente, ausencia del turno web en el historial persistente, rechazo de una
+dirección privada y metadatos de R3 sin la URL. Una ejecución previa mostró
+en la interfaz el HTTP 403 devuelto por el sitio consultado.
 
 `web_search` sirve para encontrar enlaces cuando el usuario todavía no tiene
 una fuente. La configuración predeterminada de Nod usa Exa y envía la consulta

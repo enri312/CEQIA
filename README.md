@@ -75,7 +75,7 @@ En **Capacidades y permisos** podés consultar qué funciones están disponibles
 
 El puente toma como referencia las herramientas de archivos y comandos de Nod de n8n para que Nyxia pueda realizar tareas sobre un espacio de trabajo. El adaptador local de Python ejecuta las herramientas. El Núcleo distingue la ejecución completada de la autorización que la precedió. La evaluación del puente se hace por separado de Conversación y de R9. [Estado del puente](Roadmap.md#evaluar-nod-de-n8n-labs).
 
-Para el acceso a Internet, la primera herramienta elegida es la lectura de enlaces públicos, siguiendo `fetch_content` de Nod. Su integración en Nyxia está pendiente. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
+Para leer una página pública desde Conversación, escribí `/leer-web https://example.org/`, revisá el enlace y pulsá **Autorizar lectura web**. Nyxia muestra el título, la dirección y un extracto de la fuente en la sesión. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 

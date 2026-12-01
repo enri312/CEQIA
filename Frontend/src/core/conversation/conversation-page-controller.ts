@@ -1,4 +1,5 @@
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
+import { isPublicWebCommand, PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
 import { buildCloudPayloadReview } from "./cloud-payload";
 import { affectPalette } from "../cognitive/affect";
@@ -152,7 +153,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   function context(input: ConversationPageInputs) {
-    const history = input.messages.slice(-10);
+    if (isPublicWebCommand(input.draft)) {
+      return { history: [], query: "", matches: [], hybridActive: false };
+    }
+    const history = input.messages.filter(message => !message.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)).slice(-10);
     const query = buildRetrievalQuery(input.draft, includeHistory ? history : []);
     const lexical = retrieveMemories(query, input.memories, 3, input.draft);
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
@@ -170,11 +174,13 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   function prepare(input: ConversationPageInputs) {
+    const publicWeb = isPublicWebCommand(input.draft);
     const { history, matches, hybridActive } = context(input);
     const memories = matches.map(match => match.memory);
     const payload = buildCloudPayloadReview({
-      draft: input.draft, includeHistory, recentHistory: history, includeMemory, memories,
-      includeWindow, observationEnabled: input.observationEnabled, foregroundContext: input.foregroundContext,
+      draft: input.draft, includeHistory: !publicWeb && includeHistory, recentHistory: history,
+      includeMemory: !publicWeb && includeMemory, memories,
+      includeWindow: !publicWeb && includeWindow, observationEnabled: input.observationEnabled, foregroundContext: input.foregroundContext,
     });
     return {
       request: {
@@ -189,6 +195,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   async function runHybrid(input: ConversationPageInputs) {
+    if (isPublicWebCommand(input.draft)) return;
     if (!includeMemory || input.voice.active || isSending(input.cloudPending) || hybridPending || !input.desktopApp || input.provider !== "llamacpp") return;
     const { query } = context(input);
     const candidates = retrievalCandidates(input.draft, input.memories).map(({ id, text }) => ({ id, text }));
@@ -283,8 +290,9 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   async function authorize(input: ConversationPageInputs) {
-    if (!review || isSending(input.cloudPending) || input.voice.active || !input.desktopApp
-        || !input.status.providers.find(item => item.id === input.provider)?.configured || !review.request.model.trim()) return;
+    if (!review || isSending(input.cloudPending) || input.voice.active || !input.desktopApp) return;
+    if (!isPublicWebCommand(review.request.message)
+        && (!input.status.providers.find(item => item.id === input.provider)?.configured || !review.request.model.trim())) return;
     const prepared = review;
     // Toggling a source or changing the engine invalidates the reviewed text.
     function stillMatches(inputs: ConversationPageInputs) {
@@ -338,7 +346,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   async function processSpokenTurn(text: string, sessionId: string) {
     const input = read();
     if (disposed || isSending(input.cloudPending)) throw new Error("Ya hay un turno en curso.");
-    const history = (includeHistory ? input.messages : input.messages.filter(item => !voiceHistoryBaseline.has(item.id))).slice(-10);
+    const history = input.messages.filter(item => !item.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)
+      && (includeHistory || !voiceHistoryBaseline.has(item.id))).slice(-10);
     const matches = includeMemory ? retrieveMemories(buildRetrievalQuery(text, history), input.memories, 3, text) : [];
     const retrieval = prepareMemoryRetrieval(matches, "lexical", true, text.trim());
     const payload = buildCloudPayloadReview({
@@ -439,11 +448,15 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       : auto?.enabled ? `${input.provider === "llamacpp" ? "Aprendizaje automático activo" : "Aprendizaje preparado · usa Gemma local"} · ${auto.count} recuerdos`
       : auto ? "Aprendizaje automático pausado" : null;
     const reviewProvider = input.status.providers.find(item => item.id === review?.request.provider);
+    const publicWeb = isPublicWebCommand(input.draft);
     const reviewView = review && {
-      model: review.request.model, provider: reviewProvider?.label ?? review.request.provider,
-      local: isLocal(review.request.provider), payload: review.request.payload,
+      publicWeb,
+      model: publicWeb ? "Fuente pública" : review.request.model,
+      provider: publicWeb ? "Lectura web" : reviewProvider?.label ?? review.request.provider,
+      local: !publicWeb && isLocal(review.request.provider),
+      payload: publicWeb ? review.request.message : review.request.payload,
       canSend: !sendPending && !input.voice.active && input.desktopApp
-        && configured && Boolean(review.request.model.trim()),
+        && (publicWeb || (configured && Boolean(review.request.model.trim()))),
       fragments: review.fragments.fragments.map(item => ({
         id: item.id, label: item.optional ? item.label + " · opcional" : item.label, included: item.included,
         characters: formatCount(item.characters), bytes: formatCount(item.utf8Bytes),
@@ -473,7 +486,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       memoryMatches: matches.map(match => ({
         title: match.memory.intention, rank: "rank" in match ? `#${match.rank}` : "studyHint" in match ? "—" : match.score.toFixed(3), reason: match.reason,
       })),
-      hybridCount: includeMemory && input.desktopApp && input.provider === "llamacpp" ? retrievalCandidates(input.draft, input.memories).length : 0,
+      hybridCount: !publicWeb && includeMemory && input.desktopApp && input.provider === "llamacpp" ? retrievalCandidates(input.draft, input.memories).length : 0,
       hybridActive, hybridPending, hybridElapsed: hybridActive && hybrid ? formatCount(hybrid.preview.elapsedMs) : null,
       messages: latest.map(item => ({
         id: item.id, role: item.role, text: item.text, model: item.model ?? null,

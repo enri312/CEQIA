@@ -37,6 +37,36 @@ function conversation() {
 }
 
 describe("autorización de la recuperación en Conversación", () => {
+  it("revisa una fuente web sin modelo ni contexto privado", () => {
+    const { inputs, page } = conversation();
+    inputs.status.providers[0].configured = false;
+    inputs.model = "";
+    inputs.draft = "/leer-web https://example.org/documento";
+    const send = vi.fn<ConversationPageInputs["onSend"]>(unavailable);
+    inputs.onSend = send;
+    page.dispatch({ type: "review" });
+    const review = page.snapshot(external).review;
+    expect(review).toMatchObject({ publicWeb: true, canSend: true });
+    expect(review?.payload).not.toContain("El antecedente es privado");
+    expect(review?.fragments.filter(fragment => fragment.included).map(fragment => fragment.id)).toEqual(["message"]);
+    expect(send).not.toHaveBeenCalled();
+    page.dispatch({ type: "authorize" });
+    expect(send.mock.calls[0][0]).toMatchObject({ memoryCount: 0, historyCount: 0, message: inputs.draft });
+  });
+
+  it("excluye un extracto web del contexto de otro turno", () => {
+    const { inputs, page } = conversation();
+    inputs.messages.push(
+      { id: "public-web:1", role: "user", text: "/leer-web https://example.org", createdAt: "2026-11-29T12:01:00Z" },
+      { id: "public-web:2", role: "assistant", text: "Extracto externo", createdAt: "2026-11-29T12:01:01Z" },
+    );
+    page.dispatch({ type: "review" });
+    const payload = page.snapshot(external).review?.payload;
+    expect(payload).toContain("El antecedente es privado");
+    expect(payload).not.toContain("example.org");
+    expect(payload).not.toContain("Extracto externo");
+  });
+
   it("respeta Memoria apagada y deja el historial fuera de la consulta cuando se desmarca", async () => {
     const { inputs, page, rank } = conversation();
     page.dispatch({ type: "memory", included: false });

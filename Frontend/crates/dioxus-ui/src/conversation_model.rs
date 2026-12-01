@@ -64,6 +64,8 @@ impl Payload {
 #[derive(Clone, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Review {
+    #[serde(default)]
+    pub public_web: bool,
     pub model: String,
     pub provider: String,
     pub local: bool,

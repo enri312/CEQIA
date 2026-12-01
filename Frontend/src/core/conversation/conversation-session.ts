@@ -3,6 +3,7 @@ import { recordCognitiveEvent as recordEvent } from "../cognitive/activity-sessi
 import { emptyMemoryRetrieval, type MemoryContextMode, type MemoryRetrievalObservation } from "../memory/retrieval-observation";
 import { DEFAULT_CONVERSATION_BEHAVIOR, type ConversationBehaviorKey } from "./behavior-settings";
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage } from "./conversation-contracts";
+import { PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import { messagesFromConversationHistory, parseConversationHistorySnapshot } from "./conversation-history";
 
 const cloudSelectionKey = "alice-cognitive-core-cloud-selection-v1";
@@ -168,8 +169,9 @@ export function recordConversationResponse(request: CloudRequest, response: Clou
       recordEvent("SECURITY", "CONVERSATION_HISTORY_CONTRACT_ERROR", String(error), "WARN");
     }
   }
+  const idPrefix = response.responseId.startsWith(PUBLIC_WEB_RESPONSE_PREFIX) ? PUBLIC_WEB_RESPONSE_PREFIX : "";
   send({ type: "appendTurn", messages: [
-    { id: crypto.randomUUID(), role: "user", text: request.message, createdAt: startedAt },
-    { id: crypto.randomUUID(), role: "assistant", text: response.text, createdAt: new Date().toISOString(), model: `${response.provider} · ${response.model}` },
+    { id: idPrefix + crypto.randomUUID(), role: "user", text: request.message, createdAt: startedAt },
+    { id: idPrefix + crypto.randomUUID(), role: "assistant", text: response.text, createdAt: new Date().toISOString(), model: `${response.provider} · ${response.model}` },
   ] });
 }

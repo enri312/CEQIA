@@ -20,6 +20,8 @@ tauri = { version = "2", features = ["protocol-asset", "image-png"] }
 tauri-plugin-notification = "2"
 uuid = { version = "1", features = ["v4"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+dom_query = "0.27"
+tokio = { version = "1", features = ["net", "time"] }
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png"] }
 sysinfo = { version = "0.39.6", default-features = false, features = ["system", "disk", "network"] }

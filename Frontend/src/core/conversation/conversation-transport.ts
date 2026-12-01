@@ -7,6 +7,7 @@ import { parseVoiceOutputPreview, parseVoiceOutputResult, type VoiceOutputPrevie
 import { parseVoiceTurnTranscript, type VoiceTurnTranscript } from "../voice/voice-input";
 import { supportsConversationBehavior } from "./behavior-settings";
 import type { CloudRequest, CloudResponse, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
+import { isPublicWebCommand } from "./conversation-contracts";
 import {
   parseConversationLearningConfirmation, parseConversationLearningPreview,
   type ConversationLearningApproval, type ConversationLearningCandidate, type ConversationLearningPreview,
@@ -38,7 +39,16 @@ export async function sendConversationTurn(
   if (!isTauri()) throw new Error("El env?o requiere la aplicaci?n de escritorio.");
   const observationRevision = authorization?.window ? observationSnapshot().revision : undefined;
   const behavior = beginConversationTurn(request.message.trim(), request.memoryCount > 0, retrieval);
+  const publicWeb = !request.voiceSessionId && isPublicWebCommand(request.message);
   try {
+    if (publicWeb) {
+      authorization?.verifyReview();
+      const response = await invoke<CloudResponse>("send_cloud_message", { request });
+      completeConversationRetrieval(response.responseId, response.memoryContextMode);
+      recordConversationResponse(request, response, new Date().toISOString());
+      recordEvent("OUTPUT", "PUBLIC_WEB_RESPONSE", "Extracto de una fuente pública");
+      return response;
+    }
     const authorizedRequest = { ...request, behavior: supportsConversationBehavior(request.provider) ? { ...behavior } : undefined };
     const vision = await captureVision();
     if (authorization?.window) await verifyWindowPermission(observationRevision, authorization.window);
