@@ -25,6 +25,7 @@ export type CloudPayloadInput = {
 };
 
 export type CloudPayloadFragmentId = "history" | "memory" | "window" | "message";
+export type TrimmedContextSource = Exclude<CloudPayloadFragmentId, "message">;
 
 export type CloudPayloadFragmentBudget = {
   id: CloudPayloadFragmentId;
@@ -46,15 +47,23 @@ export type CloudPayloadBudget = {
 export type CloudPayloadReview = {
   payload: string;
   budget: CloudPayloadBudget;
+  trimmedSources: TrimmedContextSource[];
 };
 
 const utf8Bytes = (value: string) => new TextEncoder().encode(value).length;
 const characters = (value: string) => Array.from(value).length;
 const reservedBoundary = /(?:^|[\r\n\u0085\u2028\u2029])[ \t]*(?:MENSAJE ACTUAL|MENSAJE REAL DE CARLOS)[ \t]*(?:$|[\r\n\u0085\u2028\u2029])|<\|[^<>\r\n]{1,64}\|>|<\/?(?:start_of_turn|end_of_turn|system|developer|assistant|user)>|\[\/?INST\]/iu;
 
-function quoteReference(value: string) {
+export function promptReferencePrefix(value: string) {
   const boundary = value.search(reservedBoundary);
-  const reference = boundary < 0 ? value : `${value.slice(0, boundary).trimEnd()} (referencia recortada)`.trimStart();
+  return boundary < 0 ? value : value.slice(0, boundary).trimEnd();
+}
+
+function quoteReference(value: string, onTrim: () => void) {
+  const prefix = promptReferencePrefix(value);
+  const trimmed = prefix !== value;
+  if (trimmed) onTrim();
+  const reference = trimmed ? `${prefix} (referencia recortada)`.trimStart() : prefix;
   return JSON.stringify(reference).replace(/[<>\[\]\u0085\u2028\u2029]/gu,
     character => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
@@ -72,37 +81,48 @@ function memoryEvidenceLabel(memory: PayloadMemory) {
   return "RECUERDO LOCAL";
 }
 
-function formatMemory(memory: PayloadMemory) {
+function formatMemory(memory: PayloadMemory, quote: (value: string) => string) {
   if (memory.studyLearning) {
-    return `- [AUTOESTUDIO · FUENTE CURADA · COMPRENSIÓN COMPROBADA EN UN EJERCICIO · NO DECLARACIÓN DEL PROPIETARIO] ${quoteReference(memory.intention)}: ${quoteReference(memory.summary || "sin resumen")}. Fuente: ${quoteReference(memory.source || "fuente no disponible")}. El ejercicio aprobado no garantiza dominio general ni verifica todos los hechos de la fuente.`;
+    return `- [AUTOESTUDIO · FUENTE CURADA · COMPRENSIÓN COMPROBADA EN UN EJERCICIO · NO DECLARACIÓN DEL PROPIETARIO] ${quote(memory.intention)}: ${quote(memory.summary || "sin resumen")}. Fuente: ${quote(memory.source || "fuente no disponible")}. El ejercicio aprobado no garantiza dominio general ni verifica todos los hechos de la fuente.`;
   }
   if (memory.automaticLearning) {
-    return `- [${memory.ownerReviewed ? "CORRECCIÓN DEL PROPIETARIO" : "DECLARACIÓN DE CARLOS · SELECCIÓN AUTOMÁTICA · SIN REVISIÓN MANUAL"}] Carlos declaró: ${quoteReference(memory.summary || memory.intention)}. Fuente: ${quoteReference(memory.source || "conversación local")}`;
+    return `- [${memory.ownerReviewed ? "CORRECCIÓN DEL PROPIETARIO" : "DECLARACIÓN DE CARLOS · SELECCIÓN AUTOMÁTICA · SIN REVISIÓN MANUAL"}] Carlos declaró: ${quote(memory.summary || memory.intention)}. Fuente: ${quote(memory.source || "conversación local")}`;
   }
-  const source = memory.source ? ` · Fuente: ${quoteReference(memory.source)}` : "";
+  const source = memory.source ? ` · Fuente: ${quote(memory.source)}` : "";
   if (memory.kind === "Conversación") {
-    return `- [${memoryEvidenceLabel(memory)}] Carlos dijo o preguntó: ${quoteReference(memory.intention)}. La respuesta histórica del modelo no se incorpora como conocimiento.${source}`;
+    return `- [${memoryEvidenceLabel(memory)}] Carlos dijo o preguntó: ${quote(memory.intention)}. La respuesta histórica del modelo no se incorpora como conocimiento.${source}`;
   }
-  return `- [${memoryEvidenceLabel(memory)}] ${quoteReference(memory.intention)}: ${quoteReference(memory.summary || "sin resumen")}${memory.nextStep ? ` · Próximo paso: ${quoteReference(memory.nextStep)}` : ""}${source}`;
+  return `- [${memoryEvidenceLabel(memory)}] ${quote(memory.intention)}: ${quote(memory.summary || "sin resumen")}${memory.nextStep ? ` · Próximo paso: ${quote(memory.nextStep)}` : ""}${source}`;
 }
 
 // Devuelve la cadena exacta y un presupuesto Unicode/UTF-8 derivado de esa misma
 // composición. No estima tokens: esa tokenización depende del proveedor y modelo.
 export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadReview {
+  const trimmedSources = new Set<TrimmedContextSource>();
+  const quote = (source: TrimmedContextSource) => (value: string) =>
+    quoteReference(value, () => { trimmedSources.add(source); });
   // Las respuestas previas sólo regresan como diálogo cuando el modo de voz lo
   // solicita; nunca se presentan como evidencia factual ni como recuerdos RAG.
-  const ownerHistory = input.recentHistory.filter((item) => item.role === "user");
-  const history = input.includeAssistantDialogue ? input.recentHistory : ownerHistory;
-  const historyText = input.includeAssistantDialogue
-    ? `DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE NYXIA NO SON EVIDENCIA FACTUAL\n${history.map(item => `${item.role === "user" ? "Carlos" : "Nyxia (respuesta anterior no verificada)"}: ${quoteReference(item.text)}`).join("\n")}`
-    : `HISTORIAL LOCAL AUTORIZADO · SOLO MENSAJES DEL PROPIETARIO\n${ownerHistory.map(item => `Carlos Nuñez: ${quoteReference(item.text)}`).join("\n")}`;
+  const history = !input.includeHistory ? [] : input.includeAssistantDialogue ? input.recentHistory
+    : input.recentHistory.filter(item => item.role === "user");
+  const historyHeader = input.includeAssistantDialogue
+    ? "DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE NYXIA NO SON EVIDENCIA FACTUAL"
+    : "HISTORIAL LOCAL AUTORIZADO · SOLO MENSAJES DEL PROPIETARIO";
+  const quoteHistory = quote("history");
+  const historyLines = history.map(item => {
+    const author = item.role === "assistant" ? "Nyxia (respuesta anterior no verificada)"
+      : input.includeAssistantDialogue ? "Carlos" : "Carlos Nuñez";
+    return `${author}: ${quoteHistory(item.text)}`;
+  });
+  const quoteMemory = quote("memory");
+  const quoteWindow = quote("window");
   const fragments = [
-    fragment("history", "Historial reciente", true, input.includeHistory && history.length ? historyText : null),
+    fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, input.includeMemory && input.memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${input.memories.map(formatMemory).join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${input.memories.map(memory => formatMemory(memory, quoteMemory)).join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
-      ? `VENTANA AUTORIZADA\nPrograma: ${quoteReference(input.foregroundContext.processName)}\nTítulo: ${quoteReference(input.foregroundContext.windowTitle)}`
+      ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`
       : null),
     fragment("message", "Mensaje actual", false, `MENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\n${input.draft.trim()}`),
   ];
@@ -112,6 +132,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
 
   return {
     payload,
+    trimmedSources: [...trimmedSources],
     budget: {
       fragments: fragments.map((item) => ({
         id: item.id,

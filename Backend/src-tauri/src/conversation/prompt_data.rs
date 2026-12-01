@@ -15,8 +15,13 @@ pub(crate) fn reference_prefix(value: &str) -> &str {
 
 /// Quote model input data without emitting literal chat markers or line breaks.
 pub(crate) fn quote_reference(value: &str) -> String {
+    quote_reference_with_trim(value).0
+}
+
+pub(crate) fn quote_reference_with_trim(value: &str) -> (String, bool) {
     let prefix = reference_prefix(value);
-    let shortened = (prefix.len() < value.len()).then(|| {
+    let trimmed = prefix.len() < value.len();
+    let shortened = trimmed.then(|| {
         format!("{prefix} (referencia recortada)")
             .trim_start()
             .to_owned()
@@ -34,7 +39,7 @@ pub(crate) fn quote_reference(value: &str) -> String {
             quoted.push(ch);
         }
     }
-    quoted
+    (quoted, trimmed)
 }
 
 #[cfg(test)]

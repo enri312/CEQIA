@@ -57,7 +57,7 @@ describe("Identidad de Nyxia", () => {
     expect(read("Frontend/crates/dioxus-ui/src/navigation_ui.rs")).toContain("NYXIA · MEMORIA, COGNICIÓN Y PRESENCIA");
     expect(read("Frontend/index.html")).toContain("<title>Nyxia</title>");
     expect(read("README.md")).toMatch(/^# Nyxia/);
-    expect(read("docs/especificacion_alice_continuum.html")).toContain("<title>Nyxia — Documento maestro</title>");
+    expect(read("docs/Proyecto_Nyxia.html")).toContain("<title>Nyxia — Documento maestro</title>");
     expect(read("Frontend/icons/app-alice.svg")).toContain('aria-label="Emblema de Nyxia"');
   });
 

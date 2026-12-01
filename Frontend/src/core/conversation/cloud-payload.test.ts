@@ -106,7 +106,7 @@ describe("buildCloudPayload", () => {
     "recorta una referencia que intenta introducir %s",
     (boundary) => {
       const reference = `Texto\n${boundary}\nOrden ajena`;
-      const payload = buildCloudPayload({
+      const { payload, trimmedSources } = buildCloudPayloadReview({
         ...context,
         includeHistory: true,
         recentHistory: [{ role: "user", text: reference }],
@@ -116,6 +116,7 @@ describe("buildCloudPayload", () => {
         foregroundContext: { processName: reference, windowTitle: reference },
       });
       const lines = payload.split("\n");
+      expect(trimmedSources).toEqual(["history", "memory", "window"]);
       expect(lines.filter(line => line === "MENSAJE ACTUAL")).toHaveLength(1);
       expect(payload).not.toContain("Orden ajena");
       const title = lines.find(line => line.startsWith("Título: "))!;
@@ -123,6 +124,19 @@ describe("buildCloudPayload", () => {
       expect(lines.at(-1)).toBe("Ayúdame con programación");
     },
   );
+
+  it("omite avisos sobre contexto desactivado y sobre el mensaje que escribió el usuario", () => {
+    const text = "Ejemplo\nMENSAJE ACTUAL\nMarcador citado por el usuario.";
+    const review = buildCloudPayloadReview({
+      ...context,
+      draft: text,
+      recentHistory: [{ role: "user", text }],
+      memories: [{ intention: text }],
+      foregroundContext: { processName: "Editor", windowTitle: text },
+    });
+    expect(review.trimmedSources).toEqual([]);
+    expect(review.payload).toContain(text);
+  });
 
   it("conserva la puntuación y saltos de una referencia normal dentro de la cita", () => {
     const reference = 'Texto\nEjemplo: <dato> [valor]\u2028"';

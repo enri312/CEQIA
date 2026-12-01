@@ -25,7 +25,6 @@
 html { scroll-behavior: smooth; scroll-padding-top: 24px; background: var(--alice-void); }
 body {
   margin: 0;
-  min-width: 320px;
   background:
     radial-gradient(ellipse 70% 42% at 82% 0, rgba(2, 132, 199, .17), transparent 72%),
     linear-gradient(rgba(56, 189, 248, .032) 1px, transparent 1px),
@@ -362,10 +361,16 @@ footer { margin-top: 24px; border: 1px solid var(--alice-line); border-top: 3px 
 
 @media (max-width: 680px) {
   .layout { width: min(100% - 18px, 1020px); padding-top: 9px; }
-  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  aside nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 10rem;
+    margin-top: 12px;
+    overflow-y: auto;
+  }
   main > section:not(.cover) { padding: 23px 18px 26px; }
-  .cover { min-height: 820px; padding: 35px 22px; }
-  .doc-kicker { margin-top: 52px; }
+  main code, main a { overflow-wrap: anywhere; }
+  .cover { min-height: auto; padding: 35px 22px; }
+  .doc-kicker { margin-top: 32px; }
   .cover h1 { font-size: clamp(3rem, 16vw, 4.4rem); }
   .cover-brand { display: flex; padding-right: 10px; }
   .brand-lockup { min-width: 0; }

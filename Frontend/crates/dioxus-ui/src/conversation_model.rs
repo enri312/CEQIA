@@ -8,6 +8,8 @@ pub struct Payload {
     pub draft: String,
     pub sending: bool,
     pub error: String,
+    #[serde(default)]
+    pub protection_notice: String,
     pub configured: bool,
     pub desktop_app: bool,
     pub local_inference: bool,

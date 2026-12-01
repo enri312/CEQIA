@@ -1778,6 +1778,8 @@ pendientes. [Privacidad de la búsqueda de Nod](https://nod.n8n.io/docs/trust/pr
 
 Conversación cita el historial, los recuerdos y los datos de la ventana al preparar el turno. La recuperación ampliada y la selección de evidencia para Memoria aplican la misma regla. Al detectar un encabezado o marcador de rol reservado dentro de una referencia, Nyxia corta ahí la copia que envía al modelo. El registro original conserva todo su contenido.
 
+Conversación muestra un aviso al detectar un recorte. El aviso aparece en la revisión antes de autorizar un mensaje escrito y queda visible al volver al compositor. En voz aparece al preparar el turno. La búsqueda ampliada también avisa cuando Rust recorta un candidato. El aviso usa los nombres de las fuentes y evita incluir el fragmento retirado.
+
 Esta defensa cubre los marcadores reconocidos. Sigue siendo posible que el modelo interprete como orden una frase manipuladora escrita sin esos marcadores. La lectura web mantiene sus extractos fuera del modelo.
 
 ## Identidad previa — Alice Continuum

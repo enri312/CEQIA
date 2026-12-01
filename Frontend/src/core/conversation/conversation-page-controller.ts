@@ -1,7 +1,7 @@
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
 import { isPublicWebCommand, PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
-import { buildCloudPayloadReview } from "./cloud-payload";
+import { buildCloudPayloadReview, promptReferencePrefix, type TrimmedContextSource } from "./cloud-payload";
 import { affectPalette } from "../cognitive/affect";
 import { buildRetrievalQuery, memoryCanEnterContext, retrieveMemories, selectRetrievableMemories } from "../memory/memory-retrieval";
 import type { CognitiveMemoryInput } from "../memory/cognitive-memory";
@@ -48,6 +48,7 @@ type PreparedReview = {
   fragments: ReturnType<typeof buildCloudPayloadReview>["budget"];
   memoryIds: string[];
   retrieval: MemoryRetrievalObservation;
+  protectionNotice: string;
 };
 type FeedbackReference = { key: string; recordId: string; contentKey: string };
 
@@ -60,6 +61,19 @@ const time = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digi
 const memoryTypes = { semantic: "SEMÁNTICA", preference: "PREFERENCIA", episodic: "EPISÓDICA" };
 const isLocal = (provider: string) => provider === "ollama" || provider === "llamacpp";
 const formatCount = (value: number) => value.toLocaleString("es-PY");
+const listSources = new Intl.ListFormat("es-PY");
+const contextSourceLabels = { history: "el historial", memory: "los recuerdos", window: "los datos de la ventana" };
+
+function contextProtectionNotice(sources: TrimmedContextSource[], inSearch = false) {
+  if (!sources.length) return "";
+  const scope = inSearch ? " al ampliar la búsqueda" : "";
+  return `Nyxia detectó un posible intento de inyección en ${listSources.format(sources.map(source => contextSourceLabels[source]))}${scope}. Recortó el contexto y conservó el texto original.`;
+}
+
+function protectedRetrievalQuery(draft: string, history: ConversationMessage[]) {
+  return buildRetrievalQuery(draft, history.map(item => item.role === "user"
+    ? { ...item, text: promptReferencePrefix(item.text) } : item));
+}
 
 function retrievalCandidates(draft: string, memories: MemoryExcerpt[]) {
   return selectRetrievableMemories(draft, memories).eligibleMemories
@@ -80,6 +94,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   let review: PreparedReview | null = null;
   let sending = false;
   let error = "";
+  let lastProtectionNotice = "";
   let disposed = false;
   let hybridPending = false;
   let hybridRevision = 0;
@@ -157,7 +172,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       return { history: [], query: "", matches: [], hybridActive: false };
     }
     const history = input.messages.filter(message => !message.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)).slice(-10);
-    const query = buildRetrievalQuery(input.draft, includeHistory ? history : []);
+    const query = protectedRetrievalQuery(input.draft, includeHistory ? history : []);
     const lexical = retrieveMemories(query, input.memories, 3, input.draft);
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
@@ -189,6 +204,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         memoryCount: includeMemory ? memories.length : 0,
       },
       fragments: payload.budget,
+      protectionNotice: contextProtectionNotice(payload.trimmedSources),
       memoryIds: includeMemory ? selectReinforceableMemoryIds(memories) : [],
       retrieval: prepareMemoryRetrieval(includeMemory ? matches : [], hybridActive ? "rank" : "lexical", true, input.draft.trim()),
     } satisfies PreparedReview;
@@ -197,13 +213,15 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   async function runHybrid(input: ConversationPageInputs) {
     if (isPublicWebCommand(input.draft)) return;
     if (!includeMemory || input.voice.active || isSending(input.cloudPending) || hybridPending || !input.desktopApp || input.provider !== "llamacpp") return;
-    const { query } = context(input);
+    const { history, query } = context(input);
     const candidates = retrievalCandidates(input.draft, input.memories).map(({ id, text }) => ({ id, text }));
     if (!query || candidates.length < 3) return;
     const revision = hybridRevision;
     hybridPending = true;
     review = null;
     error = "";
+    const historyTrimmed = includeHistory && buildRetrievalQuery(input.draft, history) !== query;
+    lastProtectionNotice = contextProtectionNotice(historyTrimmed ? ["history"] : [], true);
     changed();
     try {
       const preview = await input.onHybridRetrieve({ query, candidates });
@@ -214,6 +232,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         throw new Error("Gemma devolvió una previsualización que no cumple el contrato local de R8.3.");
       }
       hybrid = { query, input, candidates, preview };
+      if (preview.trimmedCandidates) {
+        const sources: TrimmedContextSource[] = historyTrimmed ? ["history", "memory"] : ["memory"];
+        lastProtectionNotice = contextProtectionNotice(sources, true);
+      }
     } catch (cause) {
       hybrid = null;
       if (!disposed && revision === hybridRevision) error = `No se pudo ampliar la búsqueda con Gemma: ${String(cause)}`;
@@ -299,6 +321,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       const current = prepare(inputs);
       return prepared.request.provider === inputs.provider && prepared.request.model === inputs.model
         && prepared.request.message === current.request.message && prepared.request.payload === current.request.payload
+        && prepared.protectionNotice === current.protectionNotice
         && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds)
         && JSON.stringify(prepared.retrieval.references) === JSON.stringify(current.retrieval.references);
     }
@@ -311,6 +334,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     }
     sending = true;
     error = "";
+    lastProtectionNotice = prepared.protectionNotice;
     changed();
     try {
       const includesWindow = prepared.fragments.fragments.some(fragment => fragment.id === "window" && fragment.included);
@@ -348,7 +372,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     if (disposed || isSending(input.cloudPending)) throw new Error("Ya hay un turno en curso.");
     const history = input.messages.filter(item => !item.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)
       && (includeHistory || !voiceHistoryBaseline.has(item.id))).slice(-10);
-    const matches = includeMemory ? retrieveMemories(buildRetrievalQuery(text, history), input.memories, 3, text) : [];
+    const matches = includeMemory ? retrieveMemories(protectedRetrievalQuery(text, history), input.memories, 3, text) : [];
     const retrieval = prepareMemoryRetrieval(matches, "lexical", true, text.trim());
     const payload = buildCloudPayloadReview({
       draft: text, includeHistory: history.length > 0, includeAssistantDialogue: true, recentHistory: history,
@@ -357,6 +381,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     input.onMemoryRetrieval(retrieval);
     sending = true;
     error = "";
+    lastProtectionNotice = contextProtectionNotice(payload.trimmedSources);
     changed();
     try {
       const response = await input.onSend({
@@ -468,6 +493,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     };
     return {
       ...external, draft: input.draft, sending: sendPending, error, configured, desktopApp: input.desktopApp,
+      protectionNotice: review?.protectionNotice ?? lastProtectionNotice,
       localInference, configuredProvider: provider?.label ?? input.provider,
       model: input.model, protocol: provider?.protocol ?? "adaptador nativo",
       retention: provider?.retentionMode ?? "retención según proveedor",

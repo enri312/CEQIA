@@ -9,26 +9,13 @@
 [![Vite 8.3.5](https://img.shields.io/badge/Vite-8.3.5-646CFF?logo=vite&logoColor=white)](package-lock.json)
 [![Vitest 4.1.12](https://img.shields.io/badge/Vitest-4.1.12-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
 
-**Nyxia (Ník-sia) es una asistente personal de escritorio.** Podés conversar con ella, revisar qué recuerda y pedirle acciones autorizadas, como reproducir una playlist. El Dashboard muestra el estado del motor, los recuerdos y los recursos del equipo.
+**Nyxia (Ník-sia) es una asistente personal de escritorio con IA local y memoria revisable.** Podés conversar, enseñarle conocimientos, consultar las fuentes de sus recuerdos y autorizar acciones concretas en tu equipo. Usa Gemma 4 E2B mediante llama.cpp como modelo local principal.
 
-Desde el Dashboard, **Accesos rápidos** abre Conversación, Planificador y Memoria. **Áreas de trabajo** reúne el núcleo cognitivo, Presencia y avatar, y Gobernanza. La actividad de la sesión se abre desde **Estado de Nyxia** y **Configuración** está en la cabecera.
+El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
 
-En **Configuración → Aprendizaje** podés activar o pausar el autoestudio al iniciar y el aprendizaje de conversaciones. **Memoria → Aprendizaje** muestra las lecciones, sus fuentes y los recuerdos que podés revisar.
+**Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
 
-En **Núcleo de gobernanza → Capacidades y permisos**, la ficha de autoestudio distingue un ciclo vigente, una pausa, una instalación incompleta y un error. El cambio de preferencia se realiza en Configuración.
-
-En el autoestudio, Gemma resuelve cada ejercicio con una operación o una razón breve antes de elegir una opción. Nyxia califica esa opción con la respuesta del currículo y registra el resultado en el avance local.
-
-**Auditoría y diagnóstico** muestra cuándo empezó y cómo terminó cada ciclo de autoestudio. El registro guarda el resultado y la duración del ciclo. Las lecciones y sus ejercicios se consultan en **Memoria → Aprendizaje**.
-
-En **Procedimientos**, Nyxia verifica los eventos de auditoría que respaldan un candidato antes de convertirlo en un borrador del **Taller de habilidades**.
-
-El código se publica en `enri312/nyxia`. El ejecutable de escritorio se llama
-`nyxia.exe` en Windows y `nyxia` en Linux. La aplicación conserva el identificador
-de Tauri y las claves de almacenamiento para seguir abriendo los recuerdos,
-el historial y la configuración existentes.
-
-[Manual de uso](docs/MANUAL_DE_USO.md) · [Guías por tarea](docs/README.md) · [Roadmap](Roadmap.md)
+[Manual de uso](docs/MANUAL_DE_USO.md) · [Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Nyxia.html) · [Roadmap](Roadmap.md)
 
 ## Instalar y arrancar
 
@@ -61,23 +48,31 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 | Área | Qué podés hacer |
 |---|---|
-| Conversación | Escribir, dictar y hablar por turnos. Whisper transcribe localmente cuando está instalado. La salida de voz Fish requiere configuración y conexión. |
-| Memoria y aprendizaje | Revisar recuerdos y sus fuentes, retirar información del contexto o consultar la bóveda de Obsidian. El autoestudio ofrece matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. |
-| Núcleo cognitivo | Explorar los recuerdos y sus asociaciones en **Volumen cognitivo**. **Flujo cognitivo** muestra qué rutas tienen evidencia reciente. |
-| Acciones y permisos | Usar los controles de Spotify disponibles en tu sistema, revisar las capacidades, autorizar o revocar permisos y consultar su historial. |
-| Presencia física | Inspeccionar el avatar local y los controles disponibles en el equipo. El desarrollo de R9 está en pausa mientras se valida el núcleo cognitivo. |
+| Conversación | Escribir, revisar el contexto y autorizar el envío. Con el reconocimiento y la síntesis configurados también hay conversación por turnos. |
+| Memoria y Obsidian | Revisar fuentes, corregir recuerdos o retirar su acceso. La bóveda local permite consultar la proyección de la memoria. |
+| Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
+| Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
+| Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
+| Presencia y avatar | Abrir el visor VRM local y consultar los controles de rostro y cuerpo. Su evolución se sigue en R9. |
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
+
+El currículo de autoestudio abarca matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Gemma resuelve cada ejercicio y Nyxia comprueba la respuesta con el currículo. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
 El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
 
 En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 
-El puente toma como referencia las herramientas de archivos y comandos de Nod de n8n para que Nyxia pueda realizar tareas sobre un espacio de trabajo. El adaptador local de Python ejecuta las herramientas. El Núcleo distingue la ejecución completada de la autorización que la precedió. La evaluación del puente se hace por separado de Conversación y de R9. [Estado del puente](Roadmap.md#evaluar-nod-de-n8n-labs).
+## Lectura web y protección del contexto
 
 Para leer una página pública desde Conversación, escribí `/leer-web https://example.org/`, revisá el enlace y pulsá **Autorizar lectura web**. Nyxia muestra el título, la dirección y un extracto de la fuente en la sesión. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
 
-Nyxia trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado dentro de una referencia, recorta la copia que recibe el modelo. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
+Nyxia trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado, recorta la copia que recibe el modelo y muestra un aviso con la fuente afectada en Conversación. El aviso también cubre la búsqueda ampliada y la preparación del contexto para voz. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
+
+La defensa reconoce marcadores específicos. Las instrucciones engañosas redactadas como texto corriente todavía pueden influir en el modelo.
+
+<details>
+<summary>Recuperación de recuerdos y comprobaciones del núcleo</summary>
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
@@ -95,7 +90,7 @@ La opción `--humanidades` de la comprobación evalúa preguntas sobre las siete
 
 Con Gemma local seleccionado, Nyxia muestra **Cálculo local** para preguntas escritas que Rust puede resolver de forma exacta. Esto incluye medias de enteros, perímetros rectangulares con unidades compatibles y ecuaciones de la forma `ax + b = c`. Para cercar un terreno, la respuesta explicita cuándo el cálculo supone un rectángulo cerrado.
 
-La skill de Codex [`$nyxia-r9-voice`](.agents/skills/nyxia-r9-voice/SKILL.md) guía el diagnóstico de la voz local y la comparación de reconocedores en R9.
+</details>
 
 ## Datos, respaldo y privacidad
 
@@ -185,6 +180,9 @@ La bóveda de Obsidian abre en `data/obsidian/Inicio.md`. Reúne las notas de
 consulta en `Guías/` y la proyección automática en `Memoria sincronizada/`.
 El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md) muestra cómo se
 conectan la interfaz, el núcleo nativo y los datos.
+
+<details>
+<summary>Pruebas de voz, compatibilidad y trabajo pendiente</summary>
 
 La verificación posterior a la migración incluye el arranque en Tauri para
 Windows con datos aislados, las 15 pantallas en Edge y la recuperación con
@@ -298,4 +296,6 @@ Después de los cinco turnos de R9 y de comprobar el autoestudio con Obsidian,
 Python asumirá otra parte del formateo manual por lotes de las notas. Node.js seguirá
 a cargo de Vite, npm y el arranque de desarrollo. [Reparto de responsabilidades](docs/architecture/REPARTO_NODE_PYTHON.md#próximo-incremento).
 
-**Versión del producto** 0.1.0 · **Documento maestro** 0.65 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/especificacion_alice_continuum.html).
+</details>
+
+**Versión del producto** 0.1.0 · **Documento maestro** 0.66 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/Proyecto_Nyxia.html).

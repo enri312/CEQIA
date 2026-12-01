@@ -81,6 +81,15 @@
 .shell.is-conversation .payload-budget>div.included span { color:#e3e1fb; }
 .shell.is-conversation .payload-budget>div.excluded :is(span,strong,em,small) { color:var(--conversation-muted); }
 .shell.is-conversation .send-review .review-note { color:var(--conversation-sub); font:400 12px/1.7 "Sora",sans-serif; }
+.context-protection-notice {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-inline-start: 2px solid #fbbf24;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, .1);
+  color: #fde68a;
+  font: 500 .8rem/1.55 "Sora", sans-serif;
+}
 .shell.is-conversation .payload-detail>summary { color:#a5f3fc; font:500 12px/1.6 var(--conversation-mono); }
 .shell.is-conversation .payload-detail>p { color:var(--conversation-sub); font:400 12px/1.6 "Sora",sans-serif; }
 .shell.is-conversation .payload-detail pre { max-height:360px; overflow:auto; color:#d4ddf6; font:400 12px/1.6 var(--conversation-mono); white-space:pre-wrap; overflow-wrap:anywhere; }

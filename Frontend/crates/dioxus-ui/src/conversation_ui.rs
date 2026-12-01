@@ -150,6 +150,7 @@ pub fn page(props: PageProps) -> Element {
                             {learning(&view, dispatch)}
                             {feedback(&view, dispatch)}
                             if !view.error.is_empty() && view.review.is_none() { p { class: "cloud-error", role: "alert", "{view.error}" } }
+                            if view.review.is_none() { {context_protection_notice(&view.protection_notice)} }
                             div { class: "composer",
                                 if let Some(label) = &view.automatic_label {
                                     div { class: "conversation-learning-status", span { i {} "{label}" }
@@ -335,6 +336,14 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
     }
 }
 
+fn context_protection_notice(notice: &str) -> Element {
+    rsx! {
+        if !notice.is_empty() {
+            p { class: "context-protection-notice", role: "status", "{notice}" }
+        }
+    }
+}
+
 fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) -> Element {
     rsx! {
         div { id: "alice-send-review", class: "send-review", tabindex: "-1", onmounted: move |_| focus_review(),
@@ -351,6 +360,7 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
                 }
                 span { "{review.model}" }
             }
+            {context_protection_notice(&view.protection_notice)}
             if review.public_web {
                 p { class: "review-note", "Nyxia solicitará la página indicada y mostrará el extracto en esta sesión." }
                 pre { "{review.payload}" }

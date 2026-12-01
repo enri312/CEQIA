@@ -69,4 +69,5 @@ export type HybridRetrievalPreview = {
   persisted: boolean;
   truthVerified: boolean;
   requiresOwnerReview: boolean;
+  trimmedCandidates: boolean;
 };
