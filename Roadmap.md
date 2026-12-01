@@ -1713,8 +1713,12 @@ las credenciales y el control de escritorio de Alice. Las conexiones gestionadas
 de Nod pasan por un servicio de n8n y Composio por defecto.
 [Flujo de datos](https://nod.n8n.io/docs/trust/security-review/).
 
-El prototipo local inspirado en Nod tiene seis herramientas sobre documentos y
-una de terminal con dos tareas fijas. Su borrador de backend usa
+El puente de Nyxia nació al tomar como referencia las herramientas de archivos
+y comandos del repositorio de Nod de n8n. La adaptación local implementa seis
+herramientas sobre documentos y una de terminal con dos tareas fijas en
+Python. [Espacio de trabajo y herramientas de Nod](https://nod.n8n.io/docs/use/workspace/).
+
+El borrador de backend usa
 `<directorio de datos>/workspace`. Gemma puede entregar una propuesta de mutación
 para R2 y Rust compara la herramienta y la huella de sus argumentos con el
 permiso de un solo uso. Todavía falta un flujo visible que muestre al propietario
