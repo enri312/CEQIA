@@ -77,6 +77,8 @@ El puente toma como referencia las herramientas de archivos y comandos de Nod de
 
 Para leer una página pública desde Conversación, escribí `/leer-web https://example.org/`, revisá el enlace y pulsá **Autorizar lectura web**. Nyxia muestra el título, la dirección y un extracto de la fuente en la sesión. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
 
+Nyxia trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado dentro de una referencia, recorta la copia que recibe el modelo. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
+
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node scripts/testing/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
 La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si Nyxia orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.

@@ -173,6 +173,7 @@ fn push_literal_chunks(value: &str, fragments: &mut Vec<String>) {
 
 fn literal_evidence_fragments(source: &str) -> Vec<String> {
     let mut fragments = Vec::new();
+    let source = crate::conversation::prompt_data::reference_prefix(source);
     for line in source.lines().map(str::trim).filter(|line| {
         !line.is_empty() && !matches!(*line, "TÍTULO:" | "CONTENIDO:" | "PRÓXIMO PASO:")
     }) {
@@ -193,7 +194,7 @@ fn ollama_body(
         "model": input.model.trim(),
         "messages": [
             { "role": "system", "content": LEARNING_PROMPT },
-            { "role": "user", "content": format!("<recuerdo_local>\n{source}\n</recuerdo_local>") }
+            { "role": "user", "content": format!("RECUERDO LOCAL CITADO\n{}", crate::conversation::prompt_data::quote_reference(source)) }
         ],
         "format": {
             "type": "object",

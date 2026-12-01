@@ -1774,6 +1774,12 @@ una fuente. La configuración predeterminada de Nod usa Exa y envía la consulta
 al proveedor. La elección del proveedor y el alcance de la búsqueda quedan
 pendientes. [Privacidad de la búsqueda de Nod](https://nod.n8n.io/docs/trust/privacy/#built-in-web-search-and-retention).
 
+#### Protección del contexto del modelo
+
+Conversación cita el historial, los recuerdos y los datos de la ventana al preparar el turno. La recuperación ampliada y la selección de evidencia para Memoria aplican la misma regla. Al detectar un encabezado o marcador de rol reservado dentro de una referencia, Nyxia corta ahí la copia que envía al modelo. El registro original conserva todo su contenido.
+
+Esta defensa cubre los marcadores reconocidos. Sigue siendo posible que el modelo interprete como orden una frase manipuladora escrita sin esos marcadores. La lectura web mantiene sus extractos fuera del modelo.
+
 ## Identidad previa — Alice Continuum
 
 El proyecto se recuperó con el nombre técnico **Alice Continuum** y la marca

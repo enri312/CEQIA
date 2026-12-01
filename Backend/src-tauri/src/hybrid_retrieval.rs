@@ -99,7 +99,8 @@ fn labeled_candidates(request: &HybridRetrievalRequest) -> (Vec<String>, HashMap
     let mut labels = HashMap::with_capacity(request.candidates.len());
     for (index, candidate) in request.candidates.iter().enumerate() {
         let label = format!("R{:02}", index + 1);
-        blocks.push(format!("ID {label}\n{}", candidate.text.trim()));
+        let text = crate::conversation::prompt_data::quote_reference(candidate.text.trim());
+        blocks.push(format!("ID {label}\n{text}"));
         labels.insert(label, candidate.id.clone());
     }
     (blocks, labels)
