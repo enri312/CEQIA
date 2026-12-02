@@ -3,6 +3,7 @@ import { buildCognitiveMemoryNodes } from "../memory/cognitive-memory";
 import { buildCognitiveVolumeGraph, cognitiveVolumeNodeColor, cognitiveMemoryRadius, currentVolumeAssociations, resolveCognitiveMemoryAppearance } from "./cognitive-volume";
 import type { ConfirmedMemoryAssociation } from "./cognitive-volume";
 import type { CoreActivitySnapshot } from "./core-activity";
+import { layoutVolume } from "./volume-layout";
 
 const activity: CoreActivitySnapshot = {
   schemaVersion: 2,
@@ -90,6 +91,30 @@ describe("grafo trazable del volumen cognitivo", () => {
   });
   it("muestra cero estructura persistente sin recuerdos", () => {
     expect(buildCognitiveVolumeGraph([], null)).toEqual({ nodes: [], edges: [], persistentNodeCount: 0, processNodeCount: 0, persistentAssociationCount: 0 });
+    expect(layoutVolume([])).toEqual({ panels: [], points: new Map() });
+  });
+
+  it("agrupa una capa densa sin solapar posiciones y separa los procesos observados", () => {
+    const memories = buildCognitiveMemoryNodes([
+      ...Array.from({ length: 49 }, (_, index) => ({ id: `study-${index}`, intention: "Lección", memoryType: "semantic" as const })),
+      { id: "episode", intention: "Episodio", memoryType: "episodic" },
+    ]);
+    const { nodes, edges } = buildCognitiveVolumeGraph(memories, activity);
+    const layout = layoutVolume(nodes);
+    expect(layout.panels.map(({ id, count }) => [id, count])).toEqual([["semantic", 49], ["episodic", 1], ["process", 2]]);
+    expect(layout.points.size).toBe(nodes.length);
+    expect(new Set([...layout.points.values()].map(({ x, y }) => `${x}:${y}`)).size).toBe(nodes.length);
+    for (const node of nodes) {
+      const position = layout.points.get(node.id)!;
+      const panel = layout.panels.find(item => item.id === (node.memory?.layer ?? "process"))!;
+      expect(position.x).toBeGreaterThan(panel.left);
+      expect(position.x).toBeLessThan(panel.right);
+      expect(position.y).toBeGreaterThan(panel.top);
+      expect(position.y).toBeLessThan(panel.bottom);
+      expect(position.spacing).toBeGreaterThan(0);
+    }
+    expect(layoutVolume([...nodes].reverse())).toEqual(layout);
+    expect(edges).toEqual([]);
   });
 
   it("crea exactamente un nodo persistente por recuerdo real", () => {

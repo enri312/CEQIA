@@ -182,7 +182,7 @@ pub fn page(props: PageProps) -> Element {
 
     let data = projection.read();
     let Some(data) = data.as_ref() else {
-        return rsx! { p { class: "neuro-footnote", role: "status", "Preparando la red de recuerdos…" } };
+        return rsx! { p { class: "neuro-footnote", role: "status", "Preparando el mapa de memoria…" } };
     };
     let state = view.read();
     let details = inspector.read();
@@ -216,7 +216,6 @@ pub fn page(props: PageProps) -> Element {
     } else {
         ("is-empty", "is-empty", "-1")
     };
-    let labels = ("Red 3D inspirada en formas neuronales. Los nodos muestran recuerdos y procesos registrados; el contorno cerebral es ilustrativo.", "MALLA ILUSTRATIVA · NODOS DE DATOS REALES");
     let totals = &data.totals;
     let associations = if totals.associations == 1 {
         "ASOCIACIÓN CONFIRMADA"
@@ -246,8 +245,8 @@ pub fn page(props: PageProps) -> Element {
             div { class: "nucleus-page-stage volume-page-stage",
                 div { class: "volume-workbench volume-observatory {selection_class}",
                     header { class: "observatory-header",
-                        div { span { "ALICE / SU CEREBRO LÓGICO" } h3 { "Una memoria que crece al aprender" }
-                            p { if data.frame.status == "ready" { "Núcleo disponible · " } "Explora cómo se organiza su conocimiento y qué cambia con cada aprendizaje" } }
+                        div { span { "NYXIA / MEMORIA Y ACTIVIDAD" } h3 { "Mapa de memoria" }
+                            p { "Explorá las capas de memoria y los cambios registrados desde que abriste la vista." } }
                         div { class: "observatory-counts",
                             span { b { "{totals.records}" } " registros" }
                             span { b { "{totals.processes}" } " procesos / núcleo" }
@@ -271,8 +270,8 @@ pub fn page(props: PageProps) -> Element {
                     div { class: "volume-workbench-grid {rail_class} {grid_class}",
                         div { class: "neural-volume traceable-volume mode-{mode} {scene_class}",
                             role: "group", "aria-label": "Volumen cognitivo tridimensional trazable de Nyxia",
-                            div { class: "nucleus-panel-label", span { "3D" } strong { "RED DE RECUERDOS" } small { "ARRASTRA PARA EXPLORAR" } }
-                            canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": labels.0,
+                            div { class: "nucleus-panel-label", span { "3D" } strong { "MAPA POR CAPAS" } small { "ARRASTRÁ PARA GIRAR O MOVER" } }
+                            canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": "Mapa 3D de recuerdos agrupados por capa y procesos registrados. Usá el selector para explorar sin el lienzo.",
                                 onmounted: move |_| command.call(Command::Browser("attachCanvas")),
                             }
                             LearningPulse { history, now }
@@ -283,7 +282,7 @@ pub fn page(props: PageProps) -> Element {
                                     button { r#type: "button", class: "console-button", onclick: move |_| command.call(Command::Browser("attachCanvas")), "Reintentar la vista 3D" }
                                 }
                             } else if has_graph {
-                                div { class: "neural-visual-caption", "{labels.1}" }
+                                div { class: "neural-visual-caption", "REGISTROS Y CONEXIONES CON EVIDENCIA" }
                             } else {
                                 div { class: "volume-empty", span { "000" } strong { "SIN NODOS COGNITIVOS" }
                                     small { "No existen recuerdos persistentes ni procesos R3 recientes. El volumen no genera estructura de relleno." } }
@@ -307,7 +306,7 @@ pub fn page(props: PageProps) -> Element {
                     SignalPanel { signals, now, paused: state.paused, reduced: state.reduced, command }
                 }
             }
-            p { class: "neuro-footnote", "Los nodos permiten inspeccionar recuerdos y procesos registrados. Verde: origen compartido; violeta: asociación confirmada. El contorno cerebral es ilustrativo y no mide neuronas, emociones ni conciencia." }
+            p { class: "neuro-footnote", "La posición organiza cada registro por capa. Los enlaces verdes indican origen compartido y los violetas, asociaciones confirmadas." }
         }
     }
 }

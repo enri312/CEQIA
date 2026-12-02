@@ -426,9 +426,11 @@
   min-height: 540px;
   border: 0;
   background:
-    radial-gradient(ellipse at 45% 43%, #113b4a66, transparent 60%),
-    radial-gradient(ellipse at 75% 75%, #211d4033, transparent 50%),
-    #07111d;
+    radial-gradient(ellipse at 47% 44%, #14364f80, transparent 70%),
+    linear-gradient(#5393ae0a 1px, transparent 1px),
+    linear-gradient(90deg, #5393ae0a 1px, transparent 1px),
+    #07101e;
+  background-size: auto, 32px 32px, 32px 32px, auto;
 }
 
 .volume-workbench.volume-observatory .neural-volume::before {
@@ -438,8 +440,8 @@
 
 .volume-workbench.volume-observatory .neural-volume::after {
   inset: 12px;
-  border: 1px solid #28425266;
-  border-radius: 5px;
+  border: 1px solid #38576c78;
+  border-radius: 9px;
   background: none;
 }
 
@@ -934,7 +936,7 @@
   .volume-signal-tools { align-items: stretch; }
   .volume-signal-tools > button { flex: 1 1 auto; }
   .volume-observatory .observatory-search { padding-inline: 17px; }
-  .volume-page-stage .volume-workbench.volume-observatory .neural-volume { height: 440px; min-height: 440px; }
+  .volume-page-stage .volume-workbench.volume-observatory .neural-volume { height: clamp(360px, 110vw, 440px); min-height: 360px; }
   .volume-workbench.volume-observatory .nucleus-panel-label { top: 17px; left: 16px; }
   .volume-observatory .neural-visual-caption { display: none; }
   .volume-workbench.volume-observatory .volume-layer-legend { inset: auto 16px 16px; gap: 8px 12px; padding: 10px; }

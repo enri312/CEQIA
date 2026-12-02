@@ -160,6 +160,10 @@ try {
       }
       if(cmd==='self_study_status'){
         if(globalThis.__failStudyRead) throw Error('Lectura de autoestudio interrumpida');
+        if(globalThis.__atlasDense && studyLessons.length) return {...selfStudy,records:[
+          ...selfStudy.records,...Array.from({length:39},(_,i)=>({...studyLessons[0],
+            id:'study:atlas-'+i,lessonId:'atlas-'+i,title:'Lección de prueba '+i,content:'Registro ficticio para comprobar densidad del mapa'})),
+        ]};
         if(globalThis.__volumeStudyRecord && studyLessons.length) return {...selfStudy,records:[
           ...selfStudy.records,{...studyLessons[0],id:'study:volumen-prueba',lessonId:'volumen-prueba',
             title:'Lección añadida con Volumen abierto',content:'Contenido ficticio de la nueva lección'},
@@ -647,6 +651,22 @@ try {
   await click('.volume-inspector-heading button');
   await until(()=>evaluate('!document.querySelector(".volume-inspector-rail") && Boolean(document.querySelector(".traceable-volume canvas:focus"))'),'cierre accesible de ficha');
   await screenshot('volumen-dioxus.png');
+  assert.equal(await evaluate('document.querySelector(".traceable-volume .nucleus-panel-label strong")?.textContent'),'MAPA POR CAPAS');
+  await evaluate('globalThis.__atlasDense=true');
+  await click('.volume-learning-refresh button');
+  await until(()=>evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt=>dt.textContent==="Autoestudio registrado" && dt.nextElementSibling?.textContent==="42")'),'mapa con una capa densa');
+  await click('[aria-label="Restablecer vista"]');
+  const atlas = await evaluate(`(() => {
+    const canvas = document.querySelector(".traceable-volume");
+    canvas.scrollIntoView({block:"center"});
+    const rect = canvas.getBoundingClientRect();
+    return {x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height,scale:1};
+  })()`);
+  const atlasShot = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:atlas});
+  await fs.writeFile(path.join(artifacts,'mapa-de-memoria.png'),Buffer.from(atlasShot.data,'base64'));
+  await evaluate('globalThis.__atlasDense=false');
+  await click('.volume-learning-refresh button');
+  await until(()=>evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt=>dt.textContent==="Autoestudio registrado" && dt.nextElementSibling?.textContent==="3")'),'volver al avance de prueba inicial');
   await evaluate('globalThis.__volumeSignalMode=null');
   await click('.screen-tabs button[data-tooltip="Conversación"]');
   await ready();
