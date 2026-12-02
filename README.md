@@ -69,6 +69,8 @@ Para leer una página pública desde Conversación, escribí `/leer-web https://
 
 Nyxia trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado, recorta la copia que recibe el modelo y muestra un aviso con la fuente afectada en Conversación. El aviso también cubre la búsqueda ampliada y la preparación del contexto para voz. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
 
+Volumen cognitivo atribuye la recuperación a los recuerdos enviados completos. Si una referencia se recorta, el resto de los recuerdos enviados conserva su evidencia y se puede evaluar su utilidad.
+
 La defensa reconoce marcadores específicos. Las instrucciones engañosas redactadas como texto corriente todavía pueden influir en el modelo.
 
 <details>

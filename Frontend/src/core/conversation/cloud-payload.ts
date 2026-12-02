@@ -48,6 +48,7 @@ export type CloudPayloadReview = {
   payload: string;
   budget: CloudPayloadBudget;
   trimmedSources: TrimmedContextSource[];
+  trimmedMemoryIndexes: number[];
 };
 
 const utf8Bytes = (value: string) => new TextEncoder().encode(value).length;
@@ -99,6 +100,7 @@ function formatMemory(memory: PayloadMemory, quote: (value: string) => string) {
 // composición. No estima tokens: esa tokenización depende del proveedor y modelo.
 export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadReview {
   const trimmedSources = new Set<TrimmedContextSource>();
+  const trimmedMemoryIndexes = new Set<number>();
   const quote = (source: TrimmedContextSource) => (value: string) =>
     quoteReference(value, () => { trimmedSources.add(source); });
   // Las respuestas previas sólo regresan como diálogo cuando el modo de voz lo
@@ -114,12 +116,16 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       : input.includeAssistantDialogue ? "Carlos" : "Carlos Nuñez";
     return `${author}: ${quoteHistory(item.text)}`;
   });
-  const quoteMemory = quote("memory");
   const quoteWindow = quote("window");
+  const memories = input.includeMemory ? input.memories.map((memory, index) =>
+    formatMemory(memory, value => quoteReference(value, () => {
+      trimmedSources.add("memory");
+      trimmedMemoryIndexes.add(index);
+    }))) : [];
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
-    fragment("memory", "Recuerdos relevantes", true, input.includeMemory && input.memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${input.memories.map(memory => formatMemory(memory, quoteMemory)).join("\n")}`
+    fragment("memory", "Recuerdos relevantes", true, memories.length
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`
@@ -133,6 +139,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   return {
     payload,
     trimmedSources: [...trimmedSources],
+    trimmedMemoryIndexes: [...trimmedMemoryIndexes],
     budget: {
       fragments: fragments.map((item) => ({
         id: item.id,

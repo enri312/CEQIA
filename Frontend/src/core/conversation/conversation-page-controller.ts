@@ -197,6 +197,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       includeMemory: !publicWeb && includeMemory, memories,
       includeWindow: !publicWeb && includeWindow, observationEnabled: input.observationEnabled, foregroundContext: input.foregroundContext,
     });
+    const completeMatches = includeMemory ? matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index)) : [];
     return {
       request: {
         message: input.draft.trim(), payload: payload.payload, provider: input.provider, model: input.model,
@@ -205,8 +206,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       },
       fragments: payload.budget,
       protectionNotice: contextProtectionNotice(payload.trimmedSources),
-      memoryIds: includeMemory ? selectReinforceableMemoryIds(memories) : [],
-      retrieval: prepareMemoryRetrieval(includeMemory ? matches : [], hybridActive ? "rank" : "lexical", true, input.draft.trim()),
+      memoryIds: selectReinforceableMemoryIds(completeMatches.map(match => match.memory)),
+      retrieval: prepareMemoryRetrieval(completeMatches, hybridActive ? "rank" : "lexical", true, input.draft.trim()),
     } satisfies PreparedReview;
   }
 
@@ -373,11 +374,12 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const history = input.messages.filter(item => !item.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)
       && (includeHistory || !voiceHistoryBaseline.has(item.id))).slice(-10);
     const matches = includeMemory ? retrieveMemories(protectedRetrievalQuery(text, history), input.memories, 3, text) : [];
-    const retrieval = prepareMemoryRetrieval(matches, "lexical", true, text.trim());
     const payload = buildCloudPayloadReview({
       draft: text, includeHistory: history.length > 0, includeAssistantDialogue: true, recentHistory: history,
       includeMemory, memories: matches.map(match => match.memory), includeWindow: false, observationEnabled: false, foregroundContext: null,
     });
+    const completeMatches = matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index));
+    const retrieval = prepareMemoryRetrieval(completeMatches, "lexical", true, text.trim());
     input.onMemoryRetrieval(retrieval);
     sending = true;
     error = "";

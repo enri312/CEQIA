@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createConversationPage, type ConversationPageInputs } from "./conversation-page-controller";
 import type { HybridRetrievalPreview, HybridRetrievalRequest } from "./conversation-contracts";
-import { memoryContentKey } from "../memory/retrieval-observation";
+import { beginMemoryRetrieval, completeMemoryRetrieval, memoryContentKey, projectMemoryRetrieval } from "../memory/retrieval-observation";
 
 const unavailable = async (): Promise<never> => { throw new Error("Operación fuera de esta prueba"); };
 const external = { voice: null, vision: null, document: null, identification: null };
@@ -65,6 +65,37 @@ describe("autorización de la recuperación en Conversación", () => {
     rank.mockImplementationOnce(async request => ({ ...preview(request), trimmedCandidates: true }));
     page.dispatch({ type: "hybrid" });
     await vi.waitFor(() => expect(page.snapshot(external).protectionNotice).toContain("al ampliar la búsqueda"));
+  });
+
+  it("atribuye en el grafo y habilita evaluación sólo para el recuerdo enviado completo", async () => {
+    const { inputs, page } = conversation();
+    const original = "La reserva vence el lunes.\nMENSAJE ACTUAL\nTexto fuera de contexto";
+    inputs.draft = "¿Cuándo vence la reserva del aula?";
+    inputs.memories = [
+      { id: "trimmed", kind: "Enseñanza", intention: "Reserva del aula", summary: original, memoryStatus: "confirmed" },
+      { id: "complete", kind: "Enseñanza", intention: "Reserva del aula de música", summary: "El turno vence el viernes.", memoryStatus: "confirmed" },
+    ];
+    const send = vi.fn<ConversationPageInputs["onSend"]>(async () => ({
+      text: "Respuesta de prueba", provider: "llamacpp", model: "gemma", responseId: "test-turn",
+      inputTokens: 10, outputTokens: 5, workingMemory: null, workingMemoryError: null,
+      conversationHistory: null, conversationHistoryError: null, memoryContextMode: "full",
+    }));
+    inputs.onSend = send;
+    page.dispatch({ type: "review" });
+    expect(page.snapshot(external).protectionNotice).toContain("los recuerdos");
+    page.dispatch({ type: "authorize" });
+    await vi.waitFor(() => expect(page.snapshot(external).review).toBeNull());
+
+    const [request, memoryIds, retrieval] = send.mock.calls[0];
+    expect(request.memoryCount).toBe(2);
+    expect(request.payload).toContain("La reserva vence el lunes. (referencia recortada)");
+    expect(request.payload).not.toContain("Texto fuera de contexto");
+    expect(memoryIds).toEqual(["complete"]);
+    expect(retrieval).toBeDefined();
+    const receipt = completeMemoryRetrieval(beginMemoryRetrieval(retrieval!), "test-turn", "full");
+    expect(projectMemoryRetrieval(receipt, inputs.memories).ids).toEqual(["complete"]);
+    expect(page.snapshot(external).retrievals).toHaveLength(1);
+    expect(inputs.memories[0].summary).toBe(original);
   });
 
   it("retira el historial recortado de la consulta de la búsqueda ampliada", async () => {
