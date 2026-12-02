@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="12 12 176 176" role="img" aria-label="Presencia y avatar" data-icon="dashboard-presence" data-semantic="presence-workspace pose-calibration body-rig local-avatar" data-motion="static">
+  <title>Presencia y avatar</title>
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="#9c6bfd" stop-opacity=".34"/><stop offset="1" stop-color="#835ba9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rig" x2=".8" y2="1">
+      <stop stop-color="#eacaff" stop-opacity=".87"/><stop offset=".55" stop-color="#a17dff" stop-opacity=".66"/><stop offset="1" stop-color="#3956a5" stop-opacity=".46"/>
+    </linearGradient>
+    <linearGradient id="stage" x2="0" y2="1">
+      <stop stop-color="#57627f"/><stop offset=".44" stop-color="#232a44"/><stop offset="1" stop-color="#0f1425"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="96" rx="84" ry="83" fill="url(#field)"/>
+  <path d="M34 54V39h20m112 15V39h-20M34 111v16h16m116-16v16h-16" fill="none" stroke="#69749b" stroke-width="2.4"/>
+  <path d="M41 48h9m100 0h9M40 118h9m102 0h9" stroke="#b6a6ff" stroke-width="2.2"/>
+  <path d="M53 111c-23-17-26-44-5-62s61-27 87-11 36 35 23 54" fill="none" stroke="#9c74ed" stroke-width="1.7" stroke-dasharray="4 5"/>
+  <path d="M43 98c12 16 31 27 57 27 30 0 54-9 64-24" fill="none" stroke="#6277b0" stroke-width="1.6" stroke-dasharray="5 5"/>
+  <path d="M27 149c0 11 32 22 73 22s73-11 73-22v11c0 11-33 21-73 21s-73-10-73-21Z" fill="url(#stage)" stroke="#667698" stroke-width="2.3"/>
+  <ellipse cx="100" cy="149" rx="73" ry="21" fill="#19233b" stroke="#aab5d3" stroke-width="2"/>
+  <ellipse cx="100" cy="149" rx="59" ry="14.5" fill="#232547" stroke="#916ddb" stroke-width="1.6"/>
+  <ellipse cx="100" cy="149" rx="40" ry="9" fill="#292651" stroke="#c2a6fc" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M53 165v7m13-4v6m69-6v6m13-10v7M86 175h28" stroke="#929df4" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M64 143 82 71m54 72-18-72M99 141V54" stroke="#c4aafd" stroke-opacity=".27" stroke-width="1.8"/>
+  <path d="m92 34 8-5 8 5 2 10-4 8H94l-4-8Z" fill="url(#rig)" stroke="#f0d9ff" stroke-width="2"/>
+  <path d="m91 56-10 5-4 15 10 17-1 18-10 30 7 4 12-25 5-16 5 16 12 25 7-4-10-30-1-18 10-17-4-15-10-5Z" fill="url(#rig)" stroke="#ceaeff" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="m81 62-10 4-16 25 6 5 16-16m42-18 10 4 16 25-6 5-16-16" fill="#6653b4" stroke="#dbbfff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m86 69 14-7 14 7-4 23-10 8-10-8Zm14-7v39m-13-8h26m-34 49 8-7m27 0 7 7M95 41h10m-5 8v-5" fill="none" stroke="#f2dfff" stroke-width="1.9"/>
+  <g fill="#e7d5ff">
+    <circle cx="100" cy="62" r="3.2"/><circle cx="77" cy="76" r="3"/><circle cx="123" cy="76" r="3"/>
+    <circle cx="100" cy="101" r="3"/><circle cx="88" cy="117" r="3"/><circle cx="112" cy="117" r="3"/>
+  </g>
+  <path d="M51 51h9m-4.5-4.5v9m86 45h9m-4.5-4.5v9" stroke="#b1e6f5" stroke-width="1.8"/>
+</svg>

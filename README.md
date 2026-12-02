@@ -13,6 +13,10 @@
 
 El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
 
+Las tarjetas de **Áreas de trabajo** tienen iconos propios. El núcleo cognitivo muestra capas de memoria y señales. Presencia usa una figura sobre una plataforma de calibración. Gobernanza reúne el registro de auditoría, los procedimientos y el acceso por permisos. [Iconos del Dashboard](Frontend/icons/dashboard/).
+
+El indicador **Recuerdos disponibles** cuenta los registros que pueden entrar en Conversación y las lecciones vigentes. Los recuerdos restringidos siguen en el catálogo para su revisión.
+
 **Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
 
 [Manual de uso](docs/MANUAL_DE_USO.md) · [Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Nyxia.html) · [Roadmap](Roadmap.md)

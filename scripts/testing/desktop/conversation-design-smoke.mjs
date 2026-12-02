@@ -230,6 +230,14 @@ try {
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-assistant-summary dd").length'),3);
   assert.equal(await evaluate('document.querySelector(".dashboard-gauge-value strong").textContent'),'38 %');
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-shortcut img").length'),6);
+  for (const [destination, asset] of [['nucleo','cognitive'],['rostro','presence'],['puentes','governance']]) {
+    const icon = `[aria-labelledby="dashboard-workspace-title"] [data-destination="${destination}"] img`;
+    const actual = await until(() => evaluate(`(() => {
+      const image = document.querySelector(${JSON.stringify(icon)});
+      return image?.complete && image.naturalWidth > 0 ? image.currentSrc : "";
+    })()`), 'icono del área ' + destination);
+    assert.match(new URL(actual).pathname, new RegExp(`/${asset}-workspace(?:-[^/]+)?\\.svg$`));
+  }
   assert.equal(await evaluate('__calls.filter(({cmd})=>cmd==="send_cloud_message").length'),0);
   await screenshot('dashboard-desktop.png');
   for (const width of [390,320]) {

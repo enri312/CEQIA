@@ -8,6 +8,8 @@ import { buildCognitiveVolumeGraph } from "../cognitive/cognitive-volume";
 import { buildBrainSnapshot } from "../cognitive/brain";
 import { beginMemoryRetrieval, completeMemoryRetrieval, prepareMemoryRetrieval } from "./retrieval-observation";
 import { createVolumeLearningCheckpoint, diffVolumeLearningCheckpoints } from "../cognitive/volume-learning";
+import { buildMemoryCatalog } from "./memory-catalog";
+import type { MemorySession } from "./memory-record";
 
 const record: SelfStudyRecord = {
   id: "study:arithmetic-fractions", lessonId: "arithmetic-fractions", domain: "mathematics", track: "arithmetic",
@@ -21,6 +23,28 @@ const snapshot: SelfStudySnapshot = {
 };
 
 describe("autoestudio separado y recuperable", () => {
+  it("cuenta sólo los recuerdos disponibles y conserva los registros restringidos para el inspector", () => {
+    const episode: MemorySession = {
+      id: "available", kind: "Conversación", intention: "Turnos de la biblioteca",
+      startedAt: record.studiedAt, finishedAt: record.studiedAt, memoryStatus: "confirmed",
+    };
+    const sessions: MemorySession[] = [
+      episode,
+      { ...episode, id: "dormant", accessibilityStatus: "dormant" },
+      { ...episode, id: "hidden", suppressionStatus: "suppressed" },
+      { ...episode, id: "conflict", memoryStatus: "conflict" },
+      { ...episode, id: "archived", archiveStatus: "archived" },
+      { ...episode, id: "pending-deletion", deletionStatus: "scheduled" },
+    ];
+    const catalog = buildMemoryCatalog({
+      ownerProfile: null, automaticMemory: null, sessions, finishedIndices: sessions.map((_, index) => index),
+      selfStudy: snapshot, approvedStudyIndices: [0],
+    });
+    expect(catalog.availableMemoryCount).toBe(2);
+    expect(catalog.conversationalMemories).toHaveLength(7);
+    expect(catalog.cognitiveMemories.map(memory => memory.id)).toContain("hidden");
+  });
+
   it.each(["critical-thinking", "ethics"] as const)("acepta %s y conserva los registros anteriores", track => {
     const lesson = { ...record, id: `study:${track}-1`, lessonId: `${track}-1`, domain: track, track };
     const parsed = parseSelfStudySnapshot({ ...snapshot, records: [record, lesson] });

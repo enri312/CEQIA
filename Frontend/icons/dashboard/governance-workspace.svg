@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="12 12 176 176" role="img" aria-label="Núcleo de gobernanza" data-icon="dashboard-governance" data-semantic="governance-workspace permissions audit-log procedures skills" data-motion="static">
+  <title>Núcleo de gobernanza</title>
+  <defs>
+    <linearGradient id="cabinet" x2=".82" y2="1">
+      <stop stop-color="#7e8791"/><stop offset=".24" stop-color="#3a4d5f"/><stop offset=".59" stop-color="#202c3e"/><stop offset="1" stop-color="#0f1724"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".5" y2="1">
+      <stop stop-color="#293947"/><stop offset="1" stop-color="#121c2d"/>
+    </linearGradient>
+    <linearGradient id="amber" x2=".6" y2="1">
+      <stop stop-color="#fff0b1"/><stop offset=".48" stop-color="#fbb970"/><stop offset="1" stop-color="#bb7946"/>
+    </linearGradient>
+    <radialGradient id="field">
+      <stop stop-color="#f0ae70" stop-opacity=".32"/><stop offset="1" stop-color="#eaa869" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="102" cy="104" rx="86" ry="78" fill="url(#field)"/>
+  <path d="M41 46 55 33h104l15 13v101l-12 14H48l-16-15V57Z" fill="url(#cabinet)" stroke="#879cae" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M52 41h103l12 10v91l-12 11H48l-8-10V57Z" fill="#111b2a" stroke="#4d6880" stroke-width="1.8"/>
+  <path d="M55 49h42l7 6h48l8 8v56H48V58Z" fill="url(#screen)" stroke="#7a8da0" stroke-width="1.7"/>
+  <path d="M58 51h34m-37 68v14m96-81 10 9m0 55v17" fill="none" stroke="#95aec1" stroke-width="1.6"/>
+  <path d="M67 67h40m-40 14h40m-40 14h40m-40 14h40" stroke="#4a6175" stroke-width="1.6"/>
+  <path d="M57 65h6v5h-6zm0 14h6v5h-6zm0 14h6v5h-6zm0 14h6v5h-6z" fill="#102835" stroke="#dbaf79" stroke-width="1.7"/>
+  <path d="M70 65h17m4 0h11M70 79h10m4 0h18M70 93h25m-25 14h16m4 0h12" stroke="#c8bcad" stroke-width="2" stroke-linecap="round"/>
+  <path d="M114 66h11v12h-11Zm21 18h11v12h-11Zm-21 18h11v12h-11Z" fill="#342e38" stroke="#e6ae73" stroke-width="2"/>
+  <path d="M125 72h15v12m0 12v12h-15m23-37h6m-6 36h6" fill="none" stroke="#d4b382" stroke-width="1.7"/>
+  <path d="M27 137h148v14l-17 14H37l-13-12v-10Z" fill="url(#cabinet)" stroke="#8299ab" stroke-width="2.2"/>
+  <path d="m39 141 16-14h92l13 13-15 16H53Z" fill="#192534" stroke="#6b7e92" stroke-width="1.7"/>
+  <path d="M66 140a10 10 0 1 1 9 10h-7l-5 4-5-4-5 3-6-6 9-7Zm10-4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" fill="url(#amber)" fill-rule="evenodd" stroke="#f9cb94" stroke-width="1.2"/>
+  <path d="M101 142h36m-36 6h29m-29 5h20" stroke="#526b80" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M106 142h8m9 0h7m5 0h3m-35 8h8m6 0h10" stroke="#ffd79d" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M45 159h95m-92 9h100" stroke="#495d71" stroke-width="1.7"/>
+  <circle cx="48" cy="53" r="2.8" fill="#b6c7d2"/><circle cx="155" cy="145" r="2.8" fill="#ffc784"/>
+  <path d="M171 72h4m-4 10h4m-4 10h4" stroke="#f6bb83" stroke-width="1.8"/>
+</svg>

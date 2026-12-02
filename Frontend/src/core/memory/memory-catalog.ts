@@ -1,6 +1,7 @@
 import type { OwnerProfileSnapshot } from "../conversation/owner-profile";
 import { automaticMemoryForConversation, type AutomaticMemorySnapshot } from "./automatic-memory";
 import type { MemorySession } from "./memory-record";
+import { memoryCanEnterContext } from "./memory-retrieval";
 import { selfStudyForCognitiveVolume, selfStudyForConversation, type SelfStudySnapshot } from "./self-study";
 
 type Sources = {
@@ -23,8 +24,10 @@ export function buildMemoryCatalog({
   const approvedStudy = selfStudy
     ? { records: approvedStudyIndices.map(index => selfStudy.records[index]!) }
     : null;
+  const conversationalMemories = [...shared, ...selfStudyForConversation(approvedStudy)];
   return {
-    conversationalMemories: [...shared, ...selfStudyForConversation(approvedStudy)],
+    conversationalMemories,
+    availableMemoryCount: conversationalMemories.filter(memoryCanEnterContext).length,
     cognitiveMemories: [...shared, ...selfStudyForCognitiveVolume(selfStudy)],
   };
 }
