@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCognitiveMemoryNodes } from "../memory/cognitive-memory";
-import { buildCognitiveVolumeGraph, cognitiveVolumeNodeColor, cognitiveMemoryRadius, currentVolumeAssociations, resolveCognitiveMemoryAppearance } from "./cognitive-volume";
+import { buildCognitiveVolumeGraph, cognitiveVolumeNodeColor, cognitiveMemoryRadius, currentVolumeAssociations, resolveCognitiveMemoryAppearance, volumeNodeProgress } from "./cognitive-volume";
 import type { ConfirmedMemoryAssociation } from "./cognitive-volume";
 import type { CoreActivitySnapshot } from "./core-activity";
 import { layoutVolume } from "./volume-layout";
@@ -89,9 +89,29 @@ describe("grafo trazable del volumen cognitivo", () => {
     expect(cognitiveMemoryRadius(200)).toBe(13);
     expect(cognitiveMemoryRadius(-20)).toBe(5);
   });
+  it("calcula arcos con las métricas registradas y distingue cero, falta de dato y señales de presencia", () => {
+    const study = { studyLearning: true, studyState: "review" as const };
+    const memories = buildCognitiveMemoryNodes([
+      { ...study, id: "passed", intention: "Repaso", studyAttempts: 4, studyPasses: 3 },
+      { ...study, id: "zero", intention: "Ejercicio", studyAttempts: 3, studyPasses: 0 },
+      { ...study, id: "missing", intention: "Sin historial", studyPasses: 1 },
+      { ...study, id: "invalid", intention: "Dato incompatible", studyAttempts: 1, studyPasses: 2 },
+      { id: "stable", intention: "Preferencia", storageStrength: .42 },
+      { id: "historic", intention: "Recuerdo anterior" },
+    ], ["stable"]);
+    const { nodes } = buildCognitiveVolumeGraph(memories, activity, [], true);
+    const readings = new Map(nodes.map(node => [node.id, volumeNodeProgress(node)]));
+    expect(readings.get("memory:passed")).toMatchObject({ value: .75, number: "75%", description: "Aciertos históricos · 75% (3/4)" });
+    expect(readings.get("memory:zero")).toMatchObject({ value: 0, number: "0%" });
+    for (const id of ["memory:missing", "memory:invalid", "memory:historic", "process:runtime", "process:retrieval"]) {
+      expect(readings.get(id)).toMatchObject({ value: null, number: "—" });
+    }
+    expect(readings.get("memory:stable")).toMatchObject({ value: .42, description: "Estabilidad registrada · 42%" });
+    expect(readings.get("process:memory")).toMatchObject({ value: .4, description: "Señal de actividad R3 · 40%" });
+  });
   it("muestra cero estructura persistente sin recuerdos", () => {
     expect(buildCognitiveVolumeGraph([], null)).toEqual({ nodes: [], edges: [], persistentNodeCount: 0, processNodeCount: 0, persistentAssociationCount: 0 });
-    expect(layoutVolume([])).toEqual({ panels: [], points: new Map() });
+    expect(layoutVolume([])).toEqual({ sections: [], points: new Map() });
   });
 
   it("agrupa una capa densa sin solapar posiciones y separa los procesos observados", () => {
@@ -101,12 +121,12 @@ describe("grafo trazable del volumen cognitivo", () => {
     ]);
     const { nodes, edges } = buildCognitiveVolumeGraph(memories, activity);
     const layout = layoutVolume(nodes);
-    expect(layout.panels.map(({ id, count }) => [id, count])).toEqual([["semantic", 49], ["episodic", 1], ["process", 2]]);
+    expect(layout.sections.map(({ id, count }) => [id, count])).toEqual([["semantic", 49], ["episodic", 1], ["process", 2]]);
     expect(layout.points.size).toBe(nodes.length);
     expect(new Set([...layout.points.values()].map(({ x, y }) => `${x}:${y}`)).size).toBe(nodes.length);
     for (const node of nodes) {
       const position = layout.points.get(node.id)!;
-      const panel = layout.panels.find(item => item.id === (node.memory?.layer ?? "process"))!;
+      const panel = layout.sections.find(item => item.id === (node.memory?.layer ?? "process"))!;
       expect(position.x).toBeGreaterThan(panel.left);
       expect(position.x).toBeLessThan(panel.right);
       expect(position.y).toBeGreaterThan(panel.top);

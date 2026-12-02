@@ -457,6 +457,16 @@
 .volume-observatory .nucleus-panel-label strong { font-size: .64rem; }
 .volume-observatory .nucleus-panel-label small { font-size: .55rem; }
 
+.volume-ring-reading {
+  margin: 0;
+  padding: 8px 11px;
+  border-inline-start: 2px solid #78d7ed;
+  border-radius: 5px;
+  background: #0d2335;
+  color: #d7efff;
+  font: 600 .74rem/1.5 "Segoe UI", sans-serif;
+}
+
 .volume-observatory .neural-visual-caption {
   top: 19px;
   right: 20px;

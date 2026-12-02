@@ -67,7 +67,7 @@ El currículo de autoestudio abarca matemáticas, historia bíblica católica, p
 
 El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
 
-El **Mapa de memoria** organiza los recuerdos en paneles por capa y muestra aparte los procesos registrados. Podés girar, mover, acercar e inspeccionar cada nodo para consultar su estado y su evidencia.
+Los **anillos de progreso** muestran aciertos históricos en autoestudio, estabilidad registrada en recuerdos y señal R3 en los procesos con actividad. Un anillo discontinuo y un guion indican que falta una métrica. Podés girar, mover, acercar o seleccionar los nodos para consultar sus fuentes y conexiones.
 
 En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 

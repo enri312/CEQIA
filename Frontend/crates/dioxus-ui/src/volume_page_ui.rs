@@ -182,7 +182,7 @@ pub fn page(props: PageProps) -> Element {
 
     let data = projection.read();
     let Some(data) = data.as_ref() else {
-        return rsx! { p { class: "neuro-footnote", role: "status", "Preparando el mapa de memoria…" } };
+        return rsx! { p { class: "neuro-footnote", role: "status", "Preparando los anillos de progreso…" } };
     };
     let state = view.read();
     let details = inspector.read();
@@ -245,8 +245,8 @@ pub fn page(props: PageProps) -> Element {
             div { class: "nucleus-page-stage volume-page-stage",
                 div { class: "volume-workbench volume-observatory {selection_class}",
                     header { class: "observatory-header",
-                        div { span { "NYXIA / MEMORIA Y ACTIVIDAD" } h3 { "Mapa de memoria" }
-                            p { "Explorá las capas de memoria y los cambios registrados desde que abriste la vista." } }
+                        div { span { "NYXIA / MEMORIA Y ACTIVIDAD" } h3 { "Progreso por nodo" }
+                            p { "Seleccioná un anillo para consultar su métrica, su fuente y sus conexiones." } }
                         div { class: "observatory-counts",
                             span { b { "{totals.records}" } " registros" }
                             span { b { "{totals.processes}" } " procesos / núcleo" }
@@ -270,8 +270,8 @@ pub fn page(props: PageProps) -> Element {
                     div { class: "volume-workbench-grid {rail_class} {grid_class}",
                         div { class: "neural-volume traceable-volume mode-{mode} {scene_class}",
                             role: "group", "aria-label": "Volumen cognitivo tridimensional trazable de Nyxia",
-                            div { class: "nucleus-panel-label", span { "3D" } strong { "MAPA POR CAPAS" } small { "ARRASTRÁ PARA GIRAR O MOVER" } }
-                            canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": "Mapa 3D de recuerdos agrupados por capa y procesos registrados. Usá el selector para explorar sin el lienzo.",
+                            div { class: "nucleus-panel-label", strong { "ANILLOS DE PROGRESO" } }
+                            canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": "Anillos para recuerdos y procesos registrados. Abrí el selector para consultar el valor y su fuente.",
                                 onmounted: move |_| command.call(Command::Browser("attachCanvas")),
                             }
                             LearningPulse { history, now }
@@ -282,7 +282,7 @@ pub fn page(props: PageProps) -> Element {
                                     button { r#type: "button", class: "console-button", onclick: move |_| command.call(Command::Browser("attachCanvas")), "Reintentar la vista 3D" }
                                 }
                             } else if has_graph {
-                                div { class: "neural-visual-caption", "REGISTROS Y CONEXIONES CON EVIDENCIA" }
+                                div { class: "neural-visual-caption", "ACIERTOS · ESTABILIDAD · SEÑAL R3" }
                             } else {
                                 div { class: "volume-empty", span { "000" } strong { "SIN NODOS COGNITIVOS" }
                                     small { "No existen recuerdos persistentes ni procesos R3 recientes. El volumen no genera estructura de relleno." } }
@@ -306,7 +306,7 @@ pub fn page(props: PageProps) -> Element {
                     SignalPanel { signals, now, paused: state.paused, reduced: state.reduced, command }
                 }
             }
-            p { class: "neuro-footnote", "La posición organiza cada registro por capa. Los enlaces verdes indican origen compartido y los violetas, asociaciones confirmadas." }
+            p { class: "neuro-footnote", "El arco indica aciertos históricos, estabilidad registrada o señal R3, según el nodo. El anillo discontinuo indica que falta una métrica. Los enlaces verdes indican origen compartido y los violetas, asociaciones confirmadas." }
         }
     }
 }

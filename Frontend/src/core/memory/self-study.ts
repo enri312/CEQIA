@@ -94,7 +94,7 @@ export function selfStudyForConversation(snapshot: Pick<SelfStudySnapshot, "reco
 export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) {
   return (snapshot?.records ?? []).map(record => ({
     id: record.id, kind: "Autoestudio" as const, studyLearning: true,
-    studyPasses: record.passes,
+    studyPasses: record.passes, studyAttempts: record.attempts,
     studyState: !record.active ? "withdrawn" as const
       : studyIsAvailable(record) ? "available" as const : "review" as const,
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.content,

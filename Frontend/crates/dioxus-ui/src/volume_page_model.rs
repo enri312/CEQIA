@@ -259,6 +259,7 @@ pub struct Inspector {
     pub id: String,
     pub label: String,
     pub detail: String,
+    pub progress: Option<String>,
     pub memory: Option<Memory>,
     pub associations: Vec<Association>,
 }

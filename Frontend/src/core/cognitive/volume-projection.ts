@@ -1,7 +1,7 @@
 import { affectPalette } from "./affect";
 import type { CoreActivitySnapshot } from "./core-activity";
 import { hasCoreActivitySignal } from "./core-activity";
-import { resolveCognitiveMemoryAppearance, type CognitiveVolumeNode, type ConfirmedMemoryAssociation } from "./cognitive-volume";
+import { resolveCognitiveMemoryAppearance, volumeNodeProgress, type CognitiveVolumeNode, type ConfirmedMemoryAssociation } from "./cognitive-volume";
 import { resolveKnowledgeGraphEvidenceQuote } from "../memory/knowledge-graph-volume";
 import type { CognitiveMemoryNode } from "../memory/cognitive-memory";
 import type { LearningSourceViewState } from "../memory/learning-session";
@@ -74,7 +74,8 @@ export function projectLearningActivity(state: VolumeLearningActivityState) {
 
 export function projectVolumeInspector(node: CognitiveVolumeNode, memories: ReadonlyMap<string, CognitiveMemoryNode>, associations: readonly ConfirmedMemoryAssociation[]) {
   const memory = node.memory;
-  if (!memory) return { id: node.id, label: node.label, detail: node.detail, memory: null, associations: [] };
+  const progress = volumeNodeProgress(node).description;
+  if (!memory) return { id: node.id, label: node.label, detail: node.detail, progress, memory: null, associations: [] };
   const appearance = resolveCognitiveMemoryAppearance(memory);
   const reviewedAffect = appearance.fillMode === "affect";
   const accessibility = accessibilityLabels[memory.accessibility];
@@ -84,7 +85,7 @@ export function projectVolumeInspector(node: CognitiveVolumeNode, memories: Read
   if (memory.suppressed) states.push("suprimido");
   states.push(`v${memory.version}`);
   return {
-    id: node.id, label: memory.label, detail: node.detail,
+    id: node.id, label: memory.label, detail: node.detail, progress,
     memory: {
       id: memory.id, content: memory.content ?? null, origin: originLabels[memory.origin],
       recordedAt: memory.recordedAt && memory.recordedAtKind ? `${dateLabels[memory.recordedAtKind]} · ${date.format(new Date(memory.recordedAt))}` : "Fecha no declarada en la fuente",

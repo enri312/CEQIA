@@ -157,6 +157,9 @@ pub fn inspector_panel(
             aside { class: "volume-inspector-rail", "aria-label": "Inspector del volumen cognitivo",
                 header { class: "volume-inspector-heading", span { "RECUERDO / PROCESO" }
                     button { r#type: "button", class: "observatory-orbit", onclick: move |_| command.call(Command::Select(None, true)), "Cerrar ficha" } }
+                if let Some(progress) = &node.progress {
+                    p { class: "volume-ring-reading", "{progress}" }
+                }
                 if let Some(memory) = &node.memory {
                     div { class: "volume-learning-meta",
                         strong { "{memory.origin}" } span { "{memory.recorded_at}" }

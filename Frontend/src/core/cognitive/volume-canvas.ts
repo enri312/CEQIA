@@ -1,5 +1,5 @@
 import {
-  cognitiveMemoryRadius, cognitiveVolumeNodeColor, resolveCognitiveMemoryAppearance,
+  cognitiveMemoryRadius, cognitiveVolumeNodeColor, resolveCognitiveMemoryAppearance, volumeNodeProgress,
   type CognitiveVolumeGraph, type CognitiveVolumeNode,
 } from "./cognitive-volume";
 import { neuralSeed } from "./neural-geometry";
@@ -11,7 +11,7 @@ type InteractionMode = "rotate" | "pan";
 type ProjectedNode = { node: CognitiveVolumeNode; x: number; y: number; z: number; perspective: number; radius: number };
 export type LearningArrival = { id: string; kind: "added" | "changed"; observedAt: number };
 
-const initialCamera: Camera = { yaw: .22, pitch: -.23, zoom: 1, panX: 0, panY: 0 };
+const initialCamera: Camera = { yaw: 0, pitch: 0, zoom: 1, panX: 0, panY: 0 };
 const clamp = (value: number, minimum: number, maximum: number) => Math.min(maximum, Math.max(minimum, value));
 
 /** Canvas drawing and native input handlers. The Dioxus view owns the DOM and its controls. */
@@ -23,7 +23,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
   let mode: InteractionMode = "rotate";
   let selectedId: string | null = null;
   let hoveredId: string | null = null;
-  let automaticYaw = .08;
+  let automaticYaw = 0;
   let orbit = false;
   let animationClock = 0;
   let redraw = () => {};
@@ -49,7 +49,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
   }
   function resetCamera() {
     camera = { ...initialCamera };
-    automaticYaw = .08;
+    automaticYaw = 0;
     updateCamera();
   }
 
@@ -199,61 +199,27 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
 
   let previousTime = 0;
   let lastPaint = -Infinity;
-  function trace(points: readonly { x: number; y: number }[]) {
-    context.beginPath();
-    context.moveTo(points[0].x, points[0].y);
-    for (const point of points.slice(1)) context.lineTo(point.x, point.y);
-    context.closePath();
-  }
-
-  function drawPanels() {
-    for (const { left, right, top, bottom, color, label, count } of layout.panels) {
-      const at = (x: number, y: number, z = 0) => project({ x, y, z }, automaticYaw);
-      const corner = .04;
-      const outline = [
-        [left + corner, top], [right - corner, top], [right, top + corner], [right, bottom - corner],
-        [right - corner, bottom], [left + corner, bottom], [left, bottom - corner], [left, top + corner],
-      ] as const;
-      const front = outline.map(([x, y]) => at(x, y));
-      const back = outline.map(([x, y]) => at(x, y, -.11));
+  function drawSections() {
+    for (const { left, right, top, bottom, color, label, count } of layout.sections) {
+      const y = top + (bottom - top) * .23;
+      const start = project({ x: left + .055, y, z: 0 }, automaticYaw);
+      const end = project({ x: right - .055, y, z: 0 }, automaticYaw);
+      const lineWidth = end.x - start.x;
+      if (lineWidth < 36) continue;
       const rgb = color.join(",");
-      trace(back);
-      context.fillStyle = `rgba(${rgb},.08)`;
-      context.fill();
-      context.strokeStyle = `rgba(${rgb},.24)`;
+      context.strokeStyle = `rgba(${rgb},.28)`;
       context.lineWidth = 1;
-      context.stroke();
-      for (const index of [2, 4, 6, 7]) {
-        const next = (index + 1) % front.length;
-        trace([front[index], front[next], back[next], back[index]]);
-        context.fill();
-        context.stroke();
-      }
-      const tint = context.createLinearGradient(front[0].x, front[0].y, front[4].x, front[4].y);
-      tint.addColorStop(0, `rgba(${rgb},.18)`);
-      tint.addColorStop(1, "rgba(10,22,40,.88)");
-      trace(front);
-      context.fillStyle = tint;
-      context.fill();
-      context.strokeStyle = `rgba(${rgb},.43)`;
-      context.stroke();
-
-      const header = at(left + .055, top + (bottom - top) * .24);
-      const headerEnd = at(right - .055, top + (bottom - top) * .24);
-      if (headerEnd.x - header.x < 34) continue;
-      const compact = headerEnd.x - header.x < 145;
-      context.strokeStyle = `rgba(${rgb},.27)`;
       context.beginPath();
-      context.moveTo(header.x, header.y);
-      context.lineTo(headerEnd.x, headerEnd.y);
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
       context.stroke();
-      context.font = `600 ${compact ? 8 : 11}px "Segoe UI", sans-serif`;
+      context.font = `600 ${lineWidth < 145 ? 9 : 11}px "Segoe UI", sans-serif`;
       context.fillStyle = `rgb(${rgb})`;
       const countText = String(count);
-      const available = headerEnd.x - header.x - context.measureText(countText).width - 8;
-      context.fillText(label.toUpperCase(), header.x, header.y - 5, available);
+      const available = lineWidth - context.measureText(countText).width - 8;
+      context.fillText(label.toUpperCase(), start.x, start.y - 7, available);
       context.textAlign = "right";
-      context.fillText(countText, headerEnd.x, headerEnd.y - 5);
+      context.fillText(countText, end.x, end.y - 7);
       context.textAlign = "left";
     }
   }
@@ -281,7 +247,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
     context.fillStyle = glow;
     context.fillRect(0, 0, width, height);
 
-    drawPanels();
+    drawSections();
 
     context.globalCompositeOperation = "lighter";
     for (const edge of graph.edges) {
@@ -327,39 +293,50 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       const [red, green, blue] = appearance?.color ?? cognitiveVolumeNodeColor(node);
       const related = !focusId || node.id === focusId || neighbors.get(focusId)?.has(node.id) === true;
       const activityPulse = node.signal > 0 && node.processRegion !== "runtime" && related && animateSignals && !motionPaused && !reduceMotion ? .85 + Math.sin(animationTime * .004 + node.x * 5) * .15 : 1;
-      const baseRadius = node.kind === "process" ? 4.6 + node.signal * 3.2 : cognitiveMemoryRadius(node.memory?.importance ?? null);
+      const progress = volumeNodeProgress(node);
+      const baseRadius = node.kind === "process" ? 16 : 10.5 + .75 * cognitiveMemoryRadius(node.memory?.importance ?? null);
       const arrival = node.memory ? arrivals.get(node.memory.id) : undefined;
       const arrivalAge = arrival ? Date.now() - arrival.at : Infinity;
       const showArrival = arrivalAge < 6_000 && !reduceMotion && !motionPaused;
       const growth = arrival?.kind === "added" && showArrival ? .45 + .55 * clamp(arrivalAge / 1_400, 0, 1) : 1;
-      const maxRadius = Math.max(1.8, Math.min(25, point.spacing * sceneScale() * camera.zoom * .34));
+      const maxRadius = Math.max(1.8, Math.min(25, point.spacing * sceneScale() * growthScale * point.perspective * camera.zoom * .41));
       const radius = clamp(baseRadius * point.perspective * Math.sqrt(camera.zoom) * growth, 1.8, maxRadius);
       const selected = node.id === selectedId;
       const hovered = node.id === hoveredId;
       const stateAlpha = selected || hovered ? 1 : appearance?.opacity ?? .95;
       const alpha = stateAlpha * (related ? 1 : .24);
-      context.shadowColor = `rgba(${red},${green},${blue},.82)`;
+      context.shadowColor = `rgba(${red},${green},${blue},${alpha * .65})`;
       context.shadowBlur = showArrival ? 24 : selected || hovered ? 18 : node.signal > 0 ? 14 * activityPulse : 4;
+      const startAngle = -Math.PI / 2;
+      const fullTurn = Math.PI * 2;
       context.beginPath();
-      if (node.kind === "process") {
-        context.moveTo(point.x, point.y - radius);
-        context.lineTo(point.x + radius, point.y);
-        context.lineTo(point.x, point.y + radius);
-        context.lineTo(point.x - radius, point.y);
-        context.closePath();
-      } else {
-        context.arc(point.x, point.y, radius, 0, Math.PI * 2);
-      }
-      context.fillStyle = `rgba(${red},${green},${blue},${alpha * .37})`;
+      context.arc(point.x, point.y, radius, 0, fullTurn);
+      context.fillStyle = `rgba(8,19,35,${.83 * (related ? 1 : .55)})`;
       context.fill();
       context.shadowBlur = 0;
-      context.strokeStyle = `rgba(${red},${green},${blue},${alpha})`;
-      context.lineWidth = selected || hovered ? 1.35 : .9;
+
+      context.lineWidth = clamp(radius * .17, 1, 3.4);
+      context.strokeStyle = progress.value === null ? `rgba(${red},${green},${blue},${alpha * .63})` : `rgba(${red},${green},${blue},${alpha * .26})`;
+      if (progress.value === null) context.setLineDash([2, 3]);
       context.stroke();
-      context.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
-      context.beginPath();
-      context.arc(point.x, point.y, Math.max(.8, radius * .38), 0, Math.PI * 2);
-      context.fill();
+      context.setLineDash([]);
+      if (progress.value !== null && progress.value > 0) {
+        context.lineCap = "round";
+        context.strokeStyle = `rgba(${red},${green},${blue},${alpha})`;
+        context.beginPath();
+        context.arc(point.x, point.y, radius, startAngle, startAngle + fullTurn * progress.value);
+        context.stroke();
+        context.lineCap = "butt";
+      }
+      if (radius >= 7) {
+        context.font = `650 ${clamp(radius * .7, 8, 14)}px "Segoe UI", sans-serif`;
+        context.fillStyle = progress.value === null ? `rgba(148,169,188,${alpha})` : `rgba(226,244,255,${alpha})`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(progress.number, point.x, point.y, radius * 1.55);
+        context.textAlign = "left";
+        context.textBaseline = "alphabetic";
+      }
 
       const stateMarker = appearance?.states[0];
       if (stateMarker) {
@@ -383,7 +360,8 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       if (selected || hovered) {
         const title = node.label.slice(0, 34).toUpperCase();
         context.font = "700 10px Consolas, monospace";
-        const labelWidth = Math.min(220, Math.max(32, width - 20), context.measureText(title).width + 16);
+        const labelWidth = Math.min(220, Math.max(32, width - 20),
+          Math.max(selected ? 130 : 0, context.measureText(title).width + 16));
         const placeLeft = point.x + radius + 16 + labelWidth > width - 10;
         const labelX = clamp(placeLeft ? point.x - radius - 16 - labelWidth : point.x + radius + 16, 6, Math.max(6, width - labelWidth - 6));
         const labelY = clamp(point.y - (selected ? 18 : 9), 6, Math.max(6, height - 40));
@@ -401,8 +379,8 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
         context.fillText(title, labelX + 8, labelY + 12, labelWidth - 16);
         if (selected) {
           context.font = "500 8px Consolas, monospace";
-          context.fillStyle = "rgba(100,116,139,.94)";
-          context.fillText(node.detail.slice(0, 46), labelX + 8, labelY + 26, labelWidth - 16);
+          context.fillStyle = "rgba(163,189,209,.94)";
+          context.fillText(progress.description, labelX + 8, labelY + 26, labelWidth - 16);
         }
       }
       hits.push({ node, ...point, radius });

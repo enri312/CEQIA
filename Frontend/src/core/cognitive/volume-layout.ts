@@ -2,7 +2,7 @@ import { memoryLayerLegend, type CognitiveVolumeNode, type RGB } from "./cogniti
 
 export type VolumePosition = { x: number; y: number; z: number };
 
-export type VolumePanel = {
+export type VolumeSection = {
   id: string;
   label: string;
   color: RGB;
@@ -35,7 +35,7 @@ export function layoutVolume(nodes: readonly CognitiveVolumeNode[]) {
     groups: [{ id: "process", label: "Procesos", color: [94, 234, 212], nodes: processes }],
   });
 
-  const panels: VolumePanel[] = [];
+  const sections: VolumeSection[] = [];
   const points = new Map<string, VolumePosition & { spacing: number }>();
   const gap = .055;
   const width = 2.34;
@@ -48,7 +48,7 @@ export function layoutVolume(nodes: readonly CognitiveVolumeNode[]) {
     const panelWidth = (width - (row.groups.length - 1) * gap) / row.groups.length;
     row.groups.forEach((group, index) => {
       const left = -width / 2 + index * (panelWidth + gap);
-      panels.push({
+      sections.push({
         id: group.id, label: group.label, color: group.color, count: group.nodes.length,
         left, right: left + panelWidth, top, bottom: top + panelHeight,
       });
@@ -73,5 +73,5 @@ export function layoutVolume(nodes: readonly CognitiveVolumeNode[]) {
     });
     top += panelHeight + gap;
   }
-  return { panels, points };
+  return { sections, points };
 }
