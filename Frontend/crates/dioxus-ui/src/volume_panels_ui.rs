@@ -259,6 +259,137 @@ pub fn color_guide(legends: &Legends) -> Element {
     }
 }
 
+const FIELD_REGIONS: [(&str, &str, &str); 7] = [
+    (
+        "perception",
+        "Percepción",
+        "Entrada y observación registradas por Nyxia.",
+    ),
+    (
+        "permission",
+        "Permisos",
+        "Validación de acceso a recursos y observación.",
+    ),
+    (
+        "memory",
+        "Memoria",
+        "Actividad auditada de recuerdo y recuperación.",
+    ),
+    (
+        "language",
+        "Lenguaje",
+        "Intercambios y procesamiento de lenguaje registrados.",
+    ),
+    (
+        "workspace",
+        "Contexto",
+        "Evidencia de preparación del contexto de trabajo.",
+    ),
+    (
+        "output",
+        "Respuesta",
+        "Entrega de una respuesta registrada en auditoría.",
+    ),
+    (
+        "motor",
+        "Acciones",
+        "Actividad auditada del ejecutor local.",
+    ),
+];
+
+#[component]
+pub fn ActivityField(
+    signals: Signal<Signals>,
+    now: Signal<u64>,
+    paused: bool,
+    reduced: bool,
+) -> Element {
+    let mut selection = use_signal(|| None::<&'static str>);
+    let data = signals.read();
+    let (state, state_label) = data.state.display();
+    let selected_id = match selection() {
+        Some(id) => Some(id),
+        None => data
+            .regions
+            .iter()
+            .filter(|region| region.last_event_at_ms.is_some())
+            .max_by_key(|region| region.last_event_at_ms)
+            .map(|region| region.id.as_str()),
+    };
+    let selected = selected_id.and_then(|id| FIELD_REGIONS.iter().find(|(key, _, _)| *key == id));
+    let region = selected_id.and_then(|id| data.regions.iter().find(|region| region.id == id));
+    let active = data.regions.iter().filter(|region| region.active).count();
+    let event_count = data
+        .generated_at
+        .map_or_else(|| "—".into(), |_| data.recent_event_count.to_string());
+    let intensity = region.map_or_else(|| "—".into(), |value| format!("{:.3}", value.signal));
+    let region_events = region.map_or_else(|| "—".into(), |value| value.event_count.to_string());
+    let last_event = region.and_then(|value| value.last_event_at_ms).map_or_else(
+        || "—".into(),
+        |time| {
+            let seconds = now().saturating_sub(time) / 1_000;
+            if seconds < 60 {
+                format!("Hace {seconds} s")
+            } else {
+                format!("Hace {} min", seconds / 60)
+            }
+        },
+    );
+    rsx! {
+        section { class: "volume-activity-field", "data-state": state, "data-paused": "{paused || reduced}", "aria-labelledby": "volume-activity-title",
+            header {
+                div { h3 { id: "volume-activity-title", "Actividad por regiones" }
+                    p { "Vista funcional basada en eventos de la auditoría local." }
+                }
+                span { class: "volume-field-status", role: "status", i { "aria-hidden": "true" } "{state_label}" }
+            }
+            div { class: "volume-field-body",
+                div { class: "volume-field-map", role: "group", "aria-label": "Regiones del núcleo",
+                    div { class: "volume-field-contours", "aria-hidden": "true" }
+                    for (id, label, _) in FIELD_REGIONS {
+                        {
+                            let reading = data.regions.iter().find(|region| region.id == id);
+                            let has_signal = reading.is_some_and(|region| region.active);
+                            let strength = reading.filter(|region| region.active).map_or(0.0, |region| region.signal);
+                            let age_key = reading.and_then(|region| region.last_event_at_ms).unwrap_or_default();
+                            let is_selected = selected_id == Some(id);
+                            rsx! {
+                                button { key: "{id}", r#type: "button", class: "volume-field-region",
+                                    "data-region": id, "data-active": "{has_signal}", "aria-pressed": "{is_selected}",
+                                    style: "--evidence:{strength}", onclick: move |_| selection.set(Some(id)),
+                                    span { class: "volume-field-beacon", "aria-hidden": "true",
+                                        if has_signal { i { key: "{age_key}" } }
+                                    }
+                                    span { class: "volume-field-label", "{label}" }
+                                }
+                            }
+                        }
+                    }
+                }
+                aside { class: "volume-field-readout", "aria-label": "Lectura de la región seleccionada",
+                    div { class: "volume-field-overview",
+                        div { strong { "{event_count}" } span { "Eventos auditados" } }
+                        div { strong { if data.generated_at.is_some() { "{active}/7" } else { "—" } } span { "Regiones con señal vigente" } }
+                    }
+                    if let Some((id, label, description)) = selected {
+                        div { class: "volume-field-detail", "data-region": *id,
+                            h4 { "{label}" }
+                            p { "{description}" }
+                            dl {
+                                div { dt { "Eventos de la región" } dd { "{region_events}" } }
+                                div { dt { "Señal R3" } dd { "{intensity}" } }
+                                div { dt { "Último evento" } dd { "{last_event}" } }
+                            }
+                        }
+                    } else {
+                        p { "Seleccioná una región para consultar su actividad." }
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub fn signal_console(
     signals: &Signals,
     paused: bool,

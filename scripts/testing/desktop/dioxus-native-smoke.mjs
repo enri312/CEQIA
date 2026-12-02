@@ -442,7 +442,9 @@ try {
   await until(() => evaluate('document.querySelectorAll(".memory-associations article").length===1'), 'relación conservada al recargar la ventana');
   await evaluate('document.querySelector(\'button[aria-label="Volumen cognitivo"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-volume-renderer=dioxus] .volume-workbench"))'), 'Volumen nativo en Dioxus');
-  await until(() => evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'), 'la ventana nativa dibuja el volumen');
+  await until(() => evaluate('document.querySelectorAll(".volume-field-region").length===7'), 'la ventana nativa muestra las regiones del núcleo');
+  await evaluate('document.querySelector(".volume-memory-explorer > summary").click()');
+  await until(() => evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'), 'la ventana nativa dibuja el explorador de recuerdos');
   await until(() => evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt => dt.textContent === "Otros recuerdos" && dt.nextElementSibling?.textContent === "2")'), 'Volumen reconoce las dos fuentes episódicas después de recargar');
   await until(() => evaluate('document.querySelector(".volume-stats-growth")?.textContent.endsWith(" · 1 ASOCIACIÓN CONFIRMADA")'), 'Volumen proyecta la relación confirmada en Flujo');
   await evaluate('document.querySelector(".observatory-search summary").click()');

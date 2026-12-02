@@ -1,4 +1,4 @@
-import type { CoreActivityLinkId, CoreActivityRegionId, CoreActivitySnapshot } from "./core-activity";
+import type { CoreActivityLinkId, CoreActivityRegion, CoreActivityRegionId, CoreActivitySnapshot } from "./core-activity";
 
 // Three nominal five-second polls. This is a display freshness budget, not
 // another event window or a measure of the model's processing time.
@@ -24,6 +24,7 @@ export type VolumeSignalSnapshot = {
   generatedAt: number | null;
   lastEventAt: number | null;
   animatable: boolean;
+  regions: (CoreActivityRegion & { active: boolean })[];
   routes: VolumeSignalRoute[];
   description: string;
 };
@@ -98,6 +99,7 @@ export function buildVolumeSignalSnapshot(
     generatedAt: activity?.generatedAtMs ?? null,
     lastEventAt: activity?.latestEventAtMs ?? null,
     animatable: assessment.state === "live" && usableRegions.size > 0,
+    regions: activity?.regions.map(region => ({ ...region, active: usableRegions.has(region.id) })) ?? [],
     routes,
   };
 }

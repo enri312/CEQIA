@@ -1,6 +1,7 @@
 use crate::volume_page_model::{LearningHistory, Payload, Projection, Setup, Signals};
 use crate::volume_panels_ui::{
     color_guide, inspector_panel, learning_activity, learning_summary, signal_console,
+    ActivityField,
 };
 use dioxus::prelude::*;
 use futures_channel::mpsc::UnboundedReceiver;
@@ -182,7 +183,7 @@ pub fn page(props: PageProps) -> Element {
 
     let data = projection.read();
     let Some(data) = data.as_ref() else {
-        return rsx! { p { class: "neuro-footnote", role: "status", "Preparando los anillos de progreso…" } };
+        return rsx! { p { class: "neuro-footnote", role: "status", "Cargando actividad del núcleo…" } };
     };
     let state = view.read();
     let details = inspector.read();
@@ -228,85 +229,89 @@ pub fn page(props: PageProps) -> Element {
         section { class: "neuro-panel nucleus-page", "data-activity-state": activity, "aria-labelledby": "[01]-title",
             div { class: "neuro-heading nucleus-page-header is-{activity}", "data-activity-state": activity,
                 div { p { class: "eyebrow", "[01] · ESTADO VERIFICABLE" } h2 { id: "[01]-title", "Volumen cognitivo" }
-                    p { class: "nucleus-page-description", "Explora los recuerdos de Nyxia, la evidencia de actividad y el recorrido visual de las señales." } }
+                    p { class: "nucleus-page-description", "Explorá qué regiones del núcleo registraron actividad y consultá la evidencia detrás de cada señal." } }
                 span { class: "neuro-live {activity} is-{activity}", "data-activity-state": activity,
                     "data-signal-present": "{is_ready}", role: "status", "aria-live": "polite",
                     "aria-atomic": "true", "aria-busy": "{is_loading}",
                     i { "aria-hidden": "true" } "{activity_label}"
                 }
             }
-            div { class: "core-activity-provenance {data.frame.status} is-{activity} {provenance_class}",
-                "data-activity-state": activity, "data-audit-state": "{data.frame.audit}", role: "status", "aria-live": "polite",
-                "aria-atomic": "true", "aria-busy": "{is_loading}",
-                strong { "R3 · ACTIVIDAD DERIVADA" }
-                span { "{data.frame.summary}" }
-                small { "HEURÍSTICA {data.frame.method} · NO ES EMOCIÓN NI CONCIENCIA" }
-            }
             div { class: "nucleus-page-stage volume-page-stage",
                 div { class: "volume-workbench volume-observatory {selection_class}",
-                    header { class: "observatory-header",
-                        div { span { "NYXIA / MEMORIA Y ACTIVIDAD" } h3 { "Progreso por nodo" }
-                            p { "Seleccioná un anillo para consultar su métrica, su fuente y sus conexiones." } }
-                        div { class: "observatory-counts",
-                            span { b { "{totals.records}" } " registros" }
-                            span { b { "{totals.processes}" } " procesos / núcleo" }
-                            span { b { "{totals.associations}" } " asociaciones" }
-                        }
-                    }
-                    {learning_summary(data, &learning)}
-                    if let Some(learning) = &data.learning_activity { {learning_activity(learning, command)} }
-                    div { class: "observatory-graph-state {graph_status}", role: "status", i {} "ASOCIACIONES · {graph_status_label}" }
-                    if has_graph {
-                        details { class: "observatory-search", summary { "Buscar un recuerdo o proceso" }
-                            label { class: "observatory-select", "Explorar un nodo"
-                                select { value: selected,
-                                    onchange: move |event| { let id = event.value(); command.call(Command::Select((!id.is_empty()).then_some(id), false)); },
-                                    option { value: "", "Seleccioná en la vista o aquí" }
-                                    for node in &data.nodes { option { key: "{node.id}", value: "{node.id}", "{node.label}" } }
-                                }
-                            }
-                        }
-                    }
-                    div { class: "volume-workbench-grid {rail_class} {grid_class}",
-                        div { class: "neural-volume traceable-volume mode-{mode} {scene_class}",
-                            role: "group", "aria-label": "Volumen cognitivo tridimensional trazable de Nyxia",
-                            div { class: "nucleus-panel-label", strong { "ANILLOS DE PROGRESO" } }
-                            canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": "Anillos para recuerdos y procesos registrados. Abrí el selector para consultar el valor y su fuente.",
-                                onmounted: move |_| command.call(Command::Browser("attachCanvas")),
-                            }
-                            LearningPulse { history, now }
-                            if canvas_unavailable {
-                                div { class: "volume-empty",
-                                    strong { role: "alert", "VISTA 3D NO DISPONIBLE" }
-                                    small { "Los recuerdos y procesos se pueden explorar con el selector." }
-                                    button { r#type: "button", class: "console-button", onclick: move |_| command.call(Command::Browser("attachCanvas")), "Reintentar la vista 3D" }
-                                }
-                            } else if has_graph {
-                                div { class: "neural-visual-caption", "ACIERTOS · ESTABILIDAD · SEÑAL R3" }
-                            } else {
-                                div { class: "volume-empty", span { "000" } strong { "SIN NODOS COGNITIVOS" }
-                                    small { "No existen recuerdos persistentes ni procesos R3 recientes. El volumen no genera estructura de relleno." } }
-                            }
-                        }
-                        if let Some(detail) = details.as_ref() { {inspector_panel(detail, &setup.legends.affects, data.dominant.as_ref(), command)} }
-                    }
-                    if has_graph {
-                        {camera_controls(setup, &state, zoom(), canvas_unavailable, command)}
-                        div { class: "volume-stats-strip",
-                            span { class: "volume-stats-growth", "{totals.records} REGISTROS · {totals.retrieved} RECUPERADOS · {totals.processes} PROCESOS · {totals.associations} {associations}" }
-                            div { class: "volume-stats-routes", "aria-label": "Evidencia del grafo",
-                                span { class: "input", i {} "R3 " strong { "{data.frame.event_count}" } }
-                                span { class: "memory", i {} "NODOS " strong { "{totals.records}" } }
-                                span { class: "output", i {} "ARISTAS " strong { "{totals.edges}" } }
-                            }
-                            span { class: "volume-stats-help", "{graph_help}  ·  CLIC · INSPECCIONAR   RUEDA · ZOOM   ARRASTRAR · {drag_help}   DOBLE CLIC · RESTABLECER" }
-                        }
-                        {color_guide(&setup.legends)}
+                    ActivityField { signals, now, paused: state.paused, reduced: state.reduced }
+                    div { class: "core-activity-provenance {data.frame.status} is-{activity} {provenance_class}",
+                        "data-activity-state": activity, "data-audit-state": "{data.frame.audit}", role: "status", "aria-live": "polite",
+                        "aria-atomic": "true", "aria-busy": "{is_loading}",
+                        strong { "R3 · ACTIVIDAD DERIVADA" }
+                        span { "{data.frame.summary}" }
+                        small { "HEURÍSTICA {data.frame.method}" }
                     }
                     SignalPanel { signals, now, paused: state.paused, reduced: state.reduced, command }
+                    details { class: "volume-memory-explorer",
+                        summary { "Recuerdos y aprendizaje" }
+                        header { class: "observatory-header",
+                            div { h3 { "Progreso por nodo" }
+                                p { "Seleccioná un recuerdo o lección para ver su métrica, su fuente y sus asociaciones." } }
+                            div { class: "observatory-counts",
+                                span { b { "{totals.records}" } " registros" }
+                                span { b { "{totals.processes}" } " procesos / núcleo" }
+                                span { b { "{totals.associations}" } " asociaciones" }
+                            }
+                        }
+                        {learning_summary(data, &learning)}
+                        if let Some(learning) = &data.learning_activity { {learning_activity(learning, command)} }
+                        div { class: "observatory-graph-state {graph_status}", role: "status", i {} "ASOCIACIONES · {graph_status_label}" }
+                        if has_graph {
+                            details { class: "observatory-search", summary { "Buscar un recuerdo o proceso" }
+                                label { class: "observatory-select", "Explorar un nodo"
+                                    select { value: selected,
+                                        onchange: move |event| { let id = event.value(); command.call(Command::Select((!id.is_empty()).then_some(id), false)); },
+                                        option { value: "", "Seleccioná en la vista o aquí" }
+                                        for node in &data.nodes { option { key: "{node.id}", value: "{node.id}", "{node.label}" } }
+                                    }
+                                }
+                            }
+                        }
+                        div { class: "volume-workbench-grid {rail_class} {grid_class}",
+                            div { class: "neural-volume traceable-volume mode-{mode} {scene_class}",
+                                role: "group", "aria-label": "Volumen cognitivo tridimensional trazable de Nyxia",
+                                div { class: "nucleus-panel-label", strong { "ANILLOS DE PROGRESO" } }
+                                canvas { id: "{setup.canvas_id}", tabindex: tab_index, "aria-label": "Anillos para recuerdos y procesos registrados. Abrí el selector para consultar el valor y su fuente.",
+                                    onmounted: move |_| command.call(Command::Browser("attachCanvas")),
+                                }
+                                LearningPulse { history, now }
+                                if canvas_unavailable {
+                                    div { class: "volume-empty",
+                                        strong { role: "alert", "VISTA 3D NO DISPONIBLE" }
+                                        small { "Los recuerdos y procesos se pueden explorar con el selector." }
+                                        button { r#type: "button", class: "console-button", onclick: move |_| command.call(Command::Browser("attachCanvas")), "Reintentar la vista 3D" }
+                                    }
+                                } else if has_graph {
+                                    div { class: "neural-visual-caption", "ACIERTOS · ESTABILIDAD · SEÑAL R3" }
+                                } else {
+                                    div { class: "volume-empty", span { "000" } strong { "SIN NODOS COGNITIVOS" }
+                                        small { "No existen recuerdos persistentes ni procesos R3 recientes. El volumen no genera estructura de relleno." } }
+                                }
+                            }
+                            if let Some(detail) = details.as_ref() { {inspector_panel(detail, &setup.legends.affects, data.dominant.as_ref(), command)} }
+                        }
+                        if has_graph {
+                            {camera_controls(setup, &state, zoom(), canvas_unavailable, command)}
+                            div { class: "volume-stats-strip",
+                                span { class: "volume-stats-growth", "{totals.records} REGISTROS · {totals.retrieved} RECUPERADOS · {totals.processes} PROCESOS · {totals.associations} {associations}" }
+                                div { class: "volume-stats-routes", "aria-label": "Evidencia del grafo",
+                                    span { class: "input", i {} "R3 " strong { "{data.frame.event_count}" } }
+                                    span { class: "memory", i {} "NODOS " strong { "{totals.records}" } }
+                                    span { class: "output", i {} "ARISTAS " strong { "{totals.edges}" } }
+                                }
+                                span { class: "volume-stats-help", "{graph_help}  ·  CLIC · INSPECCIONAR   RUEDA · ZOOM   ARRASTRAR · {drag_help}   DOBLE CLIC · RESTABLECER" }
+                            }
+                            {color_guide(&setup.legends)}
+                        }
+                        p { class: "neuro-footnote", "Cada arco indica aciertos históricos, estabilidad registrada o señal R3. El anillo discontinuo indica que falta una métrica. Los enlaces verdes indican origen compartido y los violetas, asociaciones confirmadas." }
+                    }
                 }
             }
-            p { class: "neuro-footnote", "El arco indica aciertos históricos, estabilidad registrada o señal R3, según el nodo. El anillo discontinuo indica que falta una métrica. Los enlaces verdes indican origen compartido y los violetas, asociaciones confirmadas." }
         }
     }
 }

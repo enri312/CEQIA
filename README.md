@@ -57,7 +57,7 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 | Conversación | Escribir, revisar el contexto y autorizar el envío. Con el reconocimiento y la síntesis configurados también hay conversación por turnos. |
 | Memoria y Obsidian | Revisar fuentes, corregir recuerdos o retirar su acceso. La bóveda local permite consultar la proyección de la memoria. |
 | Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
-| Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
+| Núcleo cognitivo | Observar actividad auditada por región en **Volumen cognitivo** y seguir el recorrido funcional en **Flujo cognitivo**. |
 | Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
 | Presencia y avatar | Abrir el visor VRM local y consultar los controles de rostro y cuerpo. Su evolución se sigue en R9. |
 
@@ -135,10 +135,12 @@ gestiona la comunicación con Tauri y los recursos de voz y visión. Memoria
 proyecta los recuerdos guardados y el estado de RAM usando los datos de Tauri.
 Aprendizaje comparte entre Memoria y
 Volumen cognitivo la última lectura válida del autoestudio y de los recuerdos
-aprendidos al conversar. Volumen presenta el inspector, las señales y los
-cambios observados desde la apertura en Dioxus. La escena conserva su dibujo
-Canvas 2D y las asociaciones confirmadas por Tauri. Memoria también carga el
-perfil confirmado por Tauri.
+aprendidos al conversar. Volumen abre en un mapa regional en Dioxus. Las zonas
+se iluminan según la evidencia R3 vigente y emiten un pulso visual cuando cambia
+el último evento detectado. La ficha muestra ese evento, el conteo y la señal de la
+región. En **Recuerdos y aprendizaje** se conservan el progreso por nodo en
+Canvas 2D, las asociaciones confirmadas, el inspector y los cambios registrados
+desde la apertura. Memoria también carga el perfil confirmado por Tauri.
 Conversación recupera lecciones activas con el último ejercicio aprobado y
 Volumen permite inspeccionar también las pendientes de repaso o retiradas.
 La observación de ventana solo presenta metadatos mientras R2 confirma el

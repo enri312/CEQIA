@@ -316,6 +316,7 @@ pub struct Signals {
     pub overall_signal: f64,
     pub window_seconds: f64,
     pub generated_at: Option<u64>,
+    pub regions: Vec<SignalRegion>,
     pub routes: Vec<Route>,
     pub description: String,
 }
@@ -341,6 +342,16 @@ impl SignalState {
             Self::Error => ("error", "Fuente sin verificar"),
         }
     }
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SignalRegion {
+    pub id: String,
+    pub event_count: u32,
+    pub signal: f64,
+    pub last_event_at_ms: Option<u64>,
+    pub active: bool,
 }
 
 #[derive(Clone, Deserialize)]

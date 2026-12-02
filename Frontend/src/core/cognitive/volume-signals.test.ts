@@ -60,6 +60,7 @@ describe("evidencia visual de señales del volumen", () => {
       { id: "memory-workspace", label: "Memoria → Contexto", from: "memory", to: "workspace", eventCount: 2, signal: .4, animatable: true },
     ]);
     expect(result.routes.every(route => !("lastEventAt" in route))).toBe(true);
+    expect(result.regions.filter(region => region.active).map(region => region.id)).toEqual(["memory", "workspace"]);
   });
 
   it("distingue reposo de la ausencia de backend", () => {
@@ -79,6 +80,7 @@ describe("evidencia visual de señales del volumen", () => {
     const result = buildVolumeSignalSnapshot(sample(), true, now + VOLUME_SIGNAL_SNAPSHOT_MAX_AGE_MS + 1);
     expect(result).toMatchObject({ state: "stale", recentEventCount: 2, overallSignal: .25, generatedAt: now, animatable: false });
     expect(result.routes.find(route => route.id === "memory-workspace")).toMatchObject({ signal: .4, eventCount: 2, animatable: false });
+    expect(result.regions.find(region => region.id === "memory")).toMatchObject({ signal: .4, eventCount: 2, active: false });
     expect(buildVolumeSignalSnapshot(sample(), true, now + VOLUME_SIGNAL_SNAPSHOT_MAX_AGE_MS).state).toBe("live");
   });
 
@@ -118,6 +120,7 @@ describe("evidencia visual de señales del volumen", () => {
     const result = buildVolumeSignalSnapshot(activity, true, now);
     expect(result.state).toBe("live");
     expect(result.routes.find(route => route.id === "memory-workspace")).toMatchObject({ eventCount: 2, signal: .4, animatable: false });
+    expect(result.regions.find(region => region.id === "memory")?.active).toBe(false);
   });
 
   it("un evento global sin rutas o regiones no inventa un envío de señales", () => {

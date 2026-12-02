@@ -580,6 +580,8 @@ try {
   await evaluate('globalThis.__failStudyRead=true');
   await openDashboardDestination(evaluate, until, 'nucleo');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'acceso a estado de aprendizaje en Volumen');
+  assert.equal(await evaluate('document.querySelector(".volume-memory-explorer").open'),false,'Volumen abre mostrando la actividad regional');
+  await click('.volume-memory-explorer > summary');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-source-states > div")?.dataset.state==="error"'),'aviso de lectura fallida');
   await click('.screen-tabs button[data-tooltip="Memoria"]');
@@ -590,6 +592,7 @@ try {
   await evaluate('globalThis.__failStudyRead=false; globalThis.__volumeSignalMode="live"');
   await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'reintentar lectura');
+  await click('.volume-memory-explorer > summary');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-source-states > div")?.dataset.state==="ready"'),'recuperar la fuente sin reiniciar');
 
@@ -605,10 +608,34 @@ try {
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-changes ul li").textContent.includes("Fuera de esta vista")'),'el registro sale de la proyección sin contar como nuevo');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Volumen sin desborde en pantalla angosta');
+  const visibleRegions = () => evaluate(`(() => {
+    const map = document.querySelector('.volume-field-map');
+    const bounds = map.getBoundingClientRect();
+    return [...map.querySelectorAll('.volume-field-region')].filter(region => {
+      const rect = region.getBoundingClientRect();
+      return rect.width > 0 && rect.top >= bounds.top && rect.bottom <= bounds.bottom
+        && rect.left >= bounds.left && rect.right <= bounds.right;
+    }).length;
+  })()`);
+  assert.equal(await visibleRegions(),7,'las siete regiones caben en el mapa angosto');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:960,deviceScaleFactor:1,mobile:false});
   await until(()=>evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'),'Canvas 2D dibuja la escena de Volumen');
   const readRecordedCounters = () => evaluate('Array.from(document.querySelectorAll(".volume-signal-metrics dd")).slice(0,3).map(item=>item.textContent)');
   await until(()=>evaluate('document.querySelector(".volume-signal-console")?.dataset.state==="live"'),'volumen con evidencia R3 reciente');
+  assert.equal(await visibleRegions(),7,'las siete regiones caben en el mapa de escritorio');
+  assert.equal(await evaluate('document.querySelectorAll(".volume-field-region[data-active=true]").length'),2);
+  assert.equal(await evaluate(`new Set([...document.querySelectorAll('.volume-field-region[data-active=true] .volume-field-beacon')].map(beacon=>getComputedStyle(beacon).borderColor)).size`),2);
+  await click('.volume-field-region[data-region=memory]');
+  await until(()=>evaluate('document.querySelector(".volume-field-detail[data-region=memory] dd:nth-child(2)")?.textContent==="1"'),'la región muestra eventos propios');
+  assert.equal(await evaluate('document.querySelector(".volume-field-detail dl div:nth-child(2) dd").textContent'),'0.400');
+  const activityBounds = await evaluate(`(() => {
+    const field = document.querySelector('.volume-activity-field');
+    field.scrollIntoView({block:'center'});
+    const rect = field.getBoundingClientRect();
+    return {x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height,scale:1};
+  })()`);
+  const activityShot = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:activityBounds});
+  await fs.writeFile(path.join(artifacts,'actividad-del-nucleo.png'),Buffer.from(activityShot.data,'base64'));
   const recordedCounters = await readRecordedCounters();
   assert.deepEqual(recordedCounters,['3','1','0.400']);
   assert.equal(await evaluate('document.querySelectorAll(".volume-signal-modes,.volume-demo-badge").length'),0);
@@ -617,12 +644,16 @@ try {
   await until(()=>evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length===1'),'señal registrada respaldada por evidencia');
   await click('.volume-signal-tools button');
   await until(()=>evaluate('document.querySelector(".volume-signal-console").dataset.paused==="true"'),'pausa de la animación registrada');
+  assert.equal(await evaluate('document.querySelector(".volume-activity-field").dataset.paused'),'true');
   assert.deepEqual(await readRecordedCounters(),recordedCounters);
   await click('.volume-signal-tools button');
   await until(()=>evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length===1'),'señal registrada respaldada por evidencia');
   await evaluate('globalThis.__volumeSignalMode="stale"');
   await until(()=>evaluate('document.querySelector(".volume-signal-console").dataset.state==="stale"'),'una muestra vieja deja de animar');
   assert.equal(await evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length'),0);
+  assert.equal(await evaluate('document.querySelectorAll(".volume-field-region[data-active=true]").length'),0);
+  assert.equal(await evaluate('document.querySelector(".volume-activity-field").dataset.state'),'stale');
+  assert.equal(await evaluate('document.querySelector(".volume-field-detail dl div:nth-child(2) dd").textContent'),'0.400','el detalle conserva el dato de la muestra anterior');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await click('.volume-camera-modes button:last-of-type');
   await until(()=>evaluate('Boolean(document.querySelector(".traceable-volume.mode-pan canvas:focus"))'),'mover conserva el foco en el lienzo');

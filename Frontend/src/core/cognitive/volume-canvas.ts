@@ -225,6 +225,7 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
   }
 
   const draw = (time: number) => {
+    if (width <= 1 || height <= 1) { hitsAtLastPaint = []; return; }
     const hasSignal = !motionPaused && !reduceMotion && (learningPulseActive || animateSignals);
     const interval = !motionPaused && (hasSignal || orbit || drag.active) ? 32 : 250;
     if (!reduceMotion && time - lastPaint < interval) {
