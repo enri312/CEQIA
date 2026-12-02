@@ -15,6 +15,8 @@ El **Dashboard** reúne el estado del motor, los recursos del equipo y los acces
 
 Las tarjetas de **Áreas de trabajo** tienen iconos propios. El núcleo cognitivo muestra capas de memoria y señales. Presencia usa una figura sobre una plataforma de calibración. Gobernanza reúne el registro de auditoría, los procedimientos y el acceso por permisos. [Iconos del Dashboard](Frontend/icons/dashboard/).
 
+Cada tarjeta abre directamente su área. Usá las pestañas para recorrer sus pantallas y **← Dashboard** para elegir otra área.
+
 El indicador **Recuerdos disponibles** cuenta los registros que pueden entrar en Conversación y las lecciones vigentes. Los recuerdos restringidos siguen en el catálogo para su revisión.
 
 **Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.

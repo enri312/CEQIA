@@ -57,25 +57,9 @@ main.shell::before { display: none; }
 .shell .hero > .privacy-badge { border-radius: 99px; font-family: var(--alice-mono); }
 
 .shell .dashboard-entry { margin: 8px 0 12px; }
-.shell .core-system-selector { gap: 9px; margin-bottom: 12px; }
-.shell .core-system-selector button.body, .shell .system-body { --alice-signal: #f6be76; }
-.shell .core-system-selector button.governance, .shell .system-governance { --alice-signal: #b8a6fb; }
+.shell .system-body { --alice-signal: #f6be76; }
+.shell .system-governance { --alice-signal: #b8a6fb; }
 
-.shell .core-system-selector button {
-  min-height: 62px;
-  border: 1px solid var(--alice-border);
-  border-radius: 10px;
-  background: var(--alice-metal-soft);
-  box-shadow: var(--alice-bevel);
-}
-
-.shell .core-system-selector button > span { color: var(--alice-muted); font: 500 .58rem/1.4 var(--alice-mono); }
-.shell .core-system-selector button > strong { color: var(--alice-text); font: 650 .82rem/1.4 var(--alice-font); }
-.shell .core-system-selector button > small { color: var(--alice-muted); font: 400 .64rem/1.45 var(--alice-font); }
-.shell .core-system-selector button::before { border-radius: 5px; color: var(--alice-muted); font-family: var(--alice-mono); }
-.shell .core-system-selector button.selected::before { color: var(--alice-signal); border-color: var(--alice-signal); }
-.shell .core-system-selector button.selected::after { background: var(--alice-signal); }
-.shell .core-system-selector button:is(.cognitive,.body,.governance).selected,
 .shell .core-system-frame > .screen-tabs.grouped button.selected {
   border-color: color-mix(in srgb, var(--alice-signal) 70%, var(--alice-border));
   background: linear-gradient(145deg,

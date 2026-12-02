@@ -197,19 +197,6 @@ pub fn frame(
                 span { class: "privacy-badge", i {} "Local-first" }
             }
             button { r#type: "button", class: "dashboard-entry", onclick: move |_| selected.set((Screen::Dashboard, false)), "← Dashboard" }
-            nav { class: "core-system-selector", aria_label: "Sistemas de Nyxia", role: "tablist",
-                for (group, class, code, label, caption) in [
-                    (Workspace::Cognitive, "cognitive", "SYS 01 · MENTE Y CONDUCTA", "COGNITIVE CORE", "percepción · memoria · estado · actividad"),
-                    (Workspace::Body, "body", "SYS 02 · PRESENCIA FÍSICA", "EMBODIMENT CORE", "rostro · cuerpo · avatar · entorno futuro"),
-                    (Workspace::Governance, "governance", "SIS. 00 · CONTROL DEL PROPIETARIO", "NÚCLEO DE GOBERNANZA", "permisos · auditoría · habilidades · ajustes"),
-                ] {
-                    button { key: "{class}", r#type: "button", role: "tab", aria_selected: workspace == group,
-                        class: if workspace == group { format!("selected {class}") } else { class.to_owned() },
-                        onclick: move |_| selected.set((group.screens()[0], false)),
-                        span { "{code}" } strong { "{label}" } small { "{caption}" }
-                    }
-                }
-            }
             section { class: "core-system-frame system-{class}", aria_labelledby: "active-system-title",
                 header { class: "core-system-heading",
                     div {

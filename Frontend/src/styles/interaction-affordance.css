@@ -331,8 +331,7 @@
   color: #fde68a;
 }
 
-.shell button.avatar-gait-test,
-.shell .core-system-selector button.governance {
+.shell button.avatar-gait-test {
   --alice-button-accent: #a78bfa;
   --alice-button-accent-rgb: 167 139 250;
 }
@@ -340,11 +339,6 @@
 .shell button.avatar-posture {
   --alice-button-accent: #f472b6;
   --alice-button-accent-rgb: 244 114 182;
-}
-
-.shell .core-system-selector button.body {
-  --alice-button-accent: #f59e0b;
-  --alice-button-accent-rgb: 245 158 11;
 }
 
 /* Pestañas con SVG: bisel tenue para que el icono siga siendo protagonista. */
@@ -462,41 +456,6 @@
 .hero > .privacy-badge i {
   background: #2dd4bf;
   box-shadow: 0 0 8px #2dd4bf;
-}
-
-.core-system-selector {
-  gap: 7px;
-  margin: 0 0 8px;
-}
-
-.shell .core-system-selector button {
-  min-height: 58px;
-  gap: 2px;
-  padding: 8px 11px 8px 45px;
-}
-
-.shell .core-system-selector button::before {
-  top: 50%;
-  left: 10px;
-  width: 25px;
-  height: 25px;
-  transform: translateY(-50%);
-}
-
-.shell .core-system-selector button:hover::before {
-  transform: translateY(-50%);
-}
-
-.core-system-selector button > span {
-  font-size: .43rem;
-}
-
-.core-system-selector button > strong {
-  font-size: clamp(.66rem, 1.15vw, .82rem);
-}
-
-.core-system-selector button > small {
-  font-size: .45rem;
 }
 
 .core-system-heading {
@@ -624,27 +583,6 @@
     text-align: left;
   }
 
-  .core-system-selector {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scroll-snap-type: x proximity;
-    scrollbar-color: #355168 #07111d;
-    scrollbar-width: thin;
-  }
-
-  .shell .core-system-selector button {
-    flex: 0 0 245px;
-    min-height: 56px;
-    scroll-snap-align: start;
-  }
-
-  .core-system-selector button > strong,
-  .core-system-selector button > small {
-    white-space: nowrap;
-  }
-
   .core-system-heading {
     align-items: center;
     flex-direction: row;
@@ -714,12 +652,10 @@
   color: #718397;
 }
 
-.core-system-selector button > span,
 .core-system-heading > div > span {
   font-size: .52rem;
 }
 
-.core-system-selector button > small,
 .core-system-heading > p {
   font-size: .54rem;
 }

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discardBrowserProfile } from './browser-profile.mjs';
 import { assertDioxusVoice } from './dioxus-voice-smoke.mjs';
+import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const url = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
@@ -247,6 +248,15 @@ try {
   }
   await screenshot('dashboard-narrow.png');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:1000,deviceScaleFactor:1,mobile:false});
+  for (const [destination, workspace, tabCount] of [['nucleo','cognitive',7],['rostro','body',3],['puentes','governance',5]]) {
+    await openDashboardDestination(evaluate, until, destination);
+    assert.equal(await evaluate('document.querySelectorAll(".core-system-selector, .dashboard-shortcuts").length'),0);
+    assert.equal(await evaluate('document.querySelectorAll(".dashboard-entry").length'),1);
+    assert.equal(await evaluate(`document.querySelectorAll(".system-${workspace} .screen-tabs button").length`),tabCount);
+    assert.equal(await evaluate('document.querySelectorAll(".screen-tabs [aria-current=page]").length'),1);
+    await click('.dashboard-entry');
+    await until(()=>evaluate('Boolean(document.querySelector(".alice-dashboard #dashboard-workspace-title"))'),'regreso desde ' + destination);
+  }
   await click('.dashboard-shortcut'); await ready();
   assert.equal(await evaluate('document.querySelectorAll(".send-review").length'),0);
   await input('Borrador en Conversación');
@@ -390,7 +400,7 @@ try {
     }
     if (screen === 'puentes') {
       await until(()=>evaluate('Boolean(document.querySelector("[data-registry-renderer=dioxus] #registry-panel"))'),'registro en Dioxus');
-      assert.equal(await evaluate('document.querySelector(".core-system-selector .governance strong").textContent'), 'NÚCLEO DE GOBERNANZA');
+      assert.ok(await evaluate('document.querySelector(".system-governance .screen-tabs")'));
       assert.equal(await evaluate('document.querySelectorAll(".bridge-console").length'), 0);
       await click('[aria-controls="permissions-panel"]');
       await until(()=>evaluate('document.querySelector("#registry-panel").hidden && document.querySelector("#permission-gateway-title").checkVisibility()'),'pestaña de permisos visible');
@@ -470,7 +480,7 @@ try {
   await send('Input.insertText',{text:'modelo-actualizado'});
   await until(()=>evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(selectionKey)})).model === 'modelo-actualizado'`),'guardar el modelo con la clave existente');
   await click(historyToggle);
-  await click('.core-system-selector .cognitive');
+  await openDashboardDestination(evaluate, until, 'identificacion');
   await ready();
   await until(()=>evaluate('document.querySelectorAll(".chat-message").length===14'),'historial completo desde Configuración');
   assert.ok(await evaluate('document.querySelector(".chat-message").textContent.includes("Mensaje guardado 0")'));
@@ -491,7 +501,7 @@ try {
   await click('.runtime-stop');
   await awaitSavedModel('fixture-model');
   assert.equal(await evaluate('__calls.filter(({cmd})=>cmd==="start_voice_session").length'),0,'Iniciar Gemma no enciende la voz');
-  await click('.core-system-selector .cognitive');
+  await openDashboardDestination(evaluate, until, 'identificacion');
   await ready();
   await until(()=>evaluate('document.querySelectorAll(".chat-message").length===12'),'historial guardado al reabrir');
   assert.ok(await evaluate('document.querySelector(".chat-message").textContent.includes("Mensaje guardado 1")'));
@@ -563,9 +573,7 @@ try {
   assert.equal(await studyControl('checked'),true,'El control conserva el último estado confirmado después de un fallo');
   await evaluate('globalThis.__failStudyWrite=false');
   await evaluate('globalThis.__failStudyRead=true');
-  await click('.core-system-selector .cognitive');
-  await until(()=>evaluate('Boolean(document.querySelector(\'.screen-tabs button[data-tooltip="Volumen cognitivo"]\'))'),'regreso al núcleo cognitivo');
-  await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+  await openDashboardDestination(evaluate, until, 'nucleo');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'acceso a estado de aprendizaje en Volumen');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-source-states > div")?.dataset.state==="error"'),'aviso de lectura fallida');
@@ -661,7 +669,7 @@ try {
     await click('[aria-controls="permissions-panel"]');
   };
   const goToConversationContext = async () => {
-    await click('.core-system-selector .cognitive');
+    await openDashboardDestination(evaluate, until, 'identificacion');
     await ready();
     await click('.conversation-context-drawer>summary');
   };

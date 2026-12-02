@@ -8,6 +8,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
+import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 if (process.platform !== 'win32') throw Error('Esta aceptación nativa requiere Windows y WebView2.');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -153,6 +154,7 @@ try {
     await evaluate(`document.querySelector('.dashboard-shortcut[data-destination="${entry}"]').click()`);
     await until(() => evaluate(`Boolean(document.querySelector('.shell[data-screen="${entry}"] [data-${renderer}-renderer="dioxus"]'))`), `Área de trabajo ${entry} disponible desde el Dashboard`);
     assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".screen-tab-label"), label => label.textContent)'), labels);
+    assert.equal(await evaluate('document.querySelectorAll(".core-system-selector").length'), 0);
     await evaluate('document.querySelector(".dashboard-entry").click()');
     await until(() => evaluate('Boolean(document.querySelector(".dashboard-shortcut"))'), 'Regreso al Dashboard desde el área');
   }
@@ -201,9 +203,8 @@ try {
     assert.deepEqual(automaticStore.records, []);
   }
   await screenshot('learning-settings-native.png');
-  await evaluate('document.querySelector(".core-system-selector .cognitive").click()');
+  await openDashboardDestination(evaluate, until, 'memoria');
   await until(() => evaluate('Boolean(document.querySelector(\'.screen-tabs [data-tooltip="Memoria"]\'))'), 'Núcleo cognitivo disponible');
-  await evaluate('document.querySelector(\'.screen-tabs [data-tooltip="Memoria"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector(".memory-learning-view"))'), 'Lecciones y recuerdos siguen en Memoria');
   await screenshot('learning-session-native.png');
   await selectMemorySection('Recuerdos');
@@ -268,7 +269,7 @@ try {
   await evaluate('document.querySelector(".cognitive-timeline").scrollIntoView({block:"start"})');
   await screenshot('timeline-native.png');
   await evaluate('Array.from(document.querySelectorAll(\'[role="tab"]\')).find(button=>button.textContent.includes("EVENT STREAM")).click()');
-  await evaluate('document.querySelector(".core-system-selector .body").click()');
+  await openDashboardDestination(evaluate, until, 'rostro');
   await until(()=>evaluate('Boolean(document.querySelector("[data-face-renderer=dioxus] .face-canvas svg")) && document.querySelector(".face-permission-gate strong").textContent.includes("R2 disponible")'), 'Rostro y R2 montados en Dioxus');
   await until(()=>evaluate('Array.from(document.querySelectorAll(".face-telemetry dl div")).some(row=>row.firstElementChild.textContent==="Sensor abierto" && row.lastElementChild.textContent==="FALSE") && !document.querySelector(".face-retarget-status small").textContent.includes("pendiente.")'), 'diagnóstico facial con cámara cerrada');
   await evaluate('document.querySelector(\'.screen-tabs button[data-tooltip="Cuerpo"]\').click()');
@@ -290,7 +291,7 @@ try {
   } else {
     await until(()=>evaluate('document.querySelector(".avatar-unavailable")?.textContent.includes("No se encontró")'), 'estado sin archivo VRM');
   }
-  await evaluate('document.querySelector(".core-system-selector .cognitive").click()');
+  await openDashboardDestination(evaluate, until, 'nucleo');
   await until(()=>evaluate('Boolean(document.querySelector(\'.screen-tabs button[data-tooltip="Actividad"]\'))'), 'Regreso al núcleo cognitivo');
   await evaluate('document.querySelector(\'.screen-tabs button[data-tooltip="Actividad"]\').click()');
   await until(()=>evaluate('Array.from(document.querySelectorAll(\'[role="tab"]\')).some(button=>button.textContent.includes("EVENT STREAM"))'), 'Pestañas de actividad');
@@ -315,7 +316,7 @@ try {
   await until(() => evaluate('Boolean(document.querySelector(\'[data-activity-renderer="dioxus"] .timeline-empty\'))'), 'vaciado conservado al volver a Actividad');
   // A controlled pair ensures keyboard selection actually changes the inspector.
   await evaluate('Array.from(document.querySelectorAll(\'[role="tab"]\')).find(button=>button.textContent.includes("EVENT STREAM")).click()');
-  await evaluate('document.querySelector(".core-system-selector .governance").click()');
+  await openDashboardDestination(evaluate, until, 'puentes');
   await until(()=>evaluate('Boolean(document.querySelector(\'button[aria-label="Auditoría y diagnóstico"]\'))'),'gobierno para aislar teclado');
   await until(()=>evaluate('document.querySelectorAll("[data-registry-renderer=dioxus] #registry-panel .capability-domain button").length > 0'), 'inventario de capacidades nativo en Dioxus');
   const registryExecution = () => evaluate('Array.from(document.querySelectorAll(".bridge-inspector dt")).find(term => term.textContent === "Última ejecución registrada")?.nextElementSibling?.textContent');
@@ -411,7 +412,7 @@ try {
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   await until(() => evaluate('document.querySelector("#native-timeline-keyboard .timeline-inspector span")?.textContent.includes("SEQ 00001")'), 'selección por teclado modifica el inspector nativo');
   await evaluate('__nativeTimelineFixture.runtime.unmount(__nativeTimelineFixture.id); document.getElementById("native-timeline-keyboard").remove(); delete globalThis.__nativeTimelineFixture');
-  await evaluate('document.querySelector(".core-system-selector .cognitive").click()');
+  await openDashboardDestination(evaluate, until, 'nucleo');
   await until(()=>evaluate('Boolean(document.querySelector(\'button[aria-label="Flujo cognitivo"]\'))'),'regreso al núcleo cognitivo');
   await evaluate('Array.from(document.querySelectorAll("button")).find(button=>button.getAttribute("aria-label")==="Flujo cognitivo").click()');
   await flowReady();
@@ -661,7 +662,7 @@ try {
   await clickMemory('Mantener separados','.consolidation-candidate-actions button');
   await until(() => evaluate('Boolean(document.querySelector(".consolidation-candidates article.resolved"))'),'decisión humana visible en el par');
   assert.deepEqual(await fs.readFile(sourcePath),original);
-  await evaluate('document.querySelector(".core-system-selector .governance").click()');
+  await openDashboardDestination(evaluate, until, 'puentes');
   await until(() => evaluate('Boolean(document.querySelector(\'button[aria-label="Configuración"]\'))'), 'Configuración disponible');
   await evaluate('document.querySelector(\'button[aria-label="Configuración"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-settings-renderer=dioxus] .settings-runtime"))'), 'Configuración nativa en Dioxus');

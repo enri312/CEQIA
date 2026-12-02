@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 // Runs inside a fresh page's synthetic IPC fixture. This never requests a device.
 function installVoiceFixture() {
@@ -58,7 +59,7 @@ export async function assertDioxusVoice({ evaluate, click, until, send }) {
   await evaluate(`(${installVoiceFixture})()`);
   assert.equal(await evaluate('Boolean(document.querySelector(".audio-input-settings, .voice-turn-toggle"))'), false,
     'Conversación queda sin ajustes de micrófono ni dictado manual');
-  await click('.core-system-selector .governance');
+  await openDashboardDestination(evaluate, until, 'puentes');
   await click('.screen-tabs button[data-tooltip="Configuración"]');
   await until(() => evaluate('Boolean(document.querySelector(".settings-page .audio-input-settings"))'), 'Audio de entrada en Configuración');
 
@@ -93,7 +94,7 @@ export async function assertDioxusVoice({ evaluate, click, until, send }) {
     if (duck.checked) duck.click();`);
   assert.equal(await evaluate('__dioxusVoiceFixture.rawTracks.length'), 0, 'Abrir y cambiar ajustes no prende el micrófono');
 
-  await click('.core-system-selector .cognitive');
+  await openDashboardDestination(evaluate, until, 'identificacion');
   await until(() => evaluate('Boolean(document.querySelector(".hands-free-controls button"))'), 'Conversación al regresar de Configuración');
   await click('.hands-free-controls button');
   await until(() => evaluate('document.querySelector(".hands-free-controls strong").textContent.includes("Escuchando")'), 'Escucha automática armada');

@@ -7,6 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discardBrowserProfile } from './browser-profile.mjs';
+import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const browser = process.env.ALICE_BROWSER_BIN;
@@ -149,7 +150,7 @@ try {
   await evaluate('Array.from(document.querySelectorAll(\'[role="tab"]\')).find(button=>button.textContent.includes("EVENT STREAM")).click()');
   await until(() => evaluate('Boolean(document.querySelector(".event-console"))&&!document.querySelector("[data-flow-page-renderer]")'), 'consola de Actividad en Rust');
   assert.equal(await evaluate('document.querySelectorAll(".activity-page").length'),1);
-  await evaluate('document.querySelector(".core-system-selector .governance").click()');
+  await openDashboardDestination(evaluate, until, 'puentes');
   await until(()=>evaluate('Boolean(document.querySelector(\'button[aria-label="Auditoría y diagnóstico"]\'))'),'navegación al sistema de gobierno');
   await clickTab('Auditoría y diagnóstico');
   await until(() => evaluate('Boolean(document.querySelector(".native-audit"))&&!document.querySelector("[data-activity-renderer]")'), 'gobierno separado sin otro renderer Dioxus');
