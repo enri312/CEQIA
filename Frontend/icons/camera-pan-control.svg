@@ -1,102 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Desplazar vista" data-icon="pan" data-semantic="camera pan tactile-control" data-visual-style="titanio-optico" data-motion="static">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Desplazar vista" data-icon="pan" data-semantic="camera pan tactile-control" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
   <title>Desplazar vista</title>
-
+  <desc>Cuatro flechas sobre guías ortogonales desplazan todo el encuadre.</desc>
   <defs>
-    <linearGradient id="alice-pan-rotor" x2=".86" y2="1"><stop stop-color="#edf8ff"/><stop offset=".21" stop-color="#6f8a9d"/><stop offset=".43" stop-color="#25374c"/><stop offset=".48" stop-color="#aec6d1"/><stop offset=".7" stop-color="#536d82"/><stop offset="1" stop-color="#1d3043"/></linearGradient>
-    <linearGradient id="alice-pan-contact" x2=".15" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".26" stop-color="#cf955c"/><stop offset=".59" stop-color="#875838"/><stop offset=".81" stop-color="#eeb377"/><stop offset="1" stop-color="#603e2e"/></linearGradient>
-    <pattern id="alice-pan-brushing" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 .4h3" stroke="#d1e6fa" opacity=".10" stroke-width=".32"/><path d="M0 2h3" stroke="#020913" opacity=".20" stroke-width=".38"/></pattern>
-    <linearGradient id="alice-pan-bevel" x1="0" y1="0" x2=".68" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".27" stop-color="#7d98b0"/><stop offset=".48" stop-color="#192c48"/><stop offset=".53" stop-color="#d0e7fa"/><stop offset=".73" stop-color="#53758b"/><stop offset="1" stop-color="#23384b"/></linearGradient>
-    <linearGradient id="alice-pan-metal" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#d9e5f0"/><stop offset=".19" stop-color="#7895ac"/><stop offset=".44" stop-color="#39536b"/><stop offset=".48" stop-color="#172c43"/><stop offset=".84" stop-color="#516b84"/><stop offset="1" stop-color="#263d50"/></linearGradient>
-    <linearGradient id="alice-pan-dark-metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#506b80"/><stop offset=".23" stop-color="#2a4257"/><stop offset=".58" stop-color="#15293d"/><stop offset="1" stop-color="#081728"/></linearGradient>
-    <linearGradient id="alice-pan-glass" x1=".06" y1="0" x2=".84" y2="1"><stop stop-color="#38bdf8"/><stop offset=".23" stop-color="#38bdf8" stop-opacity=".65"/><stop offset=".48" stop-color="#214260"/><stop offset=".8" stop-color="#0b2035"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
-    <linearGradient id="alice-pan-enamel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#eeffff"/><stop offset=".2" stop-color="#38bdf8"/><stop offset=".7" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
-    <linearGradient id="alice-pan-screw-metal"><stop stop-color="#4a6277"/><stop offset=".43" stop-color="#d7e5eb"/><stop offset="1" stop-color="#42556b"/></linearGradient>
+    <radialGradient id="alice-pan-ambient" cx=".47" cy=".42" r=".58"><stop stop-color="#86e8ff" stop-opacity=".28"/><stop offset=".63" stop-color="#589aff" stop-opacity=".17"/><stop offset="1" stop-color="#589aff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="alice-pan-glass" x2=".85" y2="1"><stop stop-color="#344863"/><stop offset=".38" stop-color="#182740"/><stop offset=".68" stop-color="#101a2d"/><stop offset="1" stop-color="#091120"/></linearGradient>
+    <linearGradient id="alice-pan-rim" x2="1" y2="1"><stop stop-color="#eff8ff" stop-opacity=".91"/><stop offset=".27" stop-color="#86e8ff"/><stop offset=".53" stop-color="#617e9d"/><stop offset=".81" stop-color="#589aff"/><stop offset="1" stop-color="#b3d8fa" stop-opacity=".58"/></linearGradient>
+    <linearGradient id="alice-pan-sheen" x2=".32" y2="1"><stop stop-color="#d9f9ff" stop-opacity=".22"/><stop offset=".45" stop-color="#9abdff" stop-opacity=".045"/><stop offset="1" stop-color="#9abdff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="alice-pan-steel" x1=".08" y1="0" x2=".58" y2="1"><stop stop-color="#edf8ff"/><stop offset=".18" stop-color="#91aecb"/><stop offset=".42" stop-color="#455c7b"/><stop offset=".53" stop-color="#273a53"/><stop offset=".8" stop-color="#102036"/><stop offset="1" stop-color="#526882"/></linearGradient>
+    <linearGradient id="alice-pan-signal" x1=".06" y1="0" x2=".82" y2="1"><stop stop-color="#effdff"/><stop offset=".28" stop-color="#86e8ff"/><stop offset=".67" stop-color="#589aff"/><stop offset="1" stop-color="#142345"/></linearGradient>
+    <radialGradient id="alice-pan-well" cx=".36" cy=".3" r=".76"><stop stop-color="#20314f"/><stop offset=".6" stop-color="#0c172a"/><stop offset="1" stop-color="#040818"/></radialGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g data-part="four-directions">
-      <path d="M10 39 19 33 31 37 35 25 42 13 53 11 65 23 69 33 82 30 90 42V58L77 66 66 66 59 85 44 90 34 77 31 67 15 67 9 57Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M10 39 19 33 31 37 35 25 42 13 53 11 65 23 69 33 82 30 90 42V58L77 66 66 66 59 85 44 90 34 77 31 67 15 67 9 57Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M10 39 19 33 31 37 35 25 42 13 53 11 65 23 69 33 82 30 90 42V58L77 66 66 66 59 85 44 90 34 77 31 67 15 67 9 57Z" fill="url(#alice-pan-dark-metal)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M10 39 19 33 31 37 35 25 42 13 53 11 65 23 69 33 82 30 90 42V58L77 66 66 66 59 85 44 90 34 77 31 67 15 67 9 57Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-      <path d="M12 46v10l10 6m56-26 8 7v10" fill="none" stroke="#38bdf8" stroke-width="1.15"/>
-      <g transform="translate(50 50) rotate(45)">
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-dark-metal)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-3 -36h6" fill="none" stroke="#22d3ee" stroke-width="0.8"/>
-    <g transform="translate(0 -33) scale(1.05)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-pan-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><g transform="translate(50 50) rotate(135)">
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-dark-metal)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-3 -36h6" fill="none" stroke="#22d3ee" stroke-width="0.8"/>
-    <g transform="translate(0 -33) scale(1.05)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-pan-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><g transform="translate(50 50) rotate(225)">
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-dark-metal)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-3 -36h6" fill="none" stroke="#22d3ee" stroke-width="0.8"/>
-    <g transform="translate(0 -33) scale(1.05)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-pan-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><g transform="translate(50 50) rotate(315)">
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-dark-metal)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M-6 -29v-5l2-2h8l2 2v5Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-3 -36h6" fill="none" stroke="#22d3ee" stroke-width="0.8"/>
-    <g transform="translate(0 -33) scale(1.05)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-pan-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><circle cx="50" cy="51.4" r="32" fill="#050e18"/>
-    <circle cx="50" cy="50" r="31" fill="url(#alice-pan-metal)" stroke="#c2d7e0" stroke-width=".8"/>
-    <circle cx="50" cy="50" r="24.18" fill="url(#alice-pan-glass)" stroke="#162c40" stroke-width=".75"/>
-    <path d="M30.16 40.08Q35.43 25.82 55.58 28.610000000000003" fill="none" stroke="#e4f6ff" stroke-opacity=".75" stroke-width="1.488"/>
-    <path d="M45.97 70.77Q63.019999999999996 71.08 70.46000000000001 56.2" fill="none" stroke="#86cbe0" stroke-opacity=".65" stroke-width="0.9299999999999999"/>
-    <circle cx="50" cy="50" r="26.97" fill="none" stroke="#d7e5ea" stroke-width=".65" stroke-dasharray="1 3"/><g transform="scale(.5)"><g data-detail="precision-control-rim" pointer-events="none" fill="none">
-    <g data-detail="control-recessed-bearing">
-      <circle cx="100" cy="100" r="58.2" stroke="#020610" stroke-width="1.1"/>
-      <circle cx="100" cy="100" r="57.7" stroke="#7e9cb5" stroke-width=".35" opacity=".8"/>
-      <circle cx="100" cy="100" r="59.5" stroke="#d1e0eb" stroke-width=".75" stroke-dasharray="5 88.46238144429634" transform="rotate(27 100 100)"/>
+  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="50" cy="50" rx="48" ry="47" fill="url(#alice-pan-ambient)"/>
+    <g data-part="four-directions">
+      <rect x="20" y="20" width="60" height="60" rx="14" fill="url(#alice-pan-glass)" stroke="url(#alice-pan-rim)" stroke-width="1.15" transform="rotate(45 50 50)"/>
+      <rect x="25.7" y="25.7" width="48.6" height="48.6" rx="11" fill="url(#alice-pan-sheen)" stroke="#589aff" stroke-width="0.9" transform="rotate(45 50 50)" opacity=".69"/>
+      <path d="M50 8l13 17H55.5V44.5H75V37l17 13l-17 13V55.5H55.5V75H63L50 92L37 75h7.5V55.5H25V63L8 50L25 37v7.5h19.5V25H37Z" fill="#071022" stroke="#071022" stroke-width="5.6" transform="translate(0 2.1)" opacity=".9"/>
+      <path d="M50 8l13 17H55.5V44.5H75V37l17 13l-17 13V55.5H55.5V75H63L50 92L37 75h7.5V55.5H25V63L8 50L25 37v7.5h19.5V25H37Z" fill="#86e8ff" stroke="#bfefff" stroke-width="1.3"/>
+      <path d="M50 13l8 10h-6v25h25v-6l10 8l-10 8v-6H52v25h6l-8 10l-8-10h6V52H23v6l-10-8l10-8v6h25V23h-6Z" fill="#dff9ff" stroke="none" stroke-width="1"/>
+      <circle cx="50" cy="50" r="2.65" fill="#589aff" stroke="#fff" stroke-width="0.65"/>
+      <path d="M26 32l2.4-2.4m44 0l2.4 2.4M26 68l2.4 2.4m44 0l2.4-2.4" fill="none" stroke="#589aff" stroke-width="0.75"/>
     </g>
-    <g data-detail="control-bearing-retainers">
-      <g transform="rotate(65 100 100)"><path d="M98 38.9h4v3.2h-4Z" fill="url(#alice-pan-screw-metal)" stroke="#c1d3e0" stroke-width=".3"/><path d="M99 39.8h2v1.4h-2Z" fill="#07121e" stroke="#637d94" stroke-width=".3"/><path d="M99.4 40.5h1.2" stroke="#bacad7" stroke-width=".3"/></g><g transform="rotate(155 100 100)"><path d="M98 38.9h4v3.2h-4Z" fill="url(#alice-pan-screw-metal)" stroke="#c1d3e0" stroke-width=".3"/><path d="M99 39.8h2v1.4h-2Z" fill="#07121e" stroke="#637d94" stroke-width=".3"/><path d="M99.4 40.5h1.2" stroke="#bacad7" stroke-width=".3"/></g><g transform="rotate(245 100 100)"><path d="M98 38.9h4v3.2h-4Z" fill="url(#alice-pan-screw-metal)" stroke="#c1d3e0" stroke-width=".3"/><path d="M99 39.8h2v1.4h-2Z" fill="#07121e" stroke="#637d94" stroke-width=".3"/><path d="M99.4 40.5h1.2" stroke="#bacad7" stroke-width=".3"/></g><g transform="rotate(335 100 100)"><path d="M98 38.9h4v3.2h-4Z" fill="url(#alice-pan-screw-metal)" stroke="#c1d3e0" stroke-width=".3"/><path d="M99 39.8h2v1.4h-2Z" fill="#07121e" stroke="#637d94" stroke-width=".3"/><path d="M99.4 40.5h1.2" stroke="#bacad7" stroke-width=".3"/></g>
-    </g>
-    <circle cx="100" cy="100" r="60.5" stroke="#bacddd" stroke-width=".35" opacity=".75"/>
-    <path d="M100 40.3v1.4" transform="rotate(7.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(22.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(37.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(52.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(67.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(82.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(97.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(112.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(127.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(142.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(157.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(172.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(187.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(202.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(217.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(232.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(247.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(262.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(277.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(292.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(307.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v1.4" transform="rotate(322.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(337.5 100 100)" stroke="#0a1524" stroke-width=".4"/><path d="M100 40.3v0.9" transform="rotate(352.5 100 100)" stroke="#0a1524" stroke-width=".4"/>
-    <path d="M57.650000000000006 58.86A59.5 59.5 0 0 1 81.85 43.13" stroke="#edf7ff" stroke-width=".5" opacity=".6"/>
-
-  </g></g>
-      <g transform="rotate(0 50 50)">
-        <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-enamel)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-        <path d="M48 31h4m-4 3h4m-4 3h4" fill="none" stroke="#346480" stroke-width="0.85"/>
-      </g><g transform="rotate(90 50 50)">
-        <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-enamel)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-        <path d="M48 31h4m-4 3h4m-4 3h4" fill="none" stroke="#346480" stroke-width="0.85"/>
-      </g><g transform="rotate(180 50 50)">
-        <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-enamel)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-        <path d="M48 31h4m-4 3h4m-4 3h4" fill="none" stroke="#346480" stroke-width="0.85"/>
-      </g><g transform="rotate(270 50 50)">
-        <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-enamel)" stroke="url(#alice-pan-bevel)" stroke-width=".8"/>
-    <path d="M47 40V28H42L50 18 58 28H53V40Z" fill="url(#alice-pan-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-        <path d="M48 31h4m-4 3h4m-4 3h4" fill="none" stroke="#346480" stroke-width="0.85"/>
-      </g><circle cx="50" cy="50" r="5.2" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="50" cy="50" r="4.5" fill="#22d3ee"/><circle cx="48.74" cy="48.56" r="1.2600000000000002" fill="#fff"/></g></g>
+  </g>
 </svg>

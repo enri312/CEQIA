@@ -161,6 +161,7 @@ La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema
 es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
+Los motivos de navegación representan el contenido de cada pantalla. Los controles del Volumen cognitivo conservan una señal central legible a 23 px.
 La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
 de voz usa el mismo `VoiceLoop` que la aplicación. Las vistas React y sus
 pruebas históricas quedaron en el historial de Git.
