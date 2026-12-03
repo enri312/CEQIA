@@ -349,6 +349,10 @@
     <path d="M71.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
     <path d="M75 87v1.55" fill="none" stroke="#f8b058" stroke-width="0.47" opacity=".86"/>
     <path d="M78.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <g data-part="slider-caps">
+      <path d="M27 81.6h1.55m-1.55 1.2h1.55m23.4-1.2h1.55m-1.55 1.2h1.55m16.45-1.2h1.55m-1.55 1.2h1.55" fill="none" stroke="#edf8ff" stroke-width=".47"/>
+      <circle cx="62.5" cy="86.8" r=".7" fill="#5acfff" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 </g>

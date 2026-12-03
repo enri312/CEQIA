@@ -356,6 +356,11 @@
       <path d="M81.9 27.5v-1.1h5m-4.9 8.6h3.1l1.2-1.05" fill="none" stroke="#52defe" stroke-width="0.53"/>
       <path d="M79 44.9h2m1.4 0h1.5m1.4 0h2.1" fill="none" stroke="#f6be6c" stroke-width="0.56"/>
     </g>
+    <g data-part="citation-reader">
+      <path d="M78.5 27.8h1.7m-1.7 2.3h1.05m-1.05 2.3h1.7m-1.7 2.3h1.05" fill="none" stroke="#52defe" stroke-width=".55" opacity=".82"/>
+      <path d="M90.2 27.8v6.6l-1.2 1.2h-2.2" fill="none" stroke="#b477ff" stroke-width=".58"/>
+      <circle cx="90.2" cy="27.8" r=".69" fill="#f6be6c" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="scene-controls">

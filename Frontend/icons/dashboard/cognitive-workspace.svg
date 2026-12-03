@@ -217,6 +217,11 @@
             <path d="M90.5 33.2h1.5m-1.5 1.4h1.5" fill="none" stroke="#edf8ff" stroke-width=".53"/>
           </g>
     </g>
+    <g data-part="indexed-layer-register">
+      <path d="M77.3 29.8v-1.7h9.1m-9.1 38.1v-2h9.1" fill="none" stroke="#b57dff" stroke-width=".56"/>
+      <path d="M79.1 28.2v.95m2.3-.95v.95m2.3-.95v.95m2.3-.95v.95" fill="none" stroke="#54dbff" stroke-width=".49"/>
+      <circle cx="86.4" cy="64.2" r=".75" fill="#7df2aa" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="state-console">

@@ -225,6 +225,10 @@
     <path d="M20.4 79.4v3.1h3.2" fill="url(#alice-dashboard-governance-beam)" stroke="#6faefd" stroke-width=".5"/>
     <circle cx="16.5" cy="83.6" r=".73" fill="#ffac66"/>
     <path d="M18.5 83.6h3m-5.2 2.4h5.2" fill="none" stroke="#edf8ff" stroke-width=".61"/>
+    <g data-part="record-signature">
+      <path d="m19.95 88.6 1.05 1.35 2.85-2.6m-6 .3h.9" fill="none" stroke="#6faefd" stroke-width=".61"/>
+      <circle cx="23.85" cy="87.35" r=".62" fill="#ffac66" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 <rect x="27" y="80" width="21" height="7" rx="2.3" fill="#080f23" stroke="#f273a7" stroke-width="0.55"/>
 <path d="M28.5 84.55h2.73l2.52 -2.1l2.1 2.73l2.9400000000000004 -4.27l2.9400000000000004 3.71h5.25" fill="none" stroke="#f273a7" stroke-width="0.9"/>

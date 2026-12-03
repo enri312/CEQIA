@@ -250,6 +250,11 @@
   <path d="M69.3 38.9l5.7 3.4V50l-5.7-3.6Z" fill="#53e6bc" fill-opacity=".33" stroke="#53e6bc" stroke-width=".52"/>
   <path d="M75 42.3l5.7-3.4v7.5L75 50Z" fill="#9e76fa" fill-opacity=".34" stroke="#9e76fa" stroke-width=".58"/>
   <path d="M70.75 44l2.15 1.4m3.75.2 2.5-1.5m-2.5 2.9 1.8-1.1" fill="none" stroke="#bba9ff" stroke-width=".44"/>
+  <g data-part="cubicle-vector">
+    <path d="M69.3 38.9 75 42.3l5.7-3.4M75 42.3V50" fill="none" stroke="#edf8ff" stroke-width=".42" opacity=".74"/>
+    <path d="M71.2 37.9l3.8 2.25 3.8-2.25" fill="none" stroke="#d5ffed" stroke-width=".4" opacity=".74"/>
+    <circle cx="75" cy="40.15" r=".61" fill="#f9ffd9" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+  </g>
 </g>
 <ellipse cx="83" cy="35" rx="1.66" ry="1.66" fill="#ffd475" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="83" cy="35" rx="0.83" ry="0.83" fill="#ffd475" stroke="#080f23" stroke-width="0.42" class="nx-signal"/>

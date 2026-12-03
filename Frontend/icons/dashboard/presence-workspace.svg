@@ -255,6 +255,10 @@
     <circle cx="70" cy="36" r="1.04" fill="#ffd784" stroke="none" stroke-width="0" opacity=".19"/>
     <circle cx="70" cy="36" r="0.58" fill="#ffd784" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="69.83" cy="35.75" r="0.19" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <g data-part="viewport-calipers">
+      <path d="M64.3 32.3v4.1m-.85-3.3h1.7m-.85 2h1.7m9.7-3.3v4.1m-.86-3.3h1.72m-.86 2h1.72" fill="none" stroke="#ffd784" stroke-width=".45"/>
+      <circle cx="70.75" cy="34" r=".63" fill="#67e5c8" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="avatar-status">

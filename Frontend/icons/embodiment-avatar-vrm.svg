@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Avatar" data-icon="avatar" data-semantic="local-vrm-inspection rig manual-motor read-only-boundaries" data-visual-style="cristal-nocturno" data-motion="indicator">
   <title>Avatar</title>
-  <desc>Visor local del modelo VRM, inspector del rig y consola de expresiones en solo lectura.</desc>
+  <desc>Retrato vectorial del avatar local con flequillo recto, mechón curvo y chaqueta oscura. El visor incluye un esquema del rig, un catálogo de expresiones y un mando de control manual.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
       [data-icon="avatar"] .nx-instrument {
         animation: alice-avatar-turntable-cursor 8.3s ease-in-out infinite;
+      }
+      [data-icon="avatar"] .nx-portrait-motion {
+        transform-box: fill-box;
+        transform-origin: 58% 100%;
+        animation: alice-avatar-crest-sway 7.9s ease-in-out infinite;
       }
       [data-icon="avatar"] .nx-signal { animation: alice-avatar-glint 3.1s ease-in-out infinite; }
       [data-icon="avatar"] .nx-detail-flow { animation: alice-avatar-trace 6.4s linear infinite; }
@@ -20,6 +25,10 @@
       25% { transform: translate(0, 0); opacity: .88; }
       50% { transform: translate(8px, -1px); opacity: .68; }
       75% { transform: translate(0, -.35px); opacity: .83; }
+    }
+    @keyframes alice-avatar-crest-sway {
+      0%, 100% { transform: rotate(-4deg); }
+      55% { transform: rotate(5deg); }
     }
   </style>
   <defs>
@@ -59,15 +68,32 @@
 <stop offset="1" stop-color="#edf8ff" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="alice-avatar-hair" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#fff1d9"/>
-<stop offset="0.26" stop-color="#dac5d7"/>
-<stop offset="0.65" stop-color="#aa91bc"/>
-<stop offset="1" stop-color="#57486f"/>
+<stop offset="0" stop-color="#b4a497"/>
+<stop offset=".23" stop-color="#e3d6c0"/>
+<stop offset=".46" stop-color="#cdbcaa"/>
+<stop offset=".72" stop-color="#a18f82"/>
+<stop offset="1" stop-color="#786b6e"/>
 </linearGradient>
 <linearGradient id="alice-avatar-skin" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#fff4e8"/>
-<stop offset="0.57" stop-color="#edc8da"/>
-<stop offset="1" stop-color="#ba91b4"/>
+<stop offset=".62" stop-color="#f3dacf"/>
+<stop offset="1" stop-color="#d6aeb0"/>
+</linearGradient>
+<linearGradient id="alice-avatar-coat" x1="0" y1="0" x2=".85" y2="1">
+  <stop stop-color="#526274"/>
+  <stop offset=".3" stop-color="#272e39"/>
+  <stop offset=".74" stop-color="#0e131c"/>
+  <stop offset="1" stop-color="#262635"/>
+</linearGradient>
+<linearGradient id="alice-avatar-fabric" x1="0" y1="0" x2=".78" y2="1">
+  <stop stop-color="#fcf9f1"/>
+  <stop offset=".58" stop-color="#c8c9ce"/>
+  <stop offset="1" stop-color="#778291"/>
+</linearGradient>
+<linearGradient id="alice-avatar-iris" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#53637d"/>
+  <stop offset=".52" stop-color="#9bbcca"/>
+  <stop offset="1" stop-color="#c8e7e6"/>
 </linearGradient>
   </defs>
   <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
@@ -124,25 +150,35 @@
 <path d="M14 32v-4h5m38 0h5v4M14 63v5h5m39 0h4v-5" fill="none" stroke="#81d7ff" stroke-width="0.65"/>
 <ellipse cx="37" cy="65" rx="21.5" ry="6" fill="url(#alice-avatar-glass)" stroke="#c58afb" stroke-width="0.9"/>
 <ellipse cx="37" cy="64" rx="17.5" ry="3.8" fill="#080f23" stroke="#81d7ff" stroke-width="0.55"/>
-<path d="M21 60q3-9 1-17 0-13 11-15 15-7 20 5 5 10 2 19l6 10q-8 6-24 4-10 4-19-2Z" fill="url(#alice-avatar-hair)" stroke="#c58afb" stroke-width="0.75"/>
-<path d="M22 62q4-7 14-9l5 0q11 1 15 10-9 4-17 4-9 1-17-5Z" fill="url(#alice-avatar-glass)" stroke="#81d7ff" stroke-width="0.64"/>
-<path d="M34 49h9v7l-4 4-5-4Z" fill="url(#alice-avatar-skin)" stroke="#bc8fba" stroke-width="0.47"/>
-<path d="M28 40q2-8 10-8 11 0 12 9l-1 8q-4 7-10 8-6-2-10-8Z" fill="url(#alice-avatar-skin)" stroke="#fad3df" stroke-width="0.52"/>
-<path d="M26 43q-3-13 8-15 10-5 18 4 3 5 1 14l-5-6-5-2v2l-5-4-5 6v-4l-5 6-1 10-4 6-2-2 4-11Z" fill="url(#alice-avatar-hair)" stroke="#e8c6f3" stroke-width="0.49"/>
-<path d="M51 41q5 8 1 13l4 7-4 3-5-6 2-8Z" fill="url(#alice-avatar-hair)" stroke="#d5b8ea" stroke-width="0.5"/>
-<path d="M29 33q3-3 8-4m6 0q5 1 7 4m-26 17-1 7m29-8-1 7" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity=".65"/>
-<path d="M30.2 44q2.7-2.1 5.5-.2q-2.4 3-5.5.2Z" fill="#fff5fb" stroke="#594059" stroke-width="0.48"/>
-<ellipse cx="33" cy="44" rx="1.35" ry="1.35" fill="#81d7ff" stroke="#5e527d" stroke-width="0.3"/>
-<ellipse cx="33" cy="44" rx="0.55" ry="0.78" fill="#080f23" stroke="none" stroke-width="0.65"/>
-<ellipse cx="32.66" cy="43.7" rx="0.33" ry="0.33" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<path d="M41.2 44q2.7-2.1 5.5-.2q-2.4 3-5.5.2Z" fill="#fff5fb" stroke="#594059" stroke-width="0.48"/>
-<ellipse cx="44" cy="44" rx="1.35" ry="1.35" fill="#81d7ff" stroke="#5e527d" stroke-width="0.3"/>
-<ellipse cx="44" cy="44" rx="0.55" ry="0.78" fill="#080f23" stroke="none" stroke-width="0.65"/>
-<ellipse cx="43.66" cy="43.7" rx="0.33" ry="0.33" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<path d="M38 46l-1 2h1.4m-2 3q2 1 4 0" fill="none" stroke="#995c87" stroke-width="0.46"/>
-<path d="M36 58l-4-1v3l4-1 5 1v-3Z" fill="url(#alice-avatar-beam)" stroke="#c58afb" stroke-width="0.47"/>
-<path d="M37 60.3l1.7 1.7l-1.7 1.7l-1.7 -1.7Z" fill="url(#alice-avatar-beam)" stroke="#f6b489" stroke-width="0.7"/>
-<path d="M35.3 62h3.4m-1.7 -1.7v3.4" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
+  <g data-part="local-vrm-portrait">
+    <path d="M23 58q1-6 1-15 0-7 3-12 3.7-5 11.5-4.2Q51 26.4 54 38q2 9 1.7 18l2 7-8.6 2.7-11.4-3.2-11.6 4.2-6-3.3Z" fill="url(#alice-avatar-hair)" stroke="#94817d" stroke-width=".64"/>
+    <path d="M35 26.7q-.9-2.8.4-3.65 1.85-1.05 4.2 3.75l-1.2-.1q-1.75-3.12-2.36-2.61-.4.46.03 2.52Z" fill="url(#alice-avatar-hair)" stroke="#e3d6c0" stroke-width=".45" class="nx-portrait-motion"/>
+    <path d="M20.5 63q1.7-6.1 6.9-8.85l7.1-2.5h8l7.9 2.5 6.75 6.9 1.05 3.85q-8.4 3.55-19.05 3.6-12.7 0-19.6-3.45Z" fill="url(#alice-avatar-coat)" stroke="#6c7a8b" stroke-width=".7"/>
+    <path d="M33.2 54l5.1 1.85 5.2-1.85 4.2 4.5-.9 9.15-8 .85-8.1-.9-.9-8.85Z" fill="url(#alice-avatar-fabric)" stroke="#929aa8" stroke-width=".55"/>
+    <path d="M34.3 49.6h8.45l.65 3.55-4.95 3.6-4.95-3.6Z" fill="url(#alice-avatar-skin)" stroke="#aa8384" stroke-width=".38"/>
+    <path d="M27.2 38.25q.7-6.6 10.8-7 9.1.1 12.5 6.3l-1.2 8.25q-1.3 6.25-10.9 9.9-9.16-3.76-10.45-9.8Z" fill="url(#alice-avatar-skin)" stroke="#b58184" stroke-width=".48"/>
+    <path d="M26 41.7q-2-11.5 7.1-14 6.7-2.1 12.9.8 5.4 2.7 6 8.85l-.65 4.75-3.85-.5-.6-4.9-.55 4.4-4.6-.05-.63-3.65-.47 3.5-4.38.12-.77-4.8-.5 4.9-4.15.35-.6-2.4-.28 2.47-3.2.22Z" fill="url(#alice-avatar-hair)" stroke="#877771" stroke-width=".56"/>
+    <path d="M33.6 28.7q-4.4 3-4.5 9.7m8.6-10.3q-2 3.2-2.1 7.75m5.05-7.7q2 3.5 2.25 7.6m4.5-5.4q2.8 2.94 2.7 6" fill="none" stroke="#eddfc7" stroke-width=".47" opacity=".76"/>
+    <path d="M25.7 37.3l2 .9q-.2 9.15 1.8 15.15l-2.06 9.3-2.92 3.1-.48-11.2Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
+    <path d="M49.8 36.6l2.33 .55 2 16.7-.2 10.1-2.9 1.1-2.72-8.2 1.05-9.6Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
+    <path d="M26.1 44.45l-.3 9.5.65 8.2m25.3-17.8.85 10.35-.14 7.15" fill="none" stroke="#e3d6c0" stroke-width=".57"/>
+    <g data-part="vrm-eyes">
+      <path d="M29.65 44.17q3.3-2.25 7.08.4-1.1 2.95-4.9 2.36-1.46-.44-2.18-2.76Zm11.3.43q3.32-2.65 7.07-.4-.65 2.2-2.2 2.75-3.68.45-4.87-2.35Z" fill="#fff5ef" stroke="#4a3a43" stroke-width=".52"/>
+      <ellipse cx="33.4" cy="44.96" rx="1.52" ry="1.62" fill="url(#alice-avatar-iris)" stroke="#53637d" stroke-width=".31"/>
+      <ellipse cx="44.52" cy="44.98" rx="1.52" ry="1.62" fill="url(#alice-avatar-iris)" stroke="#53637d" stroke-width=".31"/>
+      <path d="M33.4 44.05v.85m11.12-.83v.85" fill="none" stroke="#263747" stroke-width=".54"/>
+      <path d="M32.85 44.04h.37m10.75.02h.36" fill="none" stroke="#fff" stroke-width=".56"/>
+    </g>
+    <path d="M38.25 47.2l-.45 1.55h.8m-1.65 2.67q1.47 .42 3.03 0" fill="none" stroke="#986675" stroke-width=".44"/>
+    <g data-part="jacket-harness">
+      <path d="M34 53.35q4.4 2.6 9.1 0l-.9 2.1-3.5 1.4-3.7-1.4Z" fill="#17171e" stroke="#73717a" stroke-width=".5"/>
+      <path d="M32.03 56.34l5.43 2.08 1.3-.57 1.15.54 5.26-2.1m-6.41 2.2v8.79m-8.37-.91 17-3.6" fill="none" stroke="#242d37" stroke-width="1.16"/>
+      <path d="M28.2 55.2l-2.1 3.6 2 1.05-2.7 4.96m22.75-9.2 2.98 3.75-2.05 1.22 2.95 3.65m-27.5-4.5-1.3 4m31.1-4.2 1.55 4.2" fill="none" stroke="#657587" stroke-width=".57"/>
+      <rect x="37.8" y="57.15" width="1.95" height="1.87" rx=".35" fill="#a9b7c6" stroke="#3e4857" stroke-width=".44"/>
+      <rect x="36.68" y="64.55" width="3.7" height="1.72" rx=".38" fill="#7e8c9a" stroke="#2e3744" stroke-width=".5"/>
+      <path d="M26.9 63.4l-.85 1.7m25.8-1.55 1 1.85" fill="none" stroke="#b0b6bd" stroke-width=".44" stroke-dasharray=".55 .62"/>
+    </g>
+  </g>
 <path d="M19 65q18 9 37 0" fill="none" stroke="#c58afb" stroke-width="0.68"/>
   <g data-part="viewer-orientation">
     <path d="M15 60v-7m0 7 5-2m-5 2 2.7 3.5" fill="none" stroke="#81d7ff" stroke-width="0.62"/>
@@ -231,7 +267,11 @@
 <path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
 </g>
 <path d="M78.905 29.606a4.725 4.725 0 0 1 5.418 -2.457" fill="none" stroke="#edf8ff" stroke-width="0.53" opacity=".58"/>
-<path d="M80 33v-2l3-2 3 2v3l-3 2-3-2m0-3 3 2 3-2m-3 2v3" fill="none" stroke="#81d7ff" stroke-width="0.52"/>
+<g data-part="humanoid-rig-preview">
+  <circle cx="83" cy="29.45" r="1.03" fill="none" stroke="#81d7ff" stroke-width=".58"/>
+  <path d="M83 30.8v3.15m-2.7-.6.65-1.55h4.1l.65 1.55m-2.7.6-1.25 2.15m1.25-2.15 1.25 2.15" fill="none" stroke="#81d7ff" stroke-width=".58"/>
+  <path d="M83 32.55h.05m-2.7.8h.05m5.4 0h.05" fill="none" stroke="#f6b489" stroke-width=".95"/>
+</g>
 <rect x="76" y="41" width="14" height="3.5" rx="1.6" fill="#080f23" stroke="#81d7ff" stroke-width="0.53"/>
 <rect x="76.7" y="41.72" width="9.45" height="1.96" rx="0.8" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M77.2 42h8.3" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
