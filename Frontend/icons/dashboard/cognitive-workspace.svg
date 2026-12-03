@@ -3,6 +3,9 @@
   <desc>Consola de cognición con mapa de flujo, capas de memoria y controles de estado.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-cognitive"] .nx-instrument {
+        animation: alice-dashboard-cognitive-shelf-reader 9.4s ease-in-out infinite;
+      }
       [data-icon="dashboard-cognitive"] .nx-detail-flow { animation: alice-dashboard-cognitive-trace 5.8s linear infinite; }
       [data-icon="dashboard-cognitive"] .nx-detail-pulse { animation: alice-dashboard-cognitive-phase 5.8s ease-in-out infinite; }
       [data-icon="dashboard-cognitive"] .nx-detail-delay-1 { animation-delay: 1.10s; }
@@ -10,6 +13,11 @@
     }
     @keyframes alice-dashboard-cognitive-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
     @keyframes alice-dashboard-cognitive-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes alice-dashboard-cognitive-shelf-reader {
+      0%, 100% { transform: translateY(0); }
+      20%, 36%, 66%, 80% { transform: translateY(10.5px); }
+      48%, 54% { transform: translateY(21px); }
+    }
   </style>
   <defs>
 <radialGradient id="alice-dashboard-cognitive-ambient" cx=".43" cy=".41" r=".58">
@@ -203,6 +211,11 @@
       <circle cx="88.79" cy="54.78" r="0.24" fill="#edf8ff"/>
       <path d="M86.1 55h1.25" fill="none" stroke="#edf8ff" stroke-width="0.45"/>
       <path d="M78 60.6v2.2h6.1" fill="none" stroke="#b57dff" stroke-width="0.65"/>
+    <path d="M92.7 34v21m-1.3-21h1.3m-1.3 10.5h1.3m-1.3 10.5h1.3" fill="none" stroke="#b57dff" stroke-width=".53"/>
+          <g data-part="shelf-reader" class="nx-instrument">
+            <path d="M90 31.9h2.65v4.2H90Z" fill="#1a2740" stroke="#54dbff" stroke-width=".57"/>
+            <path d="M90.5 33.2h1.5m-1.5 1.4h1.5" fill="none" stroke="#edf8ff" stroke-width=".53"/>
+          </g>
     </g>
   </g>
 </g>

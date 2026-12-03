@@ -3,6 +3,9 @@
   <desc>Área de gobernanza con esclusa de permisos, clasificación de capacidades y registro de decisiones.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-governance"] .nx-instrument {
+        animation: alice-dashboard-governance-audit-readhead 9.8s ease-in-out infinite;
+      }
       [data-icon="dashboard-governance"] .nx-detail-flow { animation: alice-dashboard-governance-trace 7.3s linear infinite; }
       [data-icon="dashboard-governance"] .nx-detail-pulse { animation: alice-dashboard-governance-phase 7.3s ease-in-out infinite; }
       [data-icon="dashboard-governance"] .nx-detail-delay-1 { animation-delay: 1.39s; }
@@ -10,6 +13,11 @@
     }
     @keyframes alice-dashboard-governance-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
     @keyframes alice-dashboard-governance-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes alice-dashboard-governance-audit-readhead {
+      0%, 100% { transform: translateY(0); }
+      20%, 36%, 63%, 79% { transform: translateY(6.2px); }
+      47%, 53% { transform: translateY(12.4px); }
+    }
   </style>
   <defs>
 <radialGradient id="alice-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
@@ -177,6 +185,11 @@
       <circle cx="88" cy="40.8" r="1.6" fill="none" stroke="#6faefd" stroke-width="0.5"/>
       <circle cx="88" cy="40.8" r="0.88" fill="#6faefd" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
       <path d="M63.8 44.1h2.4m2 0h4.2" fill="none" stroke="#ffac66" stroke-width="0.56"/>
+    <path d="M89.95 27.1v14.6m-1.2-13.3h1.2m-1.2 6.2h1.2m-1.2 6.2h1.2" fill="none" stroke="#6faefd" stroke-width=".47"/>
+          <g data-part="audit-readhead" class="nx-instrument">
+            <path d="M70.2 26.85h10.2l2.15 1.55-2.15 1.55H70.2l-1.55-1.55Z" fill="#6faefd" fill-opacity=".14" stroke="#6faefd" stroke-width=".48"/>
+            <path d="M70.5 28.4h5.1m.65 0h1.2" fill="none" stroke="#edf8ff" stroke-width=".49"/>
+          </g>
     </g>
   </g>
 </g>

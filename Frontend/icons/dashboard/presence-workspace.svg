@@ -3,6 +3,9 @@
   <desc>Área de presencia con visor del rig local, calibración facial y estado del enlace con el cuerpo.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-presence"] .nx-instrument {
+        animation: alice-dashboard-presence-joint-caliper 8.8s ease-in-out infinite;
+      }
       [data-icon="dashboard-presence"] .nx-detail-flow { animation: alice-dashboard-presence-trace 6.8s linear infinite; }
       [data-icon="dashboard-presence"] .nx-detail-pulse { animation: alice-dashboard-presence-phase 6.8s ease-in-out infinite; }
       [data-icon="dashboard-presence"] .nx-detail-delay-1 { animation-delay: 1.29s; }
@@ -10,6 +13,11 @@
     }
     @keyframes alice-dashboard-presence-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
     @keyframes alice-dashboard-presence-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes alice-dashboard-presence-joint-caliper {
+      0%, 100% { transform: translate(0, 0); }
+      20%, 32%, 65%, 80% { transform: translate(5px, 6px); }
+      46%, 54% { transform: translate(10px, 11px); }
+    }
   </style>
   <defs>
 <radialGradient id="alice-dashboard-presence-ambient" cx=".43" cy=".41" r=".58">
@@ -146,6 +154,10 @@
       <circle cx="36" cy="57" r="1.6" fill="none" stroke="#ffd784" stroke-width="0.5"/>
       <circle cx="36" cy="57" r="0.88" fill="#ffd784" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
       <path d="M25 58.85l-1.4 1.3m13.6-1.3 1.4 1.3" fill="none" stroke="#67e5c8" stroke-width="0.56"/>
+    <path d="M24 45.1l2-2.65 3.35 1.7M29 54.3l2 1.55 2-2.2m1.2 4.95 1.8 2 2.2-2.4" fill="none" stroke="#ba80ff" stroke-width=".5" opacity=".68"/>
+          <g data-part="joint-caliper" class="nx-instrument">
+            <path d="M23.4 44.4v-1h1.1m3 0h1.1v1m-5.2 3.2v1.1h1.1m3 0h1.1v-1.1" fill="none" stroke="#edf8ff" stroke-width=".68"/>
+          </g>
     </g>
   </g>
 </g>

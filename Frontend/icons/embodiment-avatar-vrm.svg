@@ -3,6 +3,9 @@
   <desc>Visor local del modelo VRM, inspector del rig y consola de expresiones en solo lectura.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
+      [data-icon="avatar"] .nx-instrument {
+        animation: alice-avatar-turntable-cursor 8.3s ease-in-out infinite;
+      }
       [data-icon="avatar"] .nx-signal { animation: alice-avatar-glint 3.1s ease-in-out infinite; }
       [data-icon="avatar"] .nx-detail-flow { animation: alice-avatar-trace 6.4s linear infinite; }
       [data-icon="avatar"] .nx-detail-pulse { animation: alice-avatar-phase 6.4s ease-in-out infinite; }
@@ -12,6 +15,12 @@
     @keyframes alice-avatar-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
     @keyframes alice-avatar-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
     @keyframes alice-avatar-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes alice-avatar-turntable-cursor {
+      0%, 100% { transform: translate(-8px, -1px); opacity: .5; }
+      25% { transform: translate(0, 0); opacity: .88; }
+      50% { transform: translate(8px, -1px); opacity: .68; }
+      75% { transform: translate(0, -.35px); opacity: .83; }
+    }
   </style>
   <defs>
 <radialGradient id="alice-avatar-ambient" cx=".43" cy=".41" r=".58">
@@ -154,6 +163,11 @@
       <circle cx="22.2" cy="64.2" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
       <circle cx="52.9" cy="64.3" r="1.6" fill="none" stroke="#c58afb" stroke-width="0.5"/>
       <circle cx="52.9" cy="64.3" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    <path d="M31.1 68.9q5.9 1.4 11.8 0" fill="none" stroke="#81d7ff" stroke-width=".42" opacity=".7"/>
+      <g data-part="turntable-cursor" class="nx-instrument">
+        <path d="M35.2 67.2h3.6l-1.8 2.35Z" fill="#edf8ff" stroke="#81d7ff" stroke-width=".52"/>
+        <path d="M35.1 70.25h3.8" fill="none" stroke="#c58afb" stroke-width=".64" stroke-linecap="round"/>
+      </g>
     </g>
   </g>
 </g>

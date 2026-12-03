@@ -3,6 +3,10 @@
   <desc>Consola de ajustes con selector de inferencia, proveedor, conectores de hardware y privacidad.</desc>
   <style>
     @media(prefers-reduced-motion:no-preference) {
+      [data-icon="settings"] .nx-instrument {
+        transform-origin: 31px 45px;
+        animation: alice-settings-dial-reflection 9.2s ease-in-out infinite;
+      }
       [data-icon="settings"] .nx-signal { animation: alice-settings-glint 3.1s ease-in-out infinite; }
       [data-icon="settings"] .nx-detail-flow { animation: alice-settings-trace 7.1s linear infinite; }
       [data-icon="settings"] .nx-detail-pulse { animation: alice-settings-phase 7.1s ease-in-out infinite; }
@@ -12,6 +16,10 @@
     @keyframes alice-settings-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
     @keyframes alice-settings-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
     @keyframes alice-settings-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes alice-settings-dial-reflection {
+      0%, 100% { transform: rotate(-17deg); opacity: .58; }
+      53% { transform: rotate(24deg); opacity: .94; }
+    }
   </style>
   <defs>
 <radialGradient id="alice-settings-ambient" cx=".43" cy=".41" r=".58">
@@ -213,6 +221,11 @@
       <path d="M19.3 39.3a13 13 0 0 1 7.4-6.1" fill="none" stroke="#edf8ff" stroke-width="0.84"/>
       <path d="M37.8 55.5a13.1 13.1 0 0 0 5.9-6.4" fill="none" stroke="#917ffc" stroke-width="0.88"/>
       <path d="M23.3 56.9l-1 .85m-1.7-3.6-1.3 .65m-.8-4-1.15 .32" fill="none" stroke="#5acfff" stroke-width="0.55"/>
+    <circle cx="31" cy="45" r="12.65" fill="none" stroke="#c5e0ff" stroke-width=".48" stroke-dasharray=".65 2.65" opacity=".61"/>
+        <g data-part="dial-reflection" class="nx-instrument">
+          <path d="M23.6 34.85a12.3 12.3 0 0 1 8.65-2.35" fill="none" stroke="#edf8ff" stroke-width="1.12"/>
+          <path d="M38.4 55.15a12.3 12.3 0 0 1-8.65 2.35" fill="none" stroke="#9f90ff" stroke-width=".86"/>
+        </g>
     </g>
   </g>
 </g>
