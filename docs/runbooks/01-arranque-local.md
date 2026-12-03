@@ -29,6 +29,6 @@ listo, `10` si hay una instancia del mismo checkout y `1` si falla una comprobac
 
 ## Datos de la instalación
 
-El lanzador resuelve la carpeta del proyecto y utiliza `data/` como almacén predeterminado. En **Memoria** podés comprobar el estado del archivo local y consultar o pausar el autoestudio. La bóveda está en `data/obsidian/`. [Autoestudio](06-autoestudio-al-arrancar.md) · [Obsidian](05-memoria-obsidian.md).
+El lanzador muestra la carpeta de datos efectiva al abrir y con `--check`. Podés elegirla con `NYXIA_DATA_DIR`, que tiene prioridad sobre el alias `ALICE_DATA_DIR`. Por defecto se usa `data/` del proyecto. En **Memoria** podés comprobar el estado del archivo local y consultar o pausar el autoestudio. La bóveda `obsidian/` está dentro de la misma carpeta de datos. [Autoestudio](06-autoestudio-al-arrancar.md) · [Obsidian](05-memoria-obsidian.md).
 
 El lanzador programa respaldos al abrir Nyxia, cada 15 minutos y al cerrar normalmente. Comprobá el destino configurado antes de depender de esas copias. [Respaldo integral y restauración](07-respaldo-integral.md).

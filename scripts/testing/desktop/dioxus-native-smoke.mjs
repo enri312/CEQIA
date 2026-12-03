@@ -62,7 +62,7 @@ for (const name of Object.keys(env)) {
   if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name)
     || /^(ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_|WEBVIEW2_)/.test(name)) delete env[name];
 }
-Object.assign(env, { ALICE_PROJECT_ROOT: root, ALICE_DATA_DIR: data, ALICE_NATIVE_TEST_EXE: binary,
+Object.assign(env, { ALICE_PROJECT_ROOT: root, NYXIA_DATA_DIR: data, ALICE_DATA_DIR: data, ALICE_NATIVE_TEST_EXE: binary,
   CARGO_TARGET_DIR: path.join(root, '.cargo-target'), TEMP: artifacts, TMP: artifacts,
   WEBVIEW2_USER_DATA_FOLDER: path.join(artifacts, 'webview'),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` });

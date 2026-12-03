@@ -8,7 +8,7 @@ import time
 
 root = Path(__file__).resolve().parents[3]
 with tempfile.TemporaryDirectory(prefix="nyxia-ubuntu-smoke-") as temporary:
-    env = {**os.environ, "ALICE_DATA_DIR": temporary}
+    env = {**os.environ, "NYXIA_DATA_DIR": temporary, "ALICE_DATA_DIR": temporary}
     target = Path(os.environ.get("CARGO_TARGET_DIR", str(root / ".cargo-target/linux")))
     binary = target / "debug/nyxia"
     process = subprocess.Popen([str(binary)], env=env)

@@ -40,7 +40,9 @@ async function main() {
       backup: () => createSnapshot(options), intervalMs: config.intervalMinutes * 60_000,
       launch: () => new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [path.join(config.projectRoot, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev'], {
-          cwd: config.projectRoot, env: { ...process.env, ALICE_DATA_DIR: config.dataRoot }, stdio: 'inherit', windowsHide: true,
+          cwd: config.projectRoot,
+          env: { ...process.env, NYXIA_DATA_DIR: config.dataRoot, ALICE_DATA_DIR: config.dataRoot },
+          stdio: 'inherit', windowsHide: true,
         });
         // Ctrl+C reaches the console group on Windows. Keep this supervisor alive
         // until the child's close event so a normal exit can finish its backup.

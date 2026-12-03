@@ -9,7 +9,7 @@ registran por separado. Las letras D: y E: de Windows no son rutas Linux:
 identifica sus montajes antes de configurar modelos externos.
 Un checkout compartido conserva el mismo `data/`; cierra Alice antes de cambiar
 de sistema o copiar respaldos. También puedes usar un almacén independiente
-mediante `ALICE_DATA_DIR`. No hay sincronización automática entre almacenes.
+mediante `NYXIA_DATA_DIR`. Cada almacén se mantiene de forma independiente.
 
 ## Ubicación compartida en esta computadora
 
@@ -48,10 +48,11 @@ bash 'Iniciar Nyxia.sh'
 
 El repositorio figura como público al 10 de noviembre de 2026; los datos y
 recursos privados se recuperan por separado y no se incluyen en el clon. El lanzador
-conserva datos en `data/`, acepta `ALICE_DATA_DIR` absoluta y evita otra instancia
-desde el mismo checkout. `--check` valida herramientas y WebKit; no acredita que
+conserva datos en `data/`, acepta una ruta absoluta en `NYXIA_DATA_DIR` o en el
+alias `ALICE_DATA_DIR` y evita otra instancia desde el mismo checkout. `--check`
+valida herramientas y WebKit; no acredita que
 los modelos o dispositivos estén disponibles. Sin lanzador, Tauri usa su
-directorio de datos de aplicación, salvo que se defina `ALICE_DATA_DIR`.
+directorio de datos de aplicación, salvo que se defina una de esas variables.
 
 El lanzador incluye [copias integrales versionadas](07-respaldo-integral.md)
 al inicio, cada 15 minutos y al cierre normal. En Linux se puede elegir una

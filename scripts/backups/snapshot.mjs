@@ -11,7 +11,7 @@ import { protectPrivateDirectory } from './permissions.mjs';
 const exec = promisify(execFile);
 const PROJECT = fileURLToPath(new URL('../../', import.meta.url));
 const ENV_NAMES = [
-  'ALICE_DATA_DIR', 'ALICE_INFERENCE_HOME', 'ALICE_LLAMA_SERVER', 'ALICE_GEMMA_MODEL',
+  'NYXIA_DATA_DIR', 'ALICE_DATA_DIR', 'ALICE_INFERENCE_HOME', 'ALICE_LLAMA_SERVER', 'ALICE_GEMMA_MODEL',
   'ALICE_GEMMA_PROJECTOR', 'ALICE_WHISPER_BIN', 'ALICE_WHISPER_MODEL', 'ALICE_PYTHON_BIN',
   'ALICE_GPU_LAYERS', 'FISH_API_KEY', 'ALICE_FISH_REFERENCE_ID', 'OPENAI_API_KEY',
   'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'XAI_API_KEY', 'OPENROUTER_API_KEY',
@@ -51,7 +51,7 @@ export async function settings(options = {}) {
   // system drive. A separate physical disk can be selected explicitly.
   const destination = options.destination ?? env.ALICE_BACKUP_DIR ?? config.destinations?.[process.platform]
     ?? path.join(path.dirname(projectRoot), 'Alice Backups', path.basename(projectRoot));
-  const dataRoot = options.dataRoot ?? env.ALICE_DATA_DIR ?? path.join(projectRoot, 'data');
+  const dataRoot = options.dataRoot ?? (env.NYXIA_DATA_DIR || env.ALICE_DATA_DIR || path.join(projectRoot, 'data'));
   const intervalMinutes = options.intervalMinutes ?? config.intervalMinutes ?? 15;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 1440) fail('El intervalo debe ser de 1 a 1440 minutos.');
   if (typeof destination !== 'string' || !path.isAbsolute(destination) || !path.isAbsolute(dataRoot)) fail('Las rutas de datos y respaldos deben ser absolutas.');

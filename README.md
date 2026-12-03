@@ -35,6 +35,8 @@ npm ci
 
 El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
+Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de Obsidian y los respaldos dan prioridad a `NYXIA_DATA_DIR` y aceptan `ALICE_DATA_DIR` como alias. Si iniciás desde el lanzador sin esa configuración, usan `data/` del proyecto. Abrí la ventana de escritorio para consultar esos datos.
+
 Si el editor avisa que `Iniciar Nyxia.cmd` cambió en disco mientras lo tenías abierto, elegí **Comparar**. Guardá una copia del borrador y recargá la versión en disco para incorporar sobre ella los cambios que quieras conservar.
 
 Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.105 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.

@@ -32,18 +32,19 @@ node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a
 }
 pkg-config --exists webkit2gtk-4.1 || { echo 'Falta WebKitGTK 4.1 y sus dependencias de desarrollo.' >&2; exit 1; }
 [[ -x node_modules/.bin/tauri ]] || { echo 'Ejecuta npm ci en esta carpeta.' >&2; exit 1; }
-export ALICE_DATA_DIR="${ALICE_DATA_DIR:-$PWD/data}"
-[[ $ALICE_DATA_DIR == /* ]] || { echo 'ALICE_DATA_DIR debe ser absoluta.' >&2; exit 1; }
+export NYXIA_DATA_DIR="${NYXIA_DATA_DIR:-${ALICE_DATA_DIR:-$PWD/data}}"
+[[ $NYXIA_DATA_DIR == /* ]] || { echo 'La ruta de datos de Nyxia debe ser absoluta.' >&2; exit 1; }
+export ALICE_DATA_DIR="$NYXIA_DATA_DIR"
 # Keep Linux artifacts separate when this checkout is shared with Windows.
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/.cargo-target/linux}"
 echo "[ALICE] Proyecto: $PWD"
-echo "[ALICE] Datos: $ALICE_DATA_DIR"
+echo "[ALICE] Datos: $NYXIA_DATA_DIR"
 echo "[ALICE] Caché Linux: $CARGO_TARGET_DIR"
 node --version
 cargo --version
 node node_modules/@tauri-apps/cli/tauri.js --version
 if [[ ${1:-} == '--check' ]]; then exit 0; fi
-mkdir -p -- "$ALICE_DATA_DIR"
+mkdir -p -- "$NYXIA_DATA_DIR"
 command -v flock >/dev/null || { echo 'Falta flock (paquete util-linux).' >&2; exit 1; }
 # The lock belongs to this checkout; unrelated apps are never closed.
 mkdir -p -- runtime

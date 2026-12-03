@@ -358,12 +358,16 @@ async function seedVault(vaultPath) {
   }
 }
 
-async function synchronize(options) {
+function dataRootFor(options) {
+  const projectRoot = options?.projectRoot ?? ".";
+  return path.resolve(options?.dataRoot ?? (process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || path.join(projectRoot, "data")));
+}
+
+async function synchronize(options, dataRoot) {
   if (!object(options) || !text(options.projectRoot) || (options.dataRoot !== undefined && !text(options.dataRoot))) fail("Se requiere una ruta de proyecto valida.");
   const projectRoot = path.resolve(options.projectRoot);
   const recordFormatter = options.recordFormatter ?? "node";
   if (!["node", "python"].includes(recordFormatter)) fail("Formateador de notas no admitido.");
-  const dataRoot = path.resolve(options.dataRoot ?? process.env.ALICE_DATA_DIR ?? path.join(projectRoot, "data"));
   await noLinks(projectRoot);
   await noLinks(dataRoot);
   if (!(await statOrMissing(projectRoot))?.isDirectory()) fail("La carpeta del proyecto no existe.");
@@ -425,9 +429,9 @@ async function synchronize(options) {
 
 /** Export validated sources without modifying the application's JSON stores. */
 export async function syncObsidianVault(options) {
-  const key = path.resolve(options?.dataRoot ?? process.env.ALICE_DATA_DIR ?? path.join(options?.projectRoot ?? ".", "data"));
+  const key = dataRootFor(options);
   const earlier = inFlight.get(key) ?? Promise.resolve();
-  const pending = earlier.catch(() => {}).then(() => synchronize(options)).catch((error) => {
+  const pending = earlier.catch(() => {}).then(() => synchronize(options, key)).catch((error) => {
     if (error instanceof SyncError) throw error;
     throw new SyncError("No se pudo actualizar la boveda de Obsidian; se conservaron las fuentes originales.");
   });

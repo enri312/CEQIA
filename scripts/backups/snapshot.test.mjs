@@ -288,6 +288,13 @@ test('configuration resolves per-platform paths and rejects an invalid interval'
   const config = await fixture(t);
   const defaults = await settings({ projectRoot: config.projectRoot, env: config.env });
   assert.equal(defaults.destination, path.join(config.temporary, 'Alice Backups/project'));
+  const legacyData = path.join(config.temporary, 'legacy data');
+  const currentData = path.join(config.temporary, 'nyxia data');
+  const env = { ...config.env, ALICE_DATA_DIR: legacyData, NYXIA_DATA_DIR: currentData };
+  const withData = { projectRoot: config.projectRoot, env };
+  assert.equal((await settings(withData)).dataRoot, currentData);
+  assert.equal((await settings({ ...withData, dataRoot: legacyData })).dataRoot, legacyData);
+  assert.equal((await settings({ ...withData, env: { ...env, NYXIA_DATA_DIR: '' } })).dataRoot, legacyData);
   await write(path.join(config.projectRoot, 'runtime/backup.json'), JSON.stringify({ schemaVersion: 1, intervalMinutes: 10, destinations: { [process.platform]: config.destination } }));
   const resolved = await settings({ projectRoot: config.projectRoot, env: config.env });
   assert.equal(resolved.destination, config.destination);

@@ -16,7 +16,7 @@ original. Falta una copia en otra unidad física o fuera del equipo.
 
 | Contenido | Recuperación |
 |---|---|
-| Todo `ALICE_DATA_DIR`, por defecto `data/` | Memoria confirmada y automática, perfil, conversaciones, autoestudio, auditorías, índices, respaldos previos y bóveda Obsidian completa con notas manuales |
+| `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, por orden de prioridad | Memoria confirmada y automática, perfil, conversaciones, autoestudio, auditorías, índices, respaldos previos y bóveda Obsidian completa con notas manuales |
 | Archivos versionados y nuevos no ignorados por Git | Código y documentos tal como estaban, incluidos cambios sin commit y eliminaciones locales |
 | `project.bundle` | Historial Git completo alcanzable desde sus referencias y HEAD; ramas y etiquetas |
 | Todo `runtime/assets/` | Avatar, animaciones y recursos privados existentes en esa carpeta |
@@ -100,7 +100,7 @@ El remoto `backup` apunta al bundle; no se configura un push a GitHub.
 Después de recuperar:
 
 1. Revisar código y datos antes de abrir la copia.
-2. Comprobar `ALICE_DATA_DIR`: el entorno anterior podría apuntar al original.
+2. Comprobar `NYXIA_DATA_DIR` y `ALICE_DATA_DIR`. El entorno anterior podría apuntar al original.
 3. Revisar los valores de `runtime/recovered-settings/`; restaurar sólo los que
    correspondan al equipo. El archivo Fish externo se conserva allí para revisión.
 4. Reinstalar dependencias, revisar rutas de modelos y ejecutar el lanzador con
