@@ -151,6 +151,13 @@
 <ellipse cx="45" cy="66" rx="2.1" ry="2.1" fill="#ffd475" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="45" cy="66" rx="1.05" ry="1.05" fill="#ffd475" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="44.85" cy="65.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
+  <g data-part="draft-sheet">
+    <path d="M12 43.6h9l4.5 4.5v12.5H12Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.42"/>
+    <path d="M13.5 41.4h8.3l5.2 5.1v12.7H13.5Z" fill="url(#alice-skills-glass)" stroke="#9e76fa" stroke-width="1.05"/>
+    <path d="M21.8 41.4v5.1h5.2" fill="url(#alice-skills-beam)" stroke="#edf8ff" stroke-width="0.57"/>
+    <path d="M16 48.8h6.6m-6.6 3h8.8m-8.8 3.1h5.5" fill="none" stroke="#edf8ff" stroke-width="0.75"/>
+    <circle cx="48.2" cy="58" r="0.9" fill="#9e76fa" stroke="#080f23" stroke-width="0.4"/>
+  </g>
 </g>
 <g data-part="simulation-inspector">
 <rect x="58" y="26.8" width="34" height="46" rx="6.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -219,6 +226,22 @@
 <ellipse cx="82.85" cy="34.77" rx="0.24" ry="0.24" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
 <rect x="62" y="58" width="26" height="8" rx="2.3" fill="#080f23" stroke="#9e76fa" stroke-width="0.55"/>
 <path d="M63.5 63.2h3.38l3.12 -2.4l2.6 3.12l3.6400000000000006 -4.88l3.6400000000000006 4.24h6.5" fill="none" stroke="#9e76fa" stroke-width="0.9"/>
+  <g data-part="simulation-steps">
+    <ellipse cx="75" cy="43" rx="7.9" ry="7.9" fill="none" stroke="#53e6bc" stroke-width="0.62" stroke-dasharray="1.25 1.55"/>
+    <path d="M73.1 40.1l5.3 2.9-5.3 2.9Z" fill="#edf8ff" stroke="#080f23" stroke-width="0.68"/>
+    <path d="M65 54h20" fill="none" stroke="#080f23" stroke-width="2.63"/>
+    <path d="M65 54h20" fill="none" stroke="#9e76fa" stroke-width="0.73"/>
+    <path d="M65 54h20" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1.1 4.7" opacity=".8"/>
+    <circle cx="65" cy="54" r="1.4" fill="#53e6bc" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="65" cy="54" r="0.78" fill="#53e6bc" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="64.83" cy="53.75" r="0.25" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="75" cy="54" r="2.25" fill="#ffd475" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="75" cy="54" r="1.25" fill="#ffd475" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="74.83" cy="53.75" r="0.4" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="85" cy="54" r="1.4" fill="#53e6bc" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="85" cy="54" r="0.78" fill="#53e6bc" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="84.83" cy="53.75" r="0.25" fill="#edf8ff" stroke="none" stroke-width="0"/>
+  </g>
 </g>
 <g data-part="approval-bay">
 <rect x="11" y="78.8" width="78" height="15" rx="6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -253,6 +276,12 @@
 <path d="M75 81.25h5" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M81 83q-1 1.9500000000000002 -4 1.9500000000000002" fill="none" stroke="#53e6bc" stroke-width="0.66" opacity=".9"/>
 <path d="M75 84l2 1.5 4-3.5" fill="none" stroke="#53e6bc" stroke-width="1.08"/>
+  <g data-part="approval-delimiters">
+    <path d="M49 81v6m19-6v6" fill="none" stroke="#edf8ff" stroke-width="0.62" opacity=".64"/>
+    <circle cx="80.5" cy="82.2" r="0.94" fill="#53e6bc" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="80.5" cy="82.2" r="0.52" fill="#53e6bc" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="80.33" cy="81.95" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0"/>
+  </g>
 </g>
 </g>
 <g data-part="draft-connector">

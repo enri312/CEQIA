@@ -95,53 +95,43 @@
 <ellipse cx="58" cy="27" rx="2.1" ry="2.1" fill="#f9ac74" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="58" cy="27" rx="1.05" ry="1.05" fill="#f9ac74" stroke="#080f23" stroke-width="0.42" class="nx-signal"/>
 <ellipse cx="57.85" cy="26.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<g data-part="source-evidence">
-<rect x="11" y="32" width="48" height="12" rx="3" fill="#080f23" stroke="#68c9ff" stroke-width="0.65"/>
-<path d="M16 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M22.8 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M29.6 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M36.4 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M43.2 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M50 34v8" fill="none" stroke="#68c9ff" stroke-width="0.28" opacity=".45"/>
-<path d="M15 40h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#080f23" stroke-width="3.15"/>
-<path d="M15 40h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#68c9ff" stroke-width="2.65" opacity=".22"/>
-<path d="M15 40h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#68c9ff" stroke-width="0.65"/>
-<path d="M15 40h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
-<ellipse cx="24" cy="37" rx="1.4" ry="1.4" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="24" cy="37" rx="0.7" ry="0.7" fill="#68c9ff" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="23.85" cy="36.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="34" cy="37" rx="1.4" ry="1.4" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="34" cy="37" rx="0.7" ry="0.7" fill="#68c9ff" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="33.85" cy="36.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="44" cy="37" rx="1.4" ry="1.4" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="44" cy="37" rx="0.7" ry="0.7" fill="#68c9ff" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="43.85" cy="36.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-</g>
-<g data-part="repeated-evidence">
-<rect x="11" y="47" width="48" height="12" rx="3" fill="#080f23" stroke="#e56bf4" stroke-width="0.65"/>
-<path d="M16 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M22.8 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M29.6 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M36.4 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M43.2 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M50 49v8" fill="none" stroke="#e56bf4" stroke-width="0.28" opacity=".45"/>
-<path d="M15 55h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#080f23" stroke-width="3.15"/>
-<path d="M15 55h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#e56bf4" stroke-width="2.65" opacity=".22"/>
-<path d="M15 55h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#e56bf4" stroke-width="0.65"/>
-<path d="M15 55h6l3-3 5 4 5-4 6 2 4-3 5 3h5" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
-<ellipse cx="24" cy="52" rx="1.4" ry="1.4" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="24" cy="52" rx="0.7" ry="0.7" fill="#e56bf4" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="23.85" cy="51.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="34" cy="52" rx="1.4" ry="1.4" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="34" cy="52" rx="0.7" ry="0.7" fill="#e56bf4" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="33.85" cy="51.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="44" cy="52" rx="1.4" ry="1.4" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="44" cy="52" rx="0.7" ry="0.7" fill="#e56bf4" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="43.85" cy="51.77" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-</g>
+  <g data-part="source-evidence">
+    <rect x="11" y="32" width="48" height="12" rx="3" fill="#080f23" stroke="#68c9ff" stroke-width="0.65"/>
+    <path d="M14 34.1h42" fill="none" stroke="#68c9ff" stroke-width="0.42" opacity=".56"/>
+    <path d="M17 38.3h36" fill="none" stroke="#080f23" stroke-width="2.75"/>
+    <path d="M17 38.3h36" fill="none" stroke="#68c9ff" stroke-width="0.85"/>
+    <path d="M17 38.3h36" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1.1 4.7" opacity=".8"/>
+    <rect x="19.45" y="35.8" width="5.1" height="5.1" rx="1" fill="url(#alice-procedures-glass)" stroke="#68c9ff" stroke-width="0.88"/>
+    <path d="M20.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+    <path d="M35 35.3l3 3l-3 3l-3 -3Z" fill="url(#alice-procedures-beam)" stroke="#68c9ff" stroke-width="0.8"/>
+    <path d="M33.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+    <circle cx="48" cy="38.3" r="2.6" fill="url(#alice-procedures-glass)" stroke="#68c9ff" stroke-width="0.91"/>
+    <path d="M46.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+  </g>
+  <g data-part="repeated-evidence">
+    <rect x="11" y="47" width="48" height="12" rx="3" fill="#080f23" stroke="#e56bf4" stroke-width="0.65"/>
+    <path d="M14 49.1h42" fill="none" stroke="#e56bf4" stroke-width="0.42" opacity=".56"/>
+    <path d="M17 53.3h36" fill="none" stroke="#080f23" stroke-width="2.75"/>
+    <path d="M17 53.3h36" fill="none" stroke="#e56bf4" stroke-width="0.85"/>
+    <path d="M17 53.3h36" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1.1 4.7" opacity=".8"/>
+    <rect x="19.45" y="50.8" width="5.1" height="5.1" rx="1" fill="url(#alice-procedures-glass)" stroke="#e56bf4" stroke-width="0.88"/>
+    <path d="M20.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+    <path d="M35 50.3l3 3l-3 3l-3 -3Z" fill="url(#alice-procedures-beam)" stroke="#e56bf4" stroke-width="0.8"/>
+    <path d="M33.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+    <circle cx="48" cy="53.3" r="2.6" fill="url(#alice-procedures-glass)" stroke="#e56bf4" stroke-width="0.91"/>
+    <path d="M46.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
+  </g>
 <rect x="13" y="63" width="39" height="3.5" rx="1.6" fill="#080f23" stroke="#68c9ff" stroke-width="0.53"/>
 <rect x="13.7" y="63.72" width="25.94" height="1.96" rx="0.8" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M14.2 64h24.805999999999997" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="matching-steps">
+    <path d="M22 42.4v6.7" fill="none" stroke="#f9ac74" stroke-width="0.77" stroke-dasharray="1.15 1.2"/>
+    <circle cx="22" cy="45.5" r="0.73" fill="#f9ac74" stroke="#080f23" stroke-width="0.35"/>
+    <path d="M35 42.4v6.7" fill="none" stroke="#f9ac74" stroke-width="0.77" stroke-dasharray="1.15 1.2"/>
+    <circle cx="35" cy="45.5" r="0.73" fill="#f9ac74" stroke="#080f23" stroke-width="0.35"/>
+    <path d="M48 42.4v6.7" fill="none" stroke="#f9ac74" stroke-width="0.77" stroke-dasharray="1.15 1.2"/>
+    <circle cx="48" cy="45.5" r="0.73" fill="#f9ac74" stroke="#080f23" stroke-width="0.35"/>
+  </g>
 </g>
 <g data-part="sequence-matching">
 <ellipse cx="78" cy="36.1" rx="16" ry="16" fill="#080f23" stroke="none" stroke-width="0.65"/>
@@ -214,6 +204,17 @@
 <rect x="72" y="61" width="17" height="3.5" rx="1.6" fill="#080f23" stroke="#e56bf4" stroke-width="0.53"/>
 <rect x="72.7" y="61.72" width="9.05" height="1.96" rx="0.8" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M73.2 62h7.932" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="sequence-comparator">
+    <rect x="70.8" y="28" width="14.4" height="14" rx="3.25" fill="#080f23" stroke="#e56bf4" stroke-width="0.6"/>
+    <path d="M73.1 32.2h9.8m-9.8 5.7h9.8" fill="none" stroke="#edf8ff" stroke-width="0.8"/>
+    <circle cx="74.3" cy="32.2" r="0.86" fill="#68c9ff" stroke="#080f23" stroke-width="0.36"/>
+    <circle cx="74.3" cy="37.9" r="0.86" fill="#e56bf4" stroke="#080f23" stroke-width="0.36"/>
+    <circle cx="78" cy="32.2" r="0.86" fill="#68c9ff" stroke="#080f23" stroke-width="0.36"/>
+    <circle cx="78" cy="37.9" r="0.86" fill="#e56bf4" stroke="#080f23" stroke-width="0.36"/>
+    <circle cx="81.7" cy="32.2" r="0.86" fill="#68c9ff" stroke="#080f23" stroke-width="0.36"/>
+    <circle cx="81.7" cy="37.9" r="0.86" fill="#e56bf4" stroke="#080f23" stroke-width="0.36"/>
+    <path d="M74.3 33.7v2.7m3.7-2.7v2.7m3.7-2.7v2.7" fill="none" stroke="#f9ac74" stroke-width="0.62" stroke-dasharray="1.1 1.1"/>
+  </g>
 </g>
 <g data-part="owner-review">
 <rect x="11" y="75.8" width="78" height="17" rx="6.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>

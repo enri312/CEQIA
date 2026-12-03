@@ -119,6 +119,15 @@
 <rect x="14" y="69" width="30" height="3.5" rx="1.6" fill="#080f23" stroke="#67e5c8" stroke-width="0.53"/>
 <rect x="14.7" y="69.72" width="19.16" height="1.96" rx="0.8" fill="#67e5c8" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M15.2 70h18.028" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="rig-joint-reference">
+    <path d="M31 32v27m-11-11h22" fill="none" stroke="#67e5c8" stroke-width="0.47" stroke-dasharray="1.1 1.65" opacity=".61"/>
+    <path d="M25 45l6 3.4 5-3.4m-5 3.4v4.4" fill="none" stroke="#edf8ff" stroke-width="0.54"/>
+    <ellipse cx="26" cy="46" rx="1.4" ry="1.4" fill="none" stroke="#ffd784" stroke-width="0.59"/>
+    <ellipse cx="36" cy="46" rx="1.4" ry="1.4" fill="none" stroke="#ffd784" stroke-width="0.59"/>
+    <ellipse cx="26" cy="57" rx="1.4" ry="1.4" fill="none" stroke="#ffd784" stroke-width="0.59"/>
+    <ellipse cx="36" cy="57" rx="1.4" ry="1.4" fill="none" stroke="#ffd784" stroke-width="0.59"/>
+    <path d="M44 61v-5m0 5 3-1.5m-3 1.5 2 3" fill="none" stroke="#67e5c8" stroke-width="0.58"/>
+  </g>
 </g>
 <g data-part="face-calibration">
 <rect x="59" y="22.8" width="34" height="26" rx="6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -208,6 +217,13 @@
 <rect x="82.1" y="35.5" width="7" height="3.5" rx="1.6" fill="#080f23" stroke="#ba80ff" stroke-width="0.53"/>
 <rect x="82.8" y="36.22" width="3.98" height="1.96" rx="0.8" fill="#ba80ff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M83.3 36.5h2.834" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="face-capture-guides">
+    <path d="M66 31.7v-1.5h1.7m4.6 0h1.55v1.5M66 36.9v1.5h1.7m4.6 0h1.55v-1.5" fill="none" stroke="#edf8ff" stroke-width="0.61"/>
+    <path d="M68 33h4m-2-1v4" fill="none" stroke="#67e5c8" stroke-width="0.47" opacity=".77"/>
+    <circle cx="70" cy="36" r="1.04" fill="#ffd784" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="70" cy="36" r="0.58" fill="#ffd784" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="69.83" cy="35.75" r="0.19" fill="#edf8ff" stroke="none" stroke-width="0"/>
+  </g>
 </g>
 <g data-part="avatar-status">
 <rect x="59" y="52.8" width="33" height="24" rx="5.8" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -227,6 +243,11 @@
 <rect x="63" y="69" width="23" height="3.5" rx="1.6" fill="#080f23" stroke="#ffd784" stroke-width="0.53"/>
 <rect x="63.7" y="69.72" width="10.37" height="1.96" rx="0.8" fill="#ffd784" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M64.2 70h9.271999999999998" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="vrm-file-preview">
+    <path d="M63.5 55.7h4.6l2.7 2.55v7.15h-7.3Z" fill="url(#alice-dashboard-presence-glass)" stroke="#ba80ff" stroke-width="0.72"/>
+    <path d="M68.1 55.7v2.55h2.7" fill="url(#alice-dashboard-presence-beam)" stroke="#edf8ff" stroke-width="0.39"/>
+    <path d="M65 61.7q2.1-2.7 4.2 0m-3.1 1.35h2" fill="none" stroke="#67e5c8" stroke-width="0.58"/>
+  </g>
 </g>
 <g data-part="capture-status">
 <rect x="11" y="80.8" width="77" height="13" rx="5.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>

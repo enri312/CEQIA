@@ -171,6 +171,34 @@
 <rect x="14" y="62" width="35" height="3.5" rx="1.6" fill="#080f23" stroke="#5acfff" stroke-width="0.53"/>
 <rect x="14.7" y="62.72" width="24.53" height="1.96" rx="0.8" fill="#5acfff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M15.2 63h23.381999999999998" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="selector-detents">
+    <circle cx="18.48" cy="32.48" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="18.48" cy="32.48" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="18.31" cy="32.23" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="31" cy="27.3" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="31" cy="27.3" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="30.83" cy="27.05" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="43.52" cy="32.48" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="43.52" cy="32.48" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="43.35" cy="32.23" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="48.7" cy="45" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="48.7" cy="45" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="48.53" cy="44.75" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="43.52" cy="57.52" r="2.14" fill="#f8b058" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="43.52" cy="57.52" r="1.19" fill="#f8b058" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="43.35" cy="57.27" r="0.38" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="31" cy="62.7" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="31" cy="62.7" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="30.83" cy="62.45" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <circle cx="18.48" cy="57.52" r="1.22" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="18.48" cy="57.52" r="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="18.31" cy="57.27" r="0.22" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <path d="M31 45l5.5-6.4" fill="none" stroke="#080f23" stroke-width="2.2"/>
+    <path d="M31 45l5.5-6.4" fill="none" stroke="#f8b058" stroke-width="1.17"/>
+    <circle cx="31" cy="45" r="2" fill="#edf8ff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="31" cy="45" r="1.11" fill="#edf8ff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="30.83" cy="44.75" r="0.36" fill="#edf8ff" stroke="none" stroke-width="0"/>
+  </g>
 </g>
 <g data-part="policy-hardware">
 <rect x="62" y="22.8" width="31" height="21" rx="6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -224,6 +252,26 @@
 <ellipse cx="88.5" cy="62.8" rx="1.36" ry="1.36" fill="#5acfff" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="88.5" cy="62.8" rx="0.68" ry="0.68" fill="#5acfff" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="88.35" cy="62.57" rx="0.2" ry="0.2" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
+  <g data-part="connector-status">
+    <rect x="69" y="50.75" width="4" height="2.5" rx="0.7" fill="url(#alice-settings-glass)" stroke="#5acfff" stroke-width="0.47"/>
+    <path d="M70 51.57h2" fill="none" stroke="#edf8ff" stroke-width="0.36"/>
+    <circle cx="88.4" cy="52" r="1.64" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="88.4" cy="52" r="0.91" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="88.23" cy="51.75" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <rect x="69" y="56.15" width="4" height="2.5" rx="0.7" fill="url(#alice-settings-glass)" stroke="#917ffc" stroke-width="0.47"/>
+    <path d="M70 56.97h2" fill="none" stroke="#edf8ff" stroke-width="0.36"/>
+    <circle cx="88.4" cy="57.4" r="1.64" fill="#f8b058" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="88.4" cy="57.4" r="0.91" fill="#f8b058" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="88.23" cy="57.15" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <rect x="69" y="61.55" width="4" height="2.5" rx="0.7" fill="url(#alice-settings-glass)" stroke="#5acfff" stroke-width="0.47"/>
+    <path d="M70 62.37h2" fill="none" stroke="#edf8ff" stroke-width="0.36"/>
+    <circle cx="88.4" cy="62.8" r="1.64" fill="#5acfff" stroke="none" stroke-width="0" opacity=".19"/>
+    <circle cx="88.4" cy="62.8" r="0.91" fill="#5acfff" stroke="#080f23" stroke-width="0.52"/>
+    <circle cx="88.23" cy="62.55" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <path d="M69 36h9l2 1.9h7" fill="none" stroke="#f8b058" stroke-width="0.67"/>
+    <circle cx="89" cy="38.5" r="1.16" fill="#080f23" stroke="#917ffc" stroke-width="0.53"/>
+    <path d="M88.51 38.92l.98-.84" fill="none" stroke="#edf8ff" stroke-width="0.43" opacity=".75"/>
+  </g>
 </g>
 <g data-part="parameter-dock">
 <rect x="10" y="77.8" width="81" height="16" rx="6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
@@ -247,6 +295,20 @@
 <ellipse cx="85" cy="84" rx="1.7" ry="1.7" fill="#f8b058" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="85" cy="84" rx="0.85" ry="0.85" fill="#f8b058" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="84.85" cy="83.77" rx="0.25" ry="0.25" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
+  <g data-part="slider-graduations">
+    <path d="M20 87v1.55" fill="none" stroke="#f8b058" stroke-width="0.47" opacity=".86"/>
+    <path d="M23.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M27 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M30.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M44 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M47.5 87v1.55" fill="none" stroke="#f8b058" stroke-width="0.47" opacity=".86"/>
+    <path d="M51 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M54.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M68 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M71.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+    <path d="M75 87v1.55" fill="none" stroke="#f8b058" stroke-width="0.47" opacity=".86"/>
+    <path d="M78.5 87v0.78" fill="none" stroke="#5acfff" stroke-width="0.47" opacity=".86"/>
+  </g>
 </g>
 </g>
 <g data-part="hardware-bus">
