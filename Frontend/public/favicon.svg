@@ -1,18 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Emblema de Nyxia" data-icon="nyxia" data-visual-style="nyxia-signal" data-motion="static">
+  <title>Nyxia</title>
+  <desc>Una N de cinta luminosa con un destello de cuatro puntas en el extremo superior, sobre cristal nocturno.</desc>
   <defs>
-    <linearGradient id="f" x1="58" y1="38" x2="448" y2="474"><stop stop-color="#172a42"/><stop offset=".52" stop-color="#0b1324"/><stop offset="1" stop-color="#030711"/></linearGradient>
-    <linearGradient id="l" x1="85" y1="142" x2="251" y2="373"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
-    <linearGradient id="r" x1="427" y1="142" x2="261" y2="373"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
-    <radialGradient id="c"><stop stop-color="#fff"/><stop offset=".18" stop-color="#e879f9"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#312e81"/></radialGradient>
+    <linearGradient id="nyxia-crystal" x1=".13" y1="0" x2=".84" y2="1">
+      <stop stop-color="#293d64"/>
+      <stop offset=".46" stop-color="#111e3a"/>
+      <stop offset="1" stop-color="#171333"/>
+    </linearGradient>
+    <linearGradient id="nyxia-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#dcf9ff"/>
+      <stop offset=".26" stop-color="#66e6ff"/>
+      <stop offset=".55" stop-color="#3f5281"/>
+      <stop offset=".82" stop-color="#a178ff"/>
+      <stop offset="1" stop-color="#dabdff"/>
+    </linearGradient>
+    <linearGradient id="nyxia-rise" x1="0" y1="1" x2=".34" y2="0">
+      <stop stop-color="#4584eb"/>
+      <stop offset=".62" stop-color="#80edff"/>
+      <stop offset="1" stop-color="#d4fbff"/>
+    </linearGradient>
+    <linearGradient id="nyxia-turn" x1=".12" y1=".15" x2=".89" y2=".93">
+      <stop stop-color="#dfffff"/>
+      <stop offset=".28" stop-color="#a7f6ff"/>
+      <stop offset=".61" stop-color="#a0a6ff"/>
+      <stop offset="1" stop-color="#c08bff"/>
+    </linearGradient>
+    <linearGradient id="nyxia-return" x1=".2" y1="1" x2=".85" y2="0">
+      <stop stop-color="#c58bff"/>
+      <stop offset=".52" stop-color="#9a84ff"/>
+      <stop offset="1" stop-color="#697eef"/>
+    </linearGradient>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="104" fill="url(#f)" stroke="#1e435f" stroke-width="14"/>
-  <path d="M240 117c-21-25-54-34-83-23-26 9-44 31-48 57-29 9-49 35-49 66 0 18 7 35 19 48-8 13-11 28-8 43 5 27 26 48 52 54 9 35 41 59 78 55 17-2 31-9 43-20V139c0-8-1-15-4-22Z" fill="#071523" stroke="url(#l)" stroke-width="12"/>
-  <path d="M272 117c21-25 54-34 83-23 26 9 44 31 48 57 29 9 49 35 49 66 0 18-7 35-19 48 8 13 11 28 8 43-5 27-26 48-52 54-9 35-41 59-78 55-17-2-31-9-43-20V139c0-8 1-15 4-22Z" fill="#151006" stroke="url(#r)" stroke-width="12"/>
-  <g fill="none" stroke-linecap="round" stroke-width="8"><path d="m104 190 54-29 42 35 35-23M91 257l58-23 44 35 42-21M112 326l52-28 63 48" stroke="#22d3ee"/><path d="m408 190-54-29-42 35-35-23M421 257l-58-23-44 35-42-21M400 326l-52-28-63 48" stroke="#fbbf24"/></g>
-  <g fill="#a5f3fc"><circle cx="104" cy="190" r="11"/><circle cx="158" cy="161" r="10"/><circle cx="200" cy="196" r="11"/><circle cx="91" cy="257" r="11"/><circle cx="149" cy="234" r="10"/><circle cx="193" cy="269" r="11"/><circle cx="112" cy="326" r="11"/><circle cx="164" cy="298" r="10"/><circle cx="227" cy="346" r="11"/></g>
-  <g fill="#fde68a"><circle cx="408" cy="190" r="11"/><circle cx="354" cy="161" r="10"/><circle cx="312" cy="196" r="11"/><circle cx="421" cy="257" r="11"/><circle cx="363" cy="234" r="10"/><circle cx="319" cy="269" r="11"/><circle cx="400" cy="326" r="11"/><circle cx="348" cy="298" r="10"/><circle cx="285" cy="346" r="11"/></g>
-  <path d="M256 113 317 149v70l-61 36-61-36v-70Z" fill="#09071b" stroke="#c084fc" stroke-width="11"/>
-  <circle cx="256" cy="184" r="43" fill="url(#c)" stroke="#f5d0fe" stroke-width="7"/>
-  <path d="m256 142 54 151h-31l-9-29h-29l-9 29h-31Zm0 58-8 34h16Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="5"/>
-  <path d="M256 304v81" stroke="#a78bfa" stroke-width="10"/><circle cx="256" cy="385" r="16" fill="#8b5cf6" stroke="#f5d0fe" stroke-width="6"/>
+  <rect x="28" y="34" width="456" height="450" rx="116" fill="#070a1c" fill-opacity=".8"/>
+  <rect x="27" y="26" width="458" height="450" rx="116" fill="url(#nyxia-crystal)" stroke="url(#nyxia-edge)" stroke-width="5"/>
+  <rect x="40" y="39" width="432" height="424" rx="106" fill="none" stroke="#acb7eb" stroke-opacity=".23" stroke-width="2"/>
+  <path d="M54 163C58 104 103 62 170 54h137" fill="none" stroke="#d1f5ff" stroke-opacity=".52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M458 338c-5 63-51 105-115 110H217" fill="none" stroke="#bc91ff" stroke-opacity=".54" stroke-width="4" stroke-linecap="round"/>
+  <g data-part="nyxia-monogram" stroke-linejoin="round">
+    <path d="M117 351V166q0-28 21-36l45-17 144 151v-98q0-21 17-30l41-22v222q0 27-24 39l-43 21-141-151v107l-60 35Z" fill="#0c1128" stroke="#0c1128" stroke-width="19"/>
+    <path d="M122 358V168q0-18 17-28l43-22v221q0 18-16 28l-44 27Z" fill="url(#nyxia-rise)"/>
+    <path d="M330 169q0-21 19-31l41-23v217q0 28-24 40l-35 18-13-25 12-42Z" fill="url(#nyxia-return)"/>
+    <path d="M161 121q13-8 26 5l181 197q12 13 19 11-2 26-23 36l-34 17q-14 7-25-6L130 187q-17-20-5-39Z" fill="url(#nyxia-turn)" stroke="#d8faff" stroke-opacity=".35" stroke-width="2.5"/>
+    <path d="M149 151q12-9 23 4l174 193" fill="none" stroke="#f4ffff" stroke-opacity=".75" stroke-width="3.7" stroke-linecap="round"/>
+    <path d="M140 223v135l21-14" fill="none" stroke="#d1f8ff" stroke-opacity=".62" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M378 134q6-34 14-48 9 14 15 48 34 6 48 15-14 8-48 14-6 34-15 48-8-14-14-48-34-6-48-14 14-9 48-15Z" fill="#141d43" stroke="#141d43" stroke-width="9"/>
+    <path d="M383 139q4-26 9-40 6 14 10 40 26 4 40 10-14 5-40 9-4 26-10 40-5-14-9-40-26-4-40-9 14-6 40-10Z" fill="#f5f5ff"/>
+  </g>
+  <path d="M109 410h39m-50 0h2M366 81h24m9 0h10" fill="none" stroke="url(#nyxia-edge)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
 </svg>

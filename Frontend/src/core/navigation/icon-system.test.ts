@@ -156,30 +156,13 @@ describe("sistema de iconos funcionales", () => {
     expect(viewRotate).toContain('data-part="orbit-pivot"');
   });
 
-  it("conserva la identidad y el trazado del emblema principal", () => {
-    expect(appAlice).toContain('data-refinement="subtle"');
-    expect(appAlice).toContain('data-detail-pass="precision-finish-v16"');
-    expect(appAlice).toContain('data-component-refinement="precision-components-v16"');
-    expect(appAlice).toContain('data-material-finish="micro-etched-v16"');
-    expect(appAlice).toContain('data-mounting-grammar="framed-emblem"');
-    expect(appAlice).toContain('data-screw-style="layered-hex-socket"');
-    expect(appAlice).toContain('data-detail="emblem-hex-socket-screws"');
-    expect(appAlice).toContain('data-detail="app-screw-machining-index"');
-    expect(appAlice).toContain('id="frame-ambient"');
-    expect(appAlice).toContain('data-detail="background-machining"');
-    expect(appAlice).toContain('data-detail="frame-machined-seams"');
-    expect(appAlice).toContain('data-detail="synaptic-node-rims"');
-    expect(appAlice).toContain('data-detail="core-calibration-index"');
-    expect(appAlice).toContain('data-detail="core-aperture-rim"');
-    expect(appAlice).toContain('data-detail="neural-bridge-ribs"');
+  it("usa el monograma estático de Nyxia como emblema", () => {
     expect(appAlice).toContain('aria-label="Emblema de Nyxia"');
+    expect(appAlice).toContain('viewBox="0 0 512 512"');
+    expect(appAlice).toContain('data-visual-style="nyxia-signal"');
+    expect(appAlice).toContain('data-part="nyxia-monogram"');
     expect(appAlice).toContain('data-motion="static"');
-    expect(appAlice).toContain('data-palette="graphite-cyan-violet"');
-    expect(appAlice).toContain('id="monogram-metal"');
-    expect(appAlice).not.toMatch(/@keyframes|\banimation\s*:|<animate\b|<animateTransform\b|<animateMotion\b|<set\b|<script\b/i);
-    expect(appAlice).not.toMatch(/class="app-(orbit|pulse|flow)"/);
-    const widths = [...appAlice.matchAll(/stroke-width="([0-9.]+)"/g)].map((match) => Number(match[1]));
-    expect(Math.max(...widths)).toBeLessThanOrEqual(5.8);
+    expect(appAlice).not.toMatch(/@keyframes|\banimation\s*:|<animate\b|<animateTransform\b|<animateMotion\b|<set\b|<script\b|<foreignObject\b/i);
   });
 
 });
