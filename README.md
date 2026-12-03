@@ -13,7 +13,7 @@
 
 El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
 
-Las tarjetas de **Áreas de trabajo** tienen iconos propios. El núcleo cognitivo muestra capas de memoria y señales. Presencia usa una figura sobre una plataforma de calibración. Gobernanza reúne el registro de auditoría, los procedimientos y el acceso por permisos. [Iconos del Dashboard](Frontend/icons/dashboard/).
+Las tarjetas de **Áreas de trabajo** tienen iconos propios. En el núcleo cognitivo, un prisma recibe señales sobre tres capas de memoria. Presencia muestra el rig articulado, la cámara de calibración y los canales faciales. La bóveda de Gobernanza reúne permisos, auditoría y procedimientos. [Iconos del Dashboard](Frontend/icons/dashboard/).
 
 Cada tarjeta abre directamente su área. Usá las pestañas para recorrer sus pantallas y **← Dashboard** para elegir otra área.
 

@@ -74,7 +74,7 @@ const expectedSemantics: Record<keyof typeof functionalIcons, string> = {
   nucleusFlow: "cognitive-flow evidenced-links input-memory-output",
   nucleusPlanner: "governed-arbitration empty-planning-bench uncalculated-metrics no-selection no-execution owner-temporal-dock",
   nucleusState: "observable-internal-state technical-signals session-controls retrieved-memory",
-  nucleusVolume: "organic-neural-volume cortex dendrites memories provenance",
+  nucleusVolume: "dual-lobe fiber-optic memories provenance",
   viewPan: "camera pan tactile-control",
   viewReset: "camera reset home-dock",
   viewRotate: "camera three-axis orbit",
