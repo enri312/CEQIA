@@ -1,7 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Taller de habilidades" data-icon="skills" data-semantic="skill-workshop draft simulation approval" data-visual-style="cristal-nocturno" data-motion="indicator">
   <title>Taller de habilidades</title>
   <desc>Borrador de habilidad e inspección de simulación conectados a la decisión de aprobación.</desc>
-  <style>@media(prefers-reduced-motion:no-preference){[data-icon="skills"] .nx-signal{animation:alice-skills-glint 3.1s ease-in-out infinite}}@keyframes alice-skills-glint{0%,100%{opacity:1}50%{opacity:.52}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="skills"] .nx-signal { animation: alice-skills-glint 3.1s ease-in-out infinite; }
+      [data-icon="skills"] .nx-detail-flow { animation: alice-skills-trace 6.7s linear infinite; }
+      [data-icon="skills"] .nx-detail-pulse { animation: alice-skills-phase 6.7s ease-in-out infinite; }
+      [data-icon="skills"] .nx-detail-delay-1 { animation-delay: 1.27s; }
+      [data-icon="skills"] .nx-detail-delay-2 { animation-delay: 2.55s; }
+    }
+    @keyframes alice-skills-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
+    @keyframes alice-skills-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes alice-skills-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+  </style>
   <defs>
 <radialGradient id="alice-skills-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#53e6bc" stop-opacity="0.31"/>
@@ -157,6 +168,11 @@
     <path d="M21.8 41.4v5.1h5.2" fill="url(#alice-skills-beam)" stroke="#edf8ff" stroke-width="0.57"/>
     <path d="M16 48.8h6.6m-6.6 3h8.8m-8.8 3.1h5.5" fill="none" stroke="#edf8ff" stroke-width="0.75"/>
     <circle cx="48.2" cy="58" r="0.9" fill="#9e76fa" stroke="#080f23" stroke-width="0.4"/>
+    <g data-part="revision-pin">
+      <path d="M25.4 56.3h2.25v3h-2.25l-1.5-.8v-1.4Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.53"/>
+      <path d="M25.9 57.55h.95" fill="none" stroke="#edf8ff" stroke-width="0.51"/>
+      <path d="M14.9 43.6h3.7" fill="none" stroke="#53e6bc" stroke-width="0.51"/>
+    </g>
   </g>
 </g>
 <g data-part="simulation-inspector">
@@ -241,6 +257,18 @@
     <circle cx="85" cy="54" r="1.4" fill="#53e6bc" stroke="none" stroke-width="0" opacity=".19"/>
     <circle cx="85" cy="54" r="0.78" fill="#53e6bc" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="84.83" cy="53.75" r="0.25" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <g data-part="simulation-bus">
+      <path d="M65 54h20" fill="none" stroke="#080f23" stroke-width="2.55"/>
+      <path d="M65 54h20" fill="none" stroke="#9e76fa" stroke-width="1.1" opacity=".67"/>
+      <path d="M65 54h20" fill="none" stroke="#edf8ff" stroke-width="0.83" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
+      <circle cx="65" cy="54" r="1.6" fill="none" stroke="#53e6bc" stroke-width="0.5"/>
+      <circle cx="65" cy="54" r="0.88" fill="#53e6bc" class="nx-detail-pulse" opacity=".65"/>
+      <circle cx="75" cy="54" r="1.6" fill="none" stroke="#ffd475" stroke-width="0.5"/>
+      <circle cx="75" cy="54" r="0.88" fill="#ffd475" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+      <circle cx="85" cy="54" r="1.6" fill="none" stroke="#53e6bc" stroke-width="0.5"/>
+      <circle cx="85" cy="54" r="0.88" fill="#53e6bc" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+      <path d="M64 52v-1.2m10 1.2v-1.2m10 1.2v-1.2" fill="none" stroke="#53e6bc" stroke-width="0.45"/>
+    </g>
   </g>
 </g>
 <g data-part="approval-bay">
@@ -281,6 +309,12 @@
     <circle cx="80.5" cy="82.2" r="0.94" fill="#53e6bc" stroke="none" stroke-width="0" opacity=".19"/>
     <circle cx="80.5" cy="82.2" r="0.52" fill="#53e6bc" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="80.33" cy="81.95" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <g data-part="approval-link">
+      <path d="M48.3 82.45h3.4l.65 1.55-.65 1.55h-3.4l-.65-1.55Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.58"/>
+      <circle cx="50" cy="84" r="0.71" fill="#9e76fa"/>
+      <circle cx="49.79" cy="83.78" r="0.24" fill="#edf8ff"/>
+      <path d="M50.6 84h2.2m13.1 0h4.2" fill="none" stroke="#9e76fa" stroke-width="0.56"/>
+    </g>
   </g>
 </g>
 </g>

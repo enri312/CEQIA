@@ -1,7 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Avatar" data-icon="avatar" data-semantic="local-vrm-inspection rig manual-motor read-only-boundaries" data-visual-style="cristal-nocturno" data-motion="indicator">
   <title>Avatar</title>
   <desc>Visor local del modelo VRM, inspector del rig y consola de expresiones en solo lectura.</desc>
-  <style>@media(prefers-reduced-motion:no-preference){[data-icon="avatar"] .nx-signal{animation:alice-avatar-glint 3.1s ease-in-out infinite}}@keyframes alice-avatar-glint{0%,100%{opacity:1}50%{opacity:.52}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="avatar"] .nx-signal { animation: alice-avatar-glint 3.1s ease-in-out infinite; }
+      [data-icon="avatar"] .nx-detail-flow { animation: alice-avatar-trace 6.4s linear infinite; }
+      [data-icon="avatar"] .nx-detail-pulse { animation: alice-avatar-phase 6.4s ease-in-out infinite; }
+      [data-icon="avatar"] .nx-detail-delay-1 { animation-delay: 1.22s; }
+      [data-icon="avatar"] .nx-detail-delay-2 { animation-delay: 2.43s; }
+    }
+    @keyframes alice-avatar-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
+    @keyframes alice-avatar-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes alice-avatar-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+  </style>
   <defs>
 <radialGradient id="alice-avatar-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#81d7ff" stop-opacity="0.31"/>
@@ -136,6 +147,14 @@
     <circle cx="17.7" cy="63.5" r="0.52" fill="#f6b489" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="17.53" cy="63.25" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0"/>
     <path d="M24 67.5q13 6 26 0" fill="none" stroke="#81d7ff" stroke-width="0.75" opacity=".6"/>
+    <g data-part="turntable-index">
+      <path d="M25 67.3l.3 1.2m3.3-.35.2 1.2m3.6-.58.08 1.23m3.8-.83v1.35m4.05-1.47-.12 1.3m3.8-1.57-.21 1.23m3.5-1.94-.33 1.16" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
+      <path d="M26 68.7q11 3.2 22 0" fill="none" stroke="#edf8ff" stroke-width="0.7" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
+      <circle cx="22.2" cy="64.2" r="1.6" fill="none" stroke="#c58afb" stroke-width="0.5"/>
+      <circle cx="22.2" cy="64.2" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+      <circle cx="52.9" cy="64.3" r="1.6" fill="none" stroke="#c58afb" stroke-width="0.5"/>
+      <circle cx="52.9" cy="64.3" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="rig-and-expressions">
@@ -262,6 +281,13 @@
     <circle cx="36.15" cy="86.15" r="0.45" fill="#c58afb" stroke="none" stroke-width="0"/>
     <path d="M29 85.65h1.6" fill="none" stroke="#c58afb" stroke-width="0.47"/>
     <path d="M42 86h3" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
+    <g data-part="controller-joysticks">
+      <circle cx="28.85" cy="87.1" r="0.76" fill="none" stroke="#c58afb" stroke-width="0.38"/>
+      <circle cx="32.3" cy="87.1" r="0.76" fill="none" stroke="#c58afb" stroke-width="0.38"/>
+      <circle cx="28.85" cy="87.1" r="0.32" fill="#edf8ff"/>
+      <circle cx="32.3" cy="87.1" r="0.32" fill="#edf8ff"/>
+      <path d="M23.4 83.7h2.1m8.2 0h2.1" fill="none" stroke="#81d7ff" stroke-width="0.54"/>
+    </g>
   </g>
 </g>
 </g>

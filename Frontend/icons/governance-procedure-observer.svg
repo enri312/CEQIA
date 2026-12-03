@@ -1,7 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Procedimientos" data-icon="procedures" data-semantic="observed-repetition evidence owner-decision" data-visual-style="cristal-nocturno" data-motion="indicator">
   <title>Procedimientos</title>
   <desc>Consola de observaciones con secuencias repetidas, comparación de evidencias y revisión del propietario.</desc>
-  <style>@media(prefers-reduced-motion:no-preference){[data-icon="procedures"] .nx-signal{animation:alice-procedures-glint 3.1s ease-in-out infinite}}@keyframes alice-procedures-glint{0%,100%{opacity:1}50%{opacity:.52}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="procedures"] .nx-signal { animation: alice-procedures-glint 3.1s ease-in-out infinite; }
+      [data-icon="procedures"] .nx-detail-flow { animation: alice-procedures-trace 5.9s linear infinite; }
+      [data-icon="procedures"] .nx-detail-pulse { animation: alice-procedures-phase 5.9s ease-in-out infinite; }
+      [data-icon="procedures"] .nx-detail-delay-1 { animation-delay: 1.12s; }
+      [data-icon="procedures"] .nx-detail-delay-2 { animation-delay: 2.24s; }
+    }
+    @keyframes alice-procedures-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
+    @keyframes alice-procedures-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes alice-procedures-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+  </style>
   <defs>
 <radialGradient id="alice-procedures-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#68c9ff" stop-opacity="0.31"/>
@@ -131,6 +142,14 @@
     <circle cx="35" cy="45.5" r="0.73" fill="#f9ac74" stroke="#080f23" stroke-width="0.35"/>
     <path d="M48 42.4v6.7" fill="none" stroke="#f9ac74" stroke-width="0.77" stroke-dasharray="1.15 1.2"/>
     <circle cx="48" cy="45.5" r="0.73" fill="#f9ac74" stroke="#080f23" stroke-width="0.35"/>
+    <g data-part="evidence-pairs">
+      <path d="M19.9 43.3v-1.15h4.2v1.15m-4.2 4.3v1.1h4.2v-1.1" fill="none" stroke="#f9ac74" stroke-width="0.51"/>
+      <circle cx="22" cy="45.5" r="1.11" fill="#f9ac74" class="nx-detail-pulse" opacity=".65"/>
+      <path d="M32.9 43.3v-1.15h4.2v1.15m-4.2 4.3v1.1h4.2v-1.1" fill="none" stroke="#f9ac74" stroke-width="0.51"/>
+      <circle cx="35" cy="45.5" r="1.11" fill="#f9ac74" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+      <path d="M45.9 43.3v-1.15h4.2v1.15m-4.2 4.3v1.1h4.2v-1.1" fill="none" stroke="#f9ac74" stroke-width="0.51"/>
+      <circle cx="48" cy="45.5" r="1.11" fill="#f9ac74" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="sequence-matching">
@@ -214,6 +233,11 @@
     <circle cx="81.7" cy="32.2" r="0.86" fill="#68c9ff" stroke="#080f23" stroke-width="0.36"/>
     <circle cx="81.7" cy="37.9" r="0.86" fill="#e56bf4" stroke="#080f23" stroke-width="0.36"/>
     <path d="M74.3 33.7v2.7m3.7-2.7v2.7m3.7-2.7v2.7" fill="none" stroke="#f9ac74" stroke-width="0.62" stroke-dasharray="1.1 1.1"/>
+    <g data-part="comparator-probe">
+      <path d="M70.3 31.9h-2.1m2.1 6h-2.1m17.2-6h2.1m-2.1 6h2.1" fill="none" stroke="#f9ac74" stroke-width="0.58"/>
+      <path d="M72.2 34.9h10.4" fill="none" stroke="#edf8ff" stroke-width="0.68" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
+      <path d="M72.8 39.8h1.1m7.4 0h1.1" fill="none" stroke="#e56bf4" stroke-width="0.58"/>
+    </g>
   </g>
 </g>
 <g data-part="owner-review">

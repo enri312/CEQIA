@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Rostro" data-icon="face" data-semantic="face-calibration camera-off landmarks-reserved" data-visual-style="cristal-nocturno" data-motion="static">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Rostro" data-icon="face" data-semantic="face-calibration camera-off landmarks-reserved" data-visual-style="cristal-nocturno" data-motion="indicator">
   <title>Rostro</title>
   <desc>Visor de puntos faciales, canales de expresión y estado de cámara apagada.</desc>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="face"] .nx-detail-flow { animation: alice-face-trace 6.1s linear infinite; }
+      [data-icon="face"] .nx-detail-pulse { animation: alice-face-phase 6.1s ease-in-out infinite; }
+      [data-icon="face"] .nx-detail-delay-1 { animation-delay: 1.16s; }
+      [data-icon="face"] .nx-detail-delay-2 { animation-delay: 2.32s; }
+    }
+    @keyframes alice-face-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes alice-face-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+  </style>
   <defs>
 <radialGradient id="alice-face-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#f778ce" stop-opacity="0.31"/>
@@ -203,6 +213,16 @@
     <circle cx="39" cy="72" r="1.49" fill="#8673f9" stroke="none" stroke-width="0" opacity=".19"/>
     <circle cx="39" cy="72" r="0.83" fill="#8673f9" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="38.83" cy="71.75" r="0.27" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <g data-part="facial-landmark-trace">
+      <path d="M28 43l5.2-2.1 5.8 1.1 5.8-1.1 4.2 2.1M33 61l6 4 7-5" fill="none" stroke="#56e3f0" stroke-width="0.65"/>
+      <path d="M28 43l5.2-2.1 5.8 1.1 5.8-1.1 4.2 2.1M33 61l6 4 7-5" fill="none" stroke="#edf8ff" stroke-width="0.71" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
+      <circle cx="28" cy="43" r="1.6" fill="none" stroke="#56e3f0" stroke-width="0.5"/>
+      <circle cx="28" cy="43" r="0.88" fill="#56e3f0" class="nx-detail-pulse" opacity=".65"/>
+      <circle cx="49" cy="43" r="1.6" fill="none" stroke="#56e3f0" stroke-width="0.5"/>
+      <circle cx="49" cy="43" r="0.88" fill="#56e3f0" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+      <circle cx="39" cy="65" r="1.6" fill="none" stroke="#f778ce" stroke-width="0.5"/>
+      <circle cx="39" cy="65" r="0.88" fill="#f778ce" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
   </g>
 </g>
 <g data-part="expression-channels">
@@ -311,6 +331,18 @@
     <circle cx="82.4" cy="71" r="1.31" fill="#f778ce" stroke="none" stroke-width="0" opacity=".19"/>
     <circle cx="82.4" cy="71" r="0.73" fill="#f778ce" stroke="#080f23" stroke-width="0.52"/>
     <circle cx="82.23" cy="70.75" r="0.23" fill="#edf8ff" stroke="none" stroke-width="0"/>
+    <g data-part="channel-sockets">
+      <path d="M86.1 52.550000000000004h3.4l.65 1.55-.65 1.55h-3.4l-.65-1.55Z" fill="#080f23" stroke="#56e3f0" stroke-width="0.58"/>
+      <circle cx="87.8" cy="54.1" r="0.71" fill="#56e3f0"/>
+      <circle cx="87.59" cy="53.88" r="0.24" fill="#edf8ff"/>
+      <path d="M86.1 57.45h3.4l.65 1.55-.65 1.55h-3.4l-.65-1.55Z" fill="#080f23" stroke="#f778ce" stroke-width="0.58"/>
+      <circle cx="87.8" cy="59" r="0.71" fill="#f778ce"/>
+      <circle cx="87.59" cy="58.78" r="0.24" fill="#edf8ff"/>
+      <path d="M86.1 62.25h3.4l.65 1.55-.65 1.55h-3.4l-.65-1.55Z" fill="#080f23" stroke="#56e3f0" stroke-width="0.58"/>
+      <circle cx="87.8" cy="63.8" r="0.71" fill="#56e3f0"/>
+      <circle cx="87.59" cy="63.58" r="0.24" fill="#edf8ff"/>
+      <path d="M75.5 69.6l1.4-1.1 1.4 1.1 1.5-1.1 1.5 1.1" fill="none" stroke="#8673f9" stroke-width="0.53"/>
+    </g>
   </g>
 </g>
 <g data-part="camera-off">
