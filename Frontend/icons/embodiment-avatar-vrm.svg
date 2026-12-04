@@ -77,6 +77,23 @@
       49.4%, 50.25%, 81.2% { opacity: .9; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="avatar"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: 50% 0%;
+        animation: alice-avatar-rest-sway 7.7s ease-in-out infinite;
+      }
+      [data-icon="avatar"] [data-part="right-temple-lock"] { animation-delay: -1.05s; animation-direction: reverse; }
+      [data-icon="avatar"] [data-part="hanging-webbing"] { animation-duration: 6.4s; animation-delay: -1.7s; }
+    }
+    @keyframes alice-avatar-rest-sway {
+      0%, 100% { transform: rotate(0); }
+      29% { transform: rotate(4.8deg); }
+      59% { transform: rotate(-3.7deg); }
+      79% { transform: rotate(1.35deg); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-avatar-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#81d7ff" stop-opacity="0.31"/>
@@ -217,9 +234,7 @@
     <path d="M27.2 38.25q.7-6.6 10.8-7 9.1.1 12.5 6.3l-1.2 8.25q-1.3 6.25-10.9 9.9-9.16-3.76-10.45-9.8Z" fill="url(#alice-avatar-skin)" stroke="#b58184" stroke-width=".48"/>
     <path d="M26 41.7q-2-11.5 7.1-14 6.7-2.1 12.9.8 5.4 2.7 6 8.85l-.65 4.75-3.85-.5-.6-4.9-.55 4.4-4.6-.05-.63-3.65-.47 3.5-4.38.12-.77-4.8-.5 4.9-4.15.35-.6-2.4-.28 2.47-3.2.22Z" fill="url(#alice-avatar-hair)" stroke="#877771" stroke-width=".56"/>
     <path d="M33.6 28.7q-4.4 3-4.5 9.7m8.6-10.3q-2 3.2-2.1 7.75m5.05-7.7q2 3.5 2.25 7.6m4.5-5.4q2.8 2.94 2.7 6" fill="none" stroke="#eddfc7" stroke-width=".47" opacity=".76"/>
-    <path d="M25.7 37.3l2 .9q-.2 9.15 1.8 15.15l-.88 7.1q-.46 4.3-3.8 6.05l.63-4.5-1.5-7.45Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
-    <path d="M49.8 36.6l2.33.55 1.75 16.4q.8 6.95-1.8 13.1l-1.3-4.35-1.35-5.45.12-7.8Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
-    <path d="M26.1 43.3q-1.45 10.85.78 19.75m24.77-19.65q1.9 10.85.82 19.3" fill="none" stroke="#e3d6c0" stroke-width=".57"/>
+    <!-- Los mechones delanteros pasan por encima de las solapas. -->
     <g data-part="vrm-eyes" class="nx-secondary-motion">
       <path d="M29.55 44.14q3.75-1.88 7.18.62-1.36 2.95-4.9 2.11-1.6-.41-2.28-2.73Zm11.4.62q3.42-2.45 7.18-.56-.65 2.13-2.31 2.67-3.68.65-4.87-2.11Z" fill="#fff5ef" stroke="#59434c" stroke-width=".38"/>
       <path d="M29.25 44.12q3.85-2.15 7.63.69m3.9 0q3.76-2.75 7.62-.69" fill="none" stroke="#37323a" stroke-width=".77"/>
@@ -250,6 +265,15 @@
         <path d="M23.02 61.06l2.1.54-.68 2.51-2.2-.57Zm30.3.5 2.1-.56.78 2.47-2.12.61Z" fill="#182331" stroke="#6d879d" stroke-width=".53"/>
         <path d="M23.08 62.43l1.12.3m30-.07 1.12-.3" fill="none" stroke="#c8cbd2" stroke-width=".52"/>
       </g>
+      <g data-part="collar-webbing">
+        <path d="m30.25 60.12 6.62-5.25 1.82-.34 1.79.34 6.9 5.29-1.38.91-6.68-4.59h-1.16l-6.65 4.49Z" fill="#333943" stroke="#929598" stroke-width=".45"/>
+        <path d="m33.18 58.35 1.36-.97m7.67.04 1.26.95" stroke="#b8bdbe" stroke-width=".65"/>
+        <g class="nx-working-part" data-part="hanging-webbing">
+          <path d="M37.62 55.62q1.09-.8 2.2 0l-.18 5.6-.4 2.24-.82.95-.66-.95-.29-2.3Z" fill="#232931" stroke="#7a838a" stroke-width=".54"/>
+          <path d="M37.82 59.58h1.64v1.08h-1.64Zm.33 2.63h1v1.14h-1Z" fill="#49535d" stroke="#c3c9c9" stroke-width=".35"/>
+        </g>
+        <path d="m36.85 54.6 1.8-.9 1.78.9-.29 1.49-1.49 1.05-1.51-1.05Z" fill="#444b53" stroke="#bfc3bf" stroke-width=".48"/>
+      </g>
     </g>
     <g data-part="vrm-collar-and-lining">
       <path d="M23.3 63.74l1.67.63 1.51-1.06m27.24.46-1.62.6-1.49-1.06" fill="none" stroke="#536780" stroke-width=".58"/>
@@ -257,7 +281,16 @@
       <path d="M36.75 54.55h3.3m-2.77.8h2.17" fill="none" stroke="#8494ab" stroke-width=".48"/>
     </g>
     <g data-part="vrm-side-locks">
-      <path d="M25.52 47.62q.39 6.6 1.56 11.82m25.6-11.34q.91 6.75-.13 11.64" fill="none" stroke="#c7b39b" stroke-width=".43"/>
+      <g data-part="left-temple-lock" class="nx-working-part">
+        <path d="M25.7 37.3l2 .9q-.2 9.15 1.8 15.15l-.88 7.1q-.46 4.3-3.8 6.05l.63-4.5-1.5-7.45Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
+        <path d="M26.18 42.1q-1.25 11.9.66 19.2l-.95 3.5m1.39-16.25.47 7.1" fill="none" stroke="#eadcc2" stroke-width=".57"/>
+        <path d="M26.1 51q-.75 6.4.55 9.27" fill="none" stroke="#9c877b" stroke-width=".45"/>
+      </g>
+      <g data-part="right-temple-lock" class="nx-working-part">
+        <path d="M49.8 36.6l2.33.55 1.75 16.4q.8 6.95-1.8 13.1l-1.3-4.35-1.35-5.45.12-7.8Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
+        <path d="M51.58 42.7q1.93 9.58.72 19.34m-.55-12.84q.61 5.25.37 8.75" fill="none" stroke="#e8dac0" stroke-width=".57"/>
+        <path d="M50.87 48.7q-.23 8.25 1.29 14.95" fill="none" stroke="#a89583" stroke-width=".45"/>
+      </g>
       <path d="M29.2 32.46q1.05-2.11 3.57-3.17m14.07 1.45q2.34 1.04 3.52 3.44" fill="none" stroke="#fbf0d6" stroke-width=".48" opacity=".75"/>
     </g>
   </g>

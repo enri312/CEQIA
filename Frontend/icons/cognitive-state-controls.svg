@@ -40,6 +40,20 @@
       73% { transform: rotate(8deg) scale(.9); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="state"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: 100% 100%;
+        animation: alice-state-metric-sample 8.8s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-state-metric-sample {
+      0%, 100% { transform: rotate(0); }
+      30%, 39% { transform: rotate(37deg); }
+      68% { transform: rotate(-27deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-state-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#10b981" stop-opacity=".25"/>
@@ -160,6 +174,11 @@
     <circle cx="50" cy="20.6" r="6.2" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width=".55" stroke-dasharray="1.3 1.4"/>
     <path d="M50 20.6L50.00 10.80M50 20.6L56.93 13.67M50 20.6L59.80 20.60M50 20.6L56.93 27.53M50 20.6L50.00 30.40M50 20.6L43.07 27.53M50 20.6L40.20 20.60M50 20.6L43.07 13.67" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.2"/>
     <path d="M50.00 12.20L55.23 15.37L53.80 20.60L55.80 26.40L50.00 27.80L47.45 23.15L43.40 20.60L43.49 14.09Z" fill="#10b981" fill-opacity=".26" stroke="#10b981" stroke-width=".96"/>
+    <g data-part="metric-sample">
+      <path d="m43.5 14.1 6.5 6.5 5.23-5.23" fill="none" stroke="#90ccb2" stroke-width=".57"/>
+      <path d="M50 20.6l-3.25-8.1 3.25-.3Z" fill="#99ecc6" fill-opacity=".32" stroke="#aeedcf" stroke-width=".55" class="nx-working-part"/>
+      <path d="M45.9 11.55l-.3-.85m3.16.14-.06-.85m3.12 1.23.23-.81" stroke="#edf8de" stroke-width=".69"/>
+    </g>
     <!-- Highlighted Empirical Vertices (Actividad de memoria, Curiosidad, Inhibición) -->
     <circle cx="43.5" cy="14.1" r=".88" fill="#ffffff"/>
     <circle cx="50" cy="12.2" r=".88" fill="#10b981"/>

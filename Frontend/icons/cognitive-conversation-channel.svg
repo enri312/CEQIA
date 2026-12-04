@@ -41,6 +41,20 @@
       70% { transform: scale(1.13); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="identification"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-identification-typeset 6.8s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-identification-typeset {
+      0%, 10%, 100% { stroke-dashoffset: .91; }
+      32% { stroke-dashoffset: .55; }
+      51%, 80% { stroke-dashoffset: 0; }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-identification-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#22d3ee" stop-opacity=".25"/>
@@ -216,7 +230,11 @@
     <path d="M26.2 53.4H41.4" fill="none" stroke="#22d3ee" stroke-opacity=".34" stroke-width="4.25"/>
     <path d="M26.2 53.4H41.4" fill="none" stroke="#22d3ee" stroke-width="1.45"/>
     <path d="M26.2 53.4H41.4" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
-    <path d="M26.2 56.8H38.6" fill="none" stroke="#ffffff" stroke-width="1.12" stroke-opacity="0.85"/>
+    <g data-part="reply-typeset" fill="none">
+      <path d="M26.2 56.8h12.4" stroke="#574b80" stroke-width=".7"/>
+      <path class="nx-working-part" d="M26.2 56.8h3.2m1.4 0h4.6m1.3 0h1.9" pathLength="1" stroke-dasharray="1 1" stroke="#eef7ff" stroke-width="1.35"/>
+      <path d="M25.5 58.4v.9h2.3" stroke="#9b85ef" stroke-width=".6"/>
+    </g>
     <!-- Manual Memory Candidate Spark ("Proponer recuerdo de este intercambio") -->
     <g class="nx-pulse"><circle cx="41.4" cy="58.4" r="1.58" fill="#ffffff" opacity=".2"/>
     <path d="M41.4 56.199999999999996C41.99 57.809999999999995 41.99 57.809999999999995 43.6 58.4 41.99 58.99 41.99 58.99 41.4 60.6 40.809999999999995 58.99 40.809999999999995 58.99 39.199999999999996 58.4 40.809999999999995 57.809999999999995 40.809999999999995 57.809999999999995 41.4 56.199999999999996Z" fill="#ffffff"/></g>

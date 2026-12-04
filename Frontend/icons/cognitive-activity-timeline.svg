@@ -42,6 +42,20 @@
       80% { transform: translateX(3px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="activity"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-activity-event-index 8.3s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-activity-event-index {
+      0%, 12%, 100% { transform: none; }
+      33%, 42%, 80% { transform: translate(10.2px,6.2px); }
+      59%, 66% { transform: translate(20.6px,-6.2px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-activity-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#84cc16" stop-opacity=".25"/>
@@ -183,6 +197,14 @@
     <path d="M18.6 32.8L28.8 39 39 45.2 49.4 32.8 60.2 39 71 45.2 81.4 32.8" fill="none" stroke="#22d3ee" stroke-width="0.88" stroke-opacity="0.32"/>
     <path class="nx-flow" d="M18.6 32.8L28.8 39 39 45.2 49.4 32.8 60.2 39 71 45.2 81.4 32.8" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.05" stroke-dasharray="1.8 2.2"/>
 
+    <g data-part="event-to-event-index">
+      <path d="M28.8 39l10.2 6.2 10.4-12.4" fill="none" stroke="#627a87" stroke-width=".85"/>
+      <path d="m31.1 37.9-.9 1.5m11.9 3.9 1.6 1.3m3.1-7 .96.8" stroke="#a3d68d" stroke-width=".62"/>
+      <g class="nx-working-part">
+        <path d="m28.8 36.9 2.2 2.1-2.2 2.1-2.2-2.1Z" fill="#172d35" stroke="#bdeb78" stroke-width=".85"/>
+        <circle cx="28.8" cy="39" r=".77" fill="#effbe0"/>
+      </g>
+    </g>
     <!-- Vertical Stem Tethers to Top Rail, Multi-Module Event Pearls, Selection Cursor & Sequence Numbers -->
     <g>
         <path d="M18.6 27.4V30.90" fill="none" stroke="#c084fc" stroke-width="0.72" stroke-opacity="0.46"/>

@@ -40,6 +40,21 @@
       74% { transform: translateY(.35px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="memory"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: 55% 0%;
+        animation: alice-memory-folio-ribbon 8.6s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-memory-folio-ribbon {
+      0%, 100% { transform: rotate(0); }
+      27% { transform: rotate(8deg) skewX(-1deg); }
+      57% { transform: rotate(-6deg); }
+      78% { transform: rotate(2deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-memory-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#60a5fa" stop-opacity=".25"/>
@@ -134,6 +149,13 @@
     <g class="nx-pulse"><circle cx="38" cy="5.6" r="2.74" fill="#ffffff" opacity=".2"/>
     <path d="M38 1.7999999999999998C39.03 4.569999999999999 39.03 4.569999999999999 41.8 5.6 39.03 6.63 39.03 6.63 38 9.399999999999999 36.97 6.63 36.97 6.63 34.2 5.6 36.97 4.569999999999999 36.97 4.569999999999999 38 1.7999999999999998Z" fill="#ffffff"/></g>
 
+    <g data-part="folio-ribbon">
+      <path d="M32.7 9.14q1.7-.16 3.4.55l-.2 1.33-3.3-.41Z" fill="#27305a" stroke="#cfb5ff" stroke-width=".54"/>
+      <g class="nx-working-part">
+        <path d="M33.08 10.18l2.58.27-.73 13.9-1.18-1.54-1.67 1.19Z" fill="#55468b" stroke="#c5afff" stroke-width=".68"/>
+        <path d="m34.16 11.12-.58 9.22" stroke="#f3dbbd" stroke-width=".58"/>
+      </g>
+    </g>
     <!-- Top-Right Spaced-Review & Lifecycle Check Medallion ("Revisión y ciclo · Vigencia") + Flowing RAG Conduits -->
     <path class="nx-flow" d="M63.5 19.5Q68.5 19.5 71 21M26 29.2V37.5M50 29.2V37.5M79.5 30.5V53.5" fill="none" stroke="#60a5fa" stroke-opacity="0.82" stroke-width="1.25" stroke-dasharray="2 2.1"/>
     <g>

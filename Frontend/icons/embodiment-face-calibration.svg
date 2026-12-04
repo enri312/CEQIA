@@ -58,6 +58,20 @@
       77% { transform: translateY(-.42px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="face"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-face-lid-calibration 7.1s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-face-lid-calibration {
+      0%, 23%, 56%, 100% { transform: none; }
+      36%, 40% { transform: scaleY(.27); }
+      49% { transform: scaleY(1.07); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-face-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#f778ce" stop-opacity="0.31"/>
@@ -272,6 +286,13 @@
       <circle cx="49" cy="43" r="0.88" fill="#56e3f0" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
       <circle cx="39" cy="65" r="1.6" fill="none" stroke="#f778ce" stroke-width="0.5"/>
       <circle cx="39" cy="65" r="0.88" fill="#f778ce" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+      <g data-part="eyelid-landmarks" fill="none">
+        <path d="M23.5 49.2l.8-1.05m8.1 1.05-.7-1.05m14.8 1.05.8-1.05m8.1 1.05-.7-1.05" stroke="#f7a9d4" stroke-width=".75"/>
+        <g class="nx-working-part">
+          <path d="M24.1 49q3.8-4.2 7.8 0-3.9 3.25-7.8 0Zm23 0q3.8-4.2 7.8 0-3.9 3.25-7.8 0Z" fill="#162539" stroke="#92f2eb" stroke-width=".86"/>
+          <path d="m27.25 49 .8-.88.84.88-.84.85Zm23 0 .8-.88.84.88-.84.85Z" fill="#ffd0e6" stroke="#e4f5ff" stroke-width=".38"/>
+        </g>
+      </g>
     </g>
     <g data-part="calibration-sweep" clip-path="url(#alice-face-calibration-window)">
         <g class="nx-instrument">

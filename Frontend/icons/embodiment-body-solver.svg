@@ -40,6 +40,20 @@
       76% { transform: rotate(-3deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="body"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: 50% 86%;
+        animation: alice-body-thoracic-reference 5.7s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-body-thoracic-reference {
+      0%, 100% { transform: scale(1,1); }
+      39% { transform: translateY(-.28px) scale(1.19,1.07); }
+      76% { transform: scale(.98,.99); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-body-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#facc15" stop-opacity=".25"/>
@@ -224,6 +238,13 @@
     <path d="M25.6 34.4H29.2" fill="none" stroke="#38bdf8" stroke-width="0.76" stroke-opacity="0.85"/>
     <!-- Spine, Clavicle & Pelvic Triangles, Bilateral Arms & Bilateral Legs -->
     <path d="M27.4 37.8V52.2M22.6 41.6L27.4 42.8L32.2 41.6M24.4 52.2L27.4 53.8L30.4 52.2" fill="none" stroke="#7dd3fc" stroke-width="1.18" stroke-opacity="0.94"/>
+    <g data-part="thoracic-reference">
+      <path d="M27.4 41.3v10.4m-3.2-6.9 3.2.9 3.2-.9" fill="none" stroke="#9ebac4" stroke-width=".69"/>
+      <g class="nx-working-part" fill="#16374a" stroke="#8ad9e8" stroke-width=".67">
+        <path d="m26.8 43.15-3.8-1.04.35 3.28 3.45 1.75Zm1.2 0 3.8-1.04-.35 3.28L28 47.14Z"/>
+        <path d="m23.98 46.75 2.86 1.34v1.65l-2.48-1.63Zm6.86 0-2.86 1.34v1.65l2.48-1.63Z"/>
+      </g>
+    </g>
     <path d="M27.4 40.4L22.6 41.6L20.5 45.4L19.0 49.6M27.4 40.4L32.2 41.6L34.3 45.4L35.8 49.6" fill="none" stroke="#7dd3fc" stroke-width="1.24" stroke-opacity="0.95"/>
     <path d="M27.4 52.2L24.5 59.8L23.4 68.0M27.4 52.2L30.3 59.8L31.4 68.0" fill="none" stroke="#7dd3fc" stroke-width="1.28" stroke-opacity="0.95"/>
 

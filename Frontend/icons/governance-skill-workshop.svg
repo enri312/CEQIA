@@ -61,6 +61,23 @@
       79% { transform: translateY(-.35px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="skills"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-skills-draft-notation 7.3s ease-in-out infinite;
+      }
+      [data-icon="skills"] .nx-working-part:nth-of-type(2) { animation-delay: .55s; }
+      [data-icon="skills"] .nx-working-part:nth-of-type(3) { animation-delay: 1.1s; }
+    }
+    @keyframes alice-skills-draft-notation {
+      0%, 9%, 100% { stroke-dashoffset: .91; }
+      26% { stroke-dashoffset: .64; }
+      49% { stroke-dashoffset: .27; }
+      63%, 83% { stroke-dashoffset: 0; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-skills-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#53e6bc" stop-opacity="0.31"/>
@@ -214,7 +231,14 @@
     <path d="M12 43.6h9l4.5 4.5v12.5H12Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.42"/>
     <path d="M13.5 41.4h8.3l5.2 5.1v12.7H13.5Z" fill="url(#alice-skills-glass)" stroke="#9e76fa" stroke-width="1.05"/>
     <path d="M21.8 41.4v5.1h5.2" fill="url(#alice-skills-beam)" stroke="#edf8ff" stroke-width="0.57"/>
-    <path d="M16 48.8h6.6m-6.6 3h8.8m-8.8 3.1h5.5" fill="none" stroke="#edf8ff" stroke-width="0.75"/>
+    <g data-part="draft-notation" fill="none">
+      <path d="M15.9 48.6l1.25-.65m.5 1.65h4.45m-6.3 2.7h8.6m-8.6 2.95h6.1" stroke="#6f7ca7" stroke-width=".58"/>
+      <g stroke="#dbccff" stroke-width="1.02" stroke-dasharray="1 1">
+        <path class="nx-working-part" d="M16.2 48.5h2.2l1 .85h2.4" pathLength="1"/>
+        <path class="nx-working-part" d="M16.2 51.85h4.3l1.05-.75h2.25" pathLength="1"/>
+        <path class="nx-working-part" d="M16.2 55.05h1.5l.85-.65 2.65.15" pathLength="1"/>
+      </g>
+    </g>
     <circle cx="48.2" cy="58" r="0.9" fill="#9e76fa" stroke="#080f23" stroke-width="0.4"/>
     <g data-part="revision-pin">
       <path d="M25.4 56.3h2.25v3h-2.25l-1.5-.8v-1.4Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.53"/>

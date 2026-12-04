@@ -40,6 +40,22 @@
       76% { transform: scaleX(1.07); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="flow"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-flow-context-packet 5.9s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-flow-context-packet {
+      0%, 8%, 100% { transform: none; opacity: .32; }
+      24% { transform: translateX(2px); opacity: 1; }
+      68%, 78% { transform: translateX(12px); opacity: .93; }
+      86% { transform: translateX(12px); opacity: .16; }
+      93% { transform: none; opacity: .16; }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-flow-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#8b5cf6" stop-opacity=".25"/>
@@ -184,6 +200,13 @@
     <path d="M15.4 40.4H45" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
     <path d="M15.4 40.4H45" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
     <path class="nx-flow" d="M15.4 40.4H45" fill="none" stroke="#ffffff" stroke-opacity="0.94" stroke-width="0.92" stroke-dasharray="1.8 2.4"/>
+    <g data-part="context-packet">
+      <path d="M22.1 38.5v3.8m1.6-3.5v3.2m16.2-3.2v3.2m1.6-3.5v3.8" stroke="#85c5f3" stroke-width=".68"/>
+      <g class="nx-working-part">
+        <path d="M23.8 38.78h3.8l1.65 1.62-1.65 1.62h-3.8l.8-1.62Z" fill="#163849" stroke="#91e7ff" stroke-width=".69"/>
+        <path d="M25.8 40.4h1.25" stroke="#f1ffff" stroke-width=".73"/>
+      </g>
+    </g>
     <!-- memory-workspace: Memoria -> Contexto -->
     <path d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ec4899" stroke-opacity=".34" stroke-width="4.35"/>
     <path d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ec4899" stroke-width="1.55"/>

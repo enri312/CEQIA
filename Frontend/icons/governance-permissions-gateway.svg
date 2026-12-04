@@ -40,6 +40,20 @@
       77% { transform: rotate(-4deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="gateway"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-gateway-shield-deadbolts 8.5s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-gateway-shield-deadbolts {
+      0%, 17%, 100% { transform: none; }
+      37%, 58% { transform: translateX(1.65px); }
+      76% { transform: translateX(.17px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-gateway-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#38bdf8" stop-opacity=".25"/>
@@ -179,6 +193,19 @@
     <circle cx="53.62" cy="21.52" r="0.25" fill="#ffffff" opacity=".96"/>
     <path d="M55.8 21.7H60.6" fill="none" stroke="#ffffff" stroke-width="0.82" stroke-opacity="0.9"/>
 
+    <g data-part="shield-deadbolts" fill="none">
+      <path d="M38.7 37.4h4.6m-4.6 2.6h4.6m13.4-2.6h4.6m-4.6 2.6h4.6" stroke="#65798f" stroke-width=".79"/>
+      <g class="nx-working-part">
+        <path d="M39.2 37.6h3.05l1 1.1-1 1.1H39.2Z" fill="#34445b" stroke="#b8deed" stroke-width=".68"/>
+        <path d="M40.3 38.18v1" stroke="#ffb26e" stroke-width=".62"/>
+      </g>
+      <g transform="translate(100 0) scale(-1 1)">
+        <g class="nx-working-part">
+          <path d="M39.2 37.6h3.05l1 1.1-1 1.1H39.2Z" fill="#34445b" stroke="#b8deed" stroke-width=".68"/>
+          <path d="M40.3 38.18v1" stroke="#ffb26e" stroke-width=".62"/>
+        </g>
+      </g>
+    </g>
     <!-- Hardened Vault Padlock ("DENEGACIÓN POR DEFECTO: SÍ") -->
     <g>
     <!-- Triple-Layered Hardened Crystal U-Shackle, Apex Collar & Dual Collar Ports -->

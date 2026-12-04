@@ -40,6 +40,21 @@
       79% { transform: rotate(9deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="planner"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-planner-split-crown 7.8s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-planner-split-crown {
+      0%, 18%, 67%, 100% { transform: none; }
+      29%, 36% { transform: translateY(1.65px); }
+      45% { transform: translateY(-.5px); }
+      54% { transform: translateY(.18px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-planner-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#f59e0b" stop-opacity=".25"/>
@@ -187,7 +202,13 @@
     <circle cx="75.2" cy="29.8" r="17" fill="url(#alice-planner-aurora)" opacity=".28"/>
     <g>
     <!-- Fluted T-Crown with Collar & Dual Split-Second Chronograph T-Pushers -->
-    <rect x="71.40" y="8.75" width="7.6" height="2.5" rx="1.15" fill="#ffffff" opacity=".95"/>
+    <g data-part="split-crown">
+      <path d="M73.5 11.7h3.4m-3.1 1.1h2.8" fill="none" stroke="#7ea3b7" stroke-width=".8"/>
+      <g class="nx-working-part">
+        <path d="M71.1 8.9l1.1-1h6l1.1 1v1.9l-.85.76h-6.5l-.85-.76Z" fill="url(#alice-planner-frost)" stroke="#ffda8a" stroke-width=".73"/>
+        <path d="M72.8 8.5v2.47m1.55-2.52v2.65m1.6-2.65v2.65m1.55-2.6v2.47" stroke="#d4e9ef" stroke-width=".67"/>
+      </g>
+    </g>
     <path d="M75.2 10.90V14.10" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-opacity="0.94"/>
     <path d="M87.03 17.97L89.73 15.27M88.53 14.07L90.93 16.47" fill="none" stroke="#38bdf8" stroke-width="1.85" stroke-opacity="0.94"/>
     <path d="M63.37 17.97L60.77 15.37M59.57 16.57L61.97 14.17" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-opacity="0.88"/>

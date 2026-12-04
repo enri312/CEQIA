@@ -40,6 +40,20 @@
       76% { transform: translateX(1.25px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="audit"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-audit-trace-sampling 5.5s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-audit-trace-sampling {
+      0%, 10% { stroke-dashoffset: .16; opacity: .38; }
+      46% { opacity: 1; }
+      88%, 100% { stroke-dashoffset: -.84; opacity: .38; }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-audit-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#fb7185" stop-opacity=".25"/>
@@ -280,6 +294,10 @@
     <circle cx="65.5" cy="69.4" r="3.08" fill="#ffffff" opacity=".28"/>
     <circle cx="65.5" cy="69.4" r="1.28" fill="#ffffff"/>
     <circle cx="65.14" cy="69.04" r="0.49" fill="#ffffff" opacity=".96"/></g>
+    <g data-part="trace-sampling" fill="none">
+      <path d="M56.2 64v1.35h2.2m11.6-11.9 1.2-.85m-6.6 19.9h2.1" stroke="#8aa9cc" stroke-width=".71"/>
+      <path class="nx-working-part" d="M53.8 62.2h4.6l3.2-8.4 3.9 15.6 3.7-12.2 2.6 5h4.4" pathLength="1" stroke="#ffedb8" stroke-width="1.68" stroke-dasharray=".18 .82"/>
+    </g>
     <g data-part="forensic-reticle-sector">
       <path d="M54.2 58.4v-3.1h3.1m15.25 0h3.1v3.1m-21.45 7.6v3.1h3.1m15.25 0h3.1V66" fill="none" stroke="#93c5fd" stroke-width="0.63"/>
       <g transform="translate(65 62.2)">

@@ -62,6 +62,20 @@
       76% { transform: scaleY(1.04); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="procedures"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-procedures-step-pair-reader 9.3s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-procedures-step-pair-reader {
+      0%, 17%, 100% { transform: none; }
+      31%, 47%, 84% { transform: translateX(13px); }
+      61%, 72% { transform: translateX(26px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-procedures-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#68c9ff" stop-opacity="0.31"/>
@@ -204,6 +218,13 @@
       <g class="nx-component-accent">
         <path d="M20 44.2h4v2.6h-4Z" fill="#070e20" stroke="#f9ac74" stroke-width="0.64"/>
         <path d="M21 45.5h2" fill="none" stroke="#edf8ff" stroke-width="0.54"/>
+      </g>
+    </g>
+    <g data-part="step-pair-reader" fill="none">
+      <path d="M21 35.2h2m11 0h2m11 0h2m-28 20h2m11 0h2m11 0h2" stroke="#6c90a5" stroke-width=".62"/>
+      <g class="nx-working-part">
+        <path d="M18.75 35.55v-1.3h6.5v1.3m-6.5 19.9v1.3h6.5v-1.3" stroke="#ffcb94" stroke-width=".88"/>
+        <path d="M21.05 34.38 22 35.7l.95-1.32m-1.9 22.22.95-1.32.95 1.32" fill="#eac198" stroke="#ffdbc0" stroke-width=".47"/>
       </g>
     </g>
   </g>

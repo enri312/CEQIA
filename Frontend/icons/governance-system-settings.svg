@@ -61,6 +61,20 @@
       77% { transform: rotate(6deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="settings"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-settings-parameter-vernier 8.4s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-settings-parameter-vernier {
+      0%, 15%, 100% { transform: none; }
+      33%, 41% { transform: translateX(-4.8px); }
+      61%, 73% { transform: translateX(2.4px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-settings-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#5acfff" stop-opacity="0.31"/>
@@ -380,7 +394,13 @@
 <rect x="64" y="82" width="20" height="3.5" rx="1.6" fill="#080f23" stroke="#5acfff" stroke-width="0.53"/>
 <rect x="64.7" y="82.72" width="10.04" height="1.96" rx="0.8" fill="#5acfff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M65.2 83h8.936" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
-<rect x="76" y="80.5" width="3" height="6.4" rx="1.1" fill="url(#alice-settings-beam)" stroke="#edf8ff" stroke-width="0.54"/>
+<g data-part="parameter-vernier">
+  <path d="M69.9 81v-.7m2.4.7v-.7m2.4.7v-.7m2.4.7v-.7m2.4.7v-.7m2.4.7v-.7" stroke="#adadcc" stroke-width=".54"/>
+  <g class="nx-working-part">
+    <path d="m75.6 81.2.8-.94h2.24l.8.94v4.96l-.8.94H76.4l-.8-.94Z" fill="url(#alice-settings-glass)" stroke="#a9e4fa" stroke-width=".72"/>
+    <path d="M76.5 82.65h2.05m-2.05 1.25h2.05m-2.05 1.25h2.05" stroke="#c7c5f6" stroke-width=".52"/>
+  </g>
+</g>
 <ellipse cx="85" cy="84" rx="1.7" ry="1.7" fill="#f8b058" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="85" cy="84" rx="0.85" ry="0.85" fill="#f8b058" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="84.85" cy="83.77" rx="0.25" ry="0.25" fill="#edf8ff" stroke="none" stroke-width="0.65"/>

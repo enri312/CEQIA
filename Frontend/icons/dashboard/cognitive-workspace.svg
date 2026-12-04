@@ -58,6 +58,22 @@
       77% { transform: scale(1.035); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-cognitive"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-dashboard-cognitive-memory-return 7.6s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-dashboard-cognitive-memory-return {
+      0%, 10%, 100% { transform: none; opacity: .47; }
+      33%, 42% { transform: translate(7px,9px); opacity: 1; }
+      69%, 77% { transform: translateX(15px); opacity: .87; }
+      85% { transform: translateX(15px); opacity: .12; }
+      94% { transform: none; opacity: .12; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-cognitive-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#54dbff" stop-opacity="0.31"/>
@@ -185,6 +201,13 @@
         <path d="M32 29.17 34.61 32 32 34.83 29.4 32Z" fill="#775eb8" stroke="#edf8ff" stroke-width=".55"/>
         <path d="M32 30.84v2.31m-1.08-1.15h2.16" fill="none" stroke="#a6edff" stroke-width=".57"/>
       </g>
+    </g>
+  </g>
+  <g data-part="memory-return" fill="none">
+    <path d="m25 42 7 9 8-9" stroke="#ac90d9" stroke-width=".74"/>
+    <g class="nx-working-part">
+      <path d="m23.3 40.5 2.2-.5 1.4 1.6-.54 2.08-2.22.5-1.36-1.57Z" fill="#234455" stroke="#8fe4e3" stroke-width=".7"/>
+      <path d="m24.18 41.5.96 1.2" stroke="#ffefcc" stroke-width=".65"/>
     </g>
   </g>
 </g>

@@ -61,6 +61,21 @@
       80% { transform: scale(.96) rotate(1deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="volume"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-volume-fiber-conduction 6.7s ease-in-out infinite;
+      }
+      [data-icon="volume"] [data-part="commissural-fibers"] path:last-child { animation-delay: -2.2s; animation-direction: reverse; }
+    }
+    @keyframes alice-volume-fiber-conduction {
+      0%, 12% { stroke-dashoffset: .22; opacity: .22; }
+      36%, 65% { opacity: .96; }
+      85%, 100% { stroke-dashoffset: -.78; opacity: .22; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-volume-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#52defe" stop-opacity="0.31"/>
@@ -312,6 +327,11 @@
 <path d="M32.4 46.8c8 -3 10 4 14.7 -1.4" fill="none" stroke="#52defe" stroke-width="0.83"/>
 <path d="M33.1 49.7c8 -2 10 2 15.05 -0.5999999999999996" fill="none" stroke="#b477ff" stroke-width="0.83"/>
 <path d="M33.8 52.6c8 -1 10 0 15.4 0.20000000000000018" fill="none" stroke="#52defe" stroke-width="0.83"/>
+  <g data-part="commissural-fibers" fill="none">
+    <path d="M28.3 38.6 31 41l1.2-3.4m11.1 3.6 1.7-3.2 2.45-.8M30.7 48.7l2.4 1 1.1 2.6m13.9-3.15 2.4-1.7" stroke="#83a5d1" stroke-width=".75"/>
+    <path class="nx-working-part" d="M31 41c8-5 10 8 14-3" pathLength="1" stroke="#e4fafc" stroke-width="1.45" stroke-dasharray=".23 .77"/>
+    <path class="nx-working-part" d="M33.1 49.7c8-2 10 2 15.05-.6" pathLength="1" stroke="#dbbaff" stroke-width="1.12" stroke-dasharray=".2 .8"/>
+  </g>
 </g>
 <ellipse cx="18" cy="69" rx="1.24" ry="1.24" fill="#52defe" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="18" cy="69" rx="0.62" ry="0.62" fill="#52defe" stroke="#080f23" stroke-width="0.42"/>

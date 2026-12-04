@@ -58,6 +58,21 @@
       80% { transform: rotate(5deg) scale(.94); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-presence"] .nx-working-part {
+        transform-box: fill-box;
+        transform-origin: 50% 88%;
+        animation: alice-dashboard-presence-shoulder-yoke 7.4s ease-in-out infinite;
+      }
+    }
+    @keyframes alice-dashboard-presence-shoulder-yoke {
+      0%, 100% { transform: none; }
+      27% { transform: rotate(-9deg) translateY(-.38px); }
+      58% { transform: rotate(7deg) translateY(.2px); }
+      80% { transform: rotate(-2deg); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-presence-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#67e5c8" stop-opacity="0.31"/>
@@ -200,6 +215,13 @@
       <g data-part="rig-elbow-calibration-socket" class="nx-secondary-motion">
         <path d="M27.83 51.44a3.25 3.25 0 0 1 5.5-1.68m.92 2.8a3.25 3.25 0 0 1-5.57 1.71" fill="none" stroke="#a9f7e5" stroke-width=".77"/>
         <path d="M31 48.55v1.05m3.48 2.4h-1.1m-2.38 3.46v-1.02m-3.52-2.44h1.11" fill="none" stroke="#ffd784" stroke-width=".62"/>
+      </g>
+    </g>
+    <g data-part="shoulder-yoke">
+      <path d="M24.6 43.5q6.5-2.2 12.7 0m-6.3-.65v3.2" fill="none" stroke="#809aad" stroke-width=".64"/>
+      <g class="nx-working-part">
+        <path d="m25.15 44.05 3.45-.9L31 44.6l2.4-1.45 3.45.9-2.9 1.86-2.95 1.06-2.95-1.06Z" fill="#183744" stroke="#9af1dd" stroke-width=".72"/>
+        <path d="m28.2 44.3 2.8 1.3 2.8-1.3" fill="none" stroke="#e5d4f7" stroke-width=".65"/>
       </g>
     </g>
   </g>
