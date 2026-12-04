@@ -31,6 +31,21 @@
       49%, 58% { transform: translateY(4.1px); opacity: .92; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="volume"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-volume-module-drift 8.25s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-volume-module-drift {
+      0%, 100% { transform: none; }
+      30% { transform: translateY(2.25px); }
+      57% { transform: translateY(3.35px); }
+      79% { transform: translateY(.45px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-volume-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#52defe" stop-opacity="0.31"/>
@@ -369,6 +384,10 @@
       <path d="M78.5 27.8h1.7m-1.7 2.3h1.05m-1.05 2.3h1.7m-1.7 2.3h1.05" fill="none" stroke="#52defe" stroke-width=".55" opacity=".82"/>
       <path d="M90.2 27.8v6.6l-1.2 1.2h-2.2" fill="none" stroke="#b477ff" stroke-width=".58"/>
       <circle cx="90.2" cy="27.8" r=".69" fill="#f6be6c" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
+    <g data-part="citation-contact" class="nx-module-drift">
+      <path d="M77.65 27.22h2.6l.95 1.03-.95 1.03h-2.6Z" fill="#091a36" stroke="#52defe" stroke-width=".61"/>
+      <path d="M78.22 28.25h1.49" stroke="#edf8ff" stroke-width=".63"/>
     </g>
     <g data-part="record-citation-scan">
       <path d="M80.5 26.2h-1.7v9.1h1.7m9.2-9.1h1.5v9.1h-1.5" fill="none" stroke="#52defe" stroke-width="0.55"/>

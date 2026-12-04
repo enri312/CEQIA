@@ -10,6 +10,21 @@
       47%, 56% { transform: rotate(20deg); opacity: .93; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="body"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-body-module-drift 9.25s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-body-module-drift {
+      0%, 100% { transform: none; }
+      29% { transform: translateY(-.72px) rotate(-2.4deg); }
+      55% { transform: translate(.48px,-.25px) rotate(2.2deg); }
+      78% { transform: rotate(-.7deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-body-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#facc15" stop-opacity=".25"/>
@@ -263,12 +278,17 @@
     <path d="M63.0 71.4L61.3 72.9" fill="none" stroke="#38bdf8" stroke-width="0.88" stroke-opacity="0.94"/>
 
     <!-- Sculpted Full-Body VRM Humanoid Reference Silhouette (#5eead4 Rim + Emerald Crystal Mesh) -->
-    <circle cx="76.0" cy="34.4" r="3.55" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.18"/>
-    <path d="M72.2 39.0L69.6 48.8L72.8 52.8L73.3 67.8H75.4L76.0 55.0L76.6 67.8H78.7L79.2 52.8L82.4 48.8L79.8 39.0Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.15"/>
-    <path d="M72.0 39.6L67.6 43.0L63.4 49.8L65.3 51.1L70.0 44.8L72.1 42.2ZM80.0 39.6L84.4 43.0L88.6 49.8L86.7 51.1L82.0 44.8L79.9 42.2Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.05"/>
-    <!-- Internal VRM Thoracic & Pelvic Mesh Contour Lines + Inactive COM & Foot-Lock Markers -->
-    <path d="M72.4 43.0Q76.0 44.8 79.6 43.0M70.8 48.8Q76.0 50.8 81.2 48.8" fill="none" stroke="#ffffff" stroke-width="0.68" stroke-opacity="0.5"/>
-    <path d="M75.68 49.22Q76 48.9 76.32 49.22L77.58 50.48Q77.9 50.8 77.58 51.12L76.32 52.38Q76 52.699999999999996 75.68 52.38L74.42 51.12Q74.1 50.8 74.42 50.48Z" fill="#041220" stroke="#facc15" stroke-width=".78"/>
+    <g data-part="vrm-reference-torso" class="nx-module-drift">
+      <circle cx="76.0" cy="34.4" r="3.55" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.18"/>
+      <path d="M72.2 39.0L69.6 48.8L72.8 52.8L73.3 67.8H75.4L76.0 55.0L76.6 67.8H78.7L79.2 52.8L82.4 48.8L79.8 39.0Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.15"/>
+      <path d="M72.0 39.6L67.6 43.0L63.4 49.8L65.3 51.1L70.0 44.8L72.1 42.2ZM80.0 39.6L84.4 43.0L88.6 49.8L86.7 51.1L82.0 44.8L79.9 42.2Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.05"/>
+      <!-- Internal VRM Thoracic & Pelvic Mesh Contour Lines + Inactive COM & Foot-Lock Markers -->
+      <path d="M72.4 43.0Q76.0 44.8 79.6 43.0M70.8 48.8Q76.0 50.8 81.2 48.8" fill="none" stroke="#ffffff" stroke-width="0.68" stroke-opacity="0.5"/>
+      <path d="M75.68 49.22Q76 48.9 76.32 49.22L77.58 50.48Q77.9 50.8 77.58 51.12L76.32 52.38Q76 52.699999999999996 75.68 52.38L74.42 51.12Q74.1 50.8 74.42 50.48Z" fill="#041220" stroke="#facc15" stroke-width=".78"/>
+      <path d="M72.15 40.2 76 42l3.85-1.8m-6.3 10.95 2.45 3.05 2.45-3.05m-2.45-9.1v5.5" fill="none" stroke="#a6f3ef" stroke-width=".56" opacity=".82"/>
+      <path d="M66.75 44.2h.72m16.95 0h.72M74.4 61.4h.95m1.3 0h.95" fill="none" stroke="#fde878" stroke-width=".8"/>
+    </g>
+
     <path d="M72.4 68.6H75.6M76.4 68.6H79.6" fill="none" stroke="#94a3b8" stroke-width="0.86" stroke-opacity="0.85"/>
     <!-- "FOOT LOCK · —   COM · —" Footer Readout -->
     <path d="M69.2 72.4H75.2M78.4 72.4H84.4" fill="none" stroke="#94a3b8" stroke-width="0.76" stroke-opacity="0.8"/>

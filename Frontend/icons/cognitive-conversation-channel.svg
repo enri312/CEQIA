@@ -10,6 +10,21 @@
       50% { transform: translateY(7px); opacity: .92; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="identification"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-identification-module-drift 6.8s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-identification-module-drift {
+      0%, 100% { transform: none; }
+      27% { transform: translate(-.45px,-1.05px) rotate(-3deg); }
+      53% { transform: translate(.35px,.62px) rotate(2.1deg); }
+      77% { transform: translateY(-.28px) rotate(-.6deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-identification-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#22d3ee" stop-opacity=".25"/>
@@ -258,17 +273,22 @@
       <path d="M98.40 49.70A17 17 0 0 1 98.40 71.30" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".9"/>
     </g>
     <!-- Condenser Capsule Casing & Dual-Ring Internal Gold/Aurora Diaphragm -->
-    <rect x="68.8" y="49.5" width="16.4" height="24.4" rx="8.2" fill="#061024" stroke="#ffffff" stroke-opacity=".96" stroke-width="1.55"/>
-    <rect x="70.30" y="51.00" width="13.40" height="21.40" rx="6.7" fill="url(#alice-identification-frost-secondary)"/>
-    <circle cx="77" cy="58.30" r="3.8" fill="#22d3ee" fill-opacity=".38" stroke="#ffffff" stroke-opacity=".72" stroke-width=".78"/>
-    <circle cx="77" cy="58.30" r="1.6" fill="#ffffff" fill-opacity=".75"/>
-    <!-- Fine Cross-Hatched Acoustic Mesh Grille, Gain Equator Ring & Pad/Filter Switches -->
-    <path d="M77 52.70V63.50M74.40 53.50V62.90M79.60 53.50V62.90M72.40 54.70H81.60M71.80 58.10H82.20M72.40 61.50H81.60" fill="none" stroke="#ffffff" stroke-width="0.95" stroke-opacity="0.86"/>
-    <path d="M69.30 65.30H84.70" fill="none" stroke="#8b5cf6" stroke-opacity=".34" stroke-width="4.55"/>
-    <path d="M69.30 65.30H84.70" fill="none" stroke="#8b5cf6" stroke-width="1.75"/>
-    <path d="M69.30 65.30H84.70" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
-    <rect x="73.40" y="67.90" width="2.8" height="1.8" rx=".7" fill="#050d20" stroke="#ffffff" stroke-opacity=".7" stroke-width=".55"/>
-    <circle class="nx-pulse" cx="79.20" cy="68.80" r="1.15" fill="#22d3ee"/>
+    <g data-part="condenser-suspension" class="nx-module-drift">
+      <rect x="68.8" y="49.5" width="16.4" height="24.4" rx="8.2" fill="#061024" stroke="#ffffff" stroke-opacity=".96" stroke-width="1.55"/>
+      <rect x="70.30" y="51.00" width="13.40" height="21.40" rx="6.7" fill="url(#alice-identification-frost-secondary)"/>
+      <circle cx="77" cy="58.30" r="3.8" fill="#22d3ee" fill-opacity=".38" stroke="#ffffff" stroke-opacity=".72" stroke-width=".78"/>
+      <circle cx="77" cy="58.30" r="1.6" fill="#ffffff" fill-opacity=".75"/>
+      <!-- Fine Cross-Hatched Acoustic Mesh Grille, Gain Equator Ring & Pad/Filter Switches -->
+      <path d="M77 52.70V63.50M74.40 53.50V62.90M79.60 53.50V62.90M72.40 54.70H81.60M71.80 58.10H82.20M72.40 61.50H81.60" fill="none" stroke="#ffffff" stroke-width="0.95" stroke-opacity="0.86"/>
+      <path d="M69.30 65.30H84.70" fill="none" stroke="#8b5cf6" stroke-opacity=".34" stroke-width="4.55"/>
+      <path d="M69.30 65.30H84.70" fill="none" stroke="#8b5cf6" stroke-width="1.75"/>
+      <path d="M69.30 65.30H84.70" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+      <rect x="73.40" y="67.90" width="2.8" height="1.8" rx=".7" fill="#050d20" stroke="#ffffff" stroke-opacity=".7" stroke-width=".55"/>
+      <circle class="nx-pulse" cx="79.20" cy="68.80" r="1.15" fill="#22d3ee"/>
+      <path d="M71.6 57l.85-2.05m9.95-.15.85 2.05m-11.05 5.25 1.23 1.2m7.35 0 1.28-1.2" fill="none" stroke="#9cdbf8" stroke-width=".48" opacity=".82"/>
+      <path d="M73.1 70.42q3.9 1.45 7.8 0" fill="none" stroke="#bc96ff" stroke-width=".7"/>
+    </g>
+
     <!-- Dual Shock-Mount Suspension Rings, U-Yoke with Knurled Thumbscrews, Clutch Column & 2-Tier Base -->
     <path d="M64.20 60.85H69.00M85.00 60.85H89.80M65.00 65.45H69.20M84.80 65.45H89.00" stroke="#22d3ee" stroke-opacity=".76" stroke-width=".95"/>
     <path d="M64.20 63.65A12.8 12.8 0 0 0 89.80 63.65" fill="none" stroke="#ffffff" stroke-opacity=".96" stroke-width="2.35"/>

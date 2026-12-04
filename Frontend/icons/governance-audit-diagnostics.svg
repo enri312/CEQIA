@@ -10,6 +10,21 @@
       53% { transform: rotate(28deg); opacity: .9; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="audit"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-audit-module-drift 7.85s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-audit-module-drift {
+      0%, 100% { transform: none; }
+      27% { transform: translateY(.65px) scaleX(.96); }
+      54% { transform: translateY(-1.35px) scaleX(1.06); }
+      78% { transform: translateY(.24px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-audit-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#fb7185" stop-opacity=".25"/>
@@ -89,6 +104,10 @@
     <circle cx="28.8" cy="17" r="2.85" fill="#60a5fa" opacity=".28"/>
     <circle cx="28.8" cy="17" r="1.05" fill="#60a5fa"/>
     <circle cx="28.51" cy="16.71" r="0.40" fill="#ffffff" opacity=".96"/>
+    <g data-part="archive-tape-guide" class="nx-module-drift">
+      <path d="M19.7 19.8q3.45 1.85 7.1 0v.9q-3.65 1.62-7.1 0Z" fill="#365b8d" stroke="#a8caf3" stroke-width=".52"/>
+      <path d="M21.2 20.8h4.1m-2.05.16v.65" fill="none" stroke="#edf8ff" stroke-width=".51"/>
+    </g>
     <!-- Integrity & Zero-Invalid-Lines Meter -->
     <path d="M35.4 15.2H49.5" fill="none" stroke="#60a5fa" stroke-opacity=".34" stroke-width="4.12"/>
     <path d="M35.4 15.2H49.5" fill="none" stroke="#60a5fa" stroke-width="1.32"/>

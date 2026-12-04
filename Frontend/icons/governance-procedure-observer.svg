@@ -32,6 +32,21 @@
       47%, 53% { transform: translateX(26px); opacity: .87; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="procedures"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-procedures-module-drift 8.55s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-procedures-module-drift {
+      0%, 100% { transform: none; }
+      26% { transform: translateX(2.65px); }
+      51% { transform: translateX(4.35px) scaleY(.91); }
+      76% { transform: translateX(.65px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-procedures-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#68c9ff" stop-opacity="0.31"/>
@@ -264,6 +279,10 @@
       <path d="M72.2 34.9h10.4" fill="none" stroke="#edf8ff" stroke-width="0.68" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
       <path d="M72.8 39.8h1.1m7.4 0h1.1" fill="none" stroke="#e56bf4" stroke-width="0.58"/>
     <path d="M73.1 30h9.8m-9.8 10.15h9.8" fill="none" stroke="#e56bf4" stroke-width=".48" opacity=".67"/>
+      <g data-part="matching-step-clamp" class="nx-module-drift">
+        <path d="M68.85 30.8h1.6v1.8m-1.6 6.4h1.6v-1.8m15.1-6.4h-1.6v1.8m1.6 6.4h-1.6v-1.8" fill="none" stroke="#f9ac74" stroke-width=".55"/>
+        <path d="M68 33.75v2.3m18.4-2.3v2.3" fill="none" stroke="#fff1de" stroke-width=".64"/>
+      </g>
       <g data-part="comparison-reader" class="nx-instrument">
         <rect x="72.9" y="30.65" width="2.8" height="8.95" rx="1.05" fill="#f9ac74" fill-opacity=".15" stroke="#f9ac74" stroke-width=".59"/>
         <path d="M73.6 30.6h1.4m-1.4 9.05h1.4" fill="none" stroke="#fff1de" stroke-width=".65"/>

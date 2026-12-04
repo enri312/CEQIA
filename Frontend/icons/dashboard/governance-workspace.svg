@@ -29,6 +29,21 @@
       48%, 53% { transform: translateY(12.4px); opacity: .87; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-governance"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-dashboard-governance-module-drift 8.6s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-dashboard-governance-module-drift {
+      0%, 100% { transform: none; }
+      28% { transform: translateX(1.65px); }
+      54% { transform: translateX(3.1px) scaleY(.86); }
+      77% { transform: translateX(.5px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#ffac66" stop-opacity="0.31"/>
@@ -200,6 +215,10 @@
             <path d="M70.2 26.85h10.2l2.15 1.55-2.15 1.55H70.2l-1.55-1.55Z" fill="#6faefd" fill-opacity=".14" stroke="#6faefd" stroke-width=".48"/>
             <path d="M70.5 28.4h5.1m.65 0h1.2" fill="none" stroke="#edf8ff" stroke-width=".49"/>
           </g>
+      <g data-part="audit-register-latch" class="nx-module-drift">
+        <path d="M64.1 31.15h2.3v7.15h-2.3l-1.22-1.18v-4.79Z" fill="#101c34" stroke="#89bfff" stroke-width=".66"/>
+        <path d="M64.05 33.05h1.35m-1.35 1.7h1.35m-1.35 1.7h1.35" fill="none" stroke="#edf8ff" stroke-width=".56"/>
+      </g>
       <g data-part="audit-register-binding">
         <path d="M63.1 27.6h-1.5v14.7h1.5m-1.5-7.45h1.5" fill="none" stroke="#6faefd" stroke-width="0.55"/>
         <g class="nx-component-accent">

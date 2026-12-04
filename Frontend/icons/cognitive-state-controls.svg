@@ -10,6 +10,21 @@
       54% { transform: rotate(24deg); opacity: .92; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="state"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-state-module-drift 8.4s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-state-module-drift {
+      0%, 100% { transform: none; }
+      27% { transform: scale(1.12); }
+      52% { transform: scale(.9); }
+      76% { transform: scale(1.035); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-state-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#10b981" stop-opacity=".25"/>
@@ -141,6 +156,11 @@
     <circle cx="49.63" cy="20.23" r="0.50" fill="#ffffff" opacity=".96"/>
 
     <!-- ========================================================================================= -->
+    <g data-part="metric-rose-iris" class="nx-module-drift">
+      <path d="M47.1 19.1a3.25 3.25 0 0 1 5.9.2m-.1 2.9a3.25 3.25 0 0 1-5.8.15" fill="none" stroke="#aaf0ce" stroke-width=".66"/>
+      <circle cx="50" cy="20.6" r="2.3" fill="#0c272b" stroke="#34d399" stroke-width=".55"/>
+      <path d="M48.1 20.6h3.8m-1.9-1.9v3.8" fill="none" stroke="#edf8ff" stroke-width=".53"/>
+    </g>
     <!-- LEFT WING CONSOLE: "SEÑALES INTERNAS · DATOS VERIFICABLES" (8 Read-Only Metric Rows)      -->
     <!-- ========================================================================================= -->
     <g>

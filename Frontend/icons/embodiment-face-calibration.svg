@@ -28,6 +28,21 @@
       48%, 54% { transform: translateY(5.4px); opacity: .94; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="face"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-face-module-drift 7.65s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-face-module-drift {
+      0%, 100% { transform: none; }
+      28% { transform: translateX(.65px) scaleX(1.1); }
+      52% { transform: translateX(-.85px) scaleX(.92); }
+      78% { transform: translateX(.22px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-face-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#f778ce" stop-opacity="0.31"/>
@@ -250,7 +265,7 @@
           <path d="M38.2 49.8v3.2m-1.2-1.6h2.4" fill="none" stroke="#f778ce" stroke-width=".66"/>
         </g>
       </g>
-    <g data-part="facial-caliper">
+    <g data-part="facial-caliper" class="nx-module-drift">
       <path d="M55.8 49.7h4.1v8.2h-4.1m4.1-6.3h-1.4m1.4 2.2h-1.9m1.9 2.1h-1.4" fill="none" stroke="#56e3f0" stroke-width=".56"/>
       <path d="m54.3 49.7 1.5 1.12m-2 6.57 2 1.51" fill="none" stroke="#f778ce" stroke-width=".62"/>
       <circle cx="59.9" cy="53.8" r=".73" fill="#edf8ff" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
@@ -262,6 +277,8 @@
         </g>
         <path d="M54.65 51.9h1.25m-1.68 3.65h1.68" fill="none" stroke="#56e3f0" stroke-width="0.46"/>
       </g>
+      <path d="M56.05 48.42h4.8v1.22m-4.8 9.4h4.8v-1.25" fill="none" stroke="#a5f3fc" stroke-width=".56"/>
+      <path d="M58 48.42v.62m0 9.32v.68" fill="none" stroke="#f778ce" stroke-width=".64"/>
     </g>
   </g>
 </g>

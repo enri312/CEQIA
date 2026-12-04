@@ -12,6 +12,21 @@
       77% { transform: translateY(16.8px); opacity: .91; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="capabilities"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-capabilities-module-drift 8.9s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-capabilities-module-drift {
+      0%, 100% { transform: none; }
+      28% { transform: translate(1.4px,-1.15px) rotate(-2deg); }
+      54% { transform: translate(.55px,-.7px); }
+      79% { transform: translate(-.35px,.31px) rotate(.55deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-capabilities-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#22d3ee" stop-opacity=".25"/>
@@ -183,15 +198,20 @@
     <path d="M22 30.1H35.6" fill="none" stroke="#7dd3fc" stroke-width="0.94" stroke-opacity="0.92"/>
     <path d="M47.8 30.1H52" fill="none" stroke="#ffffff" stroke-width="0.78" stroke-opacity="0.48"/>
     <!-- Selected Capability Card (data-state="active", IMPLEMENTADA · ACTIVA) -->
-    <rect x="21.4" y="32.2" width="15.4" height="11.2" rx="2.8" fill="#072227" stroke="#34d399" stroke-width="1.06"/>
-    <rect x="23" y="34" width="4.4" height="3.2" rx=".95" fill="#04121d" stroke="#22d3ee" stroke-width=".72"/>
-    <g class="nx-pulse">
-    <circle cx="34.4" cy="35.6" r="2.72" fill="#34d399" opacity=".28"/>
-    <circle cx="34.4" cy="35.6" r="0.92" fill="#34d399"/>
-    <circle cx="34.14" cy="35.34" r="0.35" fill="#ffffff" opacity=".96"/></g>
-    <path d="M23.2 40.2H34.6" fill="none" stroke="#34d399" stroke-opacity=".34" stroke-width="3.95"/>
-    <path d="M23.2 40.2H34.6" fill="none" stroke="#34d399" stroke-width="1.15"/>
-    <path d="M23.2 40.2H34.6" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <g data-part="selected-capability-card" class="nx-module-drift">
+      <rect x="21.4" y="32.2" width="15.4" height="11.2" rx="2.8" fill="#072227" stroke="#34d399" stroke-width="1.06"/>
+      <rect x="23" y="34" width="4.4" height="3.2" rx=".95" fill="#04121d" stroke="#22d3ee" stroke-width=".72"/>
+      <g class="nx-pulse">
+      <circle cx="34.4" cy="35.6" r="2.72" fill="#34d399" opacity=".28"/>
+      <circle cx="34.4" cy="35.6" r="0.92" fill="#34d399"/>
+      <circle cx="34.14" cy="35.34" r="0.35" fill="#ffffff" opacity=".96"/></g>
+      <path d="M23.2 40.2H34.6" fill="none" stroke="#34d399" stroke-opacity=".34" stroke-width="3.95"/>
+      <path d="M23.2 40.2H34.6" fill="none" stroke="#34d399" stroke-width="1.15"/>
+      <path d="M23.2 40.2H34.6" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+      <path d="M24 35.6h2.5m-1.25-.6v1.2m3.5.3h2.4m7.1.15h-1.4v2.8h1.4" fill="none" stroke="#91eed6" stroke-width=".58"/>
+      <path d="M22.88 42h7.9m.8 0h2.3" fill="none" stroke="#edf8ff" stroke-width=".51" opacity=".78"/>
+    </g>
+
     <!-- Idle Ready Capability Card (data-state="idle", IMPLEMENTADA · LISTA) -->
     <rect x="38" y="32.2" width="14.6" height="11.2" rx="2.8" fill="#061328" stroke="#38bdf8" stroke-opacity=".72" stroke-width=".82"/>
     <rect x="39.6" y="34" width="4.2" height="3.2" rx=".95" fill="#040d1e" stroke="#38bdf8" stroke-opacity=".8" stroke-width=".68"/>

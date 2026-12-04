@@ -28,6 +28,21 @@
       49%, 55% { transform: rotate(24deg); opacity: .97; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-cognitive"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-dashboard-cognitive-module-drift 8.35s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-dashboard-cognitive-module-drift {
+      0%, 100% { transform: none; }
+      27% { transform: translate(-1.45px,-.35px); }
+      55% { transform: translate(-2.5px,.15px) rotate(-2.5deg); }
+      78% { transform: translate(-.6px,.4px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-cognitive-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#54dbff" stop-opacity="0.31"/>
@@ -225,6 +240,10 @@
             <path d="M90 31.9h2.65v4.2H90Z" fill="#1a2740" stroke="#54dbff" stroke-width=".57"/>
             <path d="M90.5 33.2h1.5m-1.5 1.4h1.5" fill="none" stroke="#edf8ff" stroke-width=".53"/>
           </g>
+    </g>
+    <g data-part="memory-shelf-cassette" class="nx-module-drift">
+      <path d="M78.3 33.35h8.15v3.1h-8.15l-1.42-1.56Z" fill="#192345" stroke="#b57dff" stroke-width=".67"/>
+      <path d="M79.3 34.88h3.2m2.14 0h.99" fill="none" stroke="#edf8ff" stroke-width=".59"/>
     </g>
     <g data-part="indexed-layer-register">
       <path d="M77.3 29.8v-1.7h9.1m-9.1 38.1v-2h9.1" fill="none" stroke="#b57dff" stroke-width=".56"/>

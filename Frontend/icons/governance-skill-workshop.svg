@@ -31,6 +31,21 @@
       47%, 58% { transform: translateX(16px); opacity: .94; }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="skills"] .nx-module-drift {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-skills-module-drift 9.45s cubic-bezier(.38,.01,.31,1) infinite;
+      }
+    }
+    @keyframes alice-skills-module-drift {
+      0%, 100% { transform: none; }
+      29% { transform: translate(.85px,-1.6px) rotate(-3deg); }
+      55% { transform: translate(.5px,-.75px) rotate(1deg); }
+      77% { transform: translateY(.32px) rotate(-.6deg); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-skills-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#53e6bc" stop-opacity="0.31"/>
@@ -180,7 +195,7 @@
 <ellipse cx="45" cy="66" rx="2.1" ry="2.1" fill="#ffd475" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="45" cy="66" rx="1.05" ry="1.05" fill="#ffd475" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="44.85" cy="65.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-  <g data-part="draft-sheet">
+  <g data-part="draft-sheet" class="nx-module-drift">
     <path d="M12 43.6h9l4.5 4.5v12.5H12Z" fill="#080f23" stroke="#9e76fa" stroke-width="0.42"/>
     <path d="M13.5 41.4h8.3l5.2 5.1v12.7H13.5Z" fill="url(#alice-skills-glass)" stroke="#9e76fa" stroke-width="1.05"/>
     <path d="M21.8 41.4v5.1h5.2" fill="url(#alice-skills-beam)" stroke="#edf8ff" stroke-width="0.57"/>
@@ -191,6 +206,8 @@
       <path d="M25.9 57.55h.95" fill="none" stroke="#edf8ff" stroke-width="0.51"/>
       <path d="M14.9 43.6h3.7" fill="none" stroke="#53e6bc" stroke-width="0.51"/>
     </g>
+    <path d="M14.45 46.76v10.8h6.4m-4.8-1.22h4.7m-4.7 1.22h2.2" fill="none" stroke="#a896ee" stroke-width=".51"/>
+    <path d="M22.55 42.8v2.85h2.9" fill="none" stroke="#d5ffed" stroke-width=".54" opacity=".82"/>
   </g>
 </g>
 <g data-part="simulation-inspector">
