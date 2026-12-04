@@ -31,6 +31,15 @@
       55% { transform: rotate(5deg); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="avatar"] .nx-component-accent { animation: alice-avatar-component-detail 9.6s ease-in-out infinite; }
+    }
+    @keyframes alice-avatar-component-detail {
+      0%, 100% { transform: translateX(0); opacity: .54; }
+      47%, 57% { transform: translateX(4.7px); opacity: .94; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-avatar-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#81d7ff" stop-opacity="0.31"/>
@@ -151,6 +160,14 @@
   <g data-part="viewer-ground-grid" fill="none" stroke="#6f96c3" stroke-width=".4" opacity=".55">
     <path d="M15.5 62.4h46m-46.8 2.7h47.6m-47.8 3.15h47.8"/>
     <path d="M29.4 60.75l-10.7 8.1m15.6-8.1-4.4 8.1m11.5-8.1 4.5 8.1m.8-8.1 10.4 8.1"/>
+    <g data-part="viewer-orbital-projection">
+      <path d="M18.6 60.9q-3.3 1.17-2.1 3.1m42.9-3.1q3.3 1.17 2.1 3.1" fill="none" stroke="#81d7ff" stroke-width="0.72"/>
+      <g class="nx-component-accent">
+        <path d="M16.1 63.9l.6.55-.14-.92" fill="none" stroke="#edf8ff" stroke-width="0.61"/>
+        <circle cx="16.86" cy="64.5" r="0.65" fill="#f6b489" stroke="none" stroke-width="0.5"/>
+      </g>
+      <path d="M19.2 65.55l-.94.7m40.4-.65.94.7" fill="none" stroke="#f6b489" stroke-width="0.55"/>
+    </g>
   </g>
 <ellipse cx="37" cy="65" rx="21.5" ry="6" fill="url(#alice-avatar-glass)" stroke="#c58afb" stroke-width="0.9"/>
 <ellipse cx="37" cy="64" rx="17.5" ry="3.8" fill="#080f23" stroke="#81d7ff" stroke-width="0.55"/>
@@ -184,6 +201,12 @@
       <path d="M26.9 63.4l-.85 1.7m25.8-1.55 1 1.85" fill="none" stroke="#b0b6bd" stroke-width=".44" stroke-dasharray=".55 .62"/>
       <path d="M30.1 58.35l-1.55 5.55m18.56-5.55 1.75 5.55" fill="none" stroke="#8c9ca8" stroke-width=".45" stroke-dasharray=".72 .6"/>
       <path d="M38.8 60v3.3m-.15.6v.6" fill="none" stroke="#9fadb7" stroke-width=".46" stroke-dasharray=".64 .58"/>
+      <g data-part="coat-fasteners">
+        <path d="M25.1 61.4l.95-1.9m25 .46.97 1.88" fill="none" stroke="#aab9c9" stroke-width="0.54"/>
+        <rect x="25.3" y="61.8" width="1.46" height="1.26" rx="0.34" fill="#222930" stroke="#aab9c9" stroke-width="0.4"/>
+        <rect x="50.3" y="61.75" width="1.43" height="1.26" rx="0.34" fill="#222930" stroke="#aab9c9" stroke-width="0.4"/>
+        <path d="M32.9 66.1l.52 1m9.65-2.77.43.93" fill="none" stroke="#c5cad4" stroke-width="0.48"/>
+      </g>
     </g>
   </g>
 <path d="M19 65q18 9 37 0" fill="none" stroke="#c58afb" stroke-width="0.68"/>

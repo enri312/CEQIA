@@ -1,100 +1,437 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Cuerpo" data-icon="body" data-semantic="body-solver rig inverse-kinematics no-sensor-data" data-visual-style="titanio-optico" data-motion="static">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Cuerpo" data-icon="body" data-semantic="body-solver rig inverse-kinematics no-sensor-data" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
   <title>Cuerpo</title>
-
+  <style>@media(prefers-reduced-motion:no-preference){[data-icon="body"] .nx-pulse{animation:alice-body-pulse 2.8s ease-in-out infinite}[data-icon="body"] .nx-spin-cw{animation:alice-body-spincw 16s linear infinite}[data-icon="body"] .nx-sweep{animation:alice-body-sweep 4.4s ease-in-out infinite}[data-icon="body"] .nx-float{animation:alice-body-float 3.8s ease-in-out infinite}[data-icon="body"] .nx-flow{animation:alice-body-flow 2.8s linear infinite}}@keyframes alice-body-pulse{0%,100%{opacity:1}50%{opacity:.44}}@keyframes alice-body-spincw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes alice-body-sweep{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}@keyframes alice-body-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.3px)}}@keyframes alice-body-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="body"] .nx-component-accent { animation: alice-body-component-detail 9.2s ease-in-out infinite; }
+    }
+    @keyframes alice-body-component-detail {
+      0%, 100% { transform: rotate(-18deg); opacity: .56; }
+      47%, 56% { transform: rotate(20deg); opacity: .93; }
+    }
+  </style>
   <defs>
-    <linearGradient id="alice-body-rotor" x2=".86" y2="1"><stop stop-color="#edf8ff"/><stop offset=".21" stop-color="#6f8a9d"/><stop offset=".43" stop-color="#25374c"/><stop offset=".48" stop-color="#aec6d1"/><stop offset=".7" stop-color="#536d82"/><stop offset="1" stop-color="#1d3043"/></linearGradient>
-    <linearGradient id="alice-body-contact" x2=".15" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".26" stop-color="#cf955c"/><stop offset=".59" stop-color="#875838"/><stop offset=".81" stop-color="#eeb377"/><stop offset="1" stop-color="#603e2e"/></linearGradient>
-    <pattern id="alice-body-brushing" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 .4h3" stroke="#d1e6fa" opacity=".10" stroke-width=".32"/><path d="M0 2h3" stroke="#020913" opacity=".20" stroke-width=".38"/></pattern>
-    <linearGradient id="alice-body-bevel" x1="0" y1="0" x2=".68" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".27" stop-color="#7d98b0"/><stop offset=".48" stop-color="#192c48"/><stop offset=".53" stop-color="#d0e7fa"/><stop offset=".73" stop-color="#53758b"/><stop offset="1" stop-color="#23384b"/></linearGradient>
-    <linearGradient id="alice-body-metal" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#d9e5f0"/><stop offset=".19" stop-color="#7895ac"/><stop offset=".44" stop-color="#39536b"/><stop offset=".48" stop-color="#172c43"/><stop offset=".84" stop-color="#516b84"/><stop offset="1" stop-color="#263d50"/></linearGradient>
-    <linearGradient id="alice-body-dark-metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#506b80"/><stop offset=".23" stop-color="#2a4257"/><stop offset=".58" stop-color="#15293d"/><stop offset="1" stop-color="#081728"/></linearGradient>
-    <linearGradient id="alice-body-glass" x1=".06" y1="0" x2=".84" y2="1"><stop stop-color="#facc15"/><stop offset=".23" stop-color="#facc15" stop-opacity=".65"/><stop offset=".48" stop-color="#214260"/><stop offset=".8" stop-color="#0b2035"/><stop offset="1" stop-color="#4ade80"/></linearGradient>
-    <linearGradient id="alice-body-enamel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#eeffff"/><stop offset=".2" stop-color="#facc15"/><stop offset=".7" stop-color="#facc15"/><stop offset="1" stop-color="#4ade80"/></linearGradient>
-    <linearGradient id="alice-body-screw-metal"><stop stop-color="#4a6277"/><stop offset=".43" stop-color="#d7e5eb"/><stop offset="1" stop-color="#42556b"/></linearGradient>
+    <radialGradient id="alice-body-ambient" cx="50%" cy="48%" r="48%">
+      <stop stop-color="#facc15" stop-opacity=".25"/>
+      <stop offset=".56" stop-color="#4ade80" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="alice-body-aurora" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#facc15"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <linearGradient id="alice-body-aurora-reverse" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset=".18" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#facc15"/>
+    </linearGradient>
+    <linearGradient id="alice-body-frost" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#26354d" stop-opacity=".74"/>
+      <stop offset=".45" stop-color="#111c33" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#080e1e" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="alice-body-frost-tint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#facc15" stop-opacity=".38"/>
+      <stop offset=".48" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="alice-body-frost-secondary" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4ade80" stop-opacity=".42"/>
+      <stop offset=".52" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#facc15" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="alice-body-glass-sheen" x1="0" y1="0" x2=".75" y2=".92">
+      <stop stop-color="#ffffff" stop-opacity=".3"/>
+      <stop offset=".36" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-body-caustic-ribbon" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset=".2" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset=".64" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-body-glass-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".82"/>
+      <stop offset=".4" stop-color="#facc15" stop-opacity=".55"/>
+      <stop offset=".78" stop-color="#4ade80" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".26"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g fill="none"><path d="M15 39 10 53l1 16 9 8" fill="none" stroke="#07101c" stroke-width="2.05"/><path d="M15 39 10 53l1 16 9 8" fill="none" stroke="url(#alice-body-contact)" stroke-width="1.35"/>
-    <path d="M15 39 10 53l1 16 9 8" fill="none" stroke="#4ade80" stroke-width="0.8"/><path d="M15 39 10 53l1 16 9 8" stroke="#f7fbff" stroke-width=".65" stroke-dasharray="1.8 4"/></g><g fill="none"><path d="M78 34 87 27l4 3v23l-10 12" fill="none" stroke="#07101c" stroke-width="2.05"/><path d="M78 34 87 27l4 3v23l-10 12" fill="none" stroke="url(#alice-body-contact)" stroke-width="1.35"/>
-    <path d="M78 34 87 27l4 3v23l-10 12" fill="none" stroke="#facc15" stroke-width="0.8"/><path d="M78 34 87 27l4 3v23l-10 12" stroke="#f7fbff" stroke-width=".65" stroke-dasharray="1.8 4"/></g>
-  <g transform="translate(1 -3) scale(.97)"><g data-component="kinematic-bench">
-    <path d="M13 77l26-10 42 7 7 6-32 13-42-8Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M13 77l26-10 42 7 7 6-32 13-42-8Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M13 77l26-10 42 7 7 6-32 13-42-8Z" fill="url(#alice-body-dark-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M13 77l26-10 42 7 7 6-32 13-42-8Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M18 82l36 7 25-10" fill="none" stroke="#facc15" stroke-width="0.9"/>
-    <path d="M13 70V26l12-8 4 3-9 9v39Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M13 70V26l12-8 4 3-9 9v39Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M13 70V26l12-8 4 3-9 9v39Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M13 70V26l12-8 4 3-9 9v39Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M20 34l6-5m-6 12 4-3m-4 11 5-4m-5 12 4-3" fill="none" stroke="#9bb7c8" stroke-width="0.8"/>
+  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="50" r="46" fill="url(#alice-body-ambient)"/>
+    <g data-part="articulated-rig">
+    <defs>
+      <linearGradient id="alice-body-vrm-body-mesh" x1="0" y1="0" x2=".85" y2="1">
+        <stop stop-color="#ccfbf1" stop-opacity=".82"/>
+        <stop offset=".48" stop-color="#4ade80" stop-opacity=".56"/>
+        <stop offset="1" stop-color="#0f766e" stop-opacity=".34"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Subtle Nocturnal Aurora Backdrops Behind Dual Embodiment Viewports & Bottom Event Stream -->
+    <g transform="rotate(-1.3 23.9 48.8)">
+    <rect x="5.8" y="24.00" width="36.2" height="55.2" rx="8.2" fill="#020617" opacity=".48"/>
+    <rect x="5.8" y="21.2" width="36.2" height="55.2" rx="8.2" fill="url(#alice-body-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="7.30" y="22.70" width="33.20" height="52.20" rx="6.8" fill="url(#alice-body-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  <g data-part="articulated-rig">
-    <path d="M17 80h16m28 0h20M20 77V39M78 75V35" fill="none" stroke="#435e73" stroke-width="0.8"/>
-    <path d="M36 33 44 27 57 26 64 32 56 46 47 49 39 44Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M36 33 44 27 57 26 64 32 56 46 47 49 39 44Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M36 33 44 27 57 26 64 32 56 46 47 49 39 44Z" fill="url(#alice-body-glass)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M36 33 44 27 57 26 64 32 56 46 47 49 39 44Z" fill="url(#alice-body-brushing)" stroke="#facc15" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M43 49 56 46 60 51 54 57 43 59 39 54Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M43 49 56 46 60 51 54 57 43 59 39 54Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M43 49 56 46 60 51 54 57 43 59 39 54Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M43 49 56 46 60 51 54 57 43 59 39 54Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M40 33L28 44 19 39M59 32L71 45 82 37M45 56L37 69 31 82M54 54L64 64 70 80" fill="none" stroke="#1a2b39" stroke-width="2.5"/>
-    <path d="M40 32L28 43 19 38M59 31L71 44 82 36M45 55L37 68 31 81M54 53L64 63 70 79" fill="none" stroke="#acc1ca" stroke-width="1.65"/>
-    <path d="M45 12l8-2 6 5-1 7-5 4-7-3-3-6Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M45 12l8-2 6 5-1 7-5 4-7-3-3-6Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M45 12l8-2 6 5-1 7-5 4-7-3-3-6Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M45 12l8-2 6 5-1 7-5 4-7-3-3-6Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M47 17l9-1" fill="none" stroke="#facc15" stroke-width="1.15"/>
-    <circle cx="28" cy="43" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="28" cy="43" r="2.7" fill="#facc15"/><circle cx="27.244" cy="42.136" r="0.7560000000000001" fill="#fff"/><circle cx="71" cy="44" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="71" cy="44" r="2.7" fill="#facc15"/><circle cx="70.244" cy="43.136" r="0.7560000000000001" fill="#fff"/><circle cx="37" cy="68" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="37" cy="68" r="2.7" fill="#facc15"/><circle cx="36.244" cy="67.136" r="0.7560000000000001" fill="#fff"/><circle cx="64" cy="63" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="64" cy="63" r="2.7" fill="#facc15"/><circle cx="63.244" cy="62.136" r="0.7560000000000001" fill="#fff"/><circle cx="45" cy="55" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="45" cy="55" r="2.7" fill="#facc15"/><circle cx="44.244" cy="54.136" r="0.7560000000000001" fill="#fff"/><circle cx="54" cy="53" r="3.4000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="54" cy="53" r="2.7" fill="#facc15"/><circle cx="53.244" cy="52.136" r="0.7560000000000001" fill="#fff"/>
-    <path d="M24 83l8-1m36-1 9 1" fill="none" stroke="#4ade80" stroke-width="1.65"/>
-  <g data-component="limb-housings">
-    <path d="M34 37l4-4 3 2-6 6-3 1Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M34 37l4-4 3 2-6 6-3 1Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M34 37l4-4 3 2-6 6-3 1Z" fill="url(#alice-body-dark-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M34 37l4-4 3 2-6 6-3 1Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M62 36l3-2 5 6-2 4Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M62 36l3-2 5 6-2 4Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M62 36l3-2 5 6-2 4Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M62 36l3-2 5 6-2 4Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M37 73l-3 8-5 1 4-11Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M37 73l-3 8-5 1 4-11Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M37 73l-3 8-5 1 4-11Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M37 73l-3 8-5 1 4-11Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M64 69l4-3 5 11-2 3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M64 69l4-3 5 11-2 3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M64 69l4-3 5 11-2 3Z" fill="url(#alice-body-dark-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M64 69l4-3 5 11-2 3Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M42 33l8 3 8-5m-10 6-3 7m8-7 2 5" fill="none" stroke="#4ade80" stroke-width="0.9"/>
-    <g transform="translate(46 46) scale(1.1)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-body-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g><g transform="translate(56 46) scale(1.1)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-body-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g>
+    <g transform="rotate(1.3 76.1 48.8)">
+    <rect x="58" y="24.00" width="36.2" height="55.2" rx="8.2" fill="#020617" opacity=".48"/>
+    <rect x="58" y="21.2" width="36.2" height="55.2" rx="8.2" fill="url(#alice-body-aurora-reverse)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="59.50" y="22.70" width="33.20" height="52.20" rx="6.8" fill="url(#alice-body-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  </g></g>
-  <g data-component="force-feedback-joints"><g transform="translate(20 70) rotate(-24)">
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 4v11l9 8 7-5v-8" fill="none" stroke="#facc15" stroke-width="1"/><g transform="translate(12 18) scale(1.8)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-body-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><g transform="translate(64 71) rotate(-17)">
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" fill="url(#alice-body-metal)" stroke="url(#alice-body-bevel)" stroke-width=".8"/>
-    <path d="M0 1 4-3 7-2V9L11 15 15 14V2L20-1 23 2V19L13 27 1 18Z" fill="url(#alice-body-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 4v11l9 8 7-5v-8" fill="none" stroke="#4ade80" stroke-width="1"/><g transform="translate(12 18) scale(1.8)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-body-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g>
-  <path d="M27 76l8-9m35 9-6-9" fill="none" stroke="#e3eff8" stroke-width="1.15"/></g></g>
+    <g transform="rotate(0.8 50 86.6)">
+    <rect x="11.4" y="83.00" width="77.2" height="12.8" rx="6.4" fill="#020617" opacity=".48"/>
+    <rect x="11.4" y="80.2" width="77.2" height="12.8" rx="6.4" fill="url(#alice-body-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="12.90" y="81.70" width="74.20" height="9.80" rx="5" fill="url(#alice-body-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
+  </g>
+
+    <!-- ========================================================================================= -->
+    <!-- TOP CROWN: "[05/BODY] FACE + BODY OUTPUT BRIDGE" + "PIPELINE DESCONECTADO" + 5-SUMMARY    -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="6.8" y="9.40" width="86.4" height="12.4" rx="5.2" fill="#020617" opacity=".56"/>
+    <rect x="6.8" y="6" width="86.4" height="12.4" rx="5.2" fill="url(#alice-body-frost)" stroke="url(#alice-body-glass-rim)" stroke-width="1.35"/>
+    <rect x="8.40" y="7.60" width="83.20" height="9.20" rx="3.6" fill="url(#alice-body-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M12.00 7.10H60.37" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+    <!-- [05/BODY] Index Tag + Header Title + Amber "PIPELINE DESCONECTADO" Status Pill -->
+    <rect x="9.4" y="7.7" width="8.6" height="3.5" rx="1.2" fill="#211605" stroke="#facc15" stroke-width=".74"/>
+    <path d="M11.0 9.45H16.4" fill="none" stroke="#facc15" stroke-width="0.82" stroke-opacity="0.96"/>
+    <path d="M19.8 9.45H44.6" fill="none" stroke="#ffffff" stroke-width="0.92" stroke-opacity="0.94"/>
+    <path d="M46.6 10.45L47.7 8.45M48.5 10.45L49.6 8.45" fill="none" stroke="#94a3b8" stroke-width="0.68" stroke-opacity="0.8"/>
+    <path d="M51.4 9.45H63.8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.84"/>
+    <rect x="70.2" y="7.6" width="20.2" height="3.7" rx="1.4" fill="#261605" stroke="#f59e0b" stroke-width=".76"/>
+    <g class="nx-pulse"><circle cx="72.6" cy="9.45" r=".82" fill="#f59e0b"/></g>
+    <path d="M74.8 9.45H88.4" fill="none" stroke="#facc15" stroke-width="0.78" stroke-opacity="0.96"/>
+    <!-- 5-Cell Summary Strip: PRESET | TRACKERS 0/0 | SOLVER OFF | INPUT 0 HZ | OUTPUT BLOCKED -->
+    <g>
+    <rect x="9.4" y="12.5" width="15.4" height="4.3" rx="1.4" fill="#040b1a" fill-opacity=".92" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.58"/>
+    <path d="M11.20 13.9H18.00" fill="none" stroke="#94a3b8" stroke-width="0.58" stroke-opacity="0.78"/>
+    <path d="M11.20 15.5H20.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.94"/>
+
+  </g><g>
+    <rect x="25.8" y="12.5" width="15.4" height="4.3" rx="1.4" fill="#040b1a" fill-opacity=".92" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.58"/>
+    <path d="M27.60 13.9H34.40" fill="none" stroke="#94a3b8" stroke-width="0.58" stroke-opacity="0.78"/>
+    <circle cx="28.40" cy="15.5" r=".56" fill="none" stroke="#94a3b8" stroke-width=".55"/><path d="M30.00 15.5H37.20" fill="none" stroke="#94a3b8" stroke-width="0.76" stroke-opacity="0.9"/>
+
+  </g><g>
+    <rect x="42.2" y="12.5" width="15.4" height="4.3" rx="1.4" fill="#040b1a" fill-opacity=".92" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.58"/>
+    <path d="M44.00 13.9H50.80" fill="none" stroke="#94a3b8" stroke-width="0.58" stroke-opacity="0.78"/>
+    <path d="M44.00 15.5H52.80" fill="none" stroke="#facc15" stroke-width="0.8" stroke-opacity="0.94"/>
+
+  </g><g>
+    <rect x="58.6" y="12.5" width="15.4" height="4.3" rx="1.4" fill="#040b1a" fill-opacity=".92" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.58"/>
+    <path d="M60.40 13.9H67.20" fill="none" stroke="#94a3b8" stroke-width="0.58" stroke-opacity="0.78"/>
+    <path d="M60.40 15.5H69.20" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-opacity="0.94"/>
+
+  </g><g>
+    <rect x="75" y="12.5" width="15.4" height="4.3" rx="1.4" fill="#241505" fill-opacity=".92" stroke="#f59e0b" stroke-opacity="0.88" stroke-width="0.76"/>
+    <path d="M76.80 13.9H83.60" fill="none" stroke="#94a3b8" stroke-width="0.58" stroke-opacity="0.78"/>
+    <path d="M76.80 15.5H86.20" fill="none" stroke="#facc15" stroke-width="0.8" stroke-opacity="0.94"/>
+    <circle cx="88.40" cy="14.7" r=".72" fill="#f59e0b"/>
+  </g>
+
+    <!-- ========================================================================================= -->
+    <!-- LEFT CHAMBER: "[00] TRACKER DEVICE ARRAY" + "[01] GENERIC MOCAP INPUT" (11-Joint Rig)     -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="5.4" y="23.60" width="37.2" height="56.8" rx="8.4" fill="#020617" opacity=".56"/>
+    <rect x="5.4" y="20.2" width="37.2" height="56.8" rx="8.4" fill="url(#alice-body-frost)" stroke="url(#alice-body-glass-rim)" stroke-width="1.35"/>
+    <rect x="7.00" y="21.80" width="34.00" height="53.60" rx="6.8" fill="url(#alice-body-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M13.80 21.30H28.46" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+    <!-- Panel Header: "[01] GENERIC MOCAP INPUT" + "SOURCE · NONE" -->
+
+    <circle cx="8.8" cy="23.8" r="2.56" fill="#38bdf8" opacity=".28"/>
+    <circle cx="8.8" cy="23.8" r="0.76" fill="#38bdf8"/>
+    <circle cx="8.59" cy="23.59" r="0.29" fill="#ffffff" opacity=".96"/>
+    <path d="M11.0 23.8H25.2" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.92"/>
+    <rect x="28.4" y="22.2" width="11.6" height="3.2" rx="1.2" fill="#051528" stroke="#38bdf8" stroke-opacity=".72" stroke-width=".68"/>
+    <path d="M30.0 23.8H38.4" fill="none" stroke="#7dd3fc" stroke-width="0.72" stroke-opacity="0.9"/>
+
+    <!-- [00] TRACKER DEVICE ARRAY Sidebar ("ALICE_SENSOR_HUB" -> HUB, IMU, DRV, POS, PKT = 0/0) -->
+    <rect x="7.4" y="27.0" width="7.4" height="47.4" rx="2.6" fill="#030816" fill-opacity=".94" stroke="#ffffff" stroke-opacity=".24" stroke-width=".64"/>
+    <rect x="8.5" y="28.6" width="5.2" height="3.6" rx="1.0" fill="#211605" stroke="#facc15" stroke-width=".68"/>
+    <circle cx="11.1" cy="30.4" r=".72" fill="#facc15"/>
+    <path d="M9.8 32.2V63.6" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.85"/>
+    <g>
+    <path d="M9.8 36.40H11.5" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.86"/>
+    <circle cx="12.7" cy="36.40" r="1.15" fill="#040b1a" stroke="#facc15" stroke-opacity=".9" stroke-width=".72"/>
+    <circle cx="12.7" cy="36.40" r=".36" fill="#facc15"/>
+  </g><g>
+    <path d="M9.8 43.20H11.5" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.86"/>
+    <circle cx="12.7" cy="43.20" r="1.15" fill="#040b1a" stroke="#94a3b8" stroke-opacity=".9" stroke-width=".72"/>
+    <circle cx="12.7" cy="43.20" r=".36" fill="#475569"/>
+  </g><g>
+    <path d="M9.8 50.00H11.5" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.86"/>
+    <circle cx="12.7" cy="50.00" r="1.15" fill="#040b1a" stroke="#94a3b8" stroke-opacity=".9" stroke-width=".72"/>
+    <circle cx="12.7" cy="50.00" r=".36" fill="#475569"/>
+  </g><g>
+    <path d="M9.8 56.80H11.5" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.86"/>
+    <circle cx="12.7" cy="56.80" r="1.15" fill="#040b1a" stroke="#94a3b8" stroke-opacity=".9" stroke-width=".72"/>
+    <circle cx="12.7" cy="56.80" r=".36" fill="#475569"/>
+  </g><g>
+    <path d="M9.8 63.60H11.5" fill="none" stroke="#64748b" stroke-width="0.68" stroke-opacity="0.86"/>
+    <circle cx="12.7" cy="63.60" r="1.15" fill="#040b1a" stroke="#94a3b8" stroke-opacity=".9" stroke-width=".72"/>
+    <circle cx="12.7" cy="63.60" r=".36" fill="#475569"/>
+  </g>
+    <!-- 0/0 Parsed Nodes & Disconnected Device Telemetry Footer -->
+    <rect x="8.5" y="67.4" width="5.2" height="5.2" rx="1.1" fill="#071226" stroke="#ffffff" stroke-opacity=".22" stroke-width=".55"/>
+    <path d="M9.6 69.2H12.6M9.6 71.0H12.0" fill="none" stroke="#64748b" stroke-width="0.62" stroke-opacity="0.82"/>
+
+    <!-- [01] 3D Mocap Input Viewport ("GENERIC PARAMETRIC HUMAN · SKELETON INPUT · WAITING") -->
+    <rect x="15.8" y="27.0" width="24.6" height="47.4" rx="4.2" fill="#030917" fill-opacity=".96" stroke="#38bdf8" stroke-opacity=".46" stroke-width=".8"/>
+    <!-- Perspective Reference Floor Grid & Vertical Centerline -->
+    <path d="M17.2 63.4H38.2M18.2 66.8H37.2M19.4 70.0H35.8M27.4 29.0V70.4M18.0 70.0L27.4 62.4L36.8 70.0" fill="none" stroke="#38bdf8" stroke-width="0.56" stroke-opacity="0.24"/>
+    <!-- 3D RGB Axis Triad (X Red, Y Lime, Z Cyan) -->
+    <path d="M18.4 71.4H22.6" fill="none" stroke="#ef4444" stroke-width="0.88" stroke-opacity="0.94"/>
+    <path d="M18.4 71.4V67.2" fill="none" stroke="#84cc16" stroke-width="0.88" stroke-opacity="0.94"/>
+    <path d="M18.4 71.4L16.8 72.9" fill="none" stroke="#38bdf8" stroke-width="0.88" stroke-opacity="0.94"/>
+
+    <!-- 11-Joint Parametric Humanoid Input Skeleton Rig (#7dd3fc Bones + #facc15 Joint Pearls) -->
+    <circle cx="27.4" cy="34.4" r="3.35" fill="#041226" stroke="#7dd3fc" stroke-width="1.18"/>
+    <path d="M25.6 34.4H29.2" fill="none" stroke="#38bdf8" stroke-width="0.76" stroke-opacity="0.85"/>
+    <!-- Spine, Clavicle & Pelvic Triangles, Bilateral Arms & Bilateral Legs -->
+    <path d="M27.4 37.8V52.2M22.6 41.6L27.4 42.8L32.2 41.6M24.4 52.2L27.4 53.8L30.4 52.2" fill="none" stroke="#7dd3fc" stroke-width="1.18" stroke-opacity="0.94"/>
+    <path d="M27.4 40.4L22.6 41.6L20.5 45.4L19.0 49.6M27.4 40.4L32.2 41.6L34.3 45.4L35.8 49.6" fill="none" stroke="#7dd3fc" stroke-width="1.24" stroke-opacity="0.95"/>
+    <path d="M27.4 52.2L24.5 59.8L23.4 68.0M27.4 52.2L30.3 59.8L31.4 68.0" fill="none" stroke="#7dd3fc" stroke-width="1.28" stroke-opacity="0.95"/>
+
+    <circle cx="27.4" cy="38.2" r="2.85" fill="#facc15" opacity=".28"/>
+    <circle cx="27.4" cy="38.2" r="1.05" fill="#facc15"/>
+    <circle cx="27.11" cy="37.91" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="27.4" cy="42.8" r="2.88" fill="#facc15" opacity=".28"/>
+    <circle cx="27.4" cy="42.8" r="1.08" fill="#facc15"/>
+    <circle cx="27.10" cy="42.50" r="0.41" fill="#ffffff" opacity=".96"/>
+    <circle cx="27.4" cy="52.2" r="3.12" fill="#facc15" opacity=".28"/>
+    <circle cx="27.4" cy="52.2" r="1.32" fill="#facc15"/>
+    <circle cx="27.03" cy="51.83" r="0.50" fill="#ffffff" opacity=".96"/>
+    <circle cx="22.6" cy="41.6" r="2.85" fill="#facc15" opacity=".28"/>
+    <circle cx="22.6" cy="41.6" r="1.05" fill="#facc15"/>
+    <circle cx="22.31" cy="41.31" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="19" cy="49.6" r="2.82" fill="#facc15" opacity=".28"/>
+    <circle cx="19" cy="49.6" r="1.02" fill="#facc15"/>
+    <circle cx="18.71" cy="49.31" r="0.39" fill="#ffffff" opacity=".96"/>
+    <circle cx="32.2" cy="41.6" r="2.85" fill="#facc15" opacity=".28"/>
+    <circle cx="32.2" cy="41.6" r="1.05" fill="#facc15"/>
+    <circle cx="31.91" cy="41.31" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="35.8" cy="49.6" r="2.82" fill="#facc15" opacity=".28"/>
+    <circle cx="35.8" cy="49.6" r="1.02" fill="#facc15"/>
+    <circle cx="35.51" cy="49.31" r="0.39" fill="#ffffff" opacity=".96"/>
+    <circle cx="24.5" cy="59.8" r="2.86" fill="#facc15" opacity=".28"/>
+    <circle cx="24.5" cy="59.8" r="1.06" fill="#facc15"/>
+    <circle cx="24.20" cy="59.50" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="23.4" cy="68" r="2.84" fill="#facc15" opacity=".28"/>
+    <circle cx="23.4" cy="68" r="1.04" fill="#facc15"/>
+    <circle cx="23.11" cy="67.71" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="30.3" cy="59.8" r="2.86" fill="#facc15" opacity=".28"/>
+    <circle cx="30.3" cy="59.8" r="1.06" fill="#facc15"/>
+    <circle cx="30.00" cy="59.50" r="0.40" fill="#ffffff" opacity=".96"/>
+    <circle cx="31.4" cy="68" r="2.84" fill="#facc15" opacity=".28"/>
+    <circle cx="31.4" cy="68" r="1.04" fill="#facc15"/>
+    <circle cx="31.11" cy="67.71" r="0.40" fill="#ffffff" opacity=".96"/>
+    <!-- "SKELETON INPUT · WAITING" Animated Telemetry Line -->
+    <path class="nx-flow" d="M24.0 72.4H38.0" fill="none" stroke="#facc15" stroke-opacity="0.86" stroke-width="0.78" stroke-dasharray="1.5 1.3"/>
+
+    <!-- ========================================================================================= -->
+    <!-- RIGHT CHAMBER: "[03] ALICE BODY OUTPUT" (Private VRM Humanoid · Retarget Inactive)        -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="57.4" y="23.60" width="37.2" height="56.8" rx="8.4" fill="#020617" opacity=".56"/>
+    <rect x="57.4" y="20.2" width="37.2" height="56.8" rx="8.4" fill="url(#alice-body-frost)" stroke="url(#alice-body-glass-rim)" stroke-width="1.35"/>
+    <rect x="59.00" y="21.80" width="34.00" height="53.60" rx="6.8" fill="url(#alice-body-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M65.80 21.30H80.46" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+    <!-- Panel Header: "[03] ALICE BODY OUTPUT" + "RETARGET · INACTIVE" -->
+
+    <circle cx="60.8" cy="23.8" r="2.56" fill="#4ade80" opacity=".28"/>
+    <circle cx="60.8" cy="23.8" r="0.76" fill="#4ade80"/>
+    <circle cx="60.59" cy="23.59" r="0.29" fill="#ffffff" opacity=".96"/>
+    <path d="M63.0 23.8H77.4" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.92"/>
+    <rect x="80.2" y="22.2" width="11.8" height="3.2" rx="1.2" fill="#211505" stroke="#facc15" stroke-opacity=".8" stroke-width=".68"/>
+    <path d="M81.8 23.8H90.4" fill="none" stroke="#facc15" stroke-width="0.72" stroke-opacity="0.92"/>
+
+    <!-- [03] 3D VRM Output Viewport ("PRIVATE VRM HUMANOID · RIG DATA NOT CONNECTED") -->
+    <rect x="60.0" y="27.0" width="32.0" height="47.4" rx="4.2" fill="#030917" fill-opacity=".96" stroke="#4ade80" stroke-opacity=".48" stroke-width=".8"/>
+    <!-- Viewport Optical Corner Brackets ("PRIVATE VRM HUMANOID") -->
+    <path d="M62.2 31.6V29.2H64.6M89.8 31.6V29.2H87.4" fill="none" stroke="#4ade80" stroke-width="0.82" stroke-opacity="0.72"/>
+    <!-- Perspective Reference Floor Grid & Vertical Centerline -->
+    <path d="M62.0 63.4H90.0M63.4 66.8H88.6M65.0 70.0H87.0M76.0 29.0V70.4M63.8 70.0L76.0 62.4L88.2 70.0" fill="none" stroke="#4ade80" stroke-width="0.56" stroke-opacity="0.24"/>
+    <!-- 3D RGB Axis Triad (X Red, Y Lime, Z Cyan) -->
+    <path d="M63.0 71.4H67.2" fill="none" stroke="#ef4444" stroke-width="0.88" stroke-opacity="0.94"/>
+    <path d="M63.0 71.4V67.2" fill="none" stroke="#84cc16" stroke-width="0.88" stroke-opacity="0.94"/>
+    <path d="M63.0 71.4L61.3 72.9" fill="none" stroke="#38bdf8" stroke-width="0.88" stroke-opacity="0.94"/>
+
+    <!-- Sculpted Full-Body VRM Humanoid Reference Silhouette (#5eead4 Rim + Emerald Crystal Mesh) -->
+    <circle cx="76.0" cy="34.4" r="3.55" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.18"/>
+    <path d="M72.2 39.0L69.6 48.8L72.8 52.8L73.3 67.8H75.4L76.0 55.0L76.6 67.8H78.7L79.2 52.8L82.4 48.8L79.8 39.0Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.15"/>
+    <path d="M72.0 39.6L67.6 43.0L63.4 49.8L65.3 51.1L70.0 44.8L72.1 42.2ZM80.0 39.6L84.4 43.0L88.6 49.8L86.7 51.1L82.0 44.8L79.9 42.2Z" fill="url(#alice-body-vrm-body-mesh)" stroke="#5eead4" stroke-width="1.05"/>
+    <!-- Internal VRM Thoracic & Pelvic Mesh Contour Lines + Inactive COM & Foot-Lock Markers -->
+    <path d="M72.4 43.0Q76.0 44.8 79.6 43.0M70.8 48.8Q76.0 50.8 81.2 48.8" fill="none" stroke="#ffffff" stroke-width="0.68" stroke-opacity="0.5"/>
+    <path d="M75.68 49.22Q76 48.9 76.32 49.22L77.58 50.48Q77.9 50.8 77.58 51.12L76.32 52.38Q76 52.699999999999996 75.68 52.38L74.42 51.12Q74.1 50.8 74.42 50.48Z" fill="#041220" stroke="#facc15" stroke-width=".78"/>
+    <path d="M72.4 68.6H75.6M76.4 68.6H79.6" fill="none" stroke="#94a3b8" stroke-width="0.86" stroke-opacity="0.85"/>
+    <!-- "FOOT LOCK · —   COM · —" Footer Readout -->
+    <path d="M69.2 72.4H75.2M78.4 72.4H84.4" fill="none" stroke="#94a3b8" stroke-width="0.76" stroke-opacity="0.8"/>
+    <path d="M76.2 72.4H77.4M85.4 72.4H86.6" fill="none" stroke="#facc15" stroke-width="0.78" stroke-opacity="0.9"/>
+
+    <!-- ========================================================================================= -->
+    <!-- CENTRAL BRIDGE: "[02] SENSOR FUSION / IK SOLVER" (5 Stages + Severed IK Gimbal + 3x5 Grid)-->
+    <!-- ========================================================================================= -->
+    <rect x="42.8" y="21.4" width="14.4" height="55.0" rx="5.0" fill="#050d20" fill-opacity=".95" stroke="url(#alice-body-glass-rim)" stroke-width="1.15"/>
+
+    <!-- [02] Solver Header + 5 Flat Stage Segments ("RAW | FILTER | IK | SPRING | RETARGET" · 0 HZ) -->
+    <path d="M44.6 24.0H52.0" fill="none" stroke="#ffffff" stroke-width="0.76" stroke-opacity="0.9"/>
+    <circle cx="54.5" cy="24.0" r=".62" fill="#facc15"/>
+    <rect x="44.2" y="25.8" width="1.95" height="1.55" rx=".42" fill="#0f1f3d"/>
+    <rect x="46.6" y="25.8" width="1.95" height="1.55" rx=".42" fill="#0f1f3d"/>
+    <rect x="49.0" y="25.8" width="2.0" height="1.55" rx=".42" fill="#facc15" fill-opacity=".92"/>
+    <rect x="51.45" y="25.8" width="1.95" height="1.55" rx=".42" fill="#0f1f3d"/>
+    <rect x="53.85" y="25.8" width="1.95" height="1.55" rx=".42" fill="#4ade80" fill-opacity=".65"/>
+    <path d="M44.6 29.3H51.6" fill="none" stroke="#94a3b8" stroke-width="0.68" stroke-opacity="0.82"/>
+    <path d="M53.0 29.3H55.4" fill="none" stroke="#facc15" stroke-width="0.74" stroke-opacity="0.94"/>
+
+    <!-- Incoming Skeleton Conduit -> Central IK Gimbal -> Blocked Retarget Gate -->
+    <path class="nx-flow" d="M34.4 42.8H39.8" fill="none" stroke="#38bdf8" stroke-opacity="0.92" stroke-width="1.32" stroke-dasharray="1.6 1.3"/>
+    <path d="M60.2 42.8H65.8" fill="none" stroke="#64748b" stroke-opacity="0.64" stroke-width="1.2" stroke-dasharray="1.4 1.5"/>
+    <!-- Hardened Amber Severance Gate Blocking Output Retarget -->
+    <path d="M62.2 40.3V45.3" fill="none" stroke="#f59e0b" stroke-opacity=".34" stroke-width="4.15"/>
+    <path d="M62.2 40.3V45.3" fill="none" stroke="#f59e0b" stroke-width="1.35"/>
+    <path d="M62.2 40.3V45.3" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+
+    <!-- Central Horological IK Gimbal Medallion ("FABRIK + 2-BONE · SOLVER OFF · PIPELINE DESCONECTADO") -->
+    <circle cx="50" cy="46.00" r="10.4" fill="#020617" opacity=".56"/>
+    <circle cx="50" cy="42.8" r="10.4" fill="url(#alice-body-frost-tint)" stroke="url(#alice-body-glass-rim)" stroke-width="1.35"/>
+    <circle cx="50" cy="42.8" r="8.80" fill="url(#alice-body-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M43.34 39.06A7.70 7.70 0 0 1 53.33 35.73" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.75"/>
+    <circle cx="50" cy="42.8" r="8.4" fill="#030918" fill-opacity=".94" stroke="#ffffff" stroke-opacity=".38" stroke-width=".78"/>
+    <g transform="translate(50 42.8)"><g class="nx-spin-cw"><g transform="translate(-50.00 -42.80)"><circle cx="50" cy="42.8" r="7.0" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55" stroke-dasharray="1.4 1.6"/><path d="M50.00 35.60L50.00 34.25" stroke="#facc15" stroke-opacity="0.9" stroke-width="0.82"/><path d="M53.83 36.17L54.27 35.40" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M56.63 38.97L57.40 38.52" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M57.20 42.80L58.55 42.80" stroke="#facc15" stroke-opacity="0.9" stroke-width="0.82"/><path d="M56.63 46.63L57.40 47.07" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M53.83 49.43L54.27 50.20" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M50.00 50.00L50.00 51.35" stroke="#facc15" stroke-opacity="0.9" stroke-width="0.82"/><path d="M46.18 49.43L45.73 50.20" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M43.37 46.63L42.60 47.07" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M42.80 42.80L41.45 42.80" stroke="#facc15" stroke-opacity="0.9" stroke-width="0.82"/><path d="M43.37 38.97L42.60 38.52" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/><path d="M46.17 36.17L45.72 35.40" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.55"/></g></g></g>
+    <!-- 2-Bone IK Chain + Sweeping Constraint Vector + Severed Output X-Break -->
+    <g transform="translate(48.6 39.4)"><g class="nx-sweep"><g transform="translate(-48.60 -39.40)"><path d="M46.2 44.2A5.2 5.2 0 0 0 52.8 41.8" fill="none" stroke="#4ade80" stroke-opacity=".86" stroke-width=".85" stroke-dasharray="1.3 1.1"/></g></g></g>
+    <path d="M45.2 45.8L48.6 39.4L52.8 41.6" fill="none" stroke="#7dd3fc" stroke-width="1.38" stroke-opacity="0.96"/>
+
+    <circle cx="45.2" cy="45.8" r="2.78" fill="#38bdf8" opacity=".28"/>
+    <circle cx="45.2" cy="45.8" r="0.98" fill="#38bdf8"/>
+    <circle cx="44.93" cy="45.53" r="0.37" fill="#ffffff" opacity=".96"/>
+
+    <circle cx="48.6" cy="39.4" r="2.95" fill="#facc15" opacity=".28"/>
+    <circle cx="48.6" cy="39.4" r="1.15" fill="#facc15"/>
+    <circle cx="48.28" cy="39.08" r="0.44" fill="#ffffff" opacity=".96"/>
+    <circle cx="52.8" cy="41.6" r=".88" fill="#041022" stroke="#facc15" stroke-width=".75"/>
+    <g class="nx-pulse">
+      <path d="M53.2 44.4L55.6 46.8M55.6 44.4L53.2 46.8" fill="none" stroke="#f59e0b" stroke-width="1.08" stroke-opacity="0.96"/>
+    </g>
+
+    <!-- [02] 3x5 Solver Telemetry Matrix (15 Metrics; Cell #5 "CENTER OF MASS: SIN DATOS" in Gold) -->
+    <g>
+      <rect x="44.1" y="56.4" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M44.85 57.82H47.00" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="48.15" y="56.4" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M48.90 57.82H51.05" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="52.2" y="56.4" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M52.95 57.82H55.10" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="44.1" y="59.85" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M44.85 61.27H47.00" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="48.15" y="59.85" width="3.65" height="2.85" rx=".75" fill="#281905" stroke="#facc15" stroke-opacity="0.95" stroke-width="0.72"/>
+      <path d="M48.90 61.27H51.05" fill="none" stroke="#facc15" stroke-width="0.76" stroke-opacity="0.98"/>
+    </g><g>
+      <rect x="52.2" y="59.85" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M52.95 61.27H55.10" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="44.1" y="63.3" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M44.85 64.72H47.00" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="48.15" y="63.3" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M48.90 64.72H51.05" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="52.2" y="63.3" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M52.95 64.72H55.10" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="44.1" y="66.75" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M44.85 68.17H47.00" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="48.15" y="66.75" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M48.90 68.17H51.05" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="52.2" y="66.75" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M52.95 68.17H55.10" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="44.1" y="70.2" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M44.85 71.62H47.00" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="48.15" y="70.2" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M48.90 71.62H51.05" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g><g>
+      <rect x="52.2" y="70.2" width="3.65" height="2.85" rx=".75" fill="#030a18" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.5"/>
+      <path d="M52.95 71.62H55.10" fill="none" stroke="#64748b" stroke-width="0.58" stroke-opacity="0.75"/>
+    </g>
+
+    <!-- Conduits Linking Viewports & Solver Bridge to Bottom [04] Motion Event Stream -->
+    <path class="nx-flow" d="M24.0 77.0V79.4M50.0 76.4V79.4M76.0 77.0V79.4" fill="none" stroke="#facc15" stroke-opacity="0.84" stroke-width="0.95" stroke-dasharray="1.3 1.4"/>
+
+    <!-- ========================================================================================= -->
+    <!-- BOTTOM DOCK: "[04] MOTION EVENT STREAM (000)" + "ALICE_BODY@LOCAL_PROCESS:~$" + BLOCKED   -->
+    <!-- ========================================================================================= -->
+    <g class="nx-float">
+      <g>
+    <rect x="9.2" y="82.80" width="81.6" height="14.4" rx="6.8" fill="#020617" opacity=".56"/>
+    <rect x="9.2" y="79.4" width="81.6" height="14.4" rx="6.8" fill="url(#alice-body-frost-tint)" stroke="url(#alice-body-glass-rim)" stroke-width="1.35"/>
+    <rect x="10.80" y="81.00" width="78.40" height="11.20" rx="5.2" fill="url(#alice-body-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M16.00 80.50H59.79" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+      <!-- Left "000" Zero-Events Badge ("0 LOCAL RECORDS · SIN EVENTOS CORPORALES") -->
+      <rect x="12.2" y="81.8" width="12.6" height="9.4" rx="3.0" fill="#041022" stroke="#facc15" stroke-width=".84"/>
+      <ellipse cx="15.3" cy="86.5" rx="1.05" ry="1.85" fill="none" stroke="#facc15" stroke-width=".82"/>
+      <ellipse cx="18.5" cy="86.5" rx="1.05" ry="1.85" fill="none" stroke="#facc15" stroke-width=".82"/>
+      <ellipse cx="21.7" cy="86.5" rx="1.05" ry="1.85" fill="none" stroke="#facc15" stroke-width=".82"/>
+
+      <!-- Center Event Stream Table (SEQ·LEVEL·MODE·FRAME·PAYLOAD) + Local Process Prompt -->
+      <rect x="26.2" y="81.8" width="48.2" height="9.4" rx="3" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+      <path d="M28.6 83.8H33.4M36.0 83.8H41.2M43.8 83.8H49.0M51.6 83.8H57.0M59.6 83.8H71.6" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-opacity="0.82"/>
+      <path class="nx-flow" d="M28.6 86.4H71.8" fill="none" stroke="#38bdf8" stroke-opacity="0.68" stroke-width="0.76" stroke-dasharray="1.6 1.5"/>
+      <path d="M28.8 88.3L30.2 89.1L28.8 89.9M31.2 89.8H33.4" fill="none" stroke="#4ade80" stroke-width="0.78" stroke-opacity="0.96"/>
+      <path d="M35.4 89.1H43.6M45.8 89.1H53.4M55.6 89.1H63.2M65.4 89.1H71.8" fill="none" stroke="#cbd5e1" stroke-width="0.74" stroke-opacity="0.84"/>
+
+      <!-- Right Hardened "OUTPUT: BLOCKED / SALIDA BLOQUEADA" Padlock Seal -->
+      <rect x="75.8" y="81.8" width="12.0" height="9.4" rx="3.0" fill="#221405" stroke="#f59e0b" stroke-width=".84"/>
+      <g>
+    <!-- Triple-Layered Hardened Crystal U-Shackle, Apex Collar & Dual Collar Ports -->
+    <path d="M80.28 86.22V84.73A1.52 1.52 0 0 1 83.32 84.73V86.22" fill="none" stroke="#020617" stroke-opacity=".58" stroke-width="3.30"/>
+    <path d="M80.28 86.22V84.73A1.52 1.52 0 0 1 83.32 84.73V86.22" fill="none" stroke="#ffffff" stroke-opacity=".96" stroke-width="2.20"/>
+    <path d="M80.28 86.22V84.73A1.52 1.52 0 0 1 83.32 84.73V86.22" fill="none" stroke="#facc15" stroke-opacity=".82" stroke-width="0.95"/>
+    <circle cx="81.8" cy="83.21" r="0.70" fill="#ffffff"/>
+    <rect x="79.81" y="85.80" width="0.93" height="0.56" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <rect x="82.85" y="85.80" width="0.93" height="0.56" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <!-- Vault Body, Recessed Tumbler Escutcheon, 4 Micro-Jewel Rivets & Pulsing Iris Keyhole -->
+    <rect x="79.35" y="86.22" width="4.9" height="3.8" rx="1.18" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <rect x="79.35" y="86.22" width="4.9" height="3.8" rx="1.18" fill="url(#alice-body-frost-tint)" stroke="#ffffff" stroke-opacity=".94" stroke-width="1.45"/>
+    <rect x="79.89" y="86.76" width="3.82" height="2.72" rx="1.40" fill="#040b1c" fill-opacity=".64" stroke="#ffffff" stroke-opacity=".3" stroke-width=".72"/>
+    <path d="M80.23 88.12H80.72M82.88 88.12H83.37" stroke="#ffffff" stroke-opacity=".34" stroke-width=".65"/>
+    <circle cx="80.13" cy="87.06" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="83.47" cy="87.06" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="80.13" cy="89.18" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="83.47" cy="89.18" r="0.58" fill="#ffffff" opacity=".82"/>
+    <g class="nx-pulse">
+      <circle cx="81.8" cy="87.74" r="0.93" fill="none" stroke="#facc15" stroke-opacity=".68" stroke-width=".8"/>
+      <circle cx="81.8" cy="87.74" r="0.56" fill="#facc15" stroke="#ffffff" stroke-width=".82"/>
+    </g>
+    <path d="M81.8 87.97V89.15" stroke="#ffffff" stroke-width="1.60"/>
+  </g>
+    </g>
+    <g data-part="ik-joint-limit-witness">
+      <path d="M43.35 43.5a6.65 6.65 0 0 1 3.22-5.9m8.8 8.76a6.65 6.65 0 0 1-3.65 2.55" fill="none" stroke="#7dd3fc" stroke-width="0.64"/>
+      <path d="M48.55 36.05v1.1m7.35 4.45h-1.13m-8.1 6.89.5-.86" fill="none" stroke="#facc15" stroke-width="0.7"/>
+      <g transform="translate(50 42.8)">
+        <g class="nx-component-accent">
+          <path d="M-4.7-4.55a6.55 6.55 0 0 1 4.5-2" fill="none" stroke="#edf8ff" stroke-width="0.72"/>
+          <circle cx="-4.7" cy="-4.55" r="0.6" fill="#facc15" stroke="none" stroke-width="0.5"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  </g>
 </svg>

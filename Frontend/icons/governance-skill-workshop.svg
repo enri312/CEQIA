@@ -22,6 +22,15 @@
       50% { transform: rotate(12deg) translateY(-.55px); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="skills"] .nx-component-accent { animation: alice-skills-component-detail 8.75s ease-in-out infinite; }
+    }
+    @keyframes alice-skills-component-detail {
+      0%, 100% { transform: translateX(0); opacity: .56; }
+      47%, 58% { transform: translateX(16px); opacity: .94; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-skills-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#53e6bc" stop-opacity="0.31"/>
@@ -288,6 +297,13 @@
       <circle cx="85" cy="54" r="0.88" fill="#53e6bc" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
       <path d="M64 52v-1.2m10 1.2v-1.2m10 1.2v-1.2" fill="none" stroke="#53e6bc" stroke-width="0.45"/>
     </g>
+  </g>
+  <g data-part="simulation-status-runner">
+    <path d="M67 68.15h16m-16 0v-1.1m16 1.1v-1.1" fill="none" stroke="#53e6bc" stroke-width="0.56"/>
+    <g class="nx-component-accent">
+      <path d="M66.15 67.45h1.7v1.42h-1.7Z" fill="#ffd475" stroke="#edf8ff" stroke-width="0.45"/>
+    </g>
+    <path d="M73 66.9v1.16m4-1.16v1.16" fill="none" stroke="#ffd475" stroke-width="0.53"/>
   </g>
 </g>
 <g data-part="approval-bay">

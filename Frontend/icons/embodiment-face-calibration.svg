@@ -19,6 +19,15 @@
       50% { transform: translateY(10px); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="face"] .nx-component-accent { animation: alice-face-component-detail 8.1s ease-in-out infinite; }
+    }
+    @keyframes alice-face-component-detail {
+      0%, 100% { transform: translateY(0); opacity: .54; }
+      48%, 54% { transform: translateY(5.4px); opacity: .94; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-face-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#f778ce" stop-opacity="0.31"/>
@@ -245,6 +254,14 @@
       <path d="M55.8 49.7h4.1v8.2h-4.1m4.1-6.3h-1.4m1.4 2.2h-1.9m1.9 2.1h-1.4" fill="none" stroke="#56e3f0" stroke-width=".56"/>
       <path d="m54.3 49.7 1.5 1.12m-2 6.57 2 1.51" fill="none" stroke="#f778ce" stroke-width=".62"/>
       <circle cx="59.9" cy="53.8" r=".73" fill="#edf8ff" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+      <g data-part="landmark-caliper-index">
+        <path d="M60.75 50.6v6.45m-1.1-6.45h1.1m-1.1 6.45h1.1" fill="none" stroke="#f778ce" stroke-width="0.55"/>
+        <g class="nx-component-accent">
+          <path d="M57.8 51.3l2.45-1.1v2.2Z" fill="#070e20" stroke="#56e3f0" stroke-width="0.59"/>
+          <circle cx="60.25" cy="51.3" r="0.47" fill="#edf8ff" stroke="none" stroke-width="0.5"/>
+        </g>
+        <path d="M54.65 51.9h1.25m-1.68 3.65h1.68" fill="none" stroke="#56e3f0" stroke-width="0.46"/>
+      </g>
     </g>
   </g>
 </g>

@@ -1,109 +1,317 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Planificador" data-icon="planner" data-semantic="governed-arbitration empty-planning-bench uncalculated-metrics no-selection no-execution owner-temporal-dock" data-visual-style="titanio-optico" data-motion="static">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Planificador" data-icon="planner" data-semantic="governed-arbitration empty-planning-bench uncalculated-metrics no-selection no-execution owner-temporal-dock" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
   <title>Planificador</title>
-
+  <style>@media(prefers-reduced-motion:no-preference){[data-icon="planner"] .nx-pulse{animation:alice-planner-pulse 2.8s ease-in-out infinite}[data-icon="planner"] .nx-spin-cw{animation:alice-planner-spincw 16s linear infinite}[data-icon="planner"] .nx-float{animation:alice-planner-float 3.8s ease-in-out infinite}[data-icon="planner"] .nx-flow{animation:alice-planner-flow 2.8s linear infinite}}@keyframes alice-planner-pulse{0%,100%{opacity:1}50%{opacity:.44}}@keyframes alice-planner-spincw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes alice-planner-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.3px)}}@keyframes alice-planner-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="planner"] .nx-component-accent { animation: alice-planner-component-detail 9.2s ease-in-out infinite; }
+    }
+    @keyframes alice-planner-component-detail {
+      0%, 100% { transform: rotate(-11deg); opacity: .58; }
+      47%, 56% { transform: rotate(30deg); opacity: .95; }
+    }
+  </style>
   <defs>
-    <linearGradient id="alice-planner-rotor" x2=".86" y2="1"><stop stop-color="#edf8ff"/><stop offset=".21" stop-color="#6f8a9d"/><stop offset=".43" stop-color="#25374c"/><stop offset=".48" stop-color="#aec6d1"/><stop offset=".7" stop-color="#536d82"/><stop offset="1" stop-color="#1d3043"/></linearGradient>
-    <linearGradient id="alice-planner-contact" x2=".15" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".26" stop-color="#cf955c"/><stop offset=".59" stop-color="#875838"/><stop offset=".81" stop-color="#eeb377"/><stop offset="1" stop-color="#603e2e"/></linearGradient>
-    <pattern id="alice-planner-brushing" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 .4h3" stroke="#d1e6fa" opacity=".10" stroke-width=".32"/><path d="M0 2h3" stroke="#020913" opacity=".20" stroke-width=".38"/></pattern>
-    <linearGradient id="alice-planner-bevel" x1="0" y1="0" x2=".68" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".27" stop-color="#7d98b0"/><stop offset=".48" stop-color="#192c48"/><stop offset=".53" stop-color="#d0e7fa"/><stop offset=".73" stop-color="#53758b"/><stop offset="1" stop-color="#23384b"/></linearGradient>
-    <linearGradient id="alice-planner-metal" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#d9e5f0"/><stop offset=".19" stop-color="#7895ac"/><stop offset=".44" stop-color="#39536b"/><stop offset=".48" stop-color="#172c43"/><stop offset=".84" stop-color="#516b84"/><stop offset="1" stop-color="#263d50"/></linearGradient>
-    <linearGradient id="alice-planner-dark-metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#506b80"/><stop offset=".23" stop-color="#2a4257"/><stop offset=".58" stop-color="#15293d"/><stop offset="1" stop-color="#081728"/></linearGradient>
-    <linearGradient id="alice-planner-glass" x1=".06" y1="0" x2=".84" y2="1"><stop stop-color="#f59e0b"/><stop offset=".23" stop-color="#f59e0b" stop-opacity=".65"/><stop offset=".48" stop-color="#214260"/><stop offset=".8" stop-color="#0b2035"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-    <linearGradient id="alice-planner-enamel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#eeffff"/><stop offset=".2" stop-color="#f59e0b"/><stop offset=".7" stop-color="#f59e0b"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-    <linearGradient id="alice-planner-screw-metal"><stop stop-color="#4a6277"/><stop offset=".43" stop-color="#d7e5eb"/><stop offset="1" stop-color="#42556b"/></linearGradient>
+    <radialGradient id="alice-planner-ambient" cx="50%" cy="48%" r="48%">
+      <stop stop-color="#f59e0b" stop-opacity=".25"/>
+      <stop offset=".56" stop-color="#38bdf8" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="alice-planner-aurora" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-aurora-reverse" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset=".18" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-frost" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#26354d" stop-opacity=".74"/>
+      <stop offset=".45" stop-color="#111c33" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#080e1e" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-frost-tint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f59e0b" stop-opacity=".38"/>
+      <stop offset=".48" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-frost-secondary" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#38bdf8" stop-opacity=".42"/>
+      <stop offset=".52" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-glass-sheen" x1="0" y1="0" x2=".75" y2=".92">
+      <stop stop-color="#ffffff" stop-opacity=".3"/>
+      <stop offset=".36" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-caustic-ribbon" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset=".2" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset=".64" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-planner-glass-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".82"/>
+      <stop offset=".4" stop-color="#f59e0b" stop-opacity=".55"/>
+      <stop offset=".78" stop-color="#38bdf8" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".26"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><path d="M16 65 67 53 91 60V78L38 92 13 85Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M16 65 67 53 91 60V78L38 92 13 85Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M16 65 67 53 91 60V78L38 92 13 85Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M16 65 67 53 91 60V78L38 92 13 85Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-  <g transform="translate(0 -4) scale(.95)"><g data-component="binding">
-    <path d="M13 26 22 23 26 28V78L17 84 10 79Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M13 26 22 23 26 28V78L17 84 10 79Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M13 26 22 23 26 28V78L17 84 10 79Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M13 26 22 23 26 28V78L17 84 10 79Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <g transform="translate(18 32) rotate(-10)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#38bdf8" stroke-width="1.3"/></g><g transform="translate(18 45) rotate(-10)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#38bdf8" stroke-width="1.3"/></g><g transform="translate(18 58) rotate(-10)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#38bdf8" stroke-width="1.3"/></g><g transform="translate(18 71) rotate(-10)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#38bdf8" stroke-width="1.3"/></g>
+  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="50" r="46" fill="url(#alice-planner-ambient)"/>
+    <g data-part="planned-route">
+    <!-- Dual Aurora Refraction Backdrops Behind [04] Arbitration Bench & R7 Temporal Dock -->
+    <g transform="rotate(-3.5 31.75 33.05)">
+    <rect x="9" y="13.60" width="45.5" height="44.5" rx="12" fill="#020617" opacity=".48"/>
+    <rect x="9" y="10.8" width="45.5" height="44.5" rx="12" fill="url(#alice-planner-aurora-reverse)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="10.50" y="12.30" width="42.50" height="41.50" rx="10.6" fill="url(#alice-planner-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  <g data-part="planned-route">
-    <path d="M21 16 61 11 75 22V81L25 88 17 80V22Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M21 16 61 11 75 22V81L25 88 17 80V22Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M21 16 61 11 75 22V81L25 88 17 80V22Z" fill="url(#alice-planner-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M21 16 61 11 75 22V81L25 88 17 80V22Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M24 23 58 18 69 27V75L24 81Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M24 23 58 18 69 27V75L24 81Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M24 23 58 18 69 27V75L24 81Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M24 23 58 18 69 27V75L24 81Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M32 14 51 11 52 17 32 20Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M32 14 51 11 52 17 32 20Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M32 14 51 11 52 17 32 20Z" fill="url(#alice-planner-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M32 14 51 11 52 17 32 20Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M33 68V53L48 50V37L57 35" fill="none" stroke="#f59e0b" stroke-width="1.35"/>
-    <path d="M33 53V38L40 37" fill="none" stroke="#92a5b9" stroke-width="0.9"/>
-    <circle cx="33" cy="68" r="3.7" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="33" cy="68" r="3" fill="#f59e0b"/><circle cx="32.16" cy="67.04" r="0.8400000000000001" fill="#fff"/><circle cx="48" cy="50" r="2.7" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="48" cy="50" r="2" fill="#f59e0b"/><circle cx="47.44" cy="49.36" r="0.56" fill="#fff"/>
-    <path d="M57 40V28l9 2-9 5" fill="none" stroke="#ffdc91" stroke-width="1.15"/>
-    <path d="M58 64 73 52 89 61V75L74 87 58 78Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M58 64 73 52 89 61V75L74 87 58 78Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M58 64 73 52 89 61V75L74 87 58 78Z" fill="url(#alice-planner-glass)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M58 64 73 52 89 61V75L74 87 58 78Z" fill="url(#alice-planner-brushing)" stroke="#38bdf8" stroke-opacity=".78" stroke-width=".32"/>
-    <circle cx="74" cy="70.4" r="9" fill="#050e18"/>
-    <circle cx="74" cy="69" r="8" fill="url(#alice-planner-metal)" stroke="#c2d7e0" stroke-width=".8"/>
-    <circle cx="74" cy="69" r="6.24" fill="url(#alice-planner-glass)" stroke="#162c40" stroke-width=".75"/>
-    <path d="M68.88 66.44Q70.24 62.76 75.44 63.480000000000004" fill="none" stroke="#e4f6ff" stroke-opacity=".75" stroke-width="0.384"/>
-    <path d="M72.96 74.36Q77.36 74.44 79.28 70.6" fill="none" stroke="#86cbe0" stroke-opacity=".65" stroke-width="0.24"/>
-    <circle cx="74" cy="69" r="6.96" fill="none" stroke="#d7e5ea" stroke-width=".65" stroke-dasharray="1 3"/><path d="M74 64V70L78 71" fill="none" stroke="#e8ffff" stroke-width="1"/>
-  <g data-component="planning-grid">
-    <path d="M29 30l8-1m4-1 7-1M59 48v7l-5 2v8m-18 5 9-2 4-3" fill="none" stroke="#648599" stroke-width="0.9"/>
-    <path d="M29 74l4-.7" fill="none" stroke="#9cb8cd" stroke-width="0.9"/><path d="M36 74l4-.7" fill="none" stroke="#9cb8cd" stroke-width="0.9"/><path d="M43 74l4-.7" fill="none" stroke="#9cb8cd" stroke-width="0.9"/>
-    <g transform="translate(64 26) scale(1.3)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-planner-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g><g transform="translate(26 77) scale(1.3)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-planner-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g>
-    <path d="M65 74l4 3m11-14 3 3" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+    <g transform="rotate(1.6 50 74.1)">
+    <rect x="9" y="63.20" width="82" height="27.4" rx="11.5" fill="#020617" opacity=".48"/>
+    <rect x="9" y="60.4" width="82" height="27.4" rx="11.5" fill="url(#alice-planner-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="10.50" y="61.90" width="79.00" height="24.40" rx="10.1" fill="url(#alice-planner-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  </g></g>
-  <g data-component="route-selector" transform="rotate(-10 65 78)">
-  <g transform="translate(48 70) scale(1.1470588235294117 1.1176470588235294)">
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 3H30V13H3Z" fill="#081a29" stroke="#588793" stroke-width=".65"/>
-    <path d="M3 7h27m-27 4h27m-22-8v10m6-10v10m6-10v10m6-10v10" stroke="#2d4d61" stroke-width=".45"/>
-    <path d="M4 11h6l4-6h5l4 5h6" fill="none" stroke="#f59e0b" stroke-width="1"/><path d="M4 3.2h11" fill="none" stroke="#c6f7ff" stroke-width="0.55"/>
+
+    <!-- TOP-LEFT MODULE: "[04] ACTION / LANGUAGE PLANNER" — Reserved Cognitive Arbitration Bench -->
+    <g>
+    <rect x="7.5" y="12.90" width="46.5" height="45.5" rx="11.5" fill="#020617" opacity=".56"/>
+    <rect x="7.5" y="9.5" width="46.5" height="45.5" rx="11.5" fill="url(#alice-planner-frost)" stroke="url(#alice-planner-glass-rim)" stroke-width="1.35"/>
+    <rect x="9.10" y="11.10" width="43.30" height="42.30" rx="9.9" fill="url(#alice-planner-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M19.00 10.60H36.33" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+    <!-- [04] Header Strip: R3 Derived Signal + "CANDIDATE 000" Zero-Selection Capsule -->
+    <rect x="11" y="13" width="20.2" height="4.2" rx="2" fill="#061229" stroke="#38bdf8" stroke-opacity=".82" stroke-width=".76"/>
+    <g class="nx-pulse">
+    <circle cx="13.6" cy="15.1" r="2.66" fill="#f59e0b" opacity=".28"/>
+    <circle cx="13.6" cy="15.1" r="0.86" fill="#f59e0b"/>
+    <circle cx="13.36" cy="14.86" r="0.33" fill="#ffffff" opacity=".96"/></g>
+    <path d="M16.2 15.1H28.6" fill="none" stroke="#ffffff" stroke-width="0.98" stroke-opacity="0.9"/>
+    <!-- "SELECTED RESPONSE // CANDIDATE 000" -->
+    <rect x="32.6" y="13" width="17.8" height="4.2" rx="2" fill="#050d20" stroke="#f59e0b" stroke-opacity=".86" stroke-width=".76"/>
+    <circle cx="36.8" cy="15.1" r="1.08" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width=".7"/>
+    <circle cx="41.5" cy="15.1" r="1.08" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width=".7"/>
+    <circle cx="46.2" cy="15.1" r="1.08" fill="none" stroke="#f59e0b" stroke-opacity=".92" stroke-width=".72"/>
+
+    <!-- 2x2 Uncalculated Evaluation Gauges ("INT · UTL · RSK · NOV — SIN CALCULAR / —") -->
+    <rect x="11" y="18.6" width="39.5" height="16.4" rx="4.6" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <g>
+      <rect x="12.6" y="20.2" width="17.5" height="5.8" rx="2.1" fill="#050e22" stroke="#ffffff" stroke-opacity=".28" stroke-width=".65"/>
+      <circle cx="15.40" cy="23.10" r="1" fill="#081630" stroke="#f59e0b" stroke-width=".75"/>
+      <rect x="17.80" y="22.20" width="7.8" height="1.8" rx=".9" fill="#030816" stroke="#ffffff" stroke-opacity=".24" stroke-width=".52"/>
+      <path d="M26.90 23.10H28.60" fill="none" stroke="#f59e0b" stroke-width="0.92" stroke-opacity="0.92"/>
+    </g><g>
+      <rect x="31.4" y="20.2" width="17.5" height="5.8" rx="2.1" fill="#050e22" stroke="#ffffff" stroke-opacity=".28" stroke-width=".65"/>
+      <circle cx="34.20" cy="23.10" r="1" fill="#081630" stroke="#38bdf8" stroke-width=".75"/>
+      <rect x="36.60" y="22.20" width="7.8" height="1.8" rx=".9" fill="#030816" stroke="#ffffff" stroke-opacity=".24" stroke-width=".52"/>
+      <path d="M45.70 23.10H47.40" fill="none" stroke="#38bdf8" stroke-width="0.92" stroke-opacity="0.92"/>
+    </g><g>
+      <rect x="12.6" y="27.4" width="17.5" height="5.8" rx="2.1" fill="#050e22" stroke="#ffffff" stroke-opacity=".28" stroke-width=".65"/>
+      <circle cx="15.40" cy="30.30" r="1" fill="#081630" stroke="#38bdf8" stroke-width=".75"/>
+      <rect x="17.80" y="29.40" width="7.8" height="1.8" rx=".9" fill="#030816" stroke="#ffffff" stroke-opacity=".24" stroke-width=".52"/>
+      <path d="M26.90 30.30H28.60" fill="none" stroke="#38bdf8" stroke-width="0.92" stroke-opacity="0.92"/>
+    </g><g>
+      <rect x="31.4" y="27.4" width="17.5" height="5.8" rx="2.1" fill="#050e22" stroke="#ffffff" stroke-opacity=".28" stroke-width=".65"/>
+      <circle cx="34.20" cy="30.30" r="1" fill="#081630" stroke="#f59e0b" stroke-width=".75"/>
+      <rect x="36.60" y="29.40" width="7.8" height="1.8" rx=".9" fill="#030816" stroke="#ffffff" stroke-opacity=".24" stroke-width=".52"/>
+      <path d="M45.70 30.30H47.40" fill="none" stroke="#f59e0b" stroke-width="0.92" stroke-opacity="0.92"/>
     </g>
-  <g transform="translate(18 80) rotate(3)">
-    <path d="M0 1 2-1H25V6H0Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M0 1 2-1H25V6H0Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M0 1 2-1H25V6H0Z" fill="url(#alice-planner-dark-metal)" stroke="url(#alice-planner-bevel)" stroke-width=".8"/>
-    <path d="M0 1 2-1H25V6H0Z" fill="url(#alice-planner-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M6 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M9 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M12 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M15 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M18 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/><path d="M21 0v4" stroke="url(#alice-planner-contact)" stroke-width="1"/>
-    <path d="M2 6h21" fill="none" stroke="#38bdf8" stroke-width="0.85"/></g></g></g>
+
+    <!-- 4-Stage Reserved "DECISION TRACE // VACÍA" (01..04 -> Queue 000) + Descriptive "INSPECTOR" -->
+    <rect x="11" y="36.4" width="39.5" height="15.2" rx="4.6" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <path d="M13 41.4H48.4" fill="none" stroke="#ffffff" stroke-width="0.52" stroke-opacity="0.16"/>
+    <path class="nx-flow" d="M15.4 41.4H44.4" fill="none" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.1" stroke-dasharray="1.5 1.7"/>
+    <g>
+        <path d="M14.89 39.56Q15.4 39.05 15.91 39.56L17.24 40.89Q17.75 41.4 17.24 41.91L15.91 43.24Q15.4 43.75 14.89 43.24L13.56 41.91Q13.05 41.4 13.56 40.89Z" fill="#061126" stroke="#38bdf8" stroke-width="0.84"/>
+        <circle cx="15.4" cy="41.4" r="0.62" fill="#061126" stroke="#38bdf8" stroke-width=".52"/>
+      </g><g>
+        <path d="M22.49 39.56Q23 39.05 23.51 39.56L24.84 40.89Q25.35 41.4 24.84 41.91L23.51 43.24Q23 43.75 22.49 43.24L21.16 41.91Q20.65 41.4 21.16 40.89Z" fill="#061126" stroke="#38bdf8" stroke-width="0.84"/>
+        <circle cx="23" cy="41.4" r="0.62" fill="#061126" stroke="#38bdf8" stroke-width=".52"/>
+      </g><g>
+        <path d="M30.09 39.56Q30.6 39.05 31.11 39.56L32.44 40.89Q32.95 41.4 32.44 41.91L31.11 43.24Q30.6 43.75 30.09 43.24L28.76 41.91Q28.25 41.4 28.76 40.89Z" fill="#061126" stroke="#f59e0b" stroke-width="0.84"/>
+        <circle cx="30.6" cy="41.4" r="0.62" fill="#061126" stroke="#f59e0b" stroke-width=".52"/>
+      </g><g>
+        <path d="M37.69 39.01Q38.2 38.5 38.71 39.01L40.59 40.89Q41.1 41.4 40.59 41.91L38.71 43.79Q38.2 44.3 37.69 43.79L35.81 41.91Q35.300000000000004 41.4 35.81 40.89Z" fill="#061126" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="38.2" cy="41.4" r="0.88" fill="#f59e0b" stroke="#ffffff" stroke-width=".52"/>
+      </g>
+    <!-- Queue 000 Halted Gate Stop ("Ningún texto espera evaluación o salida") -->
+    <rect x="44.4" y="39" width="3.8" height="4.8" rx="1.15" fill="#061024" stroke="#f59e0b" stroke-width=".8"/>
+    <path d="M45.7 40.2V42.6M46.9 40.2V42.6" fill="none" stroke="#ffffff" stroke-width="0.66" stroke-opacity="0.9"/>
+    <!-- Descriptive Inspector Readout Row ("INSPECTOR · Descriptivo, no ejecuta") -->
+    <g><circle cx="15.2" cy="47.6" r="2.31" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
+    <path d="M15.2 44.89V47.00M15.2 48.20V50.31M12.49 47.6H14.60M15.80 47.6H17.91" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
+
+    <circle cx="15.2" cy="47.6" r="2.66" fill="#38bdf8" opacity=".28"/>
+    <circle cx="15.2" cy="47.6" r="0.86" fill="#38bdf8"/>
+    <circle cx="14.96" cy="47.36" r="0.33" fill="#ffffff" opacity=".96"/></g>
+    <path d="M18.8 47.6H34.2" fill="none" stroke="#f59e0b" stroke-opacity=".34" stroke-width="4.02"/>
+    <path d="M18.8 47.6H34.2" fill="none" stroke="#f59e0b" stroke-width="1.22"/>
+    <path d="M18.8 47.6H34.2" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path d="M36.4 47.6H47.6" fill="none" stroke="#ffffff" stroke-opacity="0.54" stroke-width="0.92" stroke-dasharray="1.4 1.5"/>
+
+    <!-- Governed Fiber Conduits Linking [04] Bench, [03] Temporal Chronometer & R7 Dock -->
+    <path class="nx-flow" d="M54 29.8H58.2M22.5 55V59.2M45.5 55V59.2M75.2 55.6V59.2" fill="none" stroke="#f59e0b" stroke-opacity="0.88" stroke-width="1.18" stroke-dasharray="1.6 1.7"/>
+
+    <!-- TOP-RIGHT HERO INSTRUMENT: "[03] SENTIDO TEMPORAL · R7.3-A" — 1 Hz RAM Split-Second Chronometer -->
+    <circle cx="75.2" cy="29.8" r="17" fill="url(#alice-planner-aurora)" opacity=".28"/>
+    <g>
+    <!-- Fluted T-Crown with Collar & Dual Split-Second Chronograph T-Pushers -->
+    <rect x="71.40" y="8.75" width="7.6" height="2.5" rx="1.15" fill="#ffffff" opacity=".95"/>
+    <path d="M75.2 10.90V14.10" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-opacity="0.94"/>
+    <path d="M87.03 17.97L89.73 15.27M88.53 14.07L90.93 16.47" fill="none" stroke="#38bdf8" stroke-width="1.85" stroke-opacity="0.94"/>
+    <path d="M63.37 17.97L60.77 15.37M59.57 16.57L61.97 14.17" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-opacity="0.88"/>
+    <!-- Bevelled Crystal Case, Tachymeter Bezel, Midnight Dial, Dual Sub-Dials & Animated Seconds Sweep -->
+    <circle cx="75.2" cy="33.00" r="16.2" fill="#020617" opacity=".56"/>
+    <circle cx="75.2" cy="29.8" r="16.2" fill="url(#alice-planner-frost-secondary)" stroke="url(#alice-planner-glass-rim)" stroke-width="1.35"/>
+    <circle cx="75.2" cy="29.8" r="14.60" fill="url(#alice-planner-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M64.83 23.97A11.99 11.99 0 0 1 80.38 18.78" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.97"/>
+    <circle cx="75.2" cy="29.8" r="14.65" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width=".6" stroke-dasharray="1.4 1.8"/>
+    <circle cx="75.2" cy="29.8" r="13.15" fill="#040b1d" fill-opacity=".76" stroke="#ffffff" stroke-opacity=".42" stroke-width=".95"/>
+    <path d="M75.2 20.20A9.60 9.60 0 0 1 83.46 34.60" fill="none" stroke="#f59e0b" stroke-opacity=".48" stroke-width="2.3"/>
+    <circle cx="75.2" cy="35.63" r="3.24" fill="#08142c" stroke="#ffffff" stroke-opacity=".42" stroke-width=".65"/>
+    <circle cx="69.37" cy="29.8" r="2.85" fill="#08142c" stroke="#f59e0b" stroke-opacity=".45" stroke-width=".6"/>
+    <path d="M75.20 20.00L75.20 16.70" stroke="#ffffff" stroke-opacity="0.94" stroke-width="1.35"/><path d="M80.85 20.01L81.75 18.46" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M84.99 24.15L86.54 23.25" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M85.00 29.80L88.30 29.80" stroke="#ffffff" stroke-opacity="0.94" stroke-width="1.35"/><path d="M84.99 35.45L86.54 36.35" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M80.85 39.59L81.75 41.14" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M75.20 39.60L75.20 42.90" stroke="#ffffff" stroke-opacity="0.94" stroke-width="1.35"/><path d="M69.55 39.59L68.65 41.14" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M65.41 35.45L63.86 36.35" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M65.40 29.80L62.10 29.80" stroke="#ffffff" stroke-opacity="0.94" stroke-width="1.35"/><path d="M65.41 24.15L63.86 23.25" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/><path d="M69.55 20.01L68.65 18.46" stroke="#ffffff" stroke-opacity="0.44" stroke-width="0.78"/>
+    <path d="M75.2 22.35V29.8L80.87 33.36" fill="none" stroke="#ffffff" stroke-opacity=".34" stroke-width="4.85"/>
+    <path d="M75.2 22.35V29.8L80.87 33.36" fill="none" stroke="#ffffff" stroke-width="2.05"/>
+    <path d="M75.2 22.35V29.8L80.87 33.36" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.82"/>
+    <g transform="translate(75.2 29.8)"><g class="nx-spin-cw"><g transform="translate(-75.20 -29.80)"><path d="M71.64 32.72L83.62 23.00" fill="none" stroke="#38bdf8" stroke-width="1.25" stroke-opacity="0.96"/><circle cx="83.62" cy="23.00" r=".78" fill="#ffffff"/></g></g></g>
+
+    <circle cx="75.2" cy="29.8" r="3.74" fill="#f59e0b" opacity=".28"/>
+    <circle cx="75.2" cy="29.8" r="1.94" fill="#f59e0b"/>
+    <circle cx="74.66" cy="29.26" r="0.74" fill="#ffffff" opacity=".96"/>
+  </g>
+    <!-- Temporal Classification Strip Under Chronometer ("FUTURAS · VENCIDAS · EXCLUIDAS") -->
+    <rect x="60.8" y="50.4" width="8.8" height="4.4" rx="1.7" fill="#061229" stroke="#38bdf8" stroke-opacity=".86" stroke-width=".75"/>
+
+    <circle cx="63.2" cy="52.6" r="2.54" fill="#38bdf8" opacity=".28"/>
+    <circle cx="63.2" cy="52.6" r="0.74" fill="#38bdf8"/>
+    <circle cx="62.99" cy="52.39" r="0.28" fill="#ffffff" opacity=".96"/>
+    <path d="M65.2 52.6H67.8" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.86"/>
+    <rect x="70.8" y="50.4" width="8.8" height="4.4" rx="1.7" fill="#1c1408" stroke="#f59e0b" stroke-opacity=".92" stroke-width=".78"/>
+    <g class="nx-pulse">
+    <circle cx="73.2" cy="52.6" r="2.58" fill="#f59e0b" opacity=".28"/>
+    <circle cx="73.2" cy="52.6" r="0.78" fill="#f59e0b"/>
+    <circle cx="72.98" cy="52.38" r="0.30" fill="#ffffff" opacity=".96"/></g>
+    <path d="M75.2 52.6H77.8" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.92"/>
+    <rect x="80.8" y="50.4" width="8.8" height="4.4" rx="1.7" fill="#050b1a" stroke="#ffffff" stroke-opacity=".4" stroke-width=".7"/>
+    <path d="M82.8 52.6H87.4" fill="none" stroke="#ffffff" stroke-opacity="0.52" stroke-width="0.8" stroke-dasharray="1.2 1.3"/>
+
+    <!-- BOTTOM FULL-WIDTH DOCK: "R7 · CONTROL DEL PROPIETARIO" (R7.5 Read-Only + SHA-256 Review + Reserva Única) -->
+    <g>
+    <rect x="7.5" y="62.60" width="85" height="29" rx="11.5" fill="#020617" opacity=".56"/>
+    <rect x="7.5" y="59.2" width="85" height="29" rx="11.5" fill="url(#alice-planner-frost-tint)" stroke="url(#alice-planner-glass-rim)" stroke-width="1.35"/>
+    <rect x="9.10" y="60.80" width="81.80" height="25.80" rx="9.9" fill="url(#alice-planner-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M19.00 60.30H60.2" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+    <!-- BAY 1 (Left): "[05] COMPROBACIÓN R7.5 · SÓLO LECTURA" (R1/R2 Read-Only + Ejecución 0 / Red OFF) -->
+    <rect x="11" y="63" width="21.8" height="21.4" rx="4.8" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <g>
+    <!-- Triple-Layered Hardened Crystal U-Shackle, Apex Collar & Dual Collar Ports -->
+    <path d="M14.57 69.76V67.57A2.23 2.23 0 0 1 19.03 67.57V69.76" fill="none" stroke="#020617" stroke-opacity=".58" stroke-width="3.30"/>
+    <path d="M14.57 69.76V67.57A2.23 2.23 0 0 1 19.03 67.57V69.76" fill="none" stroke="#ffffff" stroke-opacity=".96" stroke-width="2.20"/>
+    <path d="M14.57 69.76V67.57A2.23 2.23 0 0 1 19.03 67.57V69.76" fill="none" stroke="#38bdf8" stroke-opacity=".82" stroke-width="0.95"/>
+    <circle cx="16.8" cy="65.34" r="0.70" fill="#ffffff"/>
+    <rect x="13.89" y="69.15" width="1.37" height="0.83" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <rect x="18.35" y="69.15" width="1.37" height="0.83" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <!-- Vault Body, Recessed Tumbler Escutcheon, 4 Micro-Jewel Rivets & Pulsing Iris Keyhole -->
+    <rect x="13.2" y="69.76" width="7.2" height="5.8" rx="1.73" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <rect x="13.2" y="69.76" width="7.2" height="5.8" rx="1.73" fill="url(#alice-planner-frost-tint)" stroke="#ffffff" stroke-opacity=".94" stroke-width="1.45"/>
+    <rect x="13.99" y="70.55" width="5.62" height="4.22" rx="1.40" fill="#040b1c" fill-opacity=".64" stroke="#ffffff" stroke-opacity=".3" stroke-width=".72"/>
+    <path d="M14.50 72.66H15.22M18.38 72.66H19.10" stroke="#ffffff" stroke-opacity=".34" stroke-width=".65"/>
+    <circle cx="14.35" cy="71.04" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="19.25" cy="71.04" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="14.35" cy="74.28" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="19.25" cy="74.28" r="0.58" fill="#ffffff" opacity=".82"/>
+    <g class="nx-pulse">
+      <circle cx="16.8" cy="72.08" r="1.37" fill="none" stroke="#38bdf8" stroke-opacity=".68" stroke-width=".8"/>
+      <circle cx="16.8" cy="72.08" r="0.83" fill="#38bdf8" stroke="#ffffff" stroke-width=".82"/>
+    </g>
+    <path d="M16.8 72.43V74.23" stroke="#ffffff" stroke-width="1.60"/>
+  </g>
+    <rect x="22.2" y="65.2" width="8.6" height="4" rx="1.6" fill="#061229" stroke="#f59e0b" stroke-width=".78"/>
+
+    <circle cx="24.4" cy="67.2" r="2.52" fill="#f59e0b" opacity=".28"/>
+    <circle cx="24.4" cy="67.2" r="0.72" fill="#f59e0b"/>
+    <circle cx="24.20" cy="67.00" r="0.27" fill="#ffffff" opacity=".96"/>
+    <path d="M26.4 67.2H29.2" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.9"/>
+    <rect x="22.2" y="70.6" width="8.6" height="4" rx="1.6" fill="#061229" stroke="#38bdf8" stroke-width=".78"/>
+
+    <circle cx="24.4" cy="72.6" r="2.52" fill="#38bdf8" opacity=".28"/>
+    <circle cx="24.4" cy="72.6" r="0.72" fill="#38bdf8"/>
+    <circle cx="24.20" cy="72.40" r="0.27" fill="#ffffff" opacity=".96"/>
+    <path d="M26.4 72.6H29.2" fill="none" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.9"/>
+    <!-- "EJECUCIÓN 0 · MEMORIA 0 · RED OFF" Safety Lockout -->
+    <path d="M13.4 79.8H25.2" fill="none" stroke="#38bdf8" stroke-opacity=".34" stroke-width="3.98"/>
+    <path d="M13.4 79.8H25.2" fill="none" stroke="#38bdf8" stroke-width="1.18"/>
+    <path d="M13.4 79.8H25.2" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <circle cx="28.6" cy="79.8" r="2.2" fill="#061024" stroke="#f59e0b" stroke-width=".78"/>
+    <path d="M27.7 78.9L29.5 80.7M29.5 78.9L27.7 80.7" fill="none" stroke="#f59e0b" stroke-width="0.82" stroke-opacity="0.94"/>
+
+    <!-- BAY 2 (Center Levitating Card): "[01] PREPARAR RECORDATORIO -> [02] REVISIÓN HUMANA SHA-256" -->
+    <g class="nx-float">
+      <rect x="34.6" y="62" width="31.8" height="23.2" rx="5.4" fill="url(#alice-planner-frost-secondary)" stroke="url(#alice-planner-glass-rim)" stroke-width="1.15"/>
+      <rect x="36.2" y="63.6" width="28.6" height="20" rx="4.2" fill="#050e22" fill-opacity=".84" stroke="#ffffff" stroke-opacity=".22" stroke-width=".6"/>
+      <!-- [01] Local Reminder Title & Local->UTC Datetime -->
+      <rect x="38.2" y="65.6" width="4.8" height="4.6" rx="1.2" fill="#081733" stroke="#38bdf8" stroke-width=".82"/>
+      <path d="M38.2 67.3H43M39.6 64.9V66M41.6 64.9V66" fill="none" stroke="#ffffff" stroke-width="0.7" stroke-opacity="0.88"/>
+      <path d="M45.2 66.8H61.8" fill="none" stroke="#f59e0b" stroke-opacity=".34" stroke-width="4.12"/>
+    <path d="M45.2 66.8H61.8" fill="none" stroke="#f59e0b" stroke-width="1.32"/>
+    <path d="M45.2 66.8H61.8" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+      <path d="M45.2 69.5H56.8" fill="none" stroke="#ffffff" stroke-width="1.02" stroke-opacity="0.85"/>
+      <!-- [02] Explicit Human Review Checkbox & SHA-256 Plan Digest -->
+      <rect x="38.2" y="72.4" width="4.2" height="4.2" rx="1.1" fill="#091a38" stroke="#f59e0b" stroke-width=".86"/>
+      <path d="M39.2 74.5L40.1 75.4 41.5 73.6" fill="none" stroke="#ffffff" stroke-width=".9"/>
+
+    <circle cx="45" cy="74.5" r="2.62" fill="#38bdf8" opacity=".28"/>
+    <circle cx="45" cy="74.5" r="0.82" fill="#38bdf8"/>
+    <circle cx="44.77" cy="74.27" r="0.31" fill="#ffffff" opacity=".96"/>
+      <path d="M47.4 74.5H54.4M38.4 79.8H53.4" fill="none" stroke="#ffffff" stroke-width="1.02" stroke-opacity="0.84"/>
+      <!-- Explicit Owner Confirmation Seal ("CONFIRMAR RECORDATORIO") -->
+      <g>
+    <circle cx="59.6" cy="80.00" r="4.3" fill="#020617" opacity=".56"/>
+    <circle cx="59.6" cy="76.8" r="4.3" fill="url(#alice-planner-frost-tint)" stroke="url(#alice-planner-glass-rim)" stroke-width="1.35"/>
+    <circle cx="59.6" cy="76.8" r="2.70" fill="url(#alice-planner-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M56.85 75.25A3.18 3.18 0 0 1 60.98 73.88" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.75"/>
+    <path d="M61.60 76.80L62.85 76.80" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M61.82 77.72L62.60 78.04" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M61.30 78.50L61.90 79.10" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M60.52 79.02L60.84 79.80" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M59.60 78.80L59.60 80.05" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M58.68 79.02L58.36 79.80" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M57.90 78.50L57.30 79.10" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M57.38 77.72L56.60 78.04" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M57.60 76.80L56.35 76.80" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M57.38 75.88L56.60 75.56" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M57.90 75.10L57.30 74.50" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M58.68 74.58L58.36 73.80" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M59.60 74.80L59.60 73.55" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M60.52 74.58L60.84 73.80" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M61.30 75.10L61.90 74.50" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M61.82 75.88L62.60 75.56" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/>
+    <circle cx="59.6" cy="76.8" r="1.45" fill="#040c1e" fill-opacity=".74" stroke="#f59e0b" stroke-opacity=".74" stroke-width=".95"/>
+
+    <path d="M58.56 76.39A1.13 1.13 0 0 1 60.12 75.81" fill="none" stroke="#ffffff" stroke-opacity=".46" stroke-width=".65"/>
+    <g class="nx-pulse"><path d="M58.05 77.00L59.34 78.22 61.36 75.60" fill="none" stroke="#f59e0b" stroke-opacity=".34" stroke-width="4.30"/>
+    <path d="M58.05 77.00L59.34 78.22 61.36 75.60" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+    <path d="M58.05 77.00L59.34 78.22 61.36 75.60" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/></g>
+  </g>
+    </g>
+
+    <!-- BAY 3 (Right): "[03B] RESERVAS DE DESPACHO" & "[04] REGISTRO LOCAL" (Sin Duplicados · Despacho Manual) -->
+    <rect x="68.2" y="63" width="20.8" height="21.4" rx="4.8" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <!-- [03B] Single-Shot Idempotent Reservation Capsule ("Reservar una vez") -->
+    <rect x="70.4" y="65.2" width="16.4" height="4.6" rx="1.8" fill="#061229" stroke="#38bdf8" stroke-opacity=".88" stroke-width=".78"/>
+
+    <circle cx="73" cy="67.5" r="2.60" fill="#38bdf8" opacity=".28"/>
+    <circle cx="73" cy="67.5" r="0.8" fill="#38bdf8"/>
+    <circle cx="72.78" cy="67.28" r="0.30" fill="#ffffff" opacity=".96"/>
+    <path d="M75.4 67.5H84.4" fill="none" stroke="#ffffff" stroke-width="0.98" stroke-opacity="0.9"/>
+    <!-- [04] Local Task Registry Rows (Programada vs. Cancelada) -->
+
+    <circle cx="71.8" cy="72.8" r="2.62" fill="#f59e0b" opacity=".28"/>
+    <circle cx="71.8" cy="72.8" r="0.82" fill="#f59e0b"/>
+    <circle cx="71.57" cy="72.57" r="0.31" fill="#ffffff" opacity=".96"/>
+    <path d="M74.4 72.8H86.2" fill="none" stroke="#ffffff" stroke-width="1.02" stroke-opacity="0.88"/>
+    <circle cx="71.8" cy="76.4" r=".72" fill="#ffffff" opacity=".42"/>
+    <path d="M74.4 76.4H84.6" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.92" stroke-dasharray="1.4 1.5"/>
+    <g><rect x="70.4" y="79.6" width="3.42" height="2.1" rx="0.76" fill="#f59e0b" fill-opacity="0.9"/><rect x="74.72" y="79.6" width="3.42" height="2.1" rx="0.76" fill="#f59e0b" fill-opacity="0.9"/><rect class="nx-pulse" x="79.04" y="79.6" width="3.42" height="2.1" rx="0.76" fill="#f59e0b" fill-opacity="0.9"/><rect x="83.36" y="79.6" width="3.42" height="2.1" rx="0.76" fill="#ffffff" fill-opacity="0.16"/></g>
+    <g data-part="chronometer-rim-index">
+      <path d="M68 19.7a12.6 12.6 0 0 1 8-2.5m4 24.5a12.8 12.8 0 0 0 5.35-4.45" fill="none" stroke="#fbbf65" stroke-width="0.64"/>
+      <g transform="translate(75.2 29.8)">
+        <g class="nx-component-accent">
+          <path d="M-10.7-6.3a12.4 12.4 0 0 1 6.05-5.15" fill="none" stroke="#edf8ff" stroke-width="1.14"/>
+          <path d="M-9.7-5.55l1 .7" fill="none" stroke="#38bdf8" stroke-width="0.58"/>
+        </g>
+      </g>
+      <path d="M74.4 35.6h1.55m-.76-.76v1.52m-6.62-7.36h1.55" fill="none" stroke="#fbbf65" stroke-width="0.65"/>
+    </g>
+  </g>
+  </g>
 </svg>

@@ -19,6 +19,15 @@
       48%, 54% { transform: translateY(21px); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-cognitive"] .nx-component-accent { animation: alice-dashboard-cognitive-component-detail 8.8s ease-in-out infinite; }
+    }
+    @keyframes alice-dashboard-cognitive-component-detail {
+      0%, 100% { transform: rotate(-22deg); opacity: .56; }
+      49%, 55% { transform: rotate(24deg); opacity: .97; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-cognitive-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#54dbff" stop-opacity="0.31"/>
@@ -296,6 +305,15 @@
 <rect x="62" y="86.1" width="21" height="3.5" rx="1.6" fill="#080f23" stroke="#7df2aa" stroke-width="0.53"/>
 <rect x="62.7" y="86.82" width="7.64" height="1.96" rx="0.8" fill="#7df2aa" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M63.2 87.1h6.566" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+  <g data-part="state-reading-reticle">
+    <path d="M22.9 76.45v1.05m-6.4 5.4h1.05m5.35 6.4v-1.05m6.4-5.35h-1.05" fill="none" stroke="#7df2aa" stroke-width="0.63"/>
+    <g transform="translate(23 83)">
+      <g class="nx-component-accent">
+        <path d="M-4.9-1.62a5.15 5.15 0 0 1 3.15-3.2" fill="none" stroke="#edf8ff" stroke-width="0.81"/>
+      </g>
+    </g>
+    <path d="M58.4 79.4v7.2" fill="none" stroke="#54dbff" stroke-width="0.54" stroke-dasharray=".7 1.34"/>
+  </g>
 </g>
 </g>
 <g data-part="evidence-return">

@@ -19,6 +19,16 @@
       47%, 53% { transform: translateY(12.4px); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-governance"] .nx-component-accent { animation: alice-dashboard-governance-component-detail 10.6s ease-in-out infinite; }
+    }
+    @keyframes alice-dashboard-governance-component-detail {
+      0%, 100% { transform: translateY(0); opacity: .55; }
+      19%, 35%, 65%, 81% { transform: translateY(6.2px); opacity: .91; }
+      48%, 53% { transform: translateY(12.4px); opacity: .87; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#ffac66" stop-opacity="0.31"/>
@@ -190,6 +200,14 @@
             <path d="M70.2 26.85h10.2l2.15 1.55-2.15 1.55H70.2l-1.55-1.55Z" fill="#6faefd" fill-opacity=".14" stroke="#6faefd" stroke-width=".48"/>
             <path d="M70.5 28.4h5.1m.65 0h1.2" fill="none" stroke="#edf8ff" stroke-width=".49"/>
           </g>
+      <g data-part="audit-register-binding">
+        <path d="M63.1 27.6h-1.5v14.7h1.5m-1.5-7.45h1.5" fill="none" stroke="#6faefd" stroke-width="0.55"/>
+        <g class="nx-component-accent">
+          <path d="M60.2 27.4h2v2h-2Z" fill="#070e20" stroke="#6faefd" stroke-width="0.59"/>
+          <circle cx="61.2" cy="28.4" r="0.45" fill="#edf8ff" stroke="none" stroke-width="0.5"/>
+        </g>
+        <path d="M63.2 46.2h1.1m15.2 0h2.3" fill="none" stroke="#ffac66" stroke-width="0.53"/>
+      </g>
     </g>
   </g>
 </g>

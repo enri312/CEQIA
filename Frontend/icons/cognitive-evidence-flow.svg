@@ -1,89 +1,389 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Flujo cognitivo" data-icon="flow" data-semantic="cognitive-flow evidenced-links input-memory-output" data-visual-style="titanio-optico" data-motion="indicator">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Flujo cognitivo" data-icon="flow" data-semantic="cognitive-flow evidenced-links input-memory-output" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
   <title>Flujo cognitivo</title>
-  <style>@media(prefers-reduced-motion:no-preference){[data-icon="flow"] .instrument-light{animation:alice-flow-glint 7s ease-in-out infinite}}@keyframes alice-flow-glint{0%,45%,100%{opacity:1}70%{opacity:.55}}</style>
+  <style>@media(prefers-reduced-motion:no-preference){[data-icon="flow"] .nx-pulse{animation:alice-flow-pulse 2.8s ease-in-out infinite}[data-icon="flow"] .nx-spin-cw{animation:alice-flow-spincw 16s linear infinite}[data-icon="flow"] .nx-float{animation:alice-flow-float 3.8s ease-in-out infinite}[data-icon="flow"] .nx-flow{animation:alice-flow-flow 2.8s linear infinite}}@keyframes alice-flow-pulse{0%,100%{opacity:1}50%{opacity:.44}}@keyframes alice-flow-spincw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes alice-flow-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.3px)}}@keyframes alice-flow-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="flow"] .nx-component-accent { animation: alice-flow-component-detail 8.8s ease-in-out infinite; }
+    }
+    @keyframes alice-flow-component-detail {
+      0%, 100% { transform: rotate(-20deg); opacity: .62; }
+      51% { transform: rotate(36deg); opacity: .94; }
+    }
+  </style>
   <defs>
-    <linearGradient id="alice-flow-rotor" x2=".86" y2="1"><stop stop-color="#edf8ff"/><stop offset=".21" stop-color="#6f8a9d"/><stop offset=".43" stop-color="#25374c"/><stop offset=".48" stop-color="#aec6d1"/><stop offset=".7" stop-color="#536d82"/><stop offset="1" stop-color="#1d3043"/></linearGradient>
-    <linearGradient id="alice-flow-contact" x2=".15" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".26" stop-color="#cf955c"/><stop offset=".59" stop-color="#875838"/><stop offset=".81" stop-color="#eeb377"/><stop offset="1" stop-color="#603e2e"/></linearGradient>
-    <pattern id="alice-flow-brushing" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 .4h3" stroke="#d1e6fa" opacity=".10" stroke-width=".32"/><path d="M0 2h3" stroke="#020913" opacity=".20" stroke-width=".38"/></pattern>
-    <linearGradient id="alice-flow-bevel" x1="0" y1="0" x2=".68" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".27" stop-color="#7d98b0"/><stop offset=".48" stop-color="#192c48"/><stop offset=".53" stop-color="#d0e7fa"/><stop offset=".73" stop-color="#53758b"/><stop offset="1" stop-color="#23384b"/></linearGradient>
-    <linearGradient id="alice-flow-metal" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#d9e5f0"/><stop offset=".19" stop-color="#7895ac"/><stop offset=".44" stop-color="#39536b"/><stop offset=".48" stop-color="#172c43"/><stop offset=".84" stop-color="#516b84"/><stop offset="1" stop-color="#263d50"/></linearGradient>
-    <linearGradient id="alice-flow-dark-metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#506b80"/><stop offset=".23" stop-color="#2a4257"/><stop offset=".58" stop-color="#15293d"/><stop offset="1" stop-color="#081728"/></linearGradient>
-    <linearGradient id="alice-flow-glass" x1=".06" y1="0" x2=".84" y2="1"><stop stop-color="#8b5cf6"/><stop offset=".23" stop-color="#8b5cf6" stop-opacity=".65"/><stop offset=".48" stop-color="#214260"/><stop offset=".8" stop-color="#0b2035"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
-    <linearGradient id="alice-flow-enamel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#eeffff"/><stop offset=".2" stop-color="#8b5cf6"/><stop offset=".7" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
-    <linearGradient id="alice-flow-screw-metal"><stop stop-color="#4a6277"/><stop offset=".43" stop-color="#d7e5eb"/><stop offset="1" stop-color="#42556b"/></linearGradient>
+    <radialGradient id="alice-flow-ambient" cx="50%" cy="48%" r="48%">
+      <stop stop-color="#8b5cf6" stop-opacity=".25"/>
+      <stop offset=".56" stop-color="#ec4899" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="alice-flow-aurora" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-aurora-reverse" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset=".18" stop-color="#ec4899"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-frost" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#26354d" stop-opacity=".74"/>
+      <stop offset=".45" stop-color="#111c33" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#080e1e" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-frost-tint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8b5cf6" stop-opacity=".38"/>
+      <stop offset=".48" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#ec4899" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-frost-secondary" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ec4899" stop-opacity=".42"/>
+      <stop offset=".52" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-glass-sheen" x1="0" y1="0" x2=".75" y2=".92">
+      <stop stop-color="#ffffff" stop-opacity=".3"/>
+      <stop offset=".36" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-caustic-ribbon" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset=".2" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset=".64" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-flow-glass-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".82"/>
+      <stop offset=".4" stop-color="#8b5cf6" stop-opacity=".55"/>
+      <stop offset=".78" stop-color="#ec4899" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".26"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g fill="none"><path d="M13 43 31 26 45 26 59 11 71 9" fill="none" stroke="#07101c" stroke-width="2.05"/><path d="M13 43 31 26 45 26 59 11 71 9" fill="none" stroke="url(#alice-flow-contact)" stroke-width="1.35"/>
-    <path d="M13 43 31 26 45 26 59 11 71 9" fill="none" stroke="#8b5cf6" stroke-width="0.8"/><path d="M13 43 31 26 45 26 59 11 71 9" stroke="#f7fbff" stroke-width=".65" stroke-dasharray="1.8 4"/></g><g fill="none"><path d="M12 55 18 70 33 78 49 78 61 86 80 84" fill="none" stroke="#07101c" stroke-width="2.05"/><path d="M12 55 18 70 33 78 49 78 61 86 80 84" fill="none" stroke="url(#alice-flow-contact)" stroke-width="1.35"/>
-    <path d="M12 55 18 70 33 78 49 78 61 86 80 84" fill="none" stroke="#ec4899" stroke-width="0.8"/><path d="M12 55 18 70 33 78 49 78 61 86 80 84" stroke="#f7fbff" stroke-width=".65" stroke-dasharray="1.8 4"/></g>
-  <g transform="translate(0 0) scale(.95)"><g data-component="signal-manifold">
-    <path d="M11 38l17-10 13 3 16-18 22-5 14 11v18l-15 9-13-2-10 11 13 4 9-8 17 8v22l-20 11-25-12-12-16-15 4-14-9Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M11 38l17-10 13 3 16-18 22-5 14 11v18l-15 9-13-2-10 11 13 4 9-8 17 8v22l-20 11-25-12-12-16-15 4-14-9Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M11 38l17-10 13 3 16-18 22-5 14 11v18l-15 9-13-2-10 11 13 4 9-8 17 8v22l-20 11-25-12-12-16-15 4-14-9Z" fill="url(#alice-flow-dark-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M11 38l17-10 13 3 16-18 22-5 14 11v18l-15 9-13-2-10 11 13 4 9-8 17 8v22l-20 11-25-12-12-16-15 4-14-9Z" fill="url(#alice-flow-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M12 54l10 7 16-4 17 20 18 8 14-7M48 35l12-16 16-5" fill="none" stroke="#73899e" stroke-width="0.8"/>
-    <g transform="translate(13 42) scale(1.55)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-flow-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g><g transform="translate(90 76) scale(1.55)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-flow-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g><g transform="translate(84 14) scale(1.55)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-flow-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g>
+  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="50" r="46" fill="url(#alice-flow-ambient)"/>
+    <g data-part="branching-signal">
+    <!-- Subtle Nocturnal Aurora Backdrops Behind Routing Stage, Inspector Tower & Memory Relations Dock -->
+    <g transform="rotate(-1.6 39.2 42.3)">
+    <rect x="10.4" y="20.40" width="57.6" height="49.4" rx="9.8" fill="#020617" opacity=".48"/>
+    <rect x="10.4" y="17.6" width="57.6" height="49.4" rx="9.8" fill="url(#alice-flow-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="11.90" y="19.10" width="54.60" height="46.40" rx="8.4" fill="url(#alice-flow-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  <g data-part="branching-signal">
-    <path d="M21 50H37L52 27H74M37 50L52 73H74" fill="none" stroke="#27394e" stroke-width="2.9"/>
-    <path d="M21 48H36L51 25H74M36 48L51 71H74" fill="none" stroke="#b6c6d4" stroke-width="2.05"/>
-    <path d="M21 48H36L51 25H74" fill="none" stroke="#8b5cf6" stroke-width="1.35"/>
-    <path d="M36 48L51 71H74" fill="none" stroke="#ec4899" stroke-width="1.35"/>
-    <path d="M7 43 15 35H27L34 42V54L27 61H15L7 54Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M7 43 15 35H27L34 42V54L27 61H15L7 54Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M7 43 15 35H27L34 42V54L27 61H15L7 54Z" fill="url(#alice-flow-glass)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M7 43 15 35H27L34 42V54L27 61H15L7 54Z" fill="url(#alice-flow-brushing)" stroke="#8b5cf6" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M14 48H25m-5-5 5 5-5 5" fill="none" stroke="#e4fbff" stroke-width="1.15"/>
-    <path d="M65 16 71 10H84L92 18V31L85 38H72L65 31Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M65 16 71 10H84L92 18V31L85 38H72L65 31Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M65 16 71 10H84L92 18V31L85 38H72L65 31Z" fill="url(#alice-flow-dark-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M65 16 71 10H84L92 18V31L85 38H72L65 31Z" fill="url(#alice-flow-brushing)" stroke="#8b5cf6" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M65 62 72 55H84L92 63V77L84 84H72L65 77Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M65 62 72 55H84L92 63V77L84 84H72L65 77Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M65 62 72 55H84L92 63V77L84 84H72L65 77Z" fill="url(#alice-flow-glass)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M65 62 72 55H84L92 63V77L84 84H72L65 77Z" fill="url(#alice-flow-brushing)" stroke="#ec4899" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M71 24H85m-5-5 5 5-5 5" fill="none" stroke="#8b5cf6" stroke-width="1.15"/>
-    <path d="M72 67H84M72 72H81" fill="none" stroke="#fff2fc" stroke-width="1.15"/>
-    <g class="instrument-light"><circle cx="37" cy="48" r="3.9000000000000004" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="37" cy="48" r="3.2" fill="#8b5cf6"/><circle cx="36.104" cy="46.976" r="0.8960000000000001" fill="#fff"/></g>
-  <g data-component="signal-couplers">
-    <g transform="translate(48 32) rotate(-56)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-flow-dark-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-flow-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#8b5cf6" stroke-width="1.3"/></g><g transform="translate(49 64) rotate(49)">
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-flow-dark-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M-6-3h12l2 2v3l-2 2H-6l-2-2v-3Z" fill="url(#alice-flow-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M-4-3v6m2-6v6m2-6v6m2-6v6m2-6v6" fill="none" stroke="#bcced9" stroke-width="0.75"/>
-    <path d="M-6-2v4m12-4v4" fill="none" stroke="#ec4899" stroke-width="1.3"/></g>
-    <path d="M18 56h7m47-24h7m-5 45h9" fill="none" stroke="#728da6" stroke-width="0.9"/>
-    <path d="M41 51l8 4 10 1m-15-8 9 4 8 1" fill="none" stroke="#81a9be" stroke-width="0.8"/>
+    <g transform="rotate(2 83.1 41.2)">
+    <rect x="73.2" y="18.20" width="19.8" height="51.6" rx="8.4" fill="#020617" opacity=".48"/>
+    <rect x="73.2" y="15.4" width="19.8" height="51.6" rx="8.4" fill="url(#alice-flow-aurora-reverse)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="74.70" y="16.90" width="16.80" height="48.60" rx="7" fill="url(#alice-flow-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  </g></g>
-  <g data-component="branch-analyzer">
-  <g transform="translate(10 69) scale(0.9705882352941176 1)">
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" fill="url(#alice-flow-dark-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M2 0H31L34 3V14L31 17H2L0 15V2Z" fill="url(#alice-flow-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 3H30V13H3Z" fill="#081a29" stroke="#588793" stroke-width=".65"/>
-    <path d="M3 7h27m-27 4h27m-22-8v10m6-10v10m6-10v10m6-10v10" stroke="#2d4d61" stroke-width=".45"/>
-    <path d="M4 11h5V7h6V4h6v5h8" fill="none" stroke="#8b5cf6" stroke-width="1"/><path d="M4 3.2h11" fill="none" stroke="#c6f7ff" stroke-width="0.55"/>
+    <g transform="rotate(1.1 50 81.7)">
+    <rect x="13.2" y="75.60" width="73.6" height="17.8" rx="8.6" fill="#020617" opacity=".48"/>
+    <rect x="13.2" y="72.8" width="73.6" height="17.8" rx="8.6" fill="url(#alice-flow-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="14.70" y="74.30" width="70.60" height="14.80" rx="7.2" fill="url(#alice-flow-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
+  </g>
+
+    <!-- ========================================================================================= -->
+    <!-- TOP CROWN RIBBON: "[02] · ESTADO VERIFICABLE" + "R3 · ACTIVIDAD DERIVADA"                 -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="9.2" y="10.20" width="59.8" height="7.2" rx="3.6" fill="#020617" opacity=".56"/>
+    <rect x="9.2" y="6.8" width="59.8" height="7.2" rx="3.6" fill="url(#alice-flow-frost)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <rect x="10.80" y="8.40" width="56.60" height="4.00" rx="2" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M12.80 7.90H46.28" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+    <!-- [02] Verifiable State Code Badge -->
+    <rect x="11.4" y="8.3" width="7" height="4.2" rx="1.4" fill="#080d22" stroke="#8b5cf6" stroke-width=".76"/>
+    <path d="M13.1 10.4H16.7" fill="none" stroke="#8b5cf6" stroke-width="0.86" stroke-opacity="0.96"/>
+    <!-- R3 Derived Signal Status Dot + Title Readout ("r3-recency-motor-v2") -->
+    <g class="nx-pulse">
+    <circle cx="21.2" cy="10.4" r="2.66" fill="#ec4899" opacity=".28"/>
+    <circle cx="21.2" cy="10.4" r="0.86" fill="#ec4899"/>
+    <circle cx="20.96" cy="10.16" r="0.33" fill="#ffffff" opacity=".96"/></g>
+    <path d="M24 10.4H39.4" fill="none" stroke="#ffffff" stroke-opacity=".34" stroke-width="3.78"/>
+    <path d="M24 10.4H39.4" fill="none" stroke="#ffffff" stroke-width="0.98"/>
+    <path d="M24 10.4H39.4" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <!-- overallSignal Meter + "{active_routes} rutas con señal" Counter Chip -->
+    <g><rect x="42" y="9.3" width="2.13" height="2.2" rx="0.79" fill="#8b5cf6" fill-opacity="0.9"/><rect x="45.03" y="9.3" width="2.13" height="2.2" rx="0.79" fill="#8b5cf6" fill-opacity="0.9"/><rect class="nx-pulse" x="48.06" y="9.3" width="2.13" height="2.2" rx="0.79" fill="#8b5cf6" fill-opacity="0.9"/><rect x="51.09" y="9.3" width="2.13" height="2.2" rx="0.79" fill="#ffffff" fill-opacity="0.16"/></g>
+    <rect x="55.2" y="8.3" width="11.4" height="4.2" rx="1.5" fill="#180a22" stroke="#ec4899" stroke-width=".76"/>
+
+    <circle cx="57.6" cy="10.4" r="2.44" fill="#ec4899" opacity=".28"/>
+    <circle cx="57.6" cy="10.4" r="0.64" fill="#ec4899"/>
+    <circle cx="57.42" cy="10.22" r="0.24" fill="#ffffff" opacity=".96"/>
+    <path d="M59.6 10.4H64.8" fill="none" stroke="#ffffff" stroke-width="0.84" stroke-opacity="0.92"/>
+
+    <!-- R3 Telemetry Conduit Feeding Into Inspector Side-Tower -->
+    <path class="nx-flow" d="M69 10.4H83.2V14.4" fill="none" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="0.95" stroke-dasharray="1.5 1.5"/>
+
+    <!-- ========================================================================================= -->
+    <!-- MAIN WORKSPACE ROUTING STAGE ("Rutas del espacio de trabajo": 1->2->2->2->1->3 Topology)  -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="9.2" y="19.80" width="60" height="51.8" rx="10" fill="#020617" opacity=".56"/>
+    <rect x="9.2" y="16.4" width="60" height="51.8" rx="10" fill="url(#alice-flow-frost)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <rect x="10.80" y="18.00" width="56.80" height="48.60" rx="8.4" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M19.20 17.50H46.4" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+    <!-- Stage Header ("Rutas del espacio de trabajo" + Route Summary) -->
+    <path d="M13.4 19.6H30.8" fill="none" stroke="#ffffff" stroke-width="0.92" stroke-opacity="0.9"/>
+    <path d="M53.8 19.6H65.4" fill="none" stroke="#8b5cf6" stroke-opacity="0.78" stroke-width="0.8" stroke-dasharray="1.3 1.3"/>
+
+    <!-- Deep Midnight Coordinate Viewport (.flow-viewport · viewBox 1000x430) -->
+    <rect x="11.6" y="21.8" width="55.2" height="39.4" rx="4.8" fill="#030816" fill-opacity=".9" stroke="#ffffff" stroke-opacity=".18" stroke-width=".72"/>
+    <path d="M22.4 22.6V60.4M32.2 22.6V60.4M41.6 22.6V60.4M51.4 22.6V60.4M62.2 22.6V60.4M12.4 31.4H66M12.4 40.4H66M12.4 49.4H66" fill="none" stroke="#ffffff" stroke-width="0.42" stroke-opacity="0.08"/>
+
+    <!-- 1. PLANNED ROUTES (data-route="planned" · fine dashed future pathways without R3 evidence) -->
+    <path d="M24.8 28.4C28.5 28.4 28.5 34.4 32.2 34.4" fill="none" stroke="#ffffff" stroke-opacity="0.42" stroke-width="0.76" stroke-dasharray="1.3 1.5"/>
+    <path d="M24.8 52.4C28.5 52.4 28.5 34.4 32.2 34.4" fill="none" stroke="#ffffff" stroke-opacity="0.36" stroke-width="0.76" stroke-dasharray="1.3 1.5"/>
+    <path d="M32.2 34.4C36.8 34.4 36.8 26.8 41.6 26.8" fill="none" stroke="#8b5cf6" stroke-opacity="0.54" stroke-width="0.8" stroke-dasharray="1.3 1.5"/>
+    <path d="M32.2 34.4V46.8" fill="none" stroke="#ec4899" stroke-opacity="0.5" stroke-width="0.78" stroke-dasharray="1.3 1.5"/>
+    <path d="M43.8 26.8C47.4 26.8 47.4 36.8 49.4 36.8" fill="none" stroke="#8b5cf6" stroke-opacity="0.54" stroke-width="0.8" stroke-dasharray="1.3 1.5"/>
+    <path d="M34.4 46.8C41.2 46.8 42.6 42.6 47.2 42.6" fill="none" stroke="#ec4899" stroke-opacity="0.54" stroke-width="0.8" stroke-dasharray="1.3 1.5"/>
+    <path d="M57.8 40.4H60" fill="none" stroke="#ffffff" stroke-opacity="0.56" stroke-width="0.84" stroke-dasharray="1.3 1.4"/>
+
+    <!-- 2. IDLE EVIDENCED ROUTES (data-route="idle" · solid quiet evidenced/ready pathways) -->
+    <!-- permission-perception: Inhibición -> Entrada governed boundary feedback curve -->
+    <path d="M39.2 54.4C24.8 54.4 18.6 45.2 14.2 42.4" fill="none" stroke="#f59e0b" stroke-width="0.96" stroke-opacity="0.66"/>
+    <!-- workspace -> Cuerpo manual (local motor repertoire ready, decision bridge idle) -->
+    <path d="M56.2 42.4C59.2 42.4 59.2 53 62.2 53" fill="none" stroke="#94a3b8" stroke-width="0.98" stroke-opacity="0.64"/>
+
+    <!-- 3. ACTIVE R3 SIGNAL ROUTES (data-route="signal" · luminous S-curves + nx-flow impulses) -->
+    <!-- language-workspace: Lenguaje -> Contexto -->
+    <path d="M24.8 28.4C35.2 28.4 37.8 38.4 45.6 38.4" fill="none" stroke="#8b5cf6" stroke-opacity=".34" stroke-width="4.35"/>
+    <path d="M24.8 28.4C35.2 28.4 37.8 38.4 45.6 38.4" fill="none" stroke="#8b5cf6" stroke-width="1.55"/>
+    <path d="M24.8 28.4C35.2 28.4 37.8 38.4 45.6 38.4" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path class="nx-flow" d="M24.8 28.4C35.2 28.4 37.8 38.4 45.6 38.4" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="0.9" stroke-dasharray="1.8 2.5"/>
+    <!-- perception-workspace: Entrada -> Contexto -->
+    <path d="M15.4 40.4H45" fill="none" stroke="#38bdf8" stroke-opacity=".34" stroke-width="4.30"/>
+    <path d="M15.4 40.4H45" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M15.4 40.4H45" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path class="nx-flow" d="M15.4 40.4H45" fill="none" stroke="#ffffff" stroke-opacity="0.94" stroke-width="0.92" stroke-dasharray="1.8 2.4"/>
+    <!-- memory-workspace: Memoria -> Contexto -->
+    <path d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ec4899" stroke-opacity=".34" stroke-width="4.35"/>
+    <path d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ec4899" stroke-width="1.55"/>
+    <path d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path class="nx-flow" d="M24.8 52.4C35.2 52.4 37.8 42.4 45.6 42.4" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="0.9" stroke-dasharray="1.8 2.5"/>
+    <!-- workspace-output: Contexto -> Respuesta -->
+    <path d="M56.2 38.4C59.2 38.4 59.2 27.8 62.2 27.8" fill="none" stroke="#ec4899" stroke-opacity=".34" stroke-width="4.40"/>
+    <path d="M56.2 38.4C59.2 38.4 59.2 27.8 62.2 27.8" fill="none" stroke="#ec4899" stroke-width="1.6"/>
+    <path d="M56.2 38.4C59.2 38.4 59.2 27.8 62.2 27.8" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path class="nx-flow" d="M56.2 38.4C59.2 38.4 59.2 27.8 62.2 27.8" fill="none" stroke="#ffffff" stroke-opacity="0.94" stroke-width="0.9" stroke-dasharray="1.8 2.5"/>
+
+    <!-- Selected Node Inspection Conduit: Contexto -> Inspector Side-Tower -->
+    <path class="nx-flow" d="M51.4 46.8C51.4 58.8 64.8 58.8 72.2 58.8" fill="none" stroke="#8b5cf6" stroke-opacity="0.9" stroke-width="1.02" stroke-dasharray="1.6 1.6"/>
+
+    <!-- PROTRUDING LEFT ORIGIN PORT — Node 1: flow-input ("ENTRADA", group: input, ready) -->
+    <circle cx="10.6" cy="43.60" r="4.9" fill="#020617" opacity=".56"/>
+    <circle cx="10.6" cy="40.4" r="4.9" fill="url(#alice-flow-frost-tint)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <circle cx="10.6" cy="40.4" r="3.30" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M7.46 38.64A3.63 3.63 0 0 1 12.17 37.07" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.75"/>
+    <circle cx="10.6" cy="40.4" r="3" fill="#050c1e" stroke="#38bdf8" stroke-width=".88"/>
+    <g class="nx-pulse">
+    <circle cx="10.6" cy="40.4" r="3.18" fill="#ffffff" opacity=".28"/>
+    <circle cx="10.6" cy="40.4" r="1.38" fill="#ffffff"/>
+    <circle cx="10.21" cy="40.01" r="0.52" fill="#ffffff" opacity=".96"/></g>
+
+    <!-- COL 2 NODES: flow-language ("LENGUAJE") & flow-memory ("MEMORIA") -->
+    <!-- Node 2: LENGUAJE -->
+    <circle cx="22.4" cy="28.4" r="2.4" fill="#061024" stroke="#38bdf8" stroke-width=".9"/>
+
+    <circle cx="22.4" cy="28.4" r="2.78" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="22.4" cy="28.4" r="0.98" fill="#8b5cf6"/>
+    <circle cx="22.13" cy="28.13" r="0.37" fill="#ffffff" opacity=".96"/>
+    <path d="M20.6 24.7H24.2" fill="none" stroke="#ffffff" stroke-width="0.74" stroke-opacity="0.82"/>
+    <!-- Node 3: MEMORIA -->
+    <circle cx="22.4" cy="52.4" r="2.4" fill="#140924" stroke="#ec4899" stroke-width=".9"/>
+
+    <circle cx="22.4" cy="52.4" r="2.78" fill="#ec4899" opacity=".28"/>
+    <circle cx="22.4" cy="52.4" r="0.98" fill="#ec4899"/>
+    <circle cx="22.13" cy="52.13" r="0.37" fill="#ffffff" opacity=".96"/>
+    <path d="M20.6 56.1H24.2" fill="none" stroke="#ffffff" stroke-width="0.74" stroke-opacity="0.82"/>
+
+    <!-- COL 3 NODES: flow-social ("SOCIAL") & flow-affect ("AFECTO · NO IMPLEMENTADO") -->
+    <!-- Node 4: SOCIAL -->
+    <circle cx="32.2" cy="34.4" r="2.15" fill="#071026" stroke="#8b5cf6" stroke-width=".86"/>
+
+    <circle cx="32.2" cy="34.4" r="2.66" fill="#ffffff" opacity=".28"/>
+    <circle cx="32.2" cy="34.4" r="0.86" fill="#ffffff"/>
+    <circle cx="31.96" cy="34.16" r="0.33" fill="#ffffff" opacity=".96"/>
+    <!-- Node 5: AFECTO (planned) -->
+    <circle cx="32.2" cy="46.8" r="2.15" fill="#040a1a" stroke="#ec4899" stroke-opacity=".72" stroke-width=".78" stroke-dasharray="1.2 1.1"/>
+    <circle cx="32.2" cy="46.8" r=".64" fill="#ec4899" opacity=".55"/>
+    <path d="M29.8 50.2H34.6" fill="none" stroke="#ec4899" stroke-opacity="0.58" stroke-width="0.64" stroke-dasharray="1 1"/>
+
+    <!-- COL 4 NODES: flow-self ("MODELO PROPIO · NO IMPLEMENTADO") & flow-inhibition ("INHIBICIÓN") -->
+    <!-- Node 6: MODELO PROPIO (planned) -->
+    <circle cx="41.6" cy="26.8" r="2.15" fill="#040a1a" stroke="#ffffff" stroke-opacity=".66" stroke-width=".78" stroke-dasharray="1.2 1.1"/>
+    <circle cx="41.6" cy="26.8" r=".64" fill="#8b5cf6" opacity=".58"/>
+    <path d="M39.2 30.2H44" fill="none" stroke="#ffffff" stroke-opacity="0.54" stroke-width="0.64" stroke-dasharray="1 1"/>
+    <!-- Node 7: INHIBICIÓN (ready boundary guard) -->
+    <circle cx="41.6" cy="54.4" r="2.35" fill="#1c1106" stroke="#f59e0b" stroke-width=".92"/>
+    <path d="M40.4 54.4H42.8" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.95"/>
+
+    <!-- COL 5 CONVERGENCE HUB — Node 8: flow-workspace ("CONTEXTO", selected) -->
+    <rect x="47.6" y="29.4" width="7.6" height="3" rx="1.2" fill="#0a0e26" stroke="#8b5cf6" stroke-width=".72"/>
+    <path d="M49.2 30.9H53.6" fill="none" stroke="#ffffff" stroke-width="0.78" stroke-opacity="0.94"/>
+    <path d="M49.99 35.41Q51.4 34 52.81 35.41L56.39 38.99Q57.8 40.4 56.39 41.81L52.81 45.39Q51.4 46.8 49.99 45.39L46.41 41.81Q45 40.4 46.41 38.99Z" transform="translate(0 3.4)" fill="#020617" opacity=".56"/>
+    <path d="M49.99 35.41Q51.4 34 52.81 35.41L56.39 38.99Q57.8 40.4 56.39 41.81L52.81 45.39Q51.4 46.8 49.99 45.39L46.41 41.81Q45 40.4 46.41 38.99Z" fill="url(#alice-flow-frost-tint)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <path d="M49.99 35.41Q51.4 34 52.81 35.41L56.39 38.99Q57.8 40.4 56.39 41.81L52.81 45.39Q51.4 46.8 49.99 45.39L46.41 41.81Q45 40.4 46.41 38.99Z" fill="url(#alice-flow-caustic-ribbon)"/>
+    <path d="M49.99 35.41Q51.4 34 52.81 35.41L56.39 38.99Q57.8 40.4 56.39 41.81L52.81 45.39Q51.4 46.8 49.99 45.39L46.41 41.81Q45 40.4 46.41 38.99Z" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".16" stroke-width=".5"/>
+    <g class="nx-pulse">
+      <path d="M49.70 34.40Q51.4 32.699999999999996 53.10 34.40L57.40 38.70Q59.1 40.4 57.40 42.10L53.10 46.40Q51.4 48.1 49.70 46.40L45.40 42.10Q43.699999999999996 40.4 45.40 38.70Z" fill="none" stroke="#ec4899" stroke-opacity=".82" stroke-width=".8"/>
     </g>
-  <path d="M47 83l9-4 9 5-8 6Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M47 83l9-4 9 5-8 6Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M47 83l9-4 9 5-8 6Z" fill="url(#alice-flow-metal)" stroke="url(#alice-flow-bevel)" stroke-width=".8"/>
-    <path d="M47 83l9-4 9 5-8 6Z" fill="url(#alice-flow-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/><path d="M51 84h8" fill="none" stroke="#ec4899" stroke-width="1"/></g></g>
+    <g transform="translate(51.4 40.4)"><g class="nx-spin-cw"><g transform="translate(-51.40 -40.40)"><circle cx="51.4" cy="40.4" r="3.45" fill="#050c20" fill-opacity=".88" stroke="#8b5cf6" stroke-width=".84" stroke-dasharray="1.6 1.4"/></g></g></g>
+    <circle cx="51.4" cy="40.4" r="4.08" fill="none" stroke="#ffffff" stroke-opacity=".42" stroke-width=".85"/>
+    <circle cx="51.4" cy="40.4" r="3.28" fill="#ffffff" opacity=".28"/>
+    <circle cx="51.4" cy="40.4" r="1.48" fill="#ffffff"/>
+    <circle cx="50.99" cy="39.99" r="0.56" fill="#ffffff" opacity=".96"/>
+
+    <!-- COL 6 OUTPUT TRI-FAN: RESPUESTA · ROSTRO (planned) · CUERPO MANUAL -->
+    <!-- Node 9: RESPUESTA (active R3 output) -->
+    <circle cx="62.2" cy="27.8" r="2.55" fill="#1c0b26" stroke="#ec4899" stroke-width=".95"/>
+    <g class="nx-pulse">
+    <circle cx="62.2" cy="27.8" r="2.92" fill="#ec4899" opacity=".28"/>
+    <circle cx="62.2" cy="27.8" r="1.12" fill="#ec4899"/>
+    <circle cx="61.89" cy="27.49" r="0.43" fill="#ffffff" opacity=".96"/></g>
+    <!-- Node 10: ROSTRO (planned / NO IMPLEMENTADO) -->
+    <circle cx="62.2" cy="40.4" r="2.2" fill="#040a1a" stroke="#ffffff" stroke-opacity=".62" stroke-width=".78" stroke-dasharray="1.2 1.1"/>
+    <circle cx="62.2" cy="40.4" r=".64" fill="#ffffff" opacity=".46"/>
+    <!-- Node 11: CUERPO MANUAL (ready local repertoire) -->
+    <circle cx="62.2" cy="53" r="2.4" fill="#141022" stroke="#f59e0b" stroke-opacity=".88" stroke-width=".88"/>
+
+    <circle cx="62.2" cy="53" r="2.72" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="62.2" cy="53" r="0.92" fill="#8b5cf6"/>
+    <circle cx="61.94" cy="52.74" r="0.35" fill="#ffffff" opacity=".96"/>
+
+    <!-- FLOW LEGEND FOOTER (.flow-legend: "Señal reciente" · "Sin señal" · "Ruta prevista") -->
+
+    <circle cx="14.2" cy="64.5" r="2.58" fill="#38bdf8" opacity=".28"/>
+    <circle cx="14.2" cy="64.5" r="0.78" fill="#38bdf8"/>
+    <circle cx="13.98" cy="64.28" r="0.30" fill="#ffffff" opacity=".96"/>
+    <path d="M16.4 64.5H23.8" fill="none" stroke="#38bdf8" stroke-opacity=".34" stroke-width="3.72"/>
+    <path d="M16.4 64.5H23.8" fill="none" stroke="#38bdf8" stroke-width="0.92"/>
+    <path d="M16.4 64.5H23.8" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <circle cx="29.8" cy="64.5" r=".74" fill="#94a3b8" opacity=".82"/>
+    <path d="M31.8 64.5H39.4" fill="none" stroke="#94a3b8" stroke-width="0.84" stroke-opacity="0.78"/>
+    <circle cx="45.6" cy="64.5" r=".9" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width=".66" stroke-dasharray="1.1 1"/>
+    <path d="M47.8 64.5H56.6" fill="none" stroke="#ffffff" stroke-opacity="0.68" stroke-width="0.8" stroke-dasharray="1.3 1.3"/>
+    <g><circle cx="63.4" cy="64.5" r="2.13" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
+    <path d="M63.4 61.97V64.02M63.4 64.98V67.03M60.87 64.5H62.92M63.88 64.5H65.93" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
+
+    <circle cx="63.4" cy="64.5" r="2.48" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="63.4" cy="64.5" r="0.68" fill="#8b5cf6"/>
+    <circle cx="63.21" cy="64.31" r="0.26" fill="#ffffff" opacity=".96"/></g>
+
+    <!-- ========================================================================================= -->
+    <!-- RIGHT INSPECTOR SIDE-TOWER (aside.neuro-inspector: Selected Node + Derived Activation)     -->
+    <!-- ========================================================================================= -->
+    <g>
+    <rect x="72.2" y="17.80" width="21.8" height="53.8" rx="8.8" fill="#020617" opacity=".56"/>
+    <rect x="72.2" y="14.4" width="21.8" height="53.8" rx="8.8" fill="url(#alice-flow-frost)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <rect x="73.80" y="16.00" width="18.60" height="50.60" rx="7.2" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M81.00 15.50H85.2" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+    <!-- Inspector Eyebrow & Selected Node Label -->
+    <g class="nx-pulse"><circle cx="76.4" cy="19.4" r="2.27" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
+    <path d="M76.4 16.73V18.83M76.4 19.97V22.07M73.73 19.4H75.83M76.97 19.4H79.07" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
+
+    <circle cx="76.4" cy="19.4" r="2.62" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="76.4" cy="19.4" r="0.82" fill="#8b5cf6"/>
+    <circle cx="76.17" cy="19.17" r="0.31" fill="#ffffff" opacity=".96"/></g>
+    <path d="M79.4 19.4H90.4" fill="none" stroke="#ffffff" stroke-width="0.96" stroke-opacity="0.92"/>
+
+    <!-- Derived Technical Activation Gauge (0.000 .. 1.000) -->
+    <rect x="75" y="23" width="16.2" height="18.4" rx="4.2" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <circle cx="83.2" cy="32.6" r="6.1" fill="#040a1b" stroke="#ffffff" stroke-opacity=".86" stroke-width=".88"/>
+    <path d="M79.6 36.2A5.1 5.1 0 1 1 87.4 35.5" fill="none" stroke="#8b5cf6" stroke-opacity=".88" stroke-width="1.25"/>
+    <path d="M83.2 27.5A5.1 5.1 0 0 1 87.4 35.5" fill="none" stroke="#ec4899" stroke-width="1.3"/>
+    <path d="M80.12 35.68L79.28 36.52" stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.76"/><path d="M78.54 33.53L77.76 33.68" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.52"/><path d="M79.18 30.94L78.07 30.48" stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.76"/><path d="M80.56 28.65L80.12 27.99" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.52"/><path d="M83.20 28.25L83.20 27.05" stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.76"/><path d="M85.84 28.65L86.28 27.99" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.52"/><path d="M87.22 30.94L88.33 30.48" stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.76"/><path d="M87.86 33.53L88.64 33.68" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.52"/><path d="M86.28 35.68L87.12 36.52" stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.76"/>
+    <path d="M83.2 32.6L86.3 29.9" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.96"/>
+    <circle cx="86.3" cy="29.9" r=".58" fill="#ec4899"/>
+
+    <circle cx="83.2" cy="32.6" r="2.68" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="83.2" cy="32.6" r="0.88" fill="#8b5cf6"/>
+    <circle cx="82.95" cy="32.35" r="0.33" fill="#ffffff" opacity=".96"/>
+    <path d="M78.7 39.6H87.7" fill="none" stroke="#ffffff" stroke-width="0.84" stroke-opacity="0.88"/>
+
+    <!-- Selected Node Value Chip & Detail Prose -->
+    <rect x="75" y="43.2" width="16.2" height="4.4" rx="1.8" fill="#190a24" stroke="#ec4899" stroke-width=".8"/>
+
+    <circle cx="77.4" cy="45.4" r="2.48" fill="#ec4899" opacity=".28"/>
+    <circle cx="77.4" cy="45.4" r="0.68" fill="#ec4899"/>
+    <circle cx="77.21" cy="45.21" r="0.26" fill="#ffffff" opacity=".96"/>
+    <path d="M79.6 45.4H89" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.92"/>
+    <path d="M75.6 50.4H90.2M75.6 53.1H88.4M75.6 55.8H85.6" fill="none" stroke="#ffffff" stroke-width="0.84" stroke-opacity="0.78"/>
+
+    <!-- Non-Consciousness Technical Signal Disclaimer Footer -->
+    <path d="M75.2 58.8H91" fill="none" stroke="#ffffff" stroke-width="0.55" stroke-opacity="0.28"/>
+    <rect x="75" y="60.5" width="16.2" height="4.5" rx="1.7" fill="#050d20" stroke="#8b5cf6" stroke-opacity=".78" stroke-width=".72"/>
+    <path d="M77.25 61.65Q77.5 61.4 77.75 61.65L78.60 62.50Q78.85 62.75 78.60 63.00L77.75 63.85Q77.5 64.1 77.25 63.85L76.40 63.00Q76.15 62.75 76.40 62.50Z" fill="none" stroke="#8b5cf6" stroke-width=".72"/>
+    <path d="M80.2 62.75H89.2" fill="none" stroke="#ffffff" stroke-width="0.78" stroke-opacity="0.8"/>
+
+    <!-- ========================================================================================= -->
+    <!-- BOTTOM LEVITATING DOCK ("RELACIONES ENTRE RECUERDOS" · Explicit Owner Experience Pairing) -->
+    <!-- ========================================================================================= -->
+    <g class="nx-float">
+      <g>
+    <rect x="11.5" y="75.20" width="77" height="19.6" rx="9" fill="#020617" opacity=".56"/>
+    <rect x="11.5" y="71.8" width="77" height="19.6" rx="9" fill="url(#alice-flow-frost-tint)" stroke="url(#alice-flow-glass-rim)" stroke-width="1.35"/>
+    <rect x="13.10" y="73.40" width="73.80" height="16.40" rx="7.4" fill="url(#alice-flow-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M20.50 72.90H59.24" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+
+      <!-- Left Experience-Pair Studio ("Experiencia A <-> Experiencia B" by Owner Decision) -->
+      <rect x="14.8" y="75" width="42.6" height="13.2" rx="4.2" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+      <!-- Experience A Card -->
+      <rect x="16.8" y="77.1" width="12.8" height="9" rx="2.5" fill="#070d22" stroke="#8b5cf6" stroke-width=".86"/>
+
+    <circle cx="19.5" cy="80.1" r="2.62" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="19.5" cy="80.1" r="0.82" fill="#8b5cf6"/>
+    <circle cx="19.27" cy="79.87" r="0.31" fill="#ffffff" opacity=".96"/>
+      <path d="M21.8 80.1H27.6M18.5 83.4H26.8" fill="none" stroke="#ffffff" stroke-width="0.84" stroke-opacity="0.88"/>
+      <!-- Bidirectional Owner-Confirmed Link & Faceted Clasp -->
+      <path d="M29.6 81.6H42.6" fill="none" stroke="#ec4899" stroke-opacity=".34" stroke-width="4.02"/>
+    <path d="M29.6 81.6H42.6" fill="none" stroke="#ec4899" stroke-width="1.22"/>
+    <path d="M29.6 81.6H42.6" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+      <path class="nx-flow" d="M29.6 81.6H42.6" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="0.88" stroke-dasharray="1.5 1.8"/>
+      <path d="M35.57 79.48Q36.1 78.94999999999999 36.63 79.48L38.22 81.07Q38.75 81.6 38.22 82.13L36.63 83.72Q36.1 84.25 35.57 83.72L33.98 82.13Q33.45 81.6 33.98 81.07Z" fill="#140a24" stroke="#ffffff" stroke-width=".88"/>
+
+    <circle cx="36.1" cy="81.6" r="2.60" fill="#ec4899" opacity=".28"/>
+    <circle cx="36.1" cy="81.6" r="0.8" fill="#ec4899"/>
+    <circle cx="35.88" cy="81.38" r="0.30" fill="#ffffff" opacity=".96"/>
+      <!-- Experience B Card -->
+      <rect x="42.6" y="77.1" width="12.8" height="9" rx="2.5" fill="#190a22" stroke="#ec4899" stroke-width=".86"/>
+
+    <circle cx="45.3" cy="80.1" r="2.62" fill="#ec4899" opacity=".28"/>
+    <circle cx="45.3" cy="80.1" r="0.82" fill="#ec4899"/>
+    <circle cx="45.07" cy="79.87" r="0.31" fill="#ffffff" opacity=".96"/>
+      <path d="M47.6 80.1H53.4M44.3 83.4H52.6" fill="none" stroke="#ffffff" stroke-width="0.84" stroke-opacity="0.88"/>
+
+      <!-- Right Revision & Explicit Owner Decision Controls ("{count} vigentes · rev" + Actualizar / Confirmar) -->
+      <rect x="59.2" y="75" width="26" height="13.2" rx="4.2" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+      <g><circle cx="62.4" cy="78.1" r="2.15" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
+    <path d="M62.4 75.55V77.61M62.4 78.59V80.65M59.85 78.1H61.91M62.89 78.1H64.95" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
+
+    <circle cx="62.4" cy="78.1" r="2.50" fill="#8b5cf6" opacity=".28"/>
+    <circle cx="62.4" cy="78.1" r="0.7" fill="#8b5cf6"/>
+    <circle cx="62.20" cy="77.90" r="0.27" fill="#ffffff" opacity=".96"/></g>
+      <path d="M65.2 78.1H76.2" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.9"/>
+      <path d="M78 78.1H83.2" fill="none" stroke="#ec4899" stroke-opacity="0.82" stroke-width="0.82" stroke-dasharray="1.2 1.2"/>
+      <!-- 1. "Actualizar relaciones" Refresh Control -->
+      <rect x="61.2" y="81.1" width="10.2" height="5.2" rx="2" fill="#060f22" stroke="#8b5cf6" stroke-width=".84"/>
+      <path d="M67.6 82.8A1.55 1.55 0 1 0 67.8 84.8" fill="none" stroke="#8b5cf6" stroke-width=".84"/>
+      <path d="M66.7 82.2L67.9 82.6 67.4 83.8" fill="none" stroke="#ffffff" stroke-width=".72"/>
+      <!-- 2. "Confirmar relación" Explicit Owner Decision Button -->
+      <rect x="72.8" y="81.1" width="10.6" height="5.2" rx="2" fill="#210a22" stroke="#ec4899" stroke-width=".9"/>
+      <g class="nx-pulse"><path d="M75.5 83.8L77.1 85.3 80.3 82.1" fill="none" stroke="#ec4899" stroke-opacity=".34" stroke-width="3.98"/>
+    <path d="M75.5 83.8L77.1 85.3 80.3 82.1" fill="none" stroke="#ec4899" stroke-width="1.18"/>
+    <path d="M75.5 83.8L77.1 85.3 80.3 82.1" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/></g>
+    </g>
+    <g data-part="workspace-route-socket">
+      <path d="M49.75 34.6l1.7-1.55 1.7 1.55m3.4 4 1.55 1.7-1.55 1.7m-3.4 4.1-1.7 1.55-1.7-1.55" fill="none" stroke="#f472b6" stroke-width="0.69"/>
+      <g transform="translate(51.4 40.4)">
+        <g class="nx-component-accent">
+          <path d="M-3.4-2.65a4.3 4.3 0 0 1 4.7-1.47" fill="none" stroke="#edf8ff" stroke-width="0.84"/>
+          <circle cx="-3.4" cy="-2.65" r="0.62" fill="#f472b6" stroke="none" stroke-width="0.5"/>
+        </g>
+      </g>
+      <path d="M51.4 38.5v3.8m-1.93-1.9h3.86" fill="none" stroke="#f472b6" stroke-width="0.52"/>
+    </g>
+  </g>
+  </g>
 </svg>

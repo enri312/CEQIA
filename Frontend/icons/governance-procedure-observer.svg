@@ -22,6 +22,16 @@
       75% { transform: translateX(3.7px); opacity: .85; }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="procedures"] .nx-component-accent { animation: alice-procedures-component-detail 9.9s ease-in-out infinite; }
+    }
+    @keyframes alice-procedures-component-detail {
+      0%, 100% { transform: translateX(0); opacity: .56; }
+      18%, 35%, 66%, 81% { transform: translateX(13px); opacity: .91; }
+      47%, 53% { transform: translateX(26px); opacity: .87; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-procedures-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#68c9ff" stop-opacity="0.31"/>
@@ -158,6 +168,13 @@
       <circle cx="35" cy="45.5" r="1.11" fill="#f9ac74" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
       <path d="M45.9 43.3v-1.15h4.2v1.15m-4.2 4.3v1.1h4.2v-1.1" fill="none" stroke="#f9ac74" stroke-width="0.51"/>
       <circle cx="48" cy="45.5" r="1.11" fill="#f9ac74" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
+    </g>
+    <g data-part="evidence-bridge-cursor">
+      <path d="M17.1 45.5h35.8" fill="none" stroke="#68c9ff" stroke-width="0.47" stroke-dasharray=".95 2.9" opacity=".53"/>
+      <g class="nx-component-accent">
+        <path d="M20 44.2h4v2.6h-4Z" fill="#070e20" stroke="#f9ac74" stroke-width="0.64"/>
+        <path d="M21 45.5h2" fill="none" stroke="#edf8ff" stroke-width="0.54"/>
+      </g>
     </g>
   </g>
 </g>

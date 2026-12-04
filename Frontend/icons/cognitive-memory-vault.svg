@@ -1,117 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Memoria" data-icon="memory" data-semantic="layered-memory rag lifecycle archive backup" data-visual-style="titanio-optico" data-motion="static">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Memoria" data-icon="memory" data-semantic="layered-memory rag lifecycle archive backup" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
   <title>Memoria</title>
-
+  <style>@media(prefers-reduced-motion:no-preference){[data-icon="memory"] .nx-pulse{animation:alice-memory-pulse 2.8s ease-in-out infinite}[data-icon="memory"] .nx-spin-cw{animation:alice-memory-spincw 16s linear infinite}[data-icon="memory"] .nx-float{animation:alice-memory-float 3.8s ease-in-out infinite}[data-icon="memory"] .nx-flow{animation:alice-memory-flow 2.8s linear infinite}}@keyframes alice-memory-pulse{0%,100%{opacity:1}50%{opacity:.44}}@keyframes alice-memory-spincw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes alice-memory-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.3px)}}@keyframes alice-memory-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}</style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="memory"] .nx-component-accent { animation: alice-memory-component-detail 9.3s ease-in-out infinite; }
+    }
+    @keyframes alice-memory-component-detail {
+      0%, 100% { transform: translateY(0); opacity: .77; }
+      39%, 55% { transform: translateY(2.3px); opacity: .98; }
+    }
+  </style>
   <defs>
-    <linearGradient id="alice-memory-rotor" x2=".86" y2="1"><stop stop-color="#edf8ff"/><stop offset=".21" stop-color="#6f8a9d"/><stop offset=".43" stop-color="#25374c"/><stop offset=".48" stop-color="#aec6d1"/><stop offset=".7" stop-color="#536d82"/><stop offset="1" stop-color="#1d3043"/></linearGradient>
-    <linearGradient id="alice-memory-contact" x2=".15" y2="1"><stop stop-color="#ffe2aa"/><stop offset=".26" stop-color="#cf955c"/><stop offset=".59" stop-color="#875838"/><stop offset=".81" stop-color="#eeb377"/><stop offset="1" stop-color="#603e2e"/></linearGradient>
-    <pattern id="alice-memory-brushing" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 .4h3" stroke="#d1e6fa" opacity=".10" stroke-width=".32"/><path d="M0 2h3" stroke="#020913" opacity=".20" stroke-width=".38"/></pattern>
-    <linearGradient id="alice-memory-bevel" x1="0" y1="0" x2=".68" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".27" stop-color="#7d98b0"/><stop offset=".48" stop-color="#192c48"/><stop offset=".53" stop-color="#d0e7fa"/><stop offset=".73" stop-color="#53758b"/><stop offset="1" stop-color="#23384b"/></linearGradient>
-    <linearGradient id="alice-memory-metal" x1="0" y1="0" x2=".62" y2="1"><stop stop-color="#d9e5f0"/><stop offset=".19" stop-color="#7895ac"/><stop offset=".44" stop-color="#39536b"/><stop offset=".48" stop-color="#172c43"/><stop offset=".84" stop-color="#516b84"/><stop offset="1" stop-color="#263d50"/></linearGradient>
-    <linearGradient id="alice-memory-dark-metal" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#506b80"/><stop offset=".23" stop-color="#2a4257"/><stop offset=".58" stop-color="#15293d"/><stop offset="1" stop-color="#081728"/></linearGradient>
-    <linearGradient id="alice-memory-glass" x1=".06" y1="0" x2=".84" y2="1"><stop stop-color="#60a5fa"/><stop offset=".23" stop-color="#60a5fa" stop-opacity=".65"/><stop offset=".48" stop-color="#214260"/><stop offset=".8" stop-color="#0b2035"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-    <linearGradient id="alice-memory-enamel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#eeffff"/><stop offset=".2" stop-color="#60a5fa"/><stop offset=".7" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-    <linearGradient id="alice-memory-screw-metal"><stop stop-color="#4a6277"/><stop offset=".43" stop-color="#d7e5eb"/><stop offset="1" stop-color="#42556b"/></linearGradient>
+    <radialGradient id="alice-memory-ambient" cx="50%" cy="48%" r="48%">
+      <stop stop-color="#60a5fa" stop-opacity=".25"/>
+      <stop offset=".56" stop-color="#a78bfa" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="alice-memory-aurora" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-aurora-reverse" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset=".18" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-frost" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#26354d" stop-opacity=".74"/>
+      <stop offset=".45" stop-color="#111c33" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#080e1e" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-frost-tint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#60a5fa" stop-opacity=".38"/>
+      <stop offset=".48" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-frost-secondary" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#a78bfa" stop-opacity=".42"/>
+      <stop offset=".52" stop-color="#121e36" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-glass-sheen" x1="0" y1="0" x2=".75" y2=".92">
+      <stop stop-color="#ffffff" stop-opacity=".3"/>
+      <stop offset=".36" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-caustic-ribbon" x1=".1" y1="0" x2=".9" y2="1">
+      <stop offset=".2" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset=".64" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alice-memory-glass-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".82"/>
+      <stop offset=".4" stop-color="#60a5fa" stop-opacity=".55"/>
+      <stop offset=".78" stop-color="#a78bfa" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".26"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g fill="none"><path d="M12 61 7 71 12 79 36 86 49 82" fill="none" stroke="#07101c" stroke-width="2.05"/><path d="M12 61 7 71 12 79 36 86 49 82" fill="none" stroke="url(#alice-memory-contact)" stroke-width="1.35"/>
-    <path d="M12 61 7 71 12 79 36 86 49 82" fill="none" stroke="#a78bfa" stroke-width="0.8"/><path d="M12 61 7 71 12 79 36 86 49 82" stroke="#f7fbff" stroke-width=".65" stroke-dasharray="1.8 4"/></g>
-  <g transform="translate(-1 -7) scale(.96)"><g data-component="retrieval-bus">
-    <path d="M10 61 18 56 90 45 93 51V70L57 91 11 77Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M10 61 18 56 90 45 93 51V70L57 91 11 77Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M10 61 18 56 90 45 93 51V70L57 91 11 77Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M10 61 18 56 90 45 93 51V70L57 91 11 77Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M58 86l30-17" fill="none" stroke="#a78bfa" stroke-width="1"/><g transform="translate(89 53) scale(1.55)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-memory-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g>
+  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="50" r="46" fill="url(#alice-memory-ambient)"/>
+    <g data-part="indexed-memory">
+    <!-- Subtle Tilted Aurora Glow Backdrop Behind the Local Cognitive Archive -->
+    <g transform="rotate(-4 41 60)">
+    <rect x="10.5" y="39.30" width="61" height="47" rx="14" fill="#020617" opacity=".48"/>
+    <rect x="10.5" y="36.5" width="61" height="47" rx="14" fill="url(#alice-memory-aurora-reverse)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
+    <rect x="12.00" y="38.00" width="58.00" height="44.00" rx="12.6" fill="url(#alice-memory-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
   </g>
-  <g data-part="indexed-memory">
-    <path d="M12 32 36 20 51 24 60 19 86 29V64L56 79 12 63Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M12 32 36 20 51 24 60 19 86 29V64L56 79 12 63Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M12 32 36 20 51 24 60 19 86 29V64L56 79 12 63Z" fill="url(#alice-memory-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M12 32 36 20 51 24 60 19 86 29V64L56 79 12 63Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <g transform="translate(0 0)">
-      <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-      <path d="M24 36l18-8 16 3" fill="none" stroke="#60a5fa" stroke-width="1"/></g><g transform="translate(3.15 7)">
-      <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-      <path d="M24 36l18-8 16 3" fill="none" stroke="#60a5fa" stroke-width="1"/></g><g transform="translate(6.3 14)">
-      <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-glass)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M20 34 41 24 69 29 72 33V49L43 61 20 54Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-      <path d="M24 36l18-8 16 3" fill="none" stroke="#a78bfa" stroke-width="1"/></g>
-    <path d="M11 47 43 57 50 52 58 54 84 43V70L53 87 12 73Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M11 47 43 57 50 52 58 54 84 43V70L53 87 12 73Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M11 47 43 57 50 52 58 54 84 43V70L53 87 12 73Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M11 47 43 57 50 52 58 54 84 43V70L53 87 12 73Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M13 49 43 59 49 55 55 57V82L15 70Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M13 49 43 59 49 55 55 57V82L15 70Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M13 49 43 59 49 55 55 57V82L15 70Z" fill="url(#alice-memory-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M13 49 43 59 49 55 55 57V82L15 70Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M19 65l16 5" fill="none" stroke="#152c41" stroke-width="1.35"/><path d="M59 64l18-9M59 69l10-5" fill="none" stroke="#60a5fa" stroke-width="1"/>
-    <circle cx="48" cy="74" r="2.5" fill="#08131f" stroke="#91aab9" stroke-width=".5"/>
-    <circle cx="48" cy="74" r="1.8" fill="#a78bfa"/><circle cx="47.496" cy="73.424" r="0.5040000000000001" fill="#fff"/>
-  <g data-component="archive-reader">
-    <path d="M17 59l23 7v10l-23-7Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M17 59l23 7v10l-23-7Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M17 59l23 7v10l-23-7Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M17 59l23 7v10l-23-7Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M20 63l14 4m-14-1 11 3" fill="none" stroke="#60a5fa" stroke-width="0.8"/>
-    <path d="M61 54l12-6 4 2v6l-13 7-3-2Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M61 54l12-6 4 2v6l-13 7-3-2Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M61 54l12-6 4 2v6l-13 7-3-2Z" fill="url(#alice-memory-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M61 54l12-6 4 2v6l-13 7-3-2Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M67 56l6-3" fill="none" stroke="#a78bfa" stroke-width="1"/>
-    <path d="M27 46l13 5 17-7m-24-2 9 3 14-6" fill="none" stroke="#c8e0f1" stroke-width="0.8"/>
-    <g transform="translate(48 64) scale(1.1)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-memory-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g><g transform="translate(80 65) scale(1.2)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-memory-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g>
+
+    <!-- SECTION 1 (Top-Left): Open Luminous Self-Study Codex ("Aprendizaje · Autoestudio con fuentes") -->
+    <path d="M12.5 11.5Q25 8 38 11.8Q51 8 63.5 11.5V29.2Q51 25.8 38 29.8Q25 25.8 12.5 29.2Z" transform="translate(0 2.6)" fill="#020617" opacity=".45"/>
+    <path d="M12.5 11.5Q25 8 38 11.8Q51 8 63.5 11.5V29.2Q51 25.8 38 29.8Q25 25.8 12.5 29.2Z" fill="url(#alice-memory-aurora)" stroke="#ffffff" stroke-opacity=".36" stroke-width=".85"/>
+    <path d="M12.5 11.5Q25 8 38 11.8Q51 8 63.5 11.5V29.2Q51 25.8 38 29.8Q25 25.8 12.5 29.2Z" fill="url(#alice-memory-caustic-ribbon)"/>
+    <!-- Left Open Crystal Folio Page (Curriculum Lesson & Geometric Diagram) -->
+    <path d="M14 10.2Q26 6.8 38 10.8V28.6Q26 24.8 14 28Z" transform="translate(0 3.4)" fill="#020617" opacity=".56"/>
+    <path d="M14 10.2Q26 6.8 38 10.8V28.6Q26 24.8 14 28Z" fill="url(#alice-memory-frost-tint)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <path d="M14 10.2Q26 6.8 38 10.8V28.6Q26 24.8 14 28Z" fill="url(#alice-memory-caustic-ribbon)"/>
+    <path d="M14 10.2Q26 6.8 38 10.8V28.6Q26 24.8 14 28Z" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".16" stroke-width=".5"/>
+    <circle cx="21.2" cy="15.4" r="2.5" fill="#061024" stroke="#60a5fa" stroke-width=".85"/>
+    <circle cx="21.2" cy="15.4" r=".8" fill="#ffffff"/>
+    <path d="M25.6 14.2H34.6M25.6 16.8H32.8M17.8 20.6H34.4M17.8 23.6H30.8" fill="none" stroke="#ffffff" stroke-width="1.18" stroke-opacity="0.86"/>
+    <!-- Right Open Crystal Folio Page (Verified Exercise & Mastery Meter) -->
+    <path d="M38 10.8Q50 6.8 62 10.2V28Q50 24.8 38 28.6Z" transform="translate(0 3.4)" fill="#020617" opacity=".56"/>
+    <path d="M38 10.8Q50 6.8 62 10.2V28Q50 24.8 38 28.6Z" fill="url(#alice-memory-frost-secondary)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <path d="M38 10.8Q50 6.8 62 10.2V28Q50 24.8 38 28.6Z" fill="url(#alice-memory-caustic-ribbon)"/>
+    <path d="M38 10.8Q50 6.8 62 10.2V28Q50 24.8 38 28.6Z" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".16" stroke-width=".5"/>
+    <path d="M41.5 14.5H54.5" fill="none" stroke="#60a5fa" stroke-opacity=".34" stroke-width="4.35"/>
+    <path d="M41.5 14.5H54.5" fill="none" stroke="#60a5fa" stroke-width="1.55"/>
+    <path d="M41.5 14.5H54.5" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+    <path d="M41.5 18.2H57.8M41.5 21.2H50.5" fill="none" stroke="#ffffff" stroke-width="1.18" stroke-opacity="0.84"/>
+    <g><rect x="41.5" y="23.2" width="2.95" height="2" rx="0.72" fill="#60a5fa" fill-opacity="0.9"/><rect x="45.35" y="23.2" width="2.95" height="2" rx="0.72" fill="#60a5fa" fill-opacity="0.9"/><rect class="nx-pulse" x="49.2" y="23.2" width="2.95" height="2" rx="0.72" fill="#60a5fa" fill-opacity="0.9"/><rect x="53.05" y="23.2" width="2.95" height="2" rx="0.72" fill="#ffffff" fill-opacity="0.16"/></g>
+    <path d="M55.2 19.6L57 21.4 60 17.8" fill="none" stroke="#60a5fa" stroke-width="1.35"/>
+    <!-- Codex Binding Spine, Dual Chaton Clasps & Pulsing Knowledge Spark -->
+    <path d="M38 10.2V29.2" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-opacity="0.92"/>
+
+    <circle cx="38" cy="10.6" r="3.15" fill="#60a5fa" opacity=".28"/>
+    <circle cx="38" cy="10.6" r="1.35" fill="#60a5fa"/>
+    <circle cx="37.62" cy="10.22" r="0.51" fill="#ffffff" opacity=".96"/>
+
+    <circle cx="38" cy="28.8" r="3.15" fill="#a78bfa" opacity=".28"/>
+    <circle cx="38" cy="28.8" r="1.35" fill="#a78bfa"/>
+    <circle cx="37.62" cy="28.42" r="0.51" fill="#ffffff" opacity=".96"/>
+    <g class="nx-pulse"><circle cx="38" cy="5.6" r="2.74" fill="#ffffff" opacity=".2"/>
+    <path d="M38 1.7999999999999998C39.03 4.569999999999999 39.03 4.569999999999999 41.8 5.6 39.03 6.63 39.03 6.63 38 9.399999999999999 36.97 6.63 36.97 6.63 34.2 5.6 36.97 4.569999999999999 36.97 4.569999999999999 38 1.7999999999999998Z" fill="#ffffff"/></g>
+
+    <!-- Top-Right Spaced-Review & Lifecycle Check Medallion ("Revisión y ciclo · Vigencia") + Flowing RAG Conduits -->
+    <path class="nx-flow" d="M63.5 19.5Q68.5 19.5 71 21M26 29.2V37.5M50 29.2V37.5M79.5 30.5V53.5" fill="none" stroke="#60a5fa" stroke-opacity="0.82" stroke-width="1.25" stroke-dasharray="2 2.1"/>
+    <g>
+    <circle cx="79.5" cy="24.20" r="8.6" fill="#020617" opacity=".56"/>
+    <circle cx="79.5" cy="21" r="8.6" fill="url(#alice-memory-frost-tint)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <circle cx="79.5" cy="21" r="7.00" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M74.00 17.90A6.36 6.36 0 0 1 82.25 15.15" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.75"/>
+    <path d="M85.80 21.00L87.05 21.00" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M85.69 23.56L86.48 23.89" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M84.24 25.74L84.84 26.34" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M82.06 27.19L82.39 27.98" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M79.50 27.30L79.50 28.55" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M76.94 27.19L76.61 27.98" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M74.76 25.74L74.16 26.34" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M73.31 23.56L72.52 23.89" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M73.20 21.00L71.95 21.00" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M73.31 18.44L72.52 18.11" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M74.76 16.26L74.16 15.66" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M76.94 14.81L76.61 14.02" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M79.50 14.70L79.50 13.45" stroke="#ffffff" stroke-opacity="0.78" stroke-width="0.95"/><path d="M82.06 14.81L82.39 14.02" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M84.24 16.26L84.84 15.66" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/><path d="M85.69 18.44L86.48 18.11" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.6"/>
+    <circle cx="79.5" cy="21" r="5.75" fill="#040c1e" fill-opacity=".74" stroke="#a78bfa" stroke-opacity=".74" stroke-width=".95"/>
+    <circle cx="79.5" cy="21" r="4.5" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width=".55" stroke-dasharray="1.4 1.6"/>
+    <path d="M75.36 19.39A4.49 4.49 0 0 1 81.57 17.09" fill="none" stroke="#ffffff" stroke-opacity=".46" stroke-width=".65"/>
+    <g class="nx-pulse"><path d="M76.40 21.20L78.98 23.84 83.03 18.59" fill="none" stroke="#a78bfa" stroke-opacity=".34" stroke-width="4.78"/>
+    <path d="M76.40 21.20L78.98 23.84 83.03 18.59" fill="none" stroke="#a78bfa" stroke-width="1.98"/>
+    <path d="M76.40 21.20L78.98 23.84 83.03 18.59" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.79"/></g>
   </g>
-  </g></g>
-  <g data-component="withdrawn-cartridge">
-  <path d="M33 73 54 63 84 70 88 76 68 91 36 85Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M33 73 54 63 84 70 88 76 68 91 36 85Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M33 73 54 63 84 70 88 76 68 91 36 85Z" fill="url(#alice-memory-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M33 73 54 63 84 70 88 76 68 91 36 85Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-  <path d="M39 74 55 67 78 72 63 82Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M39 74 55 67 78 72 63 82Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M39 74 55 67 78 72 63 82Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M39 74 55 67 78 72 63 82Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-  <g transform="translate(57 74) scale(0.58)">
-    <circle cy="1.1" r="10.2" fill="#061321" stroke="#617991"/>
-    <circle r="9.5" fill="url(#alice-memory-rotor)" stroke="#d4e3ef" stroke-width=".75"/>
-    <g transform="rotate(0)">
-      <path d="M-3-6.2Q-.5-8.6 2.8-6.4L1-3.8Q-.8-3.1-2.2-4.1Z" fill="#0a1625" stroke="#7f99a7" stroke-width=".45"/>
-      <path d="M-1.6-8.1L1.5-8.2" fill="none" stroke="#a78bfa" stroke-width="0.8"/></g><g transform="rotate(72)">
-      <path d="M-3-6.2Q-.5-8.6 2.8-6.4L1-3.8Q-.8-3.1-2.2-4.1Z" fill="#0a1625" stroke="#7f99a7" stroke-width=".45"/>
-      <path d="M-1.6-8.1L1.5-8.2" fill="none" stroke="#a78bfa" stroke-width="0.8"/></g><g transform="rotate(144)">
-      <path d="M-3-6.2Q-.5-8.6 2.8-6.4L1-3.8Q-.8-3.1-2.2-4.1Z" fill="#0a1625" stroke="#7f99a7" stroke-width=".45"/>
-      <path d="M-1.6-8.1L1.5-8.2" fill="none" stroke="#a78bfa" stroke-width="0.8"/></g><g transform="rotate(216)">
-      <path d="M-3-6.2Q-.5-8.6 2.8-6.4L1-3.8Q-.8-3.1-2.2-4.1Z" fill="#0a1625" stroke="#7f99a7" stroke-width=".45"/>
-      <path d="M-1.6-8.1L1.5-8.2" fill="none" stroke="#a78bfa" stroke-width="0.8"/></g><g transform="rotate(288)">
-      <path d="M-3-6.2Q-.5-8.6 2.8-6.4L1-3.8Q-.8-3.1-2.2-4.1Z" fill="#0a1625" stroke="#7f99a7" stroke-width=".45"/>
-      <path d="M-1.6-8.1L1.5-8.2" fill="none" stroke="#a78bfa" stroke-width="0.8"/></g>
-    <g transform="translate(0 0) scale(1.9)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-memory-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g><g transform="translate(40 80) rotate(10)">
-    <path d="M0 1 2-1H28V6H0Z" transform="translate(.55 1.9)" fill="#0a1424"/>
-    <path d="M0 1 2-1H28V6H0Z" transform="translate(.25 .95)" fill="#2f4154" stroke="#587087" stroke-width=".5"/>
-    <path d="M0 1 2-1H28V6H0Z" fill="url(#alice-memory-dark-metal)" stroke="url(#alice-memory-bevel)" stroke-width=".8"/>
-    <path d="M0 1 2-1H28V6H0Z" fill="url(#alice-memory-brushing)" stroke="#a8c3d1" stroke-opacity=".78" stroke-width=".32"/>
-    <path d="M3 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M6 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M9 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M12 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M15 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M18 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M21 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/><path d="M24 0v4" stroke="url(#alice-memory-contact)" stroke-width="1"/>
-    <path d="M2 6h24" fill="none" stroke="#60a5fa" stroke-width="0.85"/></g>
-  <path d="M69 84l12-8" fill="none" stroke="#60a5fa" stroke-width="1"/><g transform="translate(81 73) scale(1.1)"><circle r="1.55" fill="#06101b" stroke="#8198a9" stroke-width=".28"/>
-    <circle r="1.13" fill="url(#alice-memory-bevel)" stroke="#cad9e4" stroke-width=".13"/>
-    <path d="M-.62-.38 0-.72 .62-.38 .62.38 0 .72-.62.38Z" fill="#101d2b"/>
-    <path d="M-.78-.53Q-.3-1 .4-.92" stroke="white" stroke-width=".16" fill="none"/></g></g></g>
+
+    <!-- SECTION 2 & 3: 4-Tab Indexed Archive Header ("Aprendizaje · Recuerdos · En sesión · Mantenimiento") -->
+    <rect x="13" y="33" width="12.5" height="5.4" rx="2.2" fill="#60a5fa" fill-opacity=".88" stroke="#ffffff" stroke-opacity=".9" stroke-width=".85"/>
+    <rect x="27" y="33.6" width="12.5" height="4.8" rx="2" fill="#09152e" stroke="#a78bfa" stroke-opacity=".8" stroke-width=".8"/>
+    <rect x="41" y="33.6" width="12.5" height="4.8" rx="2" fill="#09152e" stroke="#ffffff" stroke-opacity=".45" stroke-width=".75"/>
+    <rect x="55" y="33.6" width="12.5" height="4.8" rx="2" fill="#09152e" stroke="#ffffff" stroke-opacity=".45" stroke-width=".75"/>
+
+    <!-- Back Indexed Memory Dossier Slot + Levitating Active RAG Memory Card (Versioned Record) -->
+    <rect x="13.5" y="37" width="54" height="10" rx="4.2" fill="#061024" fill-opacity=".82" stroke="#ffffff" stroke-opacity=".36" stroke-width=".85"/>
+    <g class="nx-float">
+      <g>
+    <rect x="15.5" y="42.60" width="50" height="12.5" rx="5.2" fill="#020617" opacity=".56"/>
+    <rect x="15.5" y="39.2" width="50" height="12.5" rx="5.2" fill="url(#alice-memory-frost-secondary)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <rect x="17.10" y="40.80" width="46.80" height="9.30" rx="3.6" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M20.70 40.30H46.5" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+      <g><circle cx="20.6" cy="44.2" r="2.6" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
+    <path d="M20.6 41.20V43.40M20.6 45.01V47.20M17.60 44.2H19.80M21.41 44.2H23.60" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
+
+    <circle cx="20.6" cy="44.2" r="2.95" fill="#60a5fa" opacity=".28"/>
+    <circle cx="20.6" cy="44.2" r="1.15" fill="#60a5fa"/>
+    <circle cx="20.28" cy="43.88" r="0.44" fill="#ffffff" opacity=".96"/></g>
+      <path d="M25 43.4H48.5" fill="none" stroke="#60a5fa" stroke-opacity=".34" stroke-width="4.55"/>
+    <path d="M25 43.4H48.5" fill="none" stroke="#60a5fa" stroke-width="1.75"/>
+    <path d="M25 43.4H48.5" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
+      <path d="M25 46.6H41.5" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.78"/>
+      <!-- Version Badge Chip (V1 -> V2) -->
+      <rect x="52.5" y="41.8" width="9.8" height="4.6" rx="1.8" fill="#050d20" stroke="#a78bfa" stroke-width=".75"/>
+      <circle cx="55.4" cy="44.1" r=".85" fill="#60a5fa"/>
+      <circle cx="59.2" cy="44.1" r=".85" fill="#ffffff"/>
+    </g>
+
+    <!-- Main Frosted-Glass Cognitive Memory Vault Cabinet ("Almacén Cognitivo · Local") -->
+    <g>
+    <rect x="8.5" y="51.20" width="63.5" height="37.2" rx="11.5" fill="#020617" opacity=".56"/>
+    <rect x="8.5" y="47.8" width="63.5" height="37.2" rx="11.5" fill="url(#alice-memory-frost-tint)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <rect x="10.10" y="49.40" width="60.30" height="34.00" rx="9.9" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M20.00 48.90H47.87" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
+  </g>
+    <!-- Left Vernier Spaced-Review & Stability Scale -->
+    <path d="M10.8 54H12.4M10.8 59H12M10.8 64H12.4M10.8 69H12M10.8 74H12.4M10.8 79H12" fill="none" stroke="#ffffff" stroke-width="0.75" stroke-opacity="0.48"/>
+
+    <!-- Left Sub-Panel: Confirmed Owner Profile Card ("Perfil del propietario · Hechos de perfil") -->
+    <rect x="13.8" y="52.2" width="18.8" height="28" rx="5.5" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <circle cx="23.2" cy="63.00" r="4.9" fill="#020617" opacity=".56"/>
+    <circle cx="23.2" cy="59.8" r="4.9" fill="url(#alice-memory-frost-secondary)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <circle cx="23.2" cy="59.8" r="3.30" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M20.06 58.04A3.63 3.63 0 0 1 24.77 56.47" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="0.75"/>
+    <circle cx="23.2" cy="58.3" r="1.5" fill="#ffffff"/>
+    <path d="M20.2 62.6Q23.2 60.3 26.2 62.6" fill="none" stroke="#60a5fa" stroke-width="1.25"/>
+
+    <circle cx="28.5" cy="55.2" r="2.75" fill="#60a5fa" opacity=".28"/>
+    <circle cx="28.5" cy="55.2" r="0.95" fill="#60a5fa"/>
+    <circle cx="28.23" cy="54.93" r="0.36" fill="#ffffff" opacity=".96"/>
+    <path d="M16.8 68.2H29.6M16.8 71.8H27.2" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-opacity="0.86"/>
+    <g><rect x="16.8" y="74.8" width="2.53" height="2.1" rx="0.76" fill="#60a5fa" fill-opacity="0.9"/><rect x="20.23" y="74.8" width="2.53" height="2.1" rx="0.76" fill="#60a5fa" fill-opacity="0.9"/><rect x="23.66" y="74.8" width="2.53" height="2.1" rx="0.76" fill="#60a5fa" fill-opacity="0.9"/><rect class="nx-pulse" x="27.09" y="74.8" width="2.53" height="2.1" rx="0.76" fill="#a78bfa" fill-opacity="0.9"/></g>
+
+    <!-- Right Sub-Panel: Record Search Bar, Stored Memories & Session Working-Memory RAM Meter -->
+    <rect x="35" y="52.2" width="31.8" height="28" rx="5.5" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <!-- Search Input Bar with Mini Optical Lens ("Buscar conversación o recuerdo") -->
+    <rect x="37.4" y="54.5" width="26.8" height="5.4" rx="2.7" fill="#040a18" fill-opacity=".85" stroke="#ffffff" stroke-opacity=".38" stroke-width=".72"/>
+    <circle cx="40.6" cy="57.1" r="1.35" fill="none" stroke="#60a5fa" stroke-width=".85"/>
+    <path d="M41.6 58.1L42.8 59.2" fill="none" stroke="#60a5fa" stroke-width="0.85" stroke-opacity="0.9"/>
+    <path d="M44.8 57.2H58.5" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.68"/>
+    <!-- Stored Episodic / Semantic Record Lines & Session RAM Budget Bar (Unobstructed Left of Vault Wheel) -->
+
+    <circle cx="38.8" cy="63.6" r="2.95" fill="#60a5fa" opacity=".28"/>
+    <circle cx="38.8" cy="63.6" r="1.15" fill="#60a5fa"/>
+    <circle cx="38.48" cy="63.28" r="0.44" fill="#ffffff" opacity=".96"/>
+    <path d="M42 63.6H56.2" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.88"/>
+
+    <circle cx="38.8" cy="68.2" r="2.95" fill="#a78bfa" opacity=".28"/>
+    <circle cx="38.8" cy="68.2" r="1.15" fill="#a78bfa"/>
+    <circle cx="38.48" cy="67.88" r="0.44" fill="#ffffff" opacity=".96"/>
+    <path d="M42 68.2H54.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.82"/>
+    <path d="M37.8 72.2H47.5" fill="none" stroke="#60a5fa" stroke-width="0.95" stroke-opacity="0.72"/>
+    <g><rect x="37.8" y="74.4" width="2.92" height="2.5" rx="0.9" fill="#a78bfa" fill-opacity="0.9"/><rect x="41.62" y="74.4" width="2.92" height="2.5" rx="0.9" fill="#a78bfa" fill-opacity="0.9"/><rect x="45.44" y="74.4" width="2.92" height="2.5" rx="0.9" fill="#a78bfa" fill-opacity="0.9"/><rect class="nx-pulse" x="49.26" y="74.4" width="2.92" height="2.5" rx="0.9" fill="#a78bfa" fill-opacity="0.9"/><rect x="53.08" y="74.4" width="2.92" height="2.5" rx="0.9" fill="#ffffff" fill-opacity="0.16"/></g>
+
+    <!-- SECTION 4 (Bottom-Right): Horological Local Backup & Reversible-Archive Safe Wheel ("Mantenimiento · Respaldo") -->
+    <circle cx="76" cy="74.20" r="17" fill="#020617" opacity=".56"/>
+    <circle cx="76" cy="71" r="17" fill="url(#alice-memory-frost)" stroke="url(#alice-memory-glass-rim)" stroke-width="1.35"/>
+    <circle cx="76" cy="71" r="15.40" fill="url(#alice-memory-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
+    <path d="M65.12 64.88A12.58 12.58 0 0 1 81.44 59.44" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.02"/>
+    <circle cx="76" cy="71" r="15.2" fill="#040b1d" fill-opacity=".58" stroke="#ffffff" stroke-opacity=".28" stroke-width=".75"/>
+    <g transform="translate(76 71)"><g class="nx-spin-cw"><g transform="translate(-76.00 -71.00)"><path d="M88.60 71.00L91.00 71.00" stroke="#60a5fa" stroke-opacity="0.84" stroke-width="1.05"/><path d="M88.47 76.17L89.86 76.74" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M85.55 80.55L86.61 81.61" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M81.17 83.47L81.74 84.86" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M76.00 83.60L76.00 86.00" stroke="#60a5fa" stroke-opacity="0.84" stroke-width="1.05"/><path d="M70.83 83.47L70.26 84.86" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M66.45 80.55L65.39 81.61" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M63.53 76.17L62.14 76.74" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M63.40 71.00L61.00 71.00" stroke="#60a5fa" stroke-opacity="0.84" stroke-width="1.05"/><path d="M63.53 65.83L62.14 65.26" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M66.45 61.45L65.39 60.39" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M70.83 58.53L70.26 57.14" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M76.00 58.40L76.00 56.00" stroke="#60a5fa" stroke-opacity="0.84" stroke-width="1.05"/><path d="M81.17 58.53L81.74 57.14" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M85.55 61.45L86.61 60.39" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M88.47 65.83L89.86 65.26" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.62"/><path d="M83.21 78.21L85.33 80.33" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.2"/><path d="M68.79 78.21L66.67 80.33" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.2"/><path d="M68.79 63.79L66.67 61.67" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.2"/><path d="M83.21 63.79L85.33 61.67" stroke="#a78bfa" stroke-opacity=".75" stroke-width="1.2"/><circle cx="76" cy="71" r="11.2" fill="none" stroke="#60a5fa" stroke-opacity=".42" stroke-width=".75" stroke-dasharray="1.8 2"/></g></g></g>
+    <g>
+    <!-- Triple-Layered Hardened Crystal U-Shackle, Apex Collar & Dual Collar Ports -->
+    <path d="M72.03 70.29V66.4A3.97 3.97 0 0 1 79.97 66.4V70.29" fill="none" stroke="#020617" stroke-opacity=".58" stroke-width="3.30"/>
+    <path d="M72.03 70.29V66.4A3.97 3.97 0 0 1 79.97 66.4V70.29" fill="none" stroke="#ffffff" stroke-opacity=".96" stroke-width="2.20"/>
+    <path d="M72.03 70.29V66.4A3.97 3.97 0 0 1 79.97 66.4V70.29" fill="none" stroke="#60a5fa" stroke-opacity=".82" stroke-width="0.95"/>
+    <circle cx="76" cy="62.43" r="0.70" fill="#ffffff"/>
+    <rect x="70.81" y="69.20" width="2.43" height="1.47" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <rect x="78.75" y="69.20" width="2.43" height="1.47" rx="1" fill="#0b1730" stroke="#ffffff" stroke-width=".82"/>
+    <!-- Vault Body, Recessed Tumbler Escutcheon, 4 Micro-Jewel Rivets & Pulsing Iris Keyhole -->
+    <rect x="69.6" y="70.29" width="12.8" height="10.6" rx="3.07" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
+    <rect x="69.6" y="70.29" width="12.8" height="10.6" rx="3.07" fill="url(#alice-memory-frost-tint)" stroke="#ffffff" stroke-opacity=".94" stroke-width="1.45"/>
+    <rect x="71.01" y="71.70" width="9.98" height="7.78" rx="1.67" fill="#040b1c" fill-opacity=".64" stroke="#ffffff" stroke-opacity=".3" stroke-width=".72"/>
+    <path d="M71.90 75.59H73.18M78.82 75.59H80.10" stroke="#ffffff" stroke-opacity=".34" stroke-width=".65"/>
+    <circle cx="71.65" cy="72.62" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="80.35" cy="72.62" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="71.65" cy="78.56" r="0.58" fill="#ffffff" opacity=".82"/>
+    <circle cx="80.35" cy="78.56" r="0.58" fill="#ffffff" opacity=".82"/>
+    <g class="nx-pulse">
+      <circle cx="76" cy="74.53" r="2.43" fill="none" stroke="#60a5fa" stroke-opacity=".68" stroke-width=".8"/>
+      <circle cx="76" cy="74.53" r="1.47" fill="#60a5fa" stroke="#ffffff" stroke-width=".82"/>
+    </g>
+    <path d="M76 75.17V78.45" stroke="#ffffff" stroke-width="1.60"/>
+  </g>
+    <g data-part="study-codex-bookmark">
+      <path d="M16.4 26.05q11.1-2.1 20 1.1m3.7-.35q9.1-3.3 19.7-.6" fill="none" stroke="#60a5fa" stroke-width="0.64"/>
+      <path d="M39.55 11.6v13.4" fill="none" stroke="#edf8ff" stroke-width="0.51" opacity=".64"/>
+      <g class="nx-component-accent">
+        <path d="M44 9.8h4v7.9l-2-1.5-2 1.5Z" fill="#49366c" stroke="#c4b5fd" stroke-width="0.63"/>
+        <path d="M45 11.55h2" fill="none" stroke="#edf8ff" stroke-width="0.51"/>
+      </g>
+      <path d="M19.2 18.15h4.2" fill="none" stroke="#c4b5fd" stroke-width="0.58"/>
+    </g>
+  </g>
+  </g>
 </svg>

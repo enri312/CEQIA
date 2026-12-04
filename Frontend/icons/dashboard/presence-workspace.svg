@@ -19,6 +19,15 @@
       46%, 54% { transform: translate(10px, 11px); }
     }
   </style>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      [data-icon="dashboard-presence"] .nx-component-accent { animation: alice-dashboard-presence-component-detail 9.5s ease-in-out infinite; }
+    }
+    @keyframes alice-dashboard-presence-component-detail {
+      0%, 100% { transform: translateY(0); opacity: .57; }
+      49%, 55% { transform: translateY(4.2px); opacity: .96; }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-presence-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#67e5c8" stop-opacity="0.31"/>
@@ -258,6 +267,14 @@
     <g data-part="viewport-calipers">
       <path d="M64.3 32.3v4.1m-.85-3.3h1.7m-.85 2h1.7m9.7-3.3v4.1m-.86-3.3h1.72m-.86 2h1.72" fill="none" stroke="#ffd784" stroke-width=".45"/>
       <circle cx="70.75" cy="34" r=".63" fill="#67e5c8" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
+    </g>
+    <g data-part="calibration-guide-beam">
+      <path d="M66.5 31.75h-1.5m10 0h-1.4m-9.05 5.35h1.5m9.3 0h-1.6" fill="none" stroke="#ffd784" stroke-width="0.51"/>
+      <g class="nx-component-accent">
+        <path d="M66.85 32.1h6.15" fill="none" stroke="#edf8ff" stroke-width="0.7"/>
+        <circle cx="73.03" cy="32.1" r="0.53" fill="#67e5c8" stroke="none" stroke-width="0.5"/>
+      </g>
+      <path d="M69.98 38.8v1.15" fill="none" stroke="#67e5c8" stroke-width="0.54"/>
     </g>
   </g>
 </g>
