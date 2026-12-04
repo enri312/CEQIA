@@ -3,7 +3,7 @@
 //! native decision, and display/unrelated permissions keep their default denial.
 use crate::voice::session::VoiceSessionStore;
 use gtk::prelude::*;
-use webkit2gtk::glib::{translate::ToGlibPtr, Cast};
+use webkit2gtk::glib::{prelude::Cast, translate::ToGlibPtr};
 use webkit2gtk::{PermissionRequestExt, SettingsExt, UserMediaPermissionRequestExt, WebViewExt};
 
 #[derive(Debug, PartialEq, Eq)]

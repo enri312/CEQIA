@@ -3,11 +3,11 @@
 [![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-DEA584?logo=rust&logoColor=black)](rust-toolchain.toml)
 [![TypeScript 7.0.2](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)](package-lock.json)
 [![Dioxus 0.7.10](https://img.shields.io/badge/Dioxus-0.7.10-25A7D7?logo=rust&logoColor=white)](Frontend/crates/dioxus-ui/Cargo.toml)
-[![Tauri 2.11.5](https://img.shields.io/badge/Tauri-2.11.5-FFC131?logo=tauri&logoColor=black)](Backend/src-tauri/Cargo.lock)
-[![Node.js 26.13.0](https://img.shields.io/badge/Node.js-26.13.0-339933?logo=nodedotjs&logoColor=white)](.node-version)
-[![npm 11.20.0](https://img.shields.io/badge/npm-11.20.0-CB3837?logo=npm&logoColor=white)](package.json)
-[![Vite 8.3.5](https://img.shields.io/badge/Vite-8.3.5-646CFF?logo=vite&logoColor=white)](package-lock.json)
-[![Vitest 4.1.12](https://img.shields.io/badge/Vitest-4.1.12-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
+[![Tauri 2.13.0](https://img.shields.io/badge/Tauri-2.13.0-FFC131?logo=tauri&logoColor=black)](Backend/src-tauri/Cargo.lock)
+[![Node.js 26.14.0](https://img.shields.io/badge/Node.js-26.14.0-339933?logo=nodedotjs&logoColor=white)](.node-version)
+[![npm 11.21.3](https://img.shields.io/badge/npm-11.21.3-CB3837?logo=npm&logoColor=white)](package.json)
+[![Vite 8.4.1](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)](package-lock.json)
+[![Vitest 5.1.2](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
 
 **Nyxia (Ník-sia) es una asistente personal de escritorio con IA local y memoria revisable.** Podés conversar, enseñarle conocimientos, consultar las fuentes de sus recuerdos y autorizar acciones concretas en tu equipo. Usa Gemma 4 E2B mediante llama.cpp como modelo local principal.
 
@@ -39,7 +39,7 @@ Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de O
 
 Si el editor avisa que `Iniciar Nyxia.cmd` cambió en disco mientras lo tenías abierto, elegí **Comparar**. Guardá una copia del borrador y recargá la versión en disco para incorporar sobre ella los cambios que quieras conservar.
 
-Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.105 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.
+Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.130 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.
 
 Nyxia usa las bibliotecas Dioxus 0.7.10. La versión 0.7.11 se publicó para `dioxus-cli` y corrige `dx components`. La compilación de Nyxia usa Cargo y `wasm-bindgen`. [Notas de Dioxus 0.7.11](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.11).
 

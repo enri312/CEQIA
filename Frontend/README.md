@@ -46,7 +46,7 @@ consolidación sobre datos aislados.
 
 Si el arranque avisa que el WASM no corresponde a las fuentes, ejecutá
 `npm run dioxus:build` con el target Rust `wasm32-unknown-unknown` y
-`wasm-bindgen` 0.2.105 disponibles. El script permite apuntar a instalaciones
+`wasm-bindgen` 0.2.130 disponibles. El script permite apuntar a instalaciones
 locales con `--rust-root` y `--bindgen`. `Iniciar Nyxia.cmd --check` comprueba
 el entorno y los artefactos sin abrir la aplicación.
 
@@ -68,7 +68,7 @@ el módulo de Dioxus, ejecutá `npm run dioxus:build` desde la raíz y comprobá
 resultado con `npm run dioxus:check`.
 
 La compilación usa el objetivo `wasm32-unknown-unknown` de Rust y
-`wasm-bindgen` 0.2.105. Si la caché local de Cargo todavía está vacía,
+`wasm-bindgen` 0.2.130. Si la caché local de Cargo todavía está vacía,
 `npm run dioxus:build -- --online` descarga las dependencias al preparar el entorno.
 
 Si cambia `icons/app-alice.svg`, actualizá su copia en `public/favicon.svg` y

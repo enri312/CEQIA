@@ -78,7 +78,7 @@ también verifica métricas R3, dos ajustes disponibles, teclado, ausencia de
 lecturas superpuestas, descarte al salir y recuperación conservando selección.
 
 Para regenerar, usar un Rust con `wasm32-unknown-unknown` y wasm-bindgen CLI
-0.2.105 ya instalados. Los argumentos permiten seleccionar herramientas y caché
+0.2.130 ya instalados. Los argumentos permiten seleccionar herramientas y caché
 privadas, sin instalaciones globales:
 
 ```powershell

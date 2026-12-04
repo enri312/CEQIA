@@ -52,7 +52,7 @@ if (check) {
     return result.stdout?.trim();
   }
   const bindgenVersion = run(bindgen, ["--version"], true);
-  if (bindgenVersion !== "wasm-bindgen 0.2.105") throw Error("Se requiere wasm-bindgen CLI 0.2.105.");
+  if (bindgenVersion !== "wasm-bindgen 0.2.130") throw Error("Se requiere wasm-bindgen CLI 0.2.130.");
   const rustVersion = run(executable("rustc"), ["--version"], true);
   const buildArgs = ["build", "--manifest-path", path.join(crate, "Cargo.toml"), "--locked", "--release", "--target", "wasm32-unknown-unknown"];
   if (!args.includes("--online")) buildArgs.push("--offline");
