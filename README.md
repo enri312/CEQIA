@@ -161,7 +161,7 @@ La reproducción está en [`Backend/src-tauri/src/media/`](Backend/src-tauri/src
 El [mapa del backend](Backend/README.md#de-la-orden-a-la-reproducción) muestra el recorrido de una orden.
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
-Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema de Nyxia es una N facetada con aristas cian y violeta sobre una placa oscura.
+Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema de Nyxia es una N facetada con reflejos cian y violeta en una placa oscura de doble bisel.
 El [SVG del emblema](Frontend/icons/app-alice.svg) se usa en el Dashboard y es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
 Los motivos de navegación representan el contenido de cada pantalla. El icono de Avatar combina el retrato del modelo local con la pose de referencia del rig, el catálogo de expresiones y el mando manual. En las pestañas, Volumen marca el recuerdo inspeccionado, Procedimientos alinea los pasos repetidos y Taller distingue el borrador, la simulación y la aprobación. Los controles del Volumen cognitivo conservan una señal central legible a 23 px. Los iconos de las pantallas y del Dashboard mueven piezas de su propio diseño, como la ficha de Memoria, la cápsula del micrófono y las guías de calibración. El retrato de Avatar se balancea suavemente como en la postura de reposo del visor. Las animaciones respetan la preferencia de movimiento reducido.
 La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
