@@ -73,7 +73,8 @@ La compilación usa el objetivo `wasm32-unknown-unknown` de Rust y
 
 Si cambia `icons/app-alice.svg`, actualizá su copia en `public/favicon.svg` y
 generá los formatos nativos desde la raíz con
-`npm run tauri -- icon Frontend/icons/app-alice.svg --output runtime/artifacts/iconos-tauri`.
-Revisá el resultado y copiá los archivos de escritorio desde el directorio de
-salida a `Backend/src-tauri/icons/`. Android conserva los dos iconos de lanzador
-de 72 × 72 píxeles de `mipmap-hdpi`.
+`npm run tauri -- icon Frontend/icons/app-alice.svg --ios-color "#090E17" --output runtime/artifacts/iconos-tauri`.
+Revisá el resultado y copiá los recursos de escritorio, iOS y Android desde el
+directorio de salida a `Backend/src-tauri/icons/`. Comprobá que los iconos de
+lanzador en `mipmap-hdpi` midan 72 × 72 píxeles. Si el generador da otro tamaño,
+redimensioná a 72 × 72 las variantes correspondientes de `mipmap-xxxhdpi`.

@@ -58,7 +58,9 @@ describe("Identidad de Nyxia", () => {
     expect(read("Frontend/index.html")).toContain("<title>Nyxia</title>");
     expect(read("README.md")).toMatch(/^# Nyxia/);
     expect(read("docs/Proyecto_Nyxia.html")).toContain("<title>Nyxia — Documento maestro</title>");
-    expect(read("Frontend/icons/app-alice.svg")).toContain('aria-label="Emblema de Nyxia"');
+    const emblem = read("Frontend/icons/app-alice.svg");
+    expect(emblem).toContain('aria-label="Emblema de Nyxia"');
+    expect(read("Frontend/public/favicon.svg")).toBe(emblem);
   });
 
   it("recognizes both executable names for launch and self-observation safety", () => {
