@@ -71,7 +71,7 @@ El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El
 
 Los **anillos de progreso** muestran aciertos históricos en autoestudio, estabilidad registrada en recuerdos y señal R3 en los procesos con actividad. Un anillo discontinuo y un guion indican que falta una métrica. Podés girar, mover, acercar o seleccionar los nodos para consultar sus fuentes y conexiones.
 
-En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
+En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. La tira plegada de su icono enlaza eventos de una operación y los cinco indicadores laterales representan las categorías del diagnóstico pasivo. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 
 ## Lectura web y protección del contexto
 
