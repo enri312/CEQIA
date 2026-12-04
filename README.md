@@ -163,7 +163,7 @@ La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema
 es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
-Los motivos de navegación representan el contenido de cada pantalla. El icono de Avatar ilustra el modelo del visor local junto con su inspector VRM y el mando manual. En las pestañas, Volumen marca el recuerdo inspeccionado, Procedimientos alinea los pasos repetidos y Taller distingue el borrador, la simulación y la aprobación. Los controles del Volumen cognitivo conservan una señal central legible a 23 px. Los indicadores, barridos de calibración y lectores animados de los iconos son ilustrativos y respetan la preferencia de movimiento reducido.
+Los motivos de navegación representan el contenido de cada pantalla. El icono de Avatar combina el retrato del modelo local con la pose de referencia del rig, el catálogo de expresiones y el mando manual. En las pestañas, Volumen marca el recuerdo inspeccionado, Procedimientos alinea los pasos repetidos y Taller distingue el borrador, la simulación y la aprobación. Los controles del Volumen cognitivo conservan una señal central legible a 23 px. Los indicadores, barridos de calibración y lectores animados de los iconos son ilustrativos y respetan la preferencia de movimiento reducido.
 La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
 de voz usa el mismo `VoiceLoop` que la aplicación. Las vistas React y sus
 pruebas históricas quedaron en el historial de Git.
