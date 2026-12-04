@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "sourceSHA256": "6cd787d1a33c466b7b86834038b7809216e4080ee8c678ff4fc26776f5ecd7fa",
-  "rustVersion": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "bindgenVersion": "wasm-bindgen 0.2.105",
   "artifacts": {
-    "alice_state_controls.d.ts": "7f3ffc736d2a3174d4db36ab36e88ecba2b0cb8367ef16237444553b9cd3f8bb",
-    "alice_state_controls.js": "5055038e46ccf0f16d56a1396f0d15958f5bd4e929c5ce40f7da5fe48e4503db",
-    "alice_state_controls_bg.wasm": "b05514616ee5093a81024f2664bb6cec1af7b8cc909dcd98b921086c4304f827",
-    "alice_state_controls_bg.wasm.d.ts": "ebfd2dc8295d6298a692e174484de80765bf46707435ce5ec5708a3f78c69b06",
+    "alice_state_controls.d.ts": "49649f69b46452c3d6910a05c9ca5a5d40857612dd2dc118e9e9b92576a36588",
+    "alice_state_controls.js": "5b26e92b4ca839ab288ddafbac2a0f1f34eda578fa38dab3c7d5c6a100acbf72",
+    "alice_state_controls_bg.wasm": "4d4806c8dad982793d555be5373ae4ad434979d75f363d323a603cb605101bc3",
+    "alice_state_controls_bg.wasm.d.ts": "c6ab4c4d9466d3fc2c9d387b72285e39eb668c6d61b41bd068bb4f852b67fb66",
     "snippets/dioxus-interpreter-js-20451f6aefec841d/inline0.js": "cd533b7b9f2192fa535f92f4f266d03d47c23105cf500498d0bc8d6cc90dc6cf",
     "snippets/dioxus-interpreter-js-20451f6aefec841d/src/js/hydrate.js": "0659b58e105fbc8e7e97feb8aa123f455520333ae10c326fa37ec0eb4b08e833",
     "snippets/dioxus-interpreter-js-20451f6aefec841d/src/js/patch_console.js": "9ef1d21e8c05e91f5dd9e46c8f47ae574185a64497527b687f8fdb9b98045f83",
