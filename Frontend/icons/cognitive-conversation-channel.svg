@@ -25,6 +25,22 @@
       77% { transform: translateY(-.28px) rotate(-.6deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="identification"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: 50% 48%;
+        animation: alice-identification-secondary-motion 4.9s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-identification-secondary-motion {
+      0%, 100% { transform: none; }
+      18% { transform: scale(.82); }
+      33% { transform: scale(1.18); }
+      53% { transform: scale(.9); }
+      70% { transform: scale(1.13); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-identification-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#22d3ee" stop-opacity=".25"/>
@@ -287,6 +303,12 @@
       <circle class="nx-pulse" cx="79.20" cy="68.80" r="1.15" fill="#22d3ee"/>
       <path d="M71.6 57l.85-2.05m9.95-.15.85 2.05m-11.05 5.25 1.23 1.2m7.35 0 1.28-1.2" fill="none" stroke="#9cdbf8" stroke-width=".48" opacity=".82"/>
       <path d="M73.1 70.42q3.9 1.45 7.8 0" fill="none" stroke="#bc96ff" stroke-width=".7"/>
+      <g data-part="condenser-diaphragm" class="nx-secondary-motion">
+        <circle cx="77" cy="58.3" r="3" fill="#101e38" stroke="#9be8ff" stroke-width=".55"/>
+        <circle cx="77" cy="58.3" r="1.82" fill="#68ddfc" fill-opacity=".48" stroke="#caffff" stroke-width=".47"/>
+        <path d="M76.92 55.75v1.03m2.67 1.52h-1m-1.67 2.55v-1m-2.48-1.55h.9" fill="none" stroke="#c6aaff" stroke-width=".53"/>
+        <path d="M76.12 58.26q.8-1 1.75-.16" fill="none" stroke="#edf8ff" stroke-width=".47"/>
+      </g>
     </g>
 
     <!-- Dual Shock-Mount Suspension Rings, U-Yoke with Knurled Thumbscrews, Clutch Column & 2-Tier Base -->

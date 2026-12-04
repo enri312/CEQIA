@@ -25,6 +25,21 @@
       73% { transform: translate(.3px,.45px) rotate(.6deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="memory"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: 0% 100%;
+        animation: alice-memory-secondary-motion 8.65s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-memory-secondary-motion {
+      0%, 100% { transform: none; }
+      27% { transform: translateY(-1.48px) skewY(-3deg); }
+      51% { transform: translateY(-.6px) skewY(2deg); }
+      74% { transform: translateY(.35px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-memory-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#60a5fa" stop-opacity=".25"/>
@@ -252,6 +267,10 @@
         <path d="M45 11.55h2" fill="none" stroke="#edf8ff" stroke-width="0.51"/>
       </g>
       <path d="M19.2 18.15h4.2" fill="none" stroke="#c4b5fd" stroke-width="0.58"/>
+      <g data-part="codex-upper-leaf" class="nx-secondary-motion">
+        <path d="M40.65 25.55q10-3.27 19-.95v2.05q-9-1.87-19 1.06Z" fill="#23365e" stroke="#afc7ff" stroke-width=".65"/>
+        <path d="M42.3 26.02q8.35-2.45 15.9-.7m-4.62.43 2.27.13" fill="none" stroke="#e0edff" stroke-width=".53"/>
+      </g>
     </g>
   </g>
   </g>

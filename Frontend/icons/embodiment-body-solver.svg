@@ -25,6 +25,21 @@
       78% { transform: rotate(-.7deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="body"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: 10% 13%;
+        animation: alice-body-secondary-motion 7.6s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-body-secondary-motion {
+      0%, 100% { transform: none; }
+      25% { transform: rotate(-9deg); }
+      51% { transform: rotate(7deg); }
+      76% { transform: rotate(-3deg); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-body-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#facc15" stop-opacity=".25"/>
@@ -287,6 +302,12 @@
       <path d="M75.68 49.22Q76 48.9 76.32 49.22L77.58 50.48Q77.9 50.8 77.58 51.12L76.32 52.38Q76 52.699999999999996 75.68 52.38L74.42 51.12Q74.1 50.8 74.42 50.48Z" fill="#041220" stroke="#facc15" stroke-width=".78"/>
       <path d="M72.15 40.2 76 42l3.85-1.8m-6.3 10.95 2.45 3.05 2.45-3.05m-2.45-9.1v5.5" fill="none" stroke="#a6f3ef" stroke-width=".56" opacity=".82"/>
       <path d="M66.75 44.2h.72m16.95 0h.72M74.4 61.4h.95m1.3 0h.95" fill="none" stroke="#fde878" stroke-width=".8"/>
+      <g data-part="shoulder-hinge" class="nx-secondary-motion">
+        <path d="M80.55 40.43q3.88 1.84 5.69 5.93l1.76 3.35" fill="none" stroke="#104b52" stroke-width="1.64"/>
+        <path d="M80.55 40.43q3.88 1.84 5.69 5.93l1.76 3.35" fill="none" stroke="#bef6ec" stroke-width=".64"/>
+        <circle cx="81.03" cy="40.73" r="1.17" fill="#164a52" stroke="#fce49b" stroke-width=".63"/>
+        <circle cx="86.24" cy="46.33" r=".8" fill="#92e9ee" stroke="#104b52" stroke-width=".34"/>
+      </g>
     </g>
 
     <path d="M72.4 68.6H75.6M76.4 68.6H79.6" fill="none" stroke="#94a3b8" stroke-width="0.86" stroke-opacity="0.85"/>

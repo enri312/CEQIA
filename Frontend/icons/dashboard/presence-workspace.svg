@@ -43,6 +43,21 @@
       78% { transform: scaleX(1.04); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-presence"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-dashboard-presence-secondary-motion 8.2s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-dashboard-presence-secondary-motion {
+      0%, 100% { transform: none; }
+      24% { transform: rotate(21deg) scale(1.06); }
+      50% { transform: rotate(-14deg); }
+      80% { transform: rotate(5deg) scale(.94); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-presence-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#67e5c8" stop-opacity="0.31"/>
@@ -182,6 +197,10 @@
           <g data-part="joint-caliper" class="nx-instrument">
             <path d="M23.4 44.4v-1h1.1m3 0h1.1v1m-5.2 3.2v1.1h1.1m3 0h1.1v-1.1" fill="none" stroke="#edf8ff" stroke-width=".68"/>
           </g>
+      <g data-part="rig-elbow-calibration-socket" class="nx-secondary-motion">
+        <path d="M27.83 51.44a3.25 3.25 0 0 1 5.5-1.68m.92 2.8a3.25 3.25 0 0 1-5.57 1.71" fill="none" stroke="#a9f7e5" stroke-width=".77"/>
+        <path d="M31 48.55v1.05m3.48 2.4h-1.1m-2.38 3.46v-1.02m-3.52-2.44h1.11" fill="none" stroke="#ffd784" stroke-width=".62"/>
+      </g>
     </g>
   </g>
 </g>

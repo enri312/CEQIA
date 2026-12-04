@@ -27,6 +27,21 @@
       79% { transform: translate(-.35px,.31px) rotate(.55deg); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="capabilities"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-capabilities-secondary-motion 7.5s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-capabilities-secondary-motion {
+      0%, 100% { transform: none; }
+      22% { transform: translateX(1.8px) scaleX(.92); }
+      49% { transform: translateX(3.1px); }
+      73% { transform: translateX(.78px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-capabilities-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#22d3ee" stop-opacity=".25"/>
@@ -210,6 +225,13 @@
       <path d="M23.2 40.2H34.6" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
       <path d="M24 35.6h2.5m-1.25-.6v1.2m3.5.3h2.4m7.1.15h-1.4v2.8h1.4" fill="none" stroke="#91eed6" stroke-width=".58"/>
       <path d="M22.88 42h7.9m.8 0h2.3" fill="none" stroke="#edf8ff" stroke-width=".51" opacity=".78"/>
+      <g data-part="capability-contact-bridge">
+        <path opacity=".76" d="M25 37.64h5.24" fill="none" stroke="#087571" stroke-width=".53"/>
+        <g class="nx-secondary-motion">
+          <path d="M25 36.52h2.38l.64 1.08-.64 1.08H25l-.64-1.08Z" fill="#164851" stroke="#8cf5d4" stroke-width=".52"/>
+          <path d="M25.35 37.61h1.24" stroke="#edf8ff" stroke-width=".52"/>
+        </g>
+      </g>
     </g>
 
     <!-- Idle Ready Capability Card (data-state="idle", IMPLEMENTADA · LISTA) -->

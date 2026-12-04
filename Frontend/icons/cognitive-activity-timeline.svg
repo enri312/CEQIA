@@ -26,6 +26,22 @@
       82% { transform: translateY(-.28px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="activity"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-activity-secondary-motion 9.2s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-activity-secondary-motion {
+      0%, 100% { transform: none; }
+      23% { transform: translateX(6px); }
+      43% { transform: translateX(10px); }
+      56% { transform: translateX(9.6px); }
+      80% { transform: translateX(3px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-activity-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#84cc16" stop-opacity=".25"/>
@@ -347,6 +363,13 @@
         <path d="M52 29v8.1" fill="none" stroke="#edf8ff" stroke-width="0.68" stroke-dasharray="1.15 1.45" opacity=".63"/>
       </g>
       <path d="M81.1 25.4h1.3m1.3 0h1.3" fill="none" stroke="#a3e635" stroke-width="0.53"/>
+      <g data-part="event-spool-slider">
+        <path d="M51.8 23.62v-1.16h4.6v1.16m4.25 0v-1.16h4.6v1.16m4.25 0v-1.16h4.6v1.16" fill="none" stroke="#89bed7" stroke-width=".48" opacity=".78"/>
+        <g class="nx-secondary-motion">
+          <path d="M54.25 22.45h2.8l.75 1.1-.75 1.1h-2.8l-.72-1.1Z" fill="#152638" stroke="#a3e635" stroke-width=".66"/>
+          <path d="M54.8 23.56h1.58" stroke="#edf8ff" stroke-width=".54"/>
+        </g>
+      </g>
     </g>
   </g>
   </g>

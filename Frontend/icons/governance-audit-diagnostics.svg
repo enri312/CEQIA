@@ -25,6 +25,21 @@
       78% { transform: translateY(.24px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="audit"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-audit-secondary-motion 6.9s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-audit-secondary-motion {
+      0%, 100% { transform: none; }
+      28% { transform: translateX(2.05px); }
+      52% { transform: translateX(4.15px); }
+      76% { transform: translateX(1.25px); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-audit-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#fb7185" stop-opacity=".25"/>
@@ -107,6 +122,13 @@
     <g data-part="archive-tape-guide" class="nx-module-drift">
       <path d="M19.7 19.8q3.45 1.85 7.1 0v.9q-3.65 1.62-7.1 0Z" fill="#365b8d" stroke="#a8caf3" stroke-width=".52"/>
       <path d="M21.2 20.8h4.1m-2.05.16v.65" fill="none" stroke="#edf8ff" stroke-width=".51"/>
+      <g data-part="archive-tape-splice">
+        <path opacity=".76" d="M20.1 13.78h7.1" fill="none" stroke="#718ab1" stroke-width=".5"/>
+        <g class="nx-secondary-motion">
+          <rect x="20.13" y="12.98" width="2.35" height="1.76" rx=".48" fill="#304467" stroke="#99cbfa" stroke-width=".49"/>
+          <path d="M20.85 13.84h.91" stroke="#fff1fa" stroke-width=".49"/>
+        </g>
+      </g>
     </g>
     <!-- Integrity & Zero-Invalid-Lines Meter -->
     <path d="M35.4 15.2H49.5" fill="none" stroke="#60a5fa" stroke-opacity=".34" stroke-width="4.12"/>

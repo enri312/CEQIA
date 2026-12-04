@@ -44,6 +44,21 @@
       77% { transform: translateX(.5px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-governance"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: 15% 55%;
+        animation: alice-dashboard-governance-secondary-motion 7.6s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-dashboard-governance-secondary-motion {
+      0%, 100% { transform: none; }
+      25% { transform: translate(1.25px,-.85px) rotate(-5deg); }
+      54% { transform: translate(2.2px,-.42px) rotate(2deg); }
+      79% { transform: translate(.45px,.3px); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#ffac66" stop-opacity="0.31"/>
@@ -160,6 +175,10 @@
       <circle cx="44.79" cy="48.78" r="0.24" fill="#edf8ff"/>
       <path d="M43 49h-2.8l-2.35 2.2" fill="none" stroke="#6faefd" stroke-width="0.6"/>
       <path d="M29 34l1-1 1 1m-1.05-.4v2" fill="none" stroke="#edf8ff" stroke-width="0.52"/>
+      <g data-part="permission-receipt-cartridge" class="nx-secondary-motion">
+        <path d="M42.73 47.1h4.22l1.05 1.9-1.05 1.9h-4.22l-1.03-1.9Z" fill="#10233d" stroke="#8cc9ff" stroke-width=".63"/>
+        <path d="M43.53 48.08h2.66m-2.66 1.81h1.45m1.43-.89h.66" fill="none" stroke="#e1efff" stroke-width=".53"/>
+      </g>
     </g>
   </g>
 </g>

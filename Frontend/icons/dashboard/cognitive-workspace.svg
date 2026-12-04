@@ -43,6 +43,21 @@
       78% { transform: translate(-.6px,.4px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="dashboard-cognitive"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-dashboard-cognitive-secondary-motion 7.4s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-dashboard-cognitive-secondary-motion {
+      0%, 100% { transform: none; }
+      24% { transform: scale(1.13) rotate(11deg); }
+      49% { transform: scale(.86) rotate(-15deg); }
+      77% { transform: scale(1.035); }
+    }
+  </style>
   <defs>
 <radialGradient id="alice-dashboard-cognitive-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#54dbff" stop-opacity="0.31"/>
@@ -165,6 +180,11 @@
       <circle cx="40" cy="42" r="1.6" fill="none" stroke="#7df2aa" stroke-width="0.5"/>
       <circle cx="40" cy="42" r="0.88" fill="#7df2aa" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
       <path d="M27 52.1v2.3m9-2.3v2.3" fill="none" stroke="#54dbff" stroke-width="0.54"/>
+      <g data-part="route-junction" class="nx-secondary-motion">
+        <path d="M32 27.34l4.3 4.66L32 36.65 27.7 32Z" fill="#1a2047" fill-opacity=".8" stroke="#ceb0ff" stroke-width=".77"/>
+        <path d="M32 29.17 34.61 32 32 34.83 29.4 32Z" fill="#775eb8" stroke="#edf8ff" stroke-width=".55"/>
+        <path d="M32 30.84v2.31m-1.08-1.15h2.16" fill="none" stroke="#a6edff" stroke-width=".57"/>
+      </g>
     </g>
   </g>
 </g>

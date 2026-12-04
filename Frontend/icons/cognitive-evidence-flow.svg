@@ -25,6 +25,21 @@
       81% { transform: translateX(.27px); }
     }
   </style>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      [data-icon="flow"] .nx-secondary-motion {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: alice-flow-secondary-motion 7.2s cubic-bezier(.37,.05,.28,1) infinite;
+      }
+    }
+    @keyframes alice-flow-secondary-motion {
+      0%, 100% { transform: none; }
+      24% { transform: scaleX(1.16); }
+      53% { transform: translateX(.95px) scaleX(.84); }
+      76% { transform: scaleX(1.07); }
+    }
+  </style>
   <defs>
     <radialGradient id="alice-flow-ambient" cx="50%" cy="48%" r="48%">
       <stop stop-color="#8b5cf6" stop-opacity=".25"/>
@@ -364,6 +379,10 @@
       <circle cx="35.88" cy="81.38" r="0.30" fill="#ffffff" opacity=".96"/>
         <path d="M36.1 79.88l1.72 1.72-1.72 1.72-1.72-1.72Z" fill="none" stroke="#f472b6" stroke-width=".52"/>
         <path d="M32.5 81.05l-.55.55.55.55m7.2-1.1.55.55-.55.55" fill="none" stroke="#f5b3e1" stroke-width=".6"/>
+        <g data-part="evidence-socket-teeth" class="nx-secondary-motion">
+          <path d="M32.5 80.12h1.6l.77.72-.77.76.77.76-.77.75h-1.6m7.2-2.99h-1.6l-.77.72.77.76-.77.76.77.75h1.6" fill="#281638" stroke="#f299d2" stroke-width=".65"/>
+          <path d="M33.02 81.58h.74m4.7 0h.74" stroke="#fff1fc" stroke-width=".52"/>
+        </g>
       </g>
 
       <!-- Experience B Card -->
