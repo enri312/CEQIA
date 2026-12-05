@@ -62,7 +62,7 @@ La revisión de referencias, contratos y dependencias seleccionó
 `r8-gemma-rerank-eval.test.ts`, una evaluación manual optativa que sigue usando
 la recuperación léxica del producto. Se conservan esas llamadas TypeScript y
 la inferencia; sólo se trasladan los cálculos y la construcción del resumen a
-`Backend/adapters/r8_rerank_report.py`. El adaptador recibe índices efímeros de
+`evals/memory/r8/r8_rerank_report.py`. El adaptador recibe índices efímeros de
 candidatos, latencia y el resultado de preservación comprobado por el llamador.
 
 `npm run eval:r8:report -- --input <rankings.json>` permite probar el informe
@@ -101,7 +101,7 @@ y se aceptó el coste para un comando manual. Las pruebas de integración escrib
 únicamente bóvedas ficticias; no se ejecutó ese comando sobre los datos personales.
 
 La integración puede seguir el patrón de proceso con entrada/salida acotadas
-que ya usa `Backend/src-tauri/src/documents.rs`: duración limitada, cancelación y
+que ya usa `Backend/src-tauri/src/tools/documents.rs`: duración limitada, cancelación y
 errores visibles. Para herramientas Python que lancen otros procesos, la
 [documentación de subprocess](https://docs.python.org/3/library/subprocess.html)
 describe entrada/salida por tuberías y tiempos de espera; estos límites también

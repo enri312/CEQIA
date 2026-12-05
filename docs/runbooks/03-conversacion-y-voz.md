@@ -275,7 +275,7 @@ Probar, sin convertir ejemplos ficticios en recuerdos:
   Carlos, terceros nombrados, pronombres con antecedente, citas y correcciones.
 
 La evaluación aislada de referentes se ejecuta con
-`node scripts/testing/inference/conversation-reference-eval.mjs --live`. Requiere Gemma
+`node evals/inference/conversation-reference-eval.mjs --live`. Requiere Gemma
 instalado, Ollama sin modelos cargados y el puerto 18089 libre; inicia y detiene
 sólo su propio proceso. Usa ejemplos ficticios y escribe resultados en
 `runtime/artifacts/`, sin enviar mensajes a Fish ni modificar memoria o historial.

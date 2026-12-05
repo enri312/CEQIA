@@ -211,7 +211,7 @@ y [pruebas](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b644946
 
 **Reparto Node.js/Python, segundo incremento (2026-11-15):** el evaluador manual
 `r8-gemma-rerank-eval.test.ts` delega conteos Top-1/Top-3, proporciones, latencia
-media y construcción del informe en `Backend/adapters/r8_rerank_report.py`.
+media y construcción del informe en `evals/memory/r8/r8_rerank_report.py`.
 TypeScript conserva el contrato de recuperación, inferencia, selección de fuentes
 y comprobación SHA-256. El modo offline `eval:r8:report` procesa sólo rankings
 numéricos elegidos expresamente, sin modelos ni textos personales. Se compara
@@ -1202,7 +1202,7 @@ conservan su política y procedencia; el avatar continúa al final.
 
 ## Próximo paso autorizado
 
-**Prioridad actual: cerebro de Nyxia.** La prueba de recuperación vive en `scripts/testing/memory/study-retrieval-baseline.mjs` y lee el progreso real del autoestudio. Mide preguntas directas, paráfrasis y exclusión de lecciones sin aprobación vigente. Comprueba que el registro conserve los mismos bytes durante la prueba.
+**Prioridad actual: cerebro de Nyxia.** La prueba de recuperación vive en `evals/memory/study-retrieval-baseline.mjs` y lee el progreso real del autoestudio. Mide preguntas directas, paráfrasis y exclusión de lecciones sin aprobación vigente. Comprueba que el registro conserve los mismos bytes durante la prueba.
 
 Con las **42 lecciones disponibles** en el registro local, la búsqueda recuperó las lecciones esperadas de geometría, álgebra y estadística en **3/3 preguntas directas** y **0/3 paráfrasis**. También se comprobó la exclusión de los **5 registros no disponibles**. Es una referencia para evaluar cambios en la recuperación con preguntas nuevas.
 
@@ -1216,11 +1216,11 @@ Gemma resolvió **4/9 en cada una de dos pasadas** con el contexto recuperado, c
 
 La prueba nativa de Windows confirmó **9/9** respuestas del recorrido mediante el comando de Conversación. Cada cálculo tuvo su propio registro R3 y se ejecutó con datos aislados. Las **47 notas** de autoestudio de Obsidian se comprobaron aparte en solo lectura.
 
-**Evaluación de las siete materias no matemáticas.** En la medición inicial con el registro real, la lección esperada quedó primera en **7/7 preguntas directas** y **4/7 casos de aplicación**. Al reconocer formulaciones indirectas de humildad, pensamiento crítico y ética, quedó primera en **17/17 consultas**: siete directas, siete de aplicación y tres variantes. Se ejecuta con `node scripts/testing/memory/study-retrieval-baseline.mjs --humanidades`. Gemma local distinguió el sentido teológico del Génesis de una fecha científica y propuso apoyo sostenido en el caso de solidaridad. Aún atribuyó a Nyxia una acción que el usuario había descrito en primera persona y, en el caso del aula compartida, explicó la necesidad de un criterio ético sin proponerlo. El siguiente incremento debe medir la atribución al usuario y la concreción de las respuestas con la fuente presente.
+**Evaluación de las siete materias no matemáticas.** En la medición inicial con el registro real, la lección esperada quedó primera en **7/7 preguntas directas** y **4/7 casos de aplicación**. Al reconocer formulaciones indirectas de humildad, pensamiento crítico y ética, quedó primera en **17/17 consultas**: siete directas, siete de aplicación y tres variantes. Se ejecuta con `node evals/memory/study-retrieval-baseline.mjs --humanidades`. Gemma local distinguió el sentido teológico del Génesis de una fecha científica y propuso apoyo sostenido en el caso de solidaridad. Aún atribuyó a Nyxia una acción que el usuario había descrito en primera persona y, en el caso del aula compartida, explicó la necesidad de un criterio ético sin proponerlo. El siguiente incremento debe medir la atribución al usuario y la concreción de las respuestas con la fuente presente.
 
 **Orden del autoestudio.** Había cinco lecciones para repaso y una sin registro. Derivada de una potencia acumulaba 63 intentos sin aprobar y Varianza muestral, 53. La selección ahora da un turno primero a las lecciones sin intento y después a los ejercicios pendientes más antiguos. La lectura nativa del registro real seleccionó **Integral definida** primero, con el archivo intacto. Los resultados se registrarán cuando Nyxia ejecute el siguiente ciclo real y evalúe los ejercicios.
 
-**Aplicación de las lecciones en Conversación.** El ensayo local `node scripts/testing/memory/study-retrieval-baseline.mjs --aplicacion --gemma` usó el prompt de texto del backend y el registro real. Gemma atribuyó correctamente al usuario las habilidades emocionales antes y después del ajuste. En los dos casos éticos, pasó de proponer una prioridad sin explicar cómo aplicarla a indicar criterios de necesidad, urgencia o impacto y una alternativa si faltaban datos. Para verificar avisos, indicó consultar la fuente oficial y contrastar la información, aunque la variante sobre la suspensión no mencionó comprobar su vigencia.
+**Aplicación de las lecciones en Conversación.** El ensayo local `node evals/memory/study-retrieval-baseline.mjs --aplicacion --gemma` usó el prompt de texto del backend y el registro real. Gemma atribuyó correctamente al usuario las habilidades emocionales antes y después del ajuste. En los dos casos éticos, pasó de proponer una prioridad sin explicar cómo aplicarla a indicar criterios de necesidad, urgencia o impacto y una alternativa si faltaban datos. Para verificar avisos, indicó consultar la fuente oficial y contrastar la información, aunque la variante sobre la suspensión no mencionó comprobar su vigencia.
 
 Cuando una guía del mensaje actual identifica una lección aprobada, la recuperación léxica acota las lecciones a su materia y mantiene los recuerdos pertinentes. Esto evitó que una lección de álgebra desplazara el criterio ético en el caso del espacio compartido. La recuperación conservó **17/17 primeras posiciones esperadas** en la batería de humanidades. Se comprobaron en solo lectura **47 notas de Obsidian**, con **42 lecciones disponibles** para Conversación.
 
@@ -1670,7 +1670,7 @@ pesos Q4_K_M de Bolt ocupan 6,18 GB en disco. NVIDIA también publicó un proyec
 GGUF propio con codificadores de imagen y audio. [Ficha de Bolt](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) ·
 [Archivos oficiales](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/tree/main).
 
-El [evaluador de conversación](scripts/testing/inference/conversation-reference-eval.mjs)
+El [evaluador de conversación](evals/inference/conversation-reference-eval.mjs)
 usa el mismo prompt de Nyxia y las mismas diez entradas ficticias en español
 con `--live --holdout --assistant-cases`. Incluye referencias ambiguas,
 órdenes citadas o negadas y acciones pendientes de confirmación. Arranca un

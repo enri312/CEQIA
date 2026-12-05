@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { readRustPrompt } from './rust-prompt-reader.mjs';
 
-const backend = fileURLToPath(new URL('../../../Backend/src-tauri/src/', import.meta.url));
+const backend = fileURLToPath(new URL('../../Backend/src-tauri/src/', import.meta.url));
 const cloud = `${backend}cloud.rs`;
 const prompt = name => readFileSync(`${backend}prompts/${name}.txt`, 'utf8');
 

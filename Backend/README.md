@@ -11,12 +11,14 @@
 - `src-tauri/src/conversation/` reúne comportamiento, historial, aprendizaje,
   referencias y sesiones de visión. `cloud.rs` recibe los turnos y coordina esas
   funciones con el proveedor seleccionado.
+- `src-tauri/src/tools/` reúne las herramientas nativas de aritmética y lectura
+  de documentos. Tauri sigue exponiendo `preview_document` a la interfaz.
 - `adapters/`: adaptadores Python con sus pruebas y requisitos. Rust incorpora
   el lector de documentos, el puente de medios de Linux y el transcriptor Parakeet.
   El formateador Obsidian se invoca desde el comando Node manual y usa sólo la
   biblioteca estándar de Python; no participa en el arranque automático.
-  `r8_rerank_report.py` calcula métricas de evaluación bajo demanda desde Node;
-  tampoco se inicia con la aplicación ni forma parte del núcleo de memoria.
+- El procesador de informes R8 está junto a sus pruebas en
+  [evals/memory/r8](../evals/memory/r8/) y se ejecuta bajo demanda desde Node.
 
 Los datos privados no están aquí: se mantienen en `data/`, y los modelos, entornos
 y recursos locales en `runtime/` o en las rutas configuradas por el propietario.

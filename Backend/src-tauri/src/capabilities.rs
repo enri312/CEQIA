@@ -197,7 +197,7 @@ impl CapabilityProbeSnapshot {
     ) -> Self {
         Self {
             gemma_installed: crate::local_inference::installed(),
-            document_available: crate::documents::available(),
+            document_available: crate::tools::documents::available(),
             voice_configured: crate::voice::output::voice_is_configured_at(data_root),
             cloud: cloud_capability_probe(),
             observation: observation_store.capability_probe(),

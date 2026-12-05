@@ -36,7 +36,7 @@ Ver [uso y límites](../../docs/runbooks/05-memoria-obsidian.md#formateo-manual-
 
 ## Informe offline de reranqueo R8
 
-`r8_rerank_report.py` recibe un lote de rankings numéricos por stdin y construye
+El [procesador R8](../../evals/memory/r8/r8_rerank_report.py) recibe un lote de rankings numéricos por stdin y construye
 el informe Top-1/Top-3 y de latencia media. El evaluador manual R8 conserva la
 inferencia, recuperación TypeScript y verificación SHA-256. Python no recibe
 textos ni IDs canónicos, no abre rutas ni llama a servicios.

@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::AppHandle;
 
-const SCRIPT: &str = include_str!("../../adapters/document_reader.py");
+const SCRIPT: &str = include_str!("../../../adapters/document_reader.py");
 const MAX_BYTES: usize = 16 * 1024 * 1024;
 static READER: Mutex<()> = Mutex::new(());
 

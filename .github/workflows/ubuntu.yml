@@ -34,6 +34,7 @@ jobs:
           python3 -m venv runtime/venv-linux
           runtime/venv-linux/bin/python -m pip install -r Backend/adapters/requirements.txt
           runtime/venv-linux/bin/python -B -m unittest discover -s Backend/adapters -p 'test_*.py' -v
+          runtime/venv-linux/bin/python -B -m unittest discover -s evals/memory/r8 -p 'test_*.py' -v
       - name: Interfaz
         run: |
           npm ci
@@ -45,7 +46,7 @@ jobs:
           cargo test --locked --manifest-path Frontend/crates/dioxus-ui/Cargo.toml
           cargo fmt --manifest-path Backend/src-tauri/Cargo.toml -- --check
           cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml
-          cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml documents::tests::live_document_manual_with_real_runtime -- --ignored --exact
+          cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml tools::documents::tests::live_document_manual_with_real_runtime -- --ignored --exact
           cargo clippy --locked --manifest-path Backend/src-tauri/Cargo.toml --all-targets -- -D warnings
           cargo build --locked --manifest-path Backend/src-tauri/Cargo.toml --features tauri/custom-protocol
       - name: Lanzador y arranque aislado

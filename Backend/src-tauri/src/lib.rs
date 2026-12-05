@@ -6,7 +6,6 @@ mod cloud;
 mod conversation;
 mod core_activity;
 mod diagnostics;
-mod documents;
 mod face_readiness;
 mod hybrid_retrieval;
 mod knowledge_graph;
@@ -56,7 +55,7 @@ use conversation::history::conversation_history_status;
 use conversation::learning::{confirm_conversation_learning, preview_conversation_learning};
 use core_activity::core_activity_snapshot;
 use diagnostics::diagnostic_snapshot;
-use documents::preview_document;
+use tools::documents::preview_document;
 use face_readiness::face_readiness_status;
 use hybrid_retrieval::preview_hybrid_memory_retrieval;
 use knowledge_graph::{

@@ -53,7 +53,7 @@ describe('informe R8 bajo demanda', () => {
       const artifacts = path.join(root, 'runtime/artifacts'); fs.mkdirSync(artifacts, { recursive: true });
       const folder = fs.mkdtempSync(path.join(artifacts, 'r8-report-test-'));
       const input = path.join(folder, 'rankings.json');
-      const run = () => spawnSync(process.execPath, [path.join(root, 'scripts/testing/memory/r8-report.mjs'), '--input', input],
+      const run = () => spawnSync(process.execPath, [path.join(root, 'evals/memory/r8/r8-report.mjs'), '--input', input],
         { env: { ...process.env, ALICE_PYTHON_BIN: pythonExecutable }, timeout: 10000, encoding: 'utf8', windowsHide: true });
       try {
         const original = JSON.stringify(fixture()); fs.writeFileSync(input, original);

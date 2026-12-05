@@ -1,6 +1,6 @@
 # Mapa de las carpetas de la raíz
 
-La raíz es `D:\Alice Continuum` en esta instalación. Las rutas son relativas a
+La raíz es `D:\NYXIA` en esta instalación. Las rutas son relativas a
 ella y los comandos se ejecutan desde allí. Este mapa distingue archivos del
 proyecto, datos privados y resultados regenerables; mover una carpeta exige
 revisar sus consumidores y probarlos antes de cambiarla.
@@ -8,10 +8,11 @@ revisar sus consumidores y probarlos antes de cambiarla.
 | Carpeta | Función y tratamiento |
 |---|---|
 | `Frontend/` | Workspace de interfaz: `src/`, estilos, iconos, recursos públicos, entrada/configuración Vite/TypeScript y `crates/dioxus-ui/` con Rust/Dioxus. Su `dist/` es regenerable. |
-| `Backend/` | `src-tauri/` contiene la aplicación nativa, memoria y configuración Tauri; `adapters/` contiene adaptadores Python. |
-| `scripts/` | Herramientas de instalación y arranque (`bootstrap/`), compilación (`dioxus/`), respaldos (`backups/`), proyección de memoria (`obsidian/`) y pruebas (`testing/`). |
+| `Backend/` | `src-tauri/` contiene la aplicación nativa, memoria y configuración Tauri. `src-tauri/src/tools/` reúne herramientas invocadas por la app, como aritmética y lectura de documentos. `adapters/` conserva los adaptadores Python de la aplicación. |
+| `evals/` | Evaluaciones reproducibles de memoria e inferencia, métricas R8 y casos ficticios de prueba. Los resultados generados quedan en `runtime/artifacts/`. |
+| `scripts/` | Instalación y arranque (`bootstrap/`), compilación (`dioxus/`), respaldos (`backups/`), proyección de memoria (`obsidian/`) y pruebas de integración (`testing/`). Las rutas antiguas documentadas de evaluación delegan a `evals/`. |
 | `docs/` | Manuales, guías operativas y contratos técnicos vigentes. El [índice](../README.md) incluye el acceso al archivo histórico. |
-| `data/` | Memoria, conversación, auditorías y bóveda Obsidian privadas. El contenido no se publica en Git. `ALICE_DATA_DIR` permite usar una raíz de datos diferente. |
+| `data/` | Memoria, conversación, auditorías y bóveda Obsidian privadas. El contenido no se publica en Git. La raíz de datos se resuelve con `NYXIA_DATA_DIR`, luego `ALICE_DATA_DIR` y después la carpeta predeterminada del lanzador. |
 | `runtime/` | Configuración y recursos instalados; `artifacts/` para pruebas, `cache/` para cachés, `archives/` para recuperaciones, `drafts/` para originales de trabajo y `maintenance/` para intervenciones puntuales. Algunas guías están versionadas. |
 | `experiments/` | Ensayos privados separados del producto principal. Se excluyen de Git; el respaldo recupera sus fuentes aplicando las exclusiones documentadas. |
 | `.github/` | Flujos de integración y comprobaciones del repositorio. |
@@ -79,9 +80,10 @@ local se verifican en el recorrido Dioxus de Conversación y Configuración en
 |---|---|
 | `scripts/testing/desktop/` | Interfaz en Edge y Tauri, arranque de Ubuntu, documentos y controles de reproducción en Linux. |
 | `scripts/testing/voice/` | Captura y transcripción, prueba de WebKit y muestras sintéticas locales en `.fixtures/`. |
-| `scripts/testing/inference/` | Evaluaciones de Gemma y llama.cpp y lectura de prompts de Rust para comparar respuestas. |
-| `scripts/testing/memory/` | Evaluaciones de recuperación R8 y generación de su informe. |
 | `scripts/testing/repository/` | Identidad, privacidad, recursos Rust y restricciones de acceso de Vite. |
+| `evals/inference/` | Evaluaciones de Gemma y llama.cpp, lector de prompts de Rust y auxiliares del motor en `support/`. |
+| `evals/memory/` | Recuperación de lecciones, uso y atribución de recuerdos y generación de informes en `r8/`. |
+| `evals/fixtures/` | Casos ficticios versionados que consumen pruebas como la de varianza sin especificar. |
 
 Los comandos de npm siguen disponibles desde la raíz. `scripts/bootstrap/install/`
 agrupa la instalación de Whisper, los enlaces nativos de Node para Linux, el
