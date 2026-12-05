@@ -42,6 +42,7 @@ mod system_overview;
 mod tasks;
 #[cfg(test)]
 mod tauri_acl_tests;
+mod tools;
 mod util;
 mod visual_learning;
 mod voice;

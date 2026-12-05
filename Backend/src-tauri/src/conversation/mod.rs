@@ -1,4 +1,3 @@
-pub(crate) mod arithmetic;
 pub(crate) mod behavior;
 pub(crate) mod history;
 pub(crate) mod learning;

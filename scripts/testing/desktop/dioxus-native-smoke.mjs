@@ -671,6 +671,8 @@ try {
   await screenshot('configuracion-dioxus.png');
   const verifiedProblems = [
     ['¿Cómo se calcula la media aritmética de 3, 5 y 10?', '**6**'],
+    ['¿Cuál es la varianza muestral de 3, 7 y 8?', 'La varianza muestral es 7.'],
+    ['Calcula la varianza muestral de 2, 4 y 5', 'La varianza muestral es 7/3.'],
     ['Si reparto por igual 3, 5 y 10 canicas entre tres personas, ¿cuántas tocan a cada una?', '**6**'],
     ['Recogí 9, 12 y 18 naranjas en tres tandas. Si las distribuyo por igual, ¿cuántas tendrá cada tanda?', '**13**'],
     ['¿Cuál es el perímetro de un rectángulo de largo 8 y ancho 3?', '**22**'],
@@ -690,6 +692,14 @@ try {
     assert.equal(result.outputTokens, 0);
     assert.equal(result.conversationHistoryError, null);
   }
+  const ambiguousVariance = '¿Cuál es la varianza de 1, 2 y 3?';
+  const clarificationRequest = { message: ambiguousVariance, payload: ambiguousVariance, provider: 'llamacpp',
+    model: 'gemma-4-E2B-it-Q4_K_M', historyCount: 0, memoryCount: 0 };
+  const clarification = await evaluate(`__TAURI_INTERNALS__.invoke('send_cloud_message', {request:${JSON.stringify(clarificationRequest)}})`);
+  assert.match(clarification.text, /muestral o la poblacional/);
+  assert.equal(clarification.provider, 'Aclaración local');
+  assert.equal(clarification.outputTokens, 0);
+  assert.equal(clarification.conversationHistoryError, null);
   const audit = (await fs.readFile(path.join(data, 'audit', 'events-v1.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
   const calculationEvents = audit.filter(event => event.reasonCode === 'LOCAL_CALCULATION_VERIFIED');
   assert.equal(calculationEvents.length, verifiedProblems.length, 'R3 distingue las respuestas calculadas en Rust');
@@ -697,6 +707,10 @@ try {
     assert.deepEqual(audit.filter(item => item.operationId === event.operationId).map(item => item.reasonCode),
       ['LOCAL_CALCULATION_ACCEPTED', 'LOCAL_CALCULATION_VERIFIED']);
   }
+  const clarificationEvents = audit.filter(event => event.reasonCode === 'LOCAL_CALCULATION_CLARIFICATION_RETURNED');
+  assert.equal(clarificationEvents.length, 1);
+  assert.deepEqual(audit.filter(event => event.operationId === clarificationEvents[0].operationId).map(event => event.reasonCode),
+    ['LOCAL_CALCULATION_CLARIFICATION_REQUESTED', 'LOCAL_CALCULATION_CLARIFICATION_RETURNED']);
   const snapshot = await evaluate('__TAURI_INTERNALS__.invoke("load_memory")');
   assert.equal(snapshot.sourceSha256, digest(await fs.readFile(sourcePath)));
   const save = (sessions, expectedSourceSha256) => evaluate(

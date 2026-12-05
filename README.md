@@ -11,7 +11,7 @@
 
 **Nyxia (Ník-sia) es una asistente personal de escritorio con IA local y memoria revisable.** Podés conversar, enseñarle conocimientos, consultar las fuentes de sus recuerdos y autorizar acciones concretas en tu equipo. Usa Gemma 4 E2B mediante llama.cpp como modelo local principal.
 
-En Conversación por texto, podés pedirle la varianza muestral de una lista explícita de enteros, por ejemplo «¿Cuál es la varianza muestral de 3, 7 y 8?». **Cálculo local** muestra el resultado exacto, la media, la suma de las desviaciones al cuadrado y la división entre n − 1.
+En Conversación por texto con Gemma local, podés pedirle la varianza muestral de una lista explícita de enteros. **Cálculo local** muestra el resultado exacto, la media, la suma de las desviaciones al cuadrado y la división entre n − 1. Si el pedido omite el tipo de varianza, Nyxia pregunta si querés la muestral o la poblacional. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
 
 El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
 

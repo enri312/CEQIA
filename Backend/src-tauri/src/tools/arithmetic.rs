@@ -4,6 +4,12 @@ use std::sync::LazyLock;
 
 // A comma needs a space to separate entries. A decimal comma is ambiguous here.
 const VALUES: &str = r"(?P<values>[+-]?[0-9]{1,12}(?:, +[+-]?[0-9]{1,12})* +y +[+-]?[0-9]{1,12})";
+const VARIANCE_VALUES: &str =
+    r"(?P<values>[+-]?[0-9]{1,12}(?:, +[+-]?[0-9]{1,12})*(?:(?:, +| +y +)[+-]?[0-9]{1,12}))";
+const VARIANCE_REQUEST: &str =
+    r"(?:(?:como se calcula|cual es|cuanto da|calcula|dime|dame) )?(?:la )?";
+const VARIANCE_SEPARATOR: &str =
+    r"(?: de (?:los valores )?| con estos datos: *| de estos datos: *|: *)";
 const GROUPS: &str = r"(?P<groups>[0-9]{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)";
 const ITEMS: &str = r"(?:canicas|fichas|naranjas|manzanas|monedas|piezas|pelotas)";
 const QUANTITY: &str = r"(?:[0-9]{1,12}|[a-z]+(?: y [a-z]+)?)";
@@ -16,12 +22,17 @@ static DIRECT: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 static SAMPLE_VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
-    let values =
-        r"(?P<values>[+-]?[0-9]{1,12}(?:, +[+-]?[0-9]{1,12})*(?:(?:, +| +y +)[+-]?[0-9]{1,12}))";
     Regex::new(&format!(
-        r"\A(?:(?:como se calcula|cual es|cuanto da|calcula|dime|dame) )?(?:la )?(?:varianza muestral|varianza de la muestra)(?: de (?:los valores )?| con estos datos: *| de estos datos: *|: *){values}\z"
+        r"\A{VARIANCE_REQUEST}(?:varianza muestral|varianza de la muestra){VARIANCE_SEPARATOR}{VARIANCE_VALUES}\z"
     ))
     .expect("sample variance request pattern")
+});
+
+static UNSPECIFIED_VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"\A{VARIANCE_REQUEST}varianza{VARIANCE_SEPARATOR}{VARIANCE_VALUES}\z"
+    ))
+    .expect("unspecified variance request pattern")
 });
 
 static SHARE: LazyLock<Regex> = LazyLock::new(|| {
@@ -185,6 +196,15 @@ pub(crate) fn calculation_reply(message: &str) -> Option<(&'static str, String)>
         .or_else(|| linear_reply(&question).map(|reply| ("Ecuación lineal exacta", reply)))
 }
 
+pub(crate) fn needs_variance_kind(message: &str) -> bool {
+    normalized_question(message)
+        .and_then(|question| {
+            let captures = UNSPECIFIED_VARIANCE.captures(&question)?;
+            parse_integer_values(captures.name("values")?.as_str())
+        })
+        .is_some()
+}
+
 fn mean_reply(question: &str) -> Option<String> {
     let captures = DIRECT
         .captures(question)
@@ -246,7 +266,7 @@ fn sample_variance_reply(question: &str) -> Option<String> {
     let deviations = fraction(scaled_sum, count * count);
     let divisor = count - 1;
     let variance = fraction(scaled_sum, count * count * divisor);
-    Some(format!("La varianza muestral es **{variance}**. La media de los {count} datos es {mean}. La suma de los cuadrados de sus desviaciones respecto de la media es {deviations}. Dividí esa suma entre n − 1 = {divisor}."))
+    Some(format!("La varianza muestral es {variance}. La media de los {count} datos es {mean}. La suma de los cuadrados de sus desviaciones respecto de la media es {deviations}. Dividí esa suma entre n − 1 = {divisor}."))
 }
 
 fn rectangle_reply(question: &str) -> Option<String> {

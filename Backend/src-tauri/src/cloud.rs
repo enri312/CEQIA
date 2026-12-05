@@ -70,13 +70,18 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
     {
         return None;
     }
-    let (model, text) = crate::conversation::arithmetic::calculation_reply(&request.message)?;
-    Some(local_conversation_response(
-        text,
-        "Cálculo local",
-        model,
-        "calculation",
-    ))
+    use crate::tools::arithmetic;
+    if let Some((model, text)) = arithmetic::calculation_reply(&request.message) {
+        return Some(local_conversation_response(text, "Cálculo local", model, "calculation"));
+    }
+    arithmetic::needs_variance_kind(&request.message).then(|| {
+        local_conversation_response(
+            "¿Querés calcular la varianza muestral o la poblacional? Repetí la consulta indicando el tipo de varianza.".into(),
+            "Aclaración local",
+            "Tipo de varianza",
+            "calculation-clarification",
+        )
+    })
 }
 
 fn local_conversation_response(
@@ -535,6 +540,9 @@ pub(crate) async fn send_cloud_message(
 
     let calculation = direct_calculation_response(&request);
     let calculated = calculation.is_some();
+    let needs_clarification = calculation.as_ref().is_some_and(|response| {
+        response.response_id.starts_with("calculation-clarification:")
+    });
     let media_action = !calculated
         && request.provider == "llamacpp"
         && (crate::media::actions::parse_request(&request.message).is_some()
@@ -581,7 +589,9 @@ pub(crate) async fn send_cloud_message(
         AuditOutcome::Pending,
         None,
         Some(request_digest.clone()),
-        if calculated {
+        if needs_clarification {
+            "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
+        } else if calculated {
             "LOCAL_CALCULATION_ACCEPTED"
         } else {
             "OUTBOUND_REQUEST_ACCEPTED"
@@ -625,7 +635,9 @@ pub(crate) async fn send_cloud_message(
                 },
                 Some(duration_ms),
                 Some(response_digest),
-                if calculated {
+                if needs_clarification {
+                    "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
+                } else if calculated {
                     "LOCAL_CALCULATION_VERIFIED"
                 } else {
                     "CLOUD_RESPONSE_RECEIVED"
@@ -1368,7 +1380,8 @@ mod tests {
         ] {
             request.message = question.into();
             let response = direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
-            assert!(response.text.contains(&format!("**{expected}**.")), "{}", response.text);
+            assert!(response.text.starts_with(&format!("La varianza muestral es {expected}.")), "{}", response.text);
+            assert!(!response.text.contains("**"));
             assert!(response.text.contains("n − 1"));
             assert_eq!(response.model, "Varianza muestral exacta");
             assert_eq!(response.memory_context_mode, MemoryContextMode::None);
@@ -1381,13 +1394,30 @@ mod tests {
         for question in [
             "¿Qué es la varianza muestral?",
             "Calcula la varianza poblacional de 1, 2 y 3",
-            "Calcula la varianza de 1, 2 y 3",
             "Varianza muestral de 1",
             "Varianza muestral de 2,5 y 4",
             "Varianza muestral de 2, 4 y 6 y explica cuándo conviene usarla",
         ] {
             request.message = question.into();
             assert!(direct_calculation_response(&request).is_none(), "{question}");
+        }
+    }
+
+    #[test]
+    fn unspecified_variance_returns_a_local_clarification() {
+        let cases: Vec<String> = serde_json::from_str(include_str!(
+            "../../../evals/fixtures/unspecified-variance.json"
+        ))
+        .unwrap();
+        let mut request = valid_cloud_request("llamacpp");
+        for question in cases {
+            request.message = question;
+            let response = direct_calculation_response(&request).expect(&request.message);
+            assert_eq!(response.provider, "Aclaración local");
+            assert!(response.text.contains("muestral o la poblacional"));
+            assert!(response.response_id.starts_with("calculation-clarification:"));
+            assert_eq!(response.memory_context_mode, MemoryContextMode::None);
+            assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
         }
     }
 
