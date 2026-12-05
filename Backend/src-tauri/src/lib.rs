@@ -55,7 +55,6 @@ use conversation::history::conversation_history_status;
 use conversation::learning::{confirm_conversation_learning, preview_conversation_learning};
 use core_activity::core_activity_snapshot;
 use diagnostics::diagnostic_snapshot;
-use tools::documents::preview_document;
 use face_readiness::face_readiness_status;
 use hybrid_retrieval::preview_hybrid_memory_retrieval;
 use knowledge_graph::{
@@ -99,6 +98,7 @@ use tasks::{
     task_attempt_ledger_status, task_engine_status, task_registry_status, TaskEngineStore,
 };
 use tauri::Manager;
+use tools::documents::preview_document;
 use visual_learning::analyze_screen_frame;
 use voice::input::transcribe_voice_turn;
 use voice::output::{
