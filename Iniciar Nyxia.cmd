@@ -1,14 +1,24 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-"%SystemRoot%\System32\chcp.com" 65001 >nul
 if not "%~2"=="" goto :invalid
 if /i "%~1"=="--help" goto :help
 if /i "%~1"=="-h" goto :help
 set "NYXIA_CHECK_ONLY="
 set "ALICE_CHECK_ONLY="
-if /i "%~1"=="--check" set "NYXIA_CHECK_ONLY=1"
-if not "%~1"=="" if not defined NYXIA_CHECK_ONLY goto :invalid
+if /i "%~1"=="--check" goto :check
+if /i "%~1"=="--no-pause" goto :noninteractive
+if not "%~1"=="" goto :invalid
+goto :run
 
+:check
+set "NYXIA_CHECK_ONLY=1"
+goto :run
+
+:noninteractive
+set "NYXIA_NO_PAUSE=1"
+
+:run
+"%SystemRoot%\System32\chcp.com" 65001 >nul
 title Nyxia - Memoria, cognicion y presencia
 rem Usar la ruta del lanzador sin cambiar el directorio de la consola.
 set "NYXIA_SCRIPT=%~dp0scripts\bootstrap\launch-windows.ps1"
@@ -29,8 +39,9 @@ if not "%NYXIA_EXIT_CODE%"=="0" goto :fatal
 exit /b 0
 
 :help
-echo [NYXIA] Uso: Iniciar Nyxia.cmd [--check ^| --help]
+echo [NYXIA] Uso: "Iniciar Nyxia.cmd" [--check ^| --no-pause ^| --help]
 echo [NYXIA] --check verifica el entorno sin abrir Nyxia ni iniciar un respaldo.
+echo [NYXIA] --no-pause abre Nyxia y devuelve los errores sin esperar una tecla.
 exit /b 0
 
 :invalid

@@ -17,13 +17,17 @@ En la consola, `[NYXIA]` anuncia el respaldo inicial. El primer inicio compila l
 5173 y la correspondencia entre las fuentes y el WASM de Dioxus. Termina sin
 abrir Nyxia, iniciar Ollama ni preparar respaldos. Devuelve `0` si el entorno está
 listo, `10` si hay una instancia del mismo checkout y `1` si falla una comprobación.
+Usá `--no-pause` para iniciar desde una terminal o automatización y recibir el
+código de salida inmediatamente si ocurre un error. El doble clic conserva la
+pausa ante un fallo para que puedas leerlo.
 
 ## Si el arranque se detiene
 
 | Qué ves | Qué comprobar |
 |---|---|
 | Falta una dependencia | Revisá el nombre que indica el lanzador. Usá `npm ci` en la raíz para instalar las dependencias JavaScript del archivo de bloqueo. |
-| Nyxia ya está abierta o el puerto 5173 está ocupado | Buscá la ventana o la consola de una sesión anterior. Si la compilación sigue en curso, esperá a que abra la ventana. |
+| Nyxia ya está abierta | Buscá la ventana o la consola de esa sesión. Si la compilación sigue en curso, esperá a que abra la ventana. |
+| El puerto 5173 está ocupado | El aviso identifica el proceso y su PID si Windows los informa. Verificá a qué sesión pertenece antes de cerrarla. |
 | Nyxia abre, pero el proveedor local no está listo | Instalá el motor y el modelo adecuados para tu equipo. En una instalación nueva se buscan en `runtime/inference/`. Podés elegir otra ubicación mediante una ruta absoluta en `ALICE_INFERENCE_HOME`. Los cambios de entorno se aplican al volver a abrir Nyxia. |
 | Necesitás transcripción local | En PowerShell, ejecutá `& '.\scripts\bootstrap\install\install-whisper-local.ps1' -Model small`. El instalador comprueba las descargas. Para usar un modelo ya instalado, indicá su ruta absoluta en `ALICE_WHISPER_MODEL`. [Configuración de voz](03-conversacion-y-voz.md). |
 

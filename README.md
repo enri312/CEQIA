@@ -35,7 +35,7 @@ npm ci
 & '.\Iniciar Nyxia.cmd'
 ```
 
-El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
+El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. Si el puerto 5173 está ocupado, el aviso muestra el proceso y su PID cuando Windows los informa. Desde una terminal o automatización, `--no-pause` inicia Nyxia y devuelve los errores sin esperar una tecla. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
 Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de Obsidian y los respaldos dan prioridad a `NYXIA_DATA_DIR` y aceptan `ALICE_DATA_DIR` como alias. Si iniciás desde el lanzador sin esa configuración, usan `data/` del proyecto. Abrí la ventana de escritorio para consultar esos datos.
 

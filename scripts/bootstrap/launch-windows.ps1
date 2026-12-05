@@ -8,6 +8,22 @@ $checkOnly = ($env:NYXIA_CHECK_ONLY -eq '1') -or ($env:ALICE_CHECK_ONLY -eq '1')
 $launchLock = $null
 $lockAcquired = $false
 
+function Get-VitePortConflict([int] $Port) {
+    $owners = @()
+    try {
+        $owners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Stop |
+            Select-Object -ExpandProperty OwningProcess -Unique)
+    } catch { }
+    $detail = foreach ($owner in $owners) {
+        $process = Get-Process -Id $owner -ErrorAction SilentlyContinue
+        if ($process) { "$($process.ProcessName) (PID $owner)" }
+        else { "PID $owner" }
+    }
+    $message = "El puerto $Port de Vite está ocupado."
+    if ($detail) { $message += " En escucha: $($detail -join ', ')." }
+    return "$message Revisa ese proceso antes de volver a iniciar Nyxia."
+}
+
 function Test-LocalOllama([int] $TimeoutMs = 1000) {
     $response = $null
     try {
@@ -79,6 +95,22 @@ try {
         exit 0
     }
 
+    $rootPrefix = $root.TrimEnd('\') + '\'
+    foreach ($process in @(Get-Process -Name 'nyxia','nyxia-desktop','alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
+        $processPath = $null
+        try { $processPath = $process.Path } catch { continue }
+        if ($processPath -and [IO.Path]::GetFullPath($processPath).StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            Write-Host "[NYXIA] Nyxia ya está abierta desde esta carpeta (PID $($process.Id))."
+            if ($checkOnly) { exit 10 }
+            exit 0
+        }
+    }
+
+    $vitePort = 5173
+    # Una consulta .NET sirve para Vite y Ollama. Se consulta el PID sólo si hay conflicto.
+    $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+    if ($listeners.Port -contains $vitePort) { throw (Get-VitePortConflict -Port $vitePort) }
+
     $dataPath = $env:NYXIA_DATA_DIR
     if (-not $dataPath) { $dataPath = $env:ALICE_DATA_DIR }
     if (-not $dataPath) { $dataPath = Join-Path $root 'data' }
@@ -108,9 +140,9 @@ try {
     $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     $npm = Get-Command npm -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     $cargo = Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $node) { throw 'No se encontró Node.js en PATH.' }
-    if (-not $npm) { throw 'No se encontró npm en PATH.' }
-    if (-not $cargo) { throw 'No se encontró Rust/Cargo en PATH.' }
+    if (-not $node) { throw 'No se encontró Node.js en PATH. Instala la versión indicada en .node-version.' }
+    if (-not $npm) { throw 'No se encontró npm en PATH. Revisa la instalación de Node.js.' }
+    if (-not $cargo) { throw 'No se encontró Rust/Cargo en PATH. Instala Rust con rustup y abre una nueva consola.' }
     & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[NYXIA] Node     : ' + process.version);"
     if ($LASTEXITCODE -ne 0) { throw 'Nyxia requiere Node 26.13 o superior de la rama 26.' }
     $npmVersion = & $npm.Source --version
@@ -129,21 +161,8 @@ try {
         }
     }
 
-    $rootPrefix = $root.TrimEnd('\') + '\'
-    foreach ($process in @(Get-Process -Name 'nyxia','nyxia-desktop','alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
-        $processPath = $null
-        try { $processPath = $process.Path } catch { continue }
-        if ($processPath -and [IO.Path]::GetFullPath($processPath).StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-            Write-Host "[NYXIA] Nyxia ya está abierta desde esta carpeta (PID $($process.Id))."
-            if ($checkOnly) { exit 10 }
-            exit 0
-        }
-    }
-    # Una consulta .NET sirve para Vite y Ollama, sin cargar los proveedores CIM.
-    $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
-    if ($listeners.Port -contains 5173) { throw 'El puerto 5173 ya está ocupado por otro proceso.' }
     & $node.Source (Join-Path $root 'scripts\dioxus\build-state-controls.mjs') --check
-    if ($LASTEXITCODE -ne 0) { throw 'Dioxus no está listo. Revisa el mensaje anterior antes de volver a iniciar Nyxia.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Dioxus no está listo. Ejecuta npm run dioxus:build desde la raíz y vuelve a probar con --check.' }
     if ($checkOnly) {
         Write-Host '[NYXIA] Verificación del entorno de desarrollo completada.'
         Write-Host '[NYXIA] No se han comprobado modelos, micrófono, voz ni proveedores.'
@@ -166,7 +185,7 @@ try {
     if ($exitCode -ne 0) { Write-Host "[NYXIA] El inicio terminó con el código $exitCode. Revisa el último mensaje mostrado arriba." }
     exit $exitCode
 } catch {
-    Write-Host "[NYXIA] ERROR: $($_.Exception.Message)"
+    [Console]::Error.WriteLine("[NYXIA] ERROR: $($_.Exception.Message)")
     exit 1
 } finally {
     if ($lockAcquired) { $launchLock.ReleaseMutex() }
