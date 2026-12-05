@@ -6,6 +6,7 @@
       [data-icon="audit"] .audit-reader { animation: alice-audit-read-rows 9s ease-in-out infinite; }
       [data-icon="audit"] .audit-correlation { animation: alice-audit-follow-id 9s ease-in-out infinite; }
       [data-icon="audit"] .audit-probe { animation: alice-audit-read-checks 9s ease-in-out -4.2s infinite; }
+      [data-icon="audit"] .audit-flutes { animation: alice-audit-feed-index 9s ease-in-out infinite; }
     }
     @keyframes alice-audit-read-rows {
       0%, 14%, 100% { transform: translateY(0); }
@@ -15,6 +16,11 @@
     @keyframes alice-audit-follow-id {
       0%, 15%, 100% { stroke-dashoffset: 1; }
       39%, 70% { stroke-dashoffset: 0; }
+    }
+    @keyframes alice-audit-feed-index {
+      0%, 14% { stroke-dashoffset: 0; }
+      30%, 44% { stroke-dashoffset: -3; }
+      59%, 100% { stroke-dashoffset: -6; }
     }
     @keyframes alice-audit-read-checks {
       0%, 8%, 100% { transform: translateY(0); opacity: .85; }
@@ -63,11 +69,18 @@
       <rect x="0" y="0" width="3.8" height="3.4" rx="1"/>
       <rect x="0" y="10" width="3.8" height="3.4" rx="1"/>
       <rect x="0" y="20" width="3.8" height="3.4" rx="1"/>
+      <path d="M.5 3.6h2.7m-2.7 10h2.7m-2.7 10h2.7" fill="none" stroke="#eef4ff" stroke-width=".8"/>
+    </g>
+    <g id="alice-audit-bearing">
+      <circle r="4.6" fill="#172236" stroke="#9aadc9" stroke-width="1.2"/>
+      <path d="M-3.3-.45a3.3 3.3 0 0 1 4.8-2.5m1.75 3.5a3.4 3.4 0 0 1-4.1 2.7" fill="none" stroke="#b1c3de" stroke-width=".85"/>
+      <path d="m-1.9-1.1 1.9-1.1 1.9 1.1v2.2L0 2.2l-1.9-1.1Z" fill="#59718e" stroke="#162438" stroke-width=".65"/>
     </g>
     <g id="alice-audit-cell">
       <path d="M147 0h29l3 3v10l-3 3h-29l-3-3V3Z" fill="#101a2d" stroke="#596c92" stroke-width="1.1"/>
       <path d="M148 1.5h22m-9 12.9h14" fill="none" stroke="#7689af" stroke-width=".85" opacity=".7"/>
       <path d="M163 4v8" stroke="#394c69"/>
+      <path d="M166.1 3.9q3.8-2.3 7.8 0m-8.1 7.8q4.2 2.45 8.2 0" fill="none" stroke="#617591" stroke-width=".82"/>
     </g>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
@@ -91,7 +104,13 @@
         <path d="M25 35h94v13H25z" fill="url(#alice-audit-roller)"/>
         <path d="M27 36.5v9.6m4-9.6v9.6m4-9.6v9.6m73-9.6v9.6m4-9.6v9.6m4-9.6v9.6" stroke="#21334f" stroke-width="1.8"/>
         <path d="M41 39.3h61" stroke="#e1eeff" stroke-width="1.2" opacity=".85"/>
-        <path d="M15 38.5v6m114-11v6" stroke="#adbae0" stroke-width="2"/>
+        <g data-part="indexed-feed-roller" fill="none">
+          <path d="M39 42.4h64" stroke="#3a4e6d" stroke-width="2.8"/>
+          <path d="M39 42.4h64" class="audit-flutes" stroke="#c9d9ef" stroke-width="2.3" stroke-dasharray="2 4" stroke-linecap="butt"/>
+          <path d="M37 36.1v9.3m68-9.3v9.3" stroke="#d3e4ef" stroke-width="1.2"/>
+          <use href="#alice-audit-bearing" x="15.8" y="41"/>
+          <use href="#alice-audit-bearing" x="127.8" y="40.5"/>
+        </g>
         <rect x="46" y="23" width="48" height="4.5" rx="2.2" fill="#172035"/>
         <path d="M50 25.1h18m4 0h4" stroke="#ffca89" stroke-width="1.8"/>
       </g>
@@ -129,12 +148,18 @@
         </g>
         <path d="M47 138h45m5 0h11" stroke="#526480" stroke-width="1.4" stroke-dasharray="1 2.6"/>
         <path d="M46 143h19m5 0h9" stroke="#7081a2" stroke-width="1.7"/>
+        <g data-part="operation-id-imprint" fill="none">
+          <path d="M83 140.5h-2v5.4h2m25-5.4h2v5.4h-2" stroke="#576987" stroke-width="1.2"/>
+          <path d="M85.5 142v2.1m2-2.1v2.1m3-2.1v2.1m4-2.1v2.1m2-2.1v2.1m3.6-2.1v2.1m4-2.1v2.1" stroke="#364864" stroke-width="1.35"/>
+        </g>
         <path d="M28 144q-2 5-8 10h94l-6 9H15l-5-7 9-12Z" fill="url(#alice-audit-fold)" stroke="#abbbd8" stroke-width="1.7"/>
         <path d="m20 153 92.9.1m-96.2 7.5H106" stroke="#c8dbef" stroke-width="1.1" opacity=".75"/>
+        <path d="m22 155.8 9.5-.1m2.6 0h30m2.8 0H90m3.1 0h13" stroke="#4f6281" stroke-width=".95"/>
       </g>
       <g class="audit-reader" data-part="row-reader">
         <path d="M17 68h5.5l7.4 4-7.4 4H17l-2-2v-4Z" fill="#3b2d37" stroke="#ffc689" stroke-width="1.65"/>
         <path d="M17.8 69.8h3.9l3.5 2.1-3.5 1.8h-3.9Z" fill="url(#alice-audit-amber)"/>
+        <path d="M17.3 70.5v3.1m2.2-3 .1 2.8" stroke="#8f634d" stroke-width=".85"/>
       </g>
     </g>
 
@@ -176,6 +201,7 @@
       </g>
       <path d="M182.8 54v85" stroke="#3e506c" stroke-width="1.5"/>
       <path class="audit-probe" d="M182.8 56v8" stroke="#ffcf95" stroke-width="2.3"/>
+      <path d="M139.3 58.5h1.7m-1.7 19h1.7m-1.7 19h1.7m-1.7 19h1.7m-1.7 19h1.7" stroke="#9daac3" stroke-width="1.05"/>
       <path d="M148 152h20m4 0h4" stroke="#7183a5" stroke-width="1.35"/>
     </g>
   </g>
