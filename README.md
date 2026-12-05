@@ -1,5 +1,26 @@
 # Nyxia
 
+<img src="Frontend/public/favicon.svg" alt="Icono de Nyxia" width="80">
+
+**Asistente personal de escritorio con IA local y memoria revisable.**
+
+Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué recuerdos puede usar al responder. Antes de enviar un mensaje, podés ver qué historial y recuerdos incluye. Las acciones del equipo pasan por los permisos de Gobernanza.
+
+[Instalar y arrancar](#instalar-y-arrancar) · [Manual de uso](docs/MANUAL_DE_USO.md) · [Arquitectura](docs/architecture/MAPA_CARPETAS_RAIZ.md) · [Evaluaciones](evals/) · [Roadmap](Roadmap.md)
+
+## Qué podés probar
+
+| Probá esto | Qué vas a ver |
+|---|---|
+| En **Conversación**, con Gemma local seleccionado, preguntá «¿Cuál es la varianza muestral de 3, 7 y 8?» | Nyxia devuelve **7**, explica el cálculo y muestra su origen como **Cálculo local**. |
+| Abrí **Memoria** y elegí un recuerdo | Podés revisar su fuente, corregirlo o retirarlo del contexto. Obsidian ofrece una vista de consulta. |
+| Abrí **Gobernanza → Capacidades y permisos** | Podés consultar qué acciones están disponibles, qué permisos tienen y cuándo se ejecutaron. |
+
+**Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
+
+<details>
+<summary>Versiones, navegación y documentación técnica</summary>
+
 [![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-DEA584?logo=rust&logoColor=black)](rust-toolchain.toml)
 [![TypeScript 7.0.2](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)](package-lock.json)
 [![Dioxus 0.7.10](https://img.shields.io/badge/Dioxus-0.7.10-25A7D7?logo=rust&logoColor=white)](Frontend/crates/dioxus-ui/Cargo.toml)
@@ -8,8 +29,6 @@
 [![npm 11.21.3](https://img.shields.io/badge/npm-11.21.3-CB3837?logo=npm&logoColor=white)](package.json)
 [![Vite 8.4.1](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)](package-lock.json)
 [![Vitest 5.1.2](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
-
-**Nyxia (Ník-sia) es una asistente personal de escritorio con IA local y memoria revisable.** Podés conversar, enseñarle conocimientos, consultar las fuentes de sus recuerdos y autorizar acciones concretas en tu equipo. Usa Gemma 4 E2B mediante llama.cpp como modelo local principal.
 
 En Conversación por texto con Gemma local, podés pedirle la varianza muestral de una lista explícita de enteros. **Cálculo local** muestra el resultado exacto, la media, la suma de las desviaciones al cuadrado y la división entre n − 1. Si el pedido omite el tipo de varianza, Nyxia pregunta si querés la muestral o la poblacional. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
 
@@ -21,9 +40,9 @@ Cada tarjeta abre directamente su área. Usá las pestañas para recorrer sus pa
 
 El indicador **Recuerdos disponibles** cuenta los registros que pueden entrar en Conversación y las lecciones vigentes. Los recuerdos restringidos siguen en el catálogo para su revisión.
 
-**Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
+[Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Nyxia.html) · [Herramientas locales](Backend/src-tauri/src/tools/)
 
-[Manual de uso](docs/MANUAL_DE_USO.md) · [Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Nyxia.html) · [Roadmap](Roadmap.md)
+</details>
 
 ## Instalar y arrancar
 
