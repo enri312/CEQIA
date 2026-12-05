@@ -15,6 +15,15 @@ static DIRECT: LazyLock<Regex> = LazyLock::new(|| {
 )).expect("mean request pattern")
 });
 
+static SAMPLE_VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
+    let values =
+        r"(?P<values>[+-]?[0-9]{1,12}(?:, +[+-]?[0-9]{1,12})*(?:(?:, +| +y +)[+-]?[0-9]{1,12}))";
+    Regex::new(&format!(
+        r"\A(?:(?:como se calcula|cual es|cuanto da|calcula|dime|dame) )?(?:la )?(?:varianza muestral|varianza de la muestra)(?: de (?:los valores )?| con estos datos: *| de estos datos: *|: *){values}\z"
+    ))
+    .expect("sample variance request pattern")
+});
+
 static SHARE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
     r"\A(?:si )?(?:reparto|distribuyo) (?:por igual|a partes iguales) {VALUES} {ITEMS} entre {GROUPS} personas,? cuant[ao]s (?:tocan|corresponden) a cada (?:un[ao]|persona)\z"
@@ -128,7 +137,7 @@ fn group_count(word: &str) -> Option<usize> {
     .or_else(|| word.parse().ok())
 }
 
-fn gcd(mut numerator: i64, mut denominator: i64) -> i64 {
+fn gcd(mut numerator: i128, mut denominator: i128) -> i128 {
     while denominator != 0 {
         (numerator, denominator) = (denominator, numerator % denominator);
     }
@@ -154,7 +163,7 @@ fn normalized_question(message: &str) -> Option<String> {
     Some(normalized.split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
-fn fraction(numerator: i64, denominator: i64) -> String {
+fn fraction(numerator: i128, denominator: i128) -> String {
     let divisor = gcd(numerator.abs(), denominator.abs());
     let numerator = numerator / divisor * denominator.signum();
     let denominator = denominator.abs() / divisor;
@@ -169,6 +178,9 @@ pub(crate) fn calculation_reply(message: &str) -> Option<(&'static str, String)>
     let question = normalized_question(message)?;
     mean_reply(&question)
         .map(|reply| ("Media aritmética exacta", reply))
+        .or_else(|| {
+            sample_variance_reply(&question).map(|reply| ("Varianza muestral exacta", reply))
+        })
         .or_else(|| rectangle_reply(&question).map(|reply| ("Perímetro rectangular", reply)))
         .or_else(|| linear_reply(&question).map(|reply| ("Ecuación lineal exacta", reply)))
 }
@@ -178,18 +190,8 @@ fn mean_reply(question: &str) -> Option<String> {
         .captures(question)
         .or_else(|| SHARE.captures(question))
         .or_else(|| BATCHES.captures(question))?;
-    let values = captures
-        .name("values")?
-        .as_str()
-        .split([' ', ','])
-        .filter(|part| !matches!(*part, "" | "y"))
-        .map(str::parse::<i64>)
-        .collect::<Result<Vec<_>, _>>()
-        .ok()?;
-    let count = i64::try_from(values.len()).ok()?;
-    if !(2..=32).contains(&count) {
-        return None;
-    }
+    let values = parse_integer_values(captures.name("values")?.as_str())?;
+    let count = values.len() as i64;
     let sum: i64 = values.iter().sum();
     if let Some(groups) = captures.name("groups") {
         // A mean is applicable only when redistributing across as many groups as there were inputs.
@@ -200,7 +202,7 @@ fn mean_reply(question: &str) -> Option<String> {
             return None;
         }
     }
-    let result = fraction(sum, count);
+    let result = fraction(sum.into(), count.into());
     let addition = values
         .iter()
         .map(|value| {
@@ -218,6 +220,33 @@ fn mean_reply(question: &str) -> Option<String> {
         "La media aritmética es"
     };
     Some(format!("{introduction} **{result}**. Sumé los {count} valores ({addition} = {sum}) y dividí el total entre {count}."))
+}
+
+fn parse_integer_values(text: &str) -> Option<Vec<i64>> {
+    let values = text
+        .split([' ', ','])
+        .filter(|part| !matches!(*part, "" | "y"))
+        .map(str::parse::<i64>)
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
+    (2..=32).contains(&values.len()).then_some(values)
+}
+
+fn sample_variance_reply(question: &str) -> Option<String> {
+    let captures = SAMPLE_VARIANCE.captures(question)?;
+    let values = parse_integer_values(captures.name("values")?.as_str())?;
+    let count = values.len() as i128;
+    let sum: i128 = values.iter().copied().map(i128::from).sum();
+    // Scale each deviation by n to keep the mean and the squared sum exact.
+    let scaled_sum: i128 = values
+        .iter()
+        .map(|&value| (count * i128::from(value) - sum).pow(2))
+        .sum();
+    let mean = fraction(sum, count);
+    let deviations = fraction(scaled_sum, count * count);
+    let divisor = count - 1;
+    let variance = fraction(scaled_sum, count * count * divisor);
+    Some(format!("La varianza muestral es **{variance}**. La media de los {count} datos es {mean}. La suma de los cuadrados de sus desviaciones respecto de la media es {deviations}. Dividí esa suma entre n − 1 = {divisor}."))
 }
 
 fn rectangle_reply(question: &str) -> Option<String> {
@@ -261,7 +290,7 @@ fn rectangle_reply(question: &str) -> Option<String> {
 fn linear_reply(question: &str) -> Option<String> {
     if let Some(values) = EQUATION.captures(question) {
         let coefficient = values.name("factor")?.as_str().replace(' ', "");
-        let factor = match coefficient.as_str() {
+        let factor: i64 = match coefficient.as_str() {
             "" | "+" => 1,
             "-" => -1,
             value => value.parse().ok()?,
@@ -275,7 +304,7 @@ fn linear_reply(question: &str) -> Option<String> {
         };
         let total = values.name("total")?.as_str().parse::<i64>().ok()?;
         let remaining = total - offset;
-        let solution = fraction(remaining, factor);
+        let solution = fraction(remaining.into(), factor.into());
         return Some(format!("**x = {solution}**. Al pasar el término independiente queda {factor}x = {remaining}. Dividí {remaining} entre {factor}."));
     }
     let values = EQUAL_CONTAINERS.captures(question)?;
