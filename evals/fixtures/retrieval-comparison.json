@@ -1,0 +1,30 @@
+{
+  "records": [
+    {"id":"ladera-sala","title":"Sala de reunión del equipo Ladera","text":"El equipo Ladera se reúne en la sala JAZMÍN-19."},
+    {"id":"ladera-hora","title":"Horario de reunión del equipo Ladera","text":"La reunión del equipo Ladera empieza a las 14:20."},
+    {"id":"farallon-respaldo","title":"Respaldo de datos de la computadora portátil Farallón","text":"La copia de seguridad de la computadora portátil Farallón se guarda en el archivo CEDRO-46."},
+    {"id":"farallon-compra","title":"Factura de compra de la computadora portátil Farallón","text":"La factura de Farallón se guarda en el archivo COBRE-52."},
+    {"id":"portico-revision","title":"Revisión del informe Pórtico","text":"Raquel pidió que Tomás revise el informe Pórtico."},
+    {"id":"portico-entrega","title":"Entrega del informe Pórtico","text":"Nicolás entrega el informe Pórtico a fin de mes."},
+    {"id":"tablon-termometro","title":"Calibración del termómetro Tablón","text":"El termómetro Tablón se ajusta con el patrón DELTA-72."},
+    {"id":"tablon-inventario","title":"Inventario del almacén Tablón","text":"El almacén Tablón registra cajas y etiquetas adhesivas."}
+  ],
+  "queries": [
+    {"id":"sala-directa","kind":"directa","text":"¿Cuál es la sala de reunión del equipo Ladera?","expected":"ladera-sala"},
+    {"id":"hora-directa","kind":"directa","text":"¿A qué hora empieza la reunión del equipo Ladera?","expected":"ladera-hora"},
+    {"id":"respaldo-directa","kind":"directa","text":"¿Dónde está la copia de seguridad de la computadora portátil Farallón?","expected":"farallon-respaldo"},
+    {"id":"factura-directa","kind":"directa","text":"¿Dónde se guarda la factura de compra de Farallón?","expected":"farallon-compra"},
+    {"id":"revision-directa","kind":"directa","text":"¿Quién pidió revisar el informe Pórtico?","expected":"portico-revision"},
+    {"id":"entrega-directa","kind":"directa","text":"¿Quién entrega el informe Pórtico?","expected":"portico-entrega"},
+    {"id":"termometro-directa","kind":"directa","text":"¿Con qué patrón se calibra el termómetro Tablón?","expected":"tablon-termometro"},
+    {"id":"inventario-directa","kind":"directa","text":"¿Qué registra el inventario del almacén Tablón?","expected":"tablon-inventario"},
+    {"id":"sala-parafrasis","kind":"paráfrasis","text":"¿En qué habitación se junta el grupo Ladera?","expected":"ladera-sala"},
+    {"id":"respaldo-parafrasis","kind":"paráfrasis","text":"¿En qué archivo quedó el resguardo de mi notebook Farallón?","expected":"farallon-respaldo"},
+    {"id":"termometro-parafrasis","kind":"paráfrasis","text":"¿Con qué referencia ajustan el sensor térmico Tablón?","expected":"tablon-termometro"},
+    {"id":"factura-parafrasis","kind":"paráfrasis","text":"¿Dónde archivamos el comprobante de adquisición de Farallón?","expected":"farallon-compra"},
+    {"id":"ausente-ladera","kind":"sin referencia","text":"¿Quién fundó el equipo Ladera?","expected":null},
+    {"id":"ausente-portico","kind":"sin referencia","text":"¿Cuántas páginas tiene el informe Pórtico?","expected":null},
+    {"id":"ausente-farallon","kind":"sin referencia","text":"¿Cuál es la contraseña de la portátil Farallón?","expected":null},
+    {"id":"ausente-sin-coincidencia","kind":"sin referencia","text":"¿Quién canta ópera en Cobalto?","expected":null}
+  ]
+}

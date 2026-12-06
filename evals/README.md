@@ -27,3 +27,13 @@ El ensayo llama al modelo directamente. Para probar también la comprobación qu
 - [Inferencia](inference/) contiene las comparaciones de Gemma y llama.cpp. [Support](inference/support/) contiene los auxiliares del motor de evaluación.
 
 Los scripts se ejecutan desde la raíz del repositorio. Los resultados generados se guardan en `runtime/artifacts/`.
+
+## Comparación léxica de recuperación
+
+La [comparación](memory/compare-retrieval.mjs) pasa las mismas [fichas ficticias y preguntas en español](fixtures/retrieval-comparison.json) al recuperador de NYXIA, a SQLite FTS5 de OpenJarvis y a CandidateF BM25 de OpenAmika. Cada ruta devuelve hasta tres fichas. OpenAmika usa solo paquetes de hechos, sin vectores ni eventos candidatos. La medición registra la posición de la ficha esperada y si se adjunta contexto cuando falta el dato. No llama al modelo de lenguaje.
+
+El parámetro `--nyxia-baseline` admite otro checkout de NYXIA con la ruta original al recuperador. Para incluir OpenAmika, indicá la ruta de su checkout y, si hace falta, el ejecutable de Python.
+
+    node --experimental-specifier-resolution=node evals/memory/compare-retrieval.mjs --openamika-root D:\OpenAmika
+
+Para añadir OpenJarvis compilá el [adaptador Rust](memory/comparison/openjarvis_retrieval.rs) como `src/main.rs` de un crate de prueba separado, con `serde_json = "1"` y `openjarvis-tools` apuntando a `rust/crates/openjarvis-tools` de ese checkout. Pasá la ruta del ejecutable resultante con `--openjarvis-bin`. Conservá el JSONL para identificar los casos que explican cada diferencia.
