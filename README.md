@@ -117,7 +117,7 @@ La [comparación léxica de recuperación](evals/README.md#comparación-léxica-
 
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
-Ante preguntas directas sobre un importe, un destinatario o una unidad de medida, Nyxia incluye recuerdos que expresan ese dato explícitamente. Una ficha sobre la ubicación de una factura, la fecha de entrega o el modelo de un sensor puede quedar fuera aunque trate del tema correcto.
+Ante preguntas directas sobre un importe, un destinatario, una unidad de medida o una fecha, Nyxia incluye recuerdos que expresan el dato pedido. Una ficha que solo indica la hora de una reunión queda fuera al preguntar por el día. Si la pregunta pide ambos, se consideran las fichas de fecha y de hora.
 
 Al buscar un comprobante de compra o un respaldo, Nyxia usa el tipo de documento pedido en el mensaje actual para distinguir recuerdos sobre el mismo equipo. Si pedís ambos, considera los dos.
 

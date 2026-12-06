@@ -40,7 +40,7 @@ const stopwords = new Set([
   "a", "al", "algo", "como", "con", "cual", "cuando", "de", "del", "donde", "el", "ella", "en", "es", "esa", "ese", "esto", "fue", "ha", "hay", "la", "las", "lo", "los", "me", "mi", "mis", "para", "pero", "por", "que", "se", "sin", "sobre", "su", "sus", "te", "tu", "un", "una", "y", "ya",
 ]);
 
-type MemoryFact = "price" | "recipient" | "unit";
+type MemoryFact = "price" | "recipient" | "unit" | "date";
 
 function fold(value: string) {
   return value.normalize("NFD").replace(/\p{M}/gu, "");
@@ -50,14 +50,19 @@ const requestedFacts: ReadonlyArray<readonly [MemoryFact, RegExp]> = [
   ["price", /^(?:cuanto\s+(?:costo|costaba|cuesta|pagaron|pagamos|pague)|(?:cual|cuanto)\s+(?:es|fue|era)\s+el\s+(?:precio|costo|importe))\b/u],
   ["recipient", /^(?:a quien\s+(?:(?:se|le)\s+)*entreg\w*|quien\s+(?:recibio|recibira|recibe)|cual\s+(?:es|fue|era)\s+el\s+destinatario)\b/u],
   ["unit", /^(?:(?:en|con)\s+que\s+unidad(?:es)?\b|cual\s+(?:es|fue|era)\s+la\s+unidad\s+de\s+medida\b)/u],
+  ["date", /^(?:(?:en\s+)?que\s+(?:dia|fecha)\b|cual\s+(?:es|fue|era)\s+la\s+fecha(?:\s+de)?\b)/u],
 ];
 
 const priceMarker = /\b(?:precio|costo|importe|total|costaba|cuesta|pagaron|pagamos|pague)\b\s*(?:final\s*)?(?:es\s+|fue\s+|era\s+|de\s+|:\s*)?(?:\p{Sc}\s*)?\d[\d., ]*(?:\s*(?:\p{Sc}|gs\b|pyg\b|usd\b|eur\b|pesos?\b|guaranies\b|dolares?\b|euros?\b))?/iu;
 const recipientMarker = /(?:\bdestinatari[oa]\s*(?:es\s+|fue\s+|:\s*)|\bentreg\w*\s+(?:a|para)\s+)([^.,;!?\n]+)/giu;
 const unitMarker = /\b(?:unidad(?:es)?\s+(?:de\s+medida\s*)?(?:es\s+|son\s+|:\s*)|(?:mide|registra|expresa|reporta)\s+(?:las\s+mediciones\s+|mediciones\s+|los\s+datos\s+)?en\s+)(?:grados?(?:\s+celsius)?|°\s*[cf]|voltios?|amperios?|ohmios?|pascales?|bares?|metros?|centimetros?|milimetros?|kilogramos?|gramos?|litros?|mililitros?|hercios?|hertz|por ciento|%|(?:mv|v|ma|a|pa|kpa|m|cm|mm|kg|g|l|ml|hz)\b)(?=$|[\s.,;!?])/iu;
+const datedDay = /\b(?:[1-9]|[12]\d|3[01]|0[1-9])\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/iu;
+const dateWeekday = /\b(?:(?:el|los|cada|este|proximo|pasado)\s+)(?:(?:proximo|pasado)\s+)?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/iu;
+const dateIso = /\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b/u;
 
 const hasPrice = (text: string) => priceMarker.test(text);
 const hasUnit = (text: string) => unitMarker.test(text);
+const hasDate = (text: string) => datedDay.test(text) || dateWeekday.test(text) || dateIso.test(text);
 
 function hasRecipient(text: string) {
   for (const [, destination] of text.matchAll(recipientMarker)) {
@@ -68,11 +73,11 @@ function hasRecipient(text: string) {
   return false;
 }
 
-const evidenceChecks = { price: hasPrice, recipient: hasRecipient, unit: hasUnit };
+const evidenceChecks = { price: hasPrice, recipient: hasRecipient, unit: hasUnit, date: hasDate };
 
 function requestedMemoryFact(message: string): MemoryFact | undefined {
   const question = fold(message).toLowerCase().trim().replace(/^¿\s*/u, "");
-  if (/\?\s*\S|\b(?:y|ademas)\s+(?:que|quien|cual|cuando|donde|cuanto)\b/u.test(question)) {
+  if (/\?\s*\S|\b(?:y|ademas)\s+(?:(?:a|en|con)\s+)?(?:que|quien|cual|cuando|donde|cuanto)\b|\b(?:dia|fecha)\s+y\s+hora\b/u.test(question)) {
     return undefined;
   }
   return requestedFacts.find(([, pattern]) => pattern.test(question))?.[0];
