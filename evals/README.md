@@ -45,3 +45,9 @@ La [evaluación de abstención](memory/compare-abstention.mjs) usa un [corpus nu
     node --experimental-specifier-resolution=node evals/memory/compare-abstention.mjs --rankings <rankings.jsonl> --port 18089 --seed 42
 
 La evaluación mantiene fijos Gemma y el formato de contexto de NYXIA. Compara el turno sin recuerdos con los recuerdos que selecciona cada recuperador. Si dos recuperadores eligen las mismas fichas en el mismo orden, reutiliza la misma respuesta. Los resultados separan respuestas estrictas de «No consta» y aciertos en los controles. Revisá las respuestas que se apartan del formato para distinguir una abstención válida de una afirmación sin respaldo.
+
+## Recuerdos corregidos y contradictorios
+
+Usá `--corpus evals/fixtures/conflicting-memory.json` tanto en `compare-retrieval.mjs` como en `compare-abstention.mjs`. El corpus nuevo contiene cuatro correcciones explícitas, cuatro conflictos sin resolver y cuatro controles directos. Las indicaciones de vigencia figuran en el texto de las fichas. Los tres recuperadores reciben el mismo corpus y sus resultados pasan por el mismo Gemma y el mismo formato de contexto.
+
+El informe comprueba si se recuperaron ambas versiones de un conflicto, si Gemma se abstuvo y si mencionó un dato reemplazado al contestar por el dato vigente. Revisá a mano si una respuesta con conflicto se abstiene con otras palabras o afirma una versión sin respaldo.

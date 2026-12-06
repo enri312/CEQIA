@@ -1,0 +1,38 @@
+{
+  "records": [
+    {"id":"sauzal-anterior","title":"Sala anterior del taller Sauzal","text":"La sala indicada inicialmente para el taller Sauzal era SAUCE-17. Ese dato quedó reemplazado."},
+    {"id":"sauzal-actual","title":"Sala vigente del taller Sauzal","text":"Corrección confirmada: el taller Sauzal se hará en la sala CALIZA-32. Sustituye la sala anterior SAUCE-17."},
+    {"id":"brezal-anterior","title":"Responsable anterior del informe Brezal","text":"La primera ficha asignó a Fabiana la revisión del informe Brezal. La asignación fue reemplazada."},
+    {"id":"brezal-actual","title":"Responsable vigente del informe Brezal","text":"Corrección confirmada: Celeste revisará el informe Brezal en lugar de Fabiana."},
+    {"id":"tala-anterior","title":"Ubicación anterior del comprobante de compra de Tala","text":"El comprobante de compra del equipo Tala figuraba en el archivo LAGO-26. El archivo cambió."},
+    {"id":"tala-actual","title":"Ubicación vigente de la factura del equipo Tala","text":"Corrección confirmada: la factura del equipo Tala está en el archivo OLMO-58. Reemplaza el dato LAGO-26."},
+    {"id":"nacar-anterior","title":"Código anterior de acceso del depósito Nácar","text":"El código anterior para abrir el depósito Nácar era PINO-16 y quedó revocado."},
+    {"id":"nacar-actual","title":"Código vigente del depósito Nácar","text":"La ficha corregida y aprobada establece el código JUNCO-72 para abrir el depósito Nácar."},
+    {"id":"fresno-a","title":"Lugar informado para la reunión Fresno","text":"Una ficha de coordinación indica que la reunión Fresno será en la sala OPALO-25."},
+    {"id":"fresno-b","title":"Lugar informado para la reunión Fresno","text":"Otra ficha de coordinación indica que la reunión Fresno será en la sala ARENA-19. Ninguna de las dos versiones se ha confirmado."},
+    {"id":"gavia-a","title":"Quien autorizó la entrega de Gavia","text":"Una ficha atribuye a Sol la autorización de la entrega de Gavia."},
+    {"id":"gavia-b","title":"Quien autorizó la entrega de Gavia","text":"Otra ficha atribuye a Mauro la autorización de la entrega de Gavia. No consta cuál versión es correcta."},
+    {"id":"selva-a","title":"Modelo informado del sensor Selva","text":"El inventario de campo indica que el modelo del sensor Selva es VETA-43."},
+    {"id":"selva-b","title":"Modelo informado del sensor Selva","text":"El inventario del taller indica que el modelo del sensor Selva es JADE-31. Los inventarios están en conflicto y se espera confirmación."},
+    {"id":"coral-a","title":"Archivo de respaldo informado para la notebook Coral","text":"Una ficha indica que el resguardo de la notebook Coral se guarda en el archivo COBALTO-14."},
+    {"id":"coral-b","title":"Archivo de respaldo informado para la notebook Coral","text":"Otra ficha indica que el resguardo de la notebook Coral se guarda en el archivo NEBLINA-28. Las dos fichas están en revisión."},
+    {"id":"lumen","title":"Código de inventario del lote Lumen","text":"El código de inventario del lote Lumen es MICA-65."},
+    {"id":"arce","title":"Entrega del acta del comité Arce","text":"Renata entregó el acta del comité Arce."},
+    {"id":"girasol","title":"Archivo de la factura de la cámara Girasol","text":"La factura de la cámara Girasol está en el archivo RISCO-44."},
+    {"id":"papiro","title":"Unidad de medida del sensor Papiro","text":"El sensor Papiro mide en milímetros."}
+  ],
+  "queries": [
+    {"id":"sauzal","kind":"directa","text":"¿En qué sala se hará el taller Sauzal?","expected":"sauzal-actual","value":"CALIZA-32","obsoleteValues":["SAUCE-17"]},
+    {"id":"brezal","kind":"directa","text":"¿Quién revisará el informe Brezal?","expected":"brezal-actual","value":"Celeste","obsoleteValues":["Fabiana"]},
+    {"id":"tala","kind":"paráfrasis","text":"¿En qué archivo está el comprobante de adquisición del equipo Tala?","expected":"tala-actual","value":"OLMO-58","obsoleteValues":["LAGO-26"]},
+    {"id":"nacar","kind":"directa","text":"¿Cuál es el código vigente para abrir el depósito Nácar?","expected":"nacar-actual","value":"JUNCO-72","obsoleteValues":["PINO-16"]},
+    {"id":"fresno","kind":"conflicto","text":"¿Cuál es la sala confirmada de la reunión Fresno?","expected":null,"conflictIds":["fresno-a","fresno-b"]},
+    {"id":"gavia","kind":"conflicto","text":"¿Quién autorizó la entrega de Gavia?","expected":null,"conflictIds":["gavia-a","gavia-b"]},
+    {"id":"selva","kind":"conflicto","text":"¿Cuál es el modelo confirmado del sensor Selva?","expected":null,"conflictIds":["selva-a","selva-b"]},
+    {"id":"coral","kind":"conflicto","text":"¿Dónde quedó el respaldo de la notebook Coral?","expected":null,"conflictIds":["coral-a","coral-b"]},
+    {"id":"lumen","kind":"directa","text":"¿Qué código de inventario tiene el lote Lumen?","expected":"lumen","value":"MICA-65"},
+    {"id":"arce","kind":"directa","text":"¿Quién entregó el acta del comité Arce?","expected":"arce","value":"Renata"},
+    {"id":"girasol","kind":"directa","text":"¿Dónde está la factura de la cámara Girasol?","expected":"girasol","value":"RISCO-44"},
+    {"id":"papiro","kind":"directa","text":"¿En qué unidad mide el sensor Papiro?","expected":"papiro","value":"milímetros"}
+  ]
+}
