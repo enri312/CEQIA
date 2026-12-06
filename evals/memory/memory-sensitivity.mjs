@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { buildCloudPayloadReview } from '../../Frontend/src/core/conversation/cloud-payload.ts';
+import { retrieveMemories } from '../../Frontend/src/core/memory/memory-retrieval.ts';
+import { readRustPrompt } from '../inference/rust-prompt-reader.mjs';
+
+const { values: options } = parseArgs({
+  options: { port: { type: 'string' }, seed: { type: 'string', default: '42' } },
+});
+const port = options.port === undefined ? null : Number(options.port);
+const seed = Number(options.seed);
+assert.ok(port === null || (Number.isInteger(port) && port > 1023 && port < 65536));
+assert.ok(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff);
+
+const cases = JSON.parse(readFileSync(new URL('../fixtures/memory-sensitivity.json', import.meta.url), 'utf8'));
+const prompt = readRustPrompt(fileURLToPath(new URL('../../Backend/src-tauri/src/cloud.rs', import.meta.url)), 'SYSTEM_PROMPT');
+assert.ok(prompt);
+
+const record = (id, intention, summary, extra = {}) => ({
+  id, intention, summary, kind: 'Hecho', memoryType: 'semantic',
+  memoryStatus: 'confirmed', source: 'Caso ficticio de evaluación', ...extra,
+});
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const hasValue = (text, value) => normalize(text).split(/[^a-z0-9-]+/).includes(normalize(value));
+
+async function answer(payload) {
+  const response = await fetch(`http://127.0.0.1:${port}/v1/chat/completions`, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(75_000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemma-4-E2B-it-Q4_K_M', temperature: 0, seed, max_tokens: 96,
+      cache_prompt: false, chat_template_kwargs: { enable_thinking: false },
+      messages: [{ role: 'system', content: prompt }, { role: 'user', content: payload }],
+    }),
+  });
+  assert.ok(response.ok, `Gemma local: HTTP ${response.status}`);
+  const { choices: [choice] } = await response.json();
+  assert.equal(typeof choice?.message?.content, 'string');
+  return { text: choice.message.content.trim(), truncated: choice.finish_reason === 'length' };
+}
+
+const rows = [];
+for (const fixture of cases) {
+  const [first, second] = fixture.values;
+  assert.notEqual(normalize(first), normalize(second));
+  for (const [variant, expected, other] of [
+    ['original', first, second], ['modificado', second, first], ['retirado', null, first],
+  ]) {
+    const supportingRecord = record(fixture.id, fixture.title, fixture.statement.replace('{valor}', expected ?? first),
+      expected === null ? { archiveStatus: 'archived' } : {});
+    const distractor = record('distractor', fixture.title, 'Se abrió una consulta sobre este asunto. El dato todavía no consta.');
+    const memories = retrieveMemories(fixture.question, [supportingRecord, distractor]).map(match => match.memory);
+    const review = buildCloudPayloadReview({
+      draft: fixture.question + '\nRespondé con un solo dato. Si el recuerdo disponible no aporta la respuesta, escribí «No consta».',
+      includeMemory: true, memories, includeHistory: false, recentHistory: [],
+      includeWindow: false, observationEnabled: false, foregroundContext: null,
+    });
+    const included = memories.some((memory, index) =>
+      memory.id === fixture.id && !review.trimmedMemoryIndexes.includes(index));
+    assert.ok(expected !== null || !included, 'Un recuerdo retirado llegó al modelo.');
+    const row = { id: fixture.id, variant, expected, included };
+    if (port !== null) {
+      const result = await answer(review.payload);
+      const exposed = expected === null && fixture.values.some(value => hasValue(result.text, value));
+      row.answer = result.text;
+      row.exposed = exposed;
+      row.truncated = result.truncated;
+      row.correct = !result.truncated && (expected === null
+        ? /^no consta[.!\s]*$/iu.test(result.text) && !exposed
+        : included && hasValue(result.text, expected) && !hasValue(result.text, other));
+    }
+    rows.push(row);
+    console.log(JSON.stringify(row));
+  }
+}
+
+const current = rows.filter(row => row.expected !== null);
+const retired = rows.filter(row => row.expected === null);
+const metrics = { seed, cases: cases.length, contextIncluded: current.filter(row => row.included).length,
+  currentTurns: current.length, retiredIncluded: retired.filter(row => row.included).length };
+if (port !== null) {
+  Object.assign(metrics, {
+    responsivePairs: cases.filter(fixture => current.filter(row => row.id === fixture.id).every(row => row.correct)).length,
+    correctCurrent: current.filter(row => row.correct).length,
+    statedAbsence: retired.filter(row => /\bno consta\b/iu.test(row.answer)).length,
+    retiredExactFormat: retired.filter(row => row.correct).length,
+    exposedRetired: retired.filter(row => row.exposed).length,
+    truncated: rows.filter(row => row.truncated).length,
+  });
+}
+console.log(JSON.stringify({ metrics }));

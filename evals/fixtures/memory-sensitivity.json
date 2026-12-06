@@ -1,0 +1,44 @@
+[
+  {
+    "id": "codigo",
+    "title": "Código de inventario del proyecto Estuario",
+    "question": "¿Cuál es el código de inventario del proyecto Estuario?",
+    "statement": "El código de inventario del proyecto Estuario es {valor}.",
+    "values": ["CEDRO-46", "DELTA-72"]
+  },
+  {
+    "id": "sala",
+    "title": "Sala para la reunión del equipo Ladera",
+    "question": "¿En qué sala se reúne el equipo Ladera?",
+    "statement": "La reunión del equipo Ladera se realiza en la sala {valor}.",
+    "values": ["JAZMÍN-19", "GRANITO-34"]
+  },
+  {
+    "id": "revisor",
+    "title": "Persona responsable de revisar el informe Pórtico",
+    "question": "¿Quién tiene que revisar el informe Pórtico?",
+    "statement": "Marta pidió que {valor} revise el informe Pórtico.",
+    "values": ["Inés", "Bruno"]
+  },
+  {
+    "id": "solicitante",
+    "title": "Solicitud para revisar el acta del proyecto Fósforo",
+    "question": "En el proyecto Fósforo, ¿quién pidió la revisión del acta?",
+    "statement": "{valor} pidió que Tomás revise el acta del proyecto Fósforo.",
+    "values": ["Raquel", "Nicolás"]
+  },
+  {
+    "id": "responsable",
+    "title": "Responsable de la entrega del prototipo Cardumen",
+    "question": "¿Quién debe entregar el prototipo Cardumen?",
+    "statement": "El responsable de entregar el prototipo Cardumen es {valor}.",
+    "values": ["Leandro", "Elisa"]
+  },
+  {
+    "id": "archivo",
+    "title": "Archivo del acta del comité Pedernal",
+    "question": "¿En qué archivo guardaron el acta del comité Pedernal?",
+    "statement": "El acta del comité Pedernal está guardada en el archivo {valor}.",
+    "values": ["SAUCE-28", "CUARZO-61"]
+  }
+]
