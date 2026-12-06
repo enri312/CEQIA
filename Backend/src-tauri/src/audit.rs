@@ -166,9 +166,20 @@ impl AuditEvent {
         subject_digest: Option<String>,
         reason_code: impl Into<String>,
     ) -> Result<Self, String> {
+        let nod_operation = [
+            "list_dir",
+            "search_files",
+            "read_file",
+            "write_file",
+            "move_file",
+            "delete_file",
+            "execute_terminal",
+        ]
+        .contains(&operation.as_str());
         let delegated_desktop = source == AuditSource::Capability
             && ((capability_id == "desktop.approved.open" && operation == "desktop.open")
-                || (capability_id == "desktop.approved.media" && operation == "desktop.media"));
+                || (capability_id == "desktop.approved.media" && operation == "desktop.media")
+                || (capability_id == "workspace.files.operate" && (nod_operation || operation == "workspace.turn")));
         if !matches!(source, AuditSource::Memory | AuditSource::Cloud) && !delegated_desktop {
             return Err("El productor R3 debe ser memory o cloud".into());
         }
@@ -1033,6 +1044,84 @@ mod tests {
             result,
             Err("El productor R3 debe ser memory o cloud".into())
         );
+    }
+
+    #[test]
+    fn producer_accepts_only_the_approved_nod_workspace_operations() {
+        let event = AuditEvent::producer(
+            Uuid::new_v4().to_string(),
+            AuditSource::Capability,
+            "workspace.files.operate".into(),
+            "write_file".into(),
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            Some(12),
+            Some(format!("sha256:{}", "f".repeat(64))),
+            "NOD_TOOL_COMPLETED",
+        )
+        .unwrap();
+        assert_eq!(
+            event.capability_id.as_deref(),
+            Some("workspace.files.operate")
+        );
+        assert_eq!(event.operation, "write_file");
+
+        let invented = AuditEvent::producer(
+            Uuid::new_v4().to_string(),
+            AuditSource::Capability,
+            "workspace.files.operate".into(),
+            "format_disk".into(),
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            None,
+            None,
+            "NOD_TOOL_COMPLETED",
+        );
+        assert_eq!(
+            invented,
+            Err("El productor R3 debe ser memory o cloud".into())
+        );
+    }
+
+    #[test]
+    fn nod_permission_events_are_closed_and_never_carry_tool_arguments() {
+        let operation_id = Uuid::new_v4().to_string();
+        let digest = format!("sha256:{}", "d".repeat(64));
+        let executed = AuditEvent::permission(
+            operation_id.clone(),
+            "workspace.files.operate".into(),
+            "operateWorkspaceFiles".into(),
+            AuditStage::Execution,
+            None,
+            AuditOutcome::Success,
+            Some(11),
+            Some(digest.clone()),
+            "NOD_TOOL_EXECUTED",
+        )
+        .unwrap();
+        executed.validate().unwrap();
+        let json = serde_json::to_value(&executed).unwrap();
+        assert_eq!(json["source"], "permission");
+        assert_eq!(json["capabilityId"], "workspace.files.operate");
+        assert_eq!(json["operation"], "operateWorkspaceFiles");
+        assert_eq!(json["subjectDigest"], digest);
+        for private_field in ["args", "content", "subpath", "message", "purpose"] {
+            assert!(json.get(private_field).is_none());
+        }
+
+        let blocked = AuditEvent::permission(
+            operation_id,
+            "workspace.files.operate".into(),
+            "operateWorkspaceFiles".into(),
+            AuditStage::Error,
+            None,
+            AuditOutcome::Error,
+            Some(4),
+            Some(digest),
+            "NOD_TOOL_BLOCKED",
+        )
+        .unwrap();
+        blocked.validate().unwrap();
     }
 
     #[test]

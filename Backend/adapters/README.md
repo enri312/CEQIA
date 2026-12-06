@@ -112,3 +112,29 @@ otra sesión porque la aplicación estaba en uso.
 
 El servidor de desarrollo queda alineado con el lanzador: `127.0.0.1:5173` y
 `strictPort=true`. No cambia silenciosamente a 5174 si el puerto está ocupado.
+
+## Ejecutor Nod (`nod_executor.py`)
+
+`nod_executor.py` expone 7 herramientas acotadas sobre una carpeta de trabajo
+dedicada (`.md`, `.txt`, `.json` en UTF-8 hasta 256 KiB): `list_dir`,
+`search_files`, `read_file`, `write_file`, `move_file`, `delete_file`
+(papelera `.nod-trash/`) y `execute_terminal` (tareas fijas `python_version` y
+`validate_json`, sin shell libre).
+
+- Usa únicamente la biblioteca estándar de Python 3.13+.
+- Las operaciones mutantes requieren `--approve <tool>` emitido por el backend.
+- **Restricción de memoria / Obsidian:** `--root` debe apuntar siempre a una
+  carpeta de trabajo separada; nunca debe apuntar a `data/memory/` ni a
+  `data/obsidian/` (especialmente `Memoria sincronizada/`) para no interferir
+  con la proyección unidireccional hacia Obsidian.
+- Integrado en R1/R2/R3: capacidad `workspace.files.operate`, vista previa con
+  `prepare_permission_request`, aprobación con `decide_permission_request` y
+  ejecución con `execute_nod_tool_grant`. Cada mutación consume un grant
+  `oneShot` ligado a la herramienta y a la huella SHA-256 de sus argumentos;
+  después el backend emite `--approve <tool>` al adaptador.
+- En **Conversación** con Gemma local, pedí por escrito una operación que
+  mencione «espacio de trabajo». Por ejemplo: «En el espacio de trabajo,
+  guardá nota-prueba.md con el texto Hola Nyxia». Revisá el destino, contenido
+  y opción de reemplazo antes de elegir **Aprobar y ejecutar**. La solicitud
+  caduca en un minuto; cancelar no ejecuta la operación. No se habilitan
+  mutaciones desde el modo manos libres.

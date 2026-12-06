@@ -1,3 +1,4 @@
+import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
 import { isPublicWebCommand, PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
@@ -96,6 +97,31 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   let error = "";
   let lastProtectionNotice = "";
   let disposed = false;
+  let workspace: WorkspaceApproval | null = null;
+  let workspaceBusy = false;
+  let workspaceReceipt = "";
+  async function decideWorkspace(id: unknown, approve: boolean) {
+    const pending = workspace;
+    if (!pending || pending.request.requestId !== id || workspaceBusy || (approve && (isSending(read().cloudPending) || read().voice.active))) return;
+    workspaceBusy = true;
+    workspaceReceipt = "";
+    changed();
+    try {
+      if (approve) {
+        workspaceReceipt = await approveWorkspaceAction(pending, () => !disposed && workspace === pending);
+      } else {
+        await cancelWorkspaceApproval(pending);
+        workspaceReceipt = "Acción cancelada. No se modificó ningún archivo.";
+      }
+    } catch (cause) {
+      await cancelWorkspaceApproval(pending).catch(() => undefined);
+      workspaceReceipt = "No se pudo completar o verificar la acción: " + String(cause);
+    } finally {
+      workspace = null;
+      workspaceBusy = false;
+      changed();
+    }
+  }
   let hybridPending = false;
   let hybridRevision = 0;
   let hybrid: { query: string; input: ConversationPageInputs; candidates: HybridRetrievalRequest["candidates"]; preview: HybridRetrievalPreview } | null = null;
@@ -349,6 +375,12 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
           }
         },
       });
+      if (!disposed && response.workspaceProposal !== undefined && response.responseId.startsWith("workspace:")
+          && prepared.request.provider === "llamacpp") {
+        const candidate = await prepareWorkspaceApproval(response.workspaceProposal);
+        if (disposed) void cancelWorkspaceApproval(candidate).catch(() => undefined);
+        else workspace = candidate;
+      }
       if (prepared.memoryIds.length && response.memoryContextMode === "full") {
         for (const reference of prepared.retrieval.references) {
           if (prepared.memoryIds.includes(reference.id)) retrievals.push({
@@ -405,6 +437,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const input = read();
     const sendPending = isSending(input.cloudPending);
     switch (action.type) {
+      case "approveWorkspace":
+      case "cancelWorkspace":
+        void decideWorkspace(action.value, action.type === "approveWorkspace");
+        return true;
       case "draft":
         if (!sendPending && !input.voice.active && typeof action.value === "string") setDraft(action.value);
         return true;
@@ -418,7 +454,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         invalidateReview();
         break;
       case "review":
-        if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active) {
+        if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active && !workspace) {
           error = "";
           review = prepare(input);
           input.onMemoryRetrieval(review.retrieval);
@@ -428,7 +464,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         if (!sendPending) invalidateReview();
         break;
       case "authorize":
-        void authorize(input);
+        if (!workspace && !workspaceBusy) {
+          workspaceReceipt = "";
+          void authorize(input);
+        }
         return true;
       case "hybrid":
         void runHybrid(input);
@@ -504,7 +543,11 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         : error ? "Hay un problema que revisar"
         : review ? "Revisa el mensaje antes de enviarlo" : "Micrófono apagado"),
       statusTone: input.voice.statusLabel ? input.voice.statusTone : sendPending ? "busy" : error ? "error" : "idle",
-      canReview: Boolean(input.draft.trim()) && !sendPending && !hybridPending && !input.voice.active,
+      workspaceApproval: workspace && {
+        id: workspace.request.requestId, label: workspace.label, details: workspace.details, busy: workspaceBusy,
+      },
+      workspaceReceipt,
+      canReview: Boolean(input.draft.trim()) && !sendPending && !hybridPending && !input.voice.active && !workspace,
       review: reviewView, historyAvailable: history.length > 0, historyCount: history.filter(item => item.role === "user").length,
       memoryCount: input.memories.length, dormantCount: input.memories.filter(item => item.accessibilityStatus === "dormant").length,
       suppressedCount: input.memories.filter(item => item.suppressionStatus === "suppressed").length,
@@ -552,5 +595,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   return { dispatch, snapshot, processSpokenTurn, startVoiceSession, setVoiceDraft, invalidateReview, isSending,
-    observeRetrieval, dispose: () => { disposed = true; } };
+    observeRetrieval, dispose: () => {
+      disposed = true;
+      if (workspace && !workspaceBusy) void cancelWorkspaceApproval(workspace).catch(() => undefined);
+    } };
 }

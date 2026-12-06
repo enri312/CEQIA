@@ -26,6 +26,10 @@ pub struct Payload {
     pub status_tone: String,
     pub can_review: bool,
     pub review: Option<Review>,
+    #[serde(default)]
+    pub workspace_approval: Option<WorkspaceApproval>,
+    #[serde(default)]
+    pub workspace_receipt: String,
     pub history_available: bool,
     pub history_count: usize,
     pub memory_count: usize,
@@ -57,6 +61,14 @@ impl Payload {
     pub fn parse(raw: &str) -> Result<Self, String> {
         serde_json::from_str(raw).map_err(|error| error.to_string())
     }
+}
+
+#[derive(Clone, Deserialize, PartialEq)]
+pub struct WorkspaceApproval {
+    pub id: String,
+    pub label: String,
+    pub details: String,
+    pub busy: bool,
 }
 
 #[derive(Clone, Deserialize, PartialEq)]

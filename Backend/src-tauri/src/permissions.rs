@@ -6,6 +6,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 mod gateway;
 
 use crate::audit::{append_audit_event, AuditDecision, AuditEvent, AuditOutcome, AuditStage};
+use crate::nod_executor::{encode_args, is_supported_tool, requires_approval};
 use crate::observation::ObservationStore;
 use crate::sensory::{
     SensorKind, SensorLeaseSnapshot, SensorLeaseStore, CAMERA_LABEL, CAMERA_STABLE_ID,
@@ -15,11 +16,12 @@ use crate::sensory::{
 use crate::sensory::{
     CAMERA_CAPABILITY, CAMERA_OPERATION, MICROPHONE_CAPABILITY, MICROPHONE_OPERATION,
 };
+use crate::util::alice_data_root_path;
 pub(crate) use gateway::{
     AuthorizedExecution, PermissionAuditContext, PermissionDiagnosticProbe, PermissionGateway,
     PermissionGatewayStatus, PreparedPermissionTrace,
 };
-use serde_json::json;
+use serde_json::{json, Value};
 use tauri::{AppHandle, State};
 
 pub(crate) const PERMISSION_GATEWAY_SCHEMA_VERSION: u32 = 1;
@@ -40,8 +42,12 @@ const FACE_LANDMARK_CAPABILITY: &str = "perception.face.landmarks";
 const FACE_LANDMARK_OPERATION: &str = "deriveAuthorizedFaceLandmarks";
 const FACE_PIPELINE_STABLE_ID: &str = "face-pipeline-integrated-camera";
 const FACE_PIPELINE_LABEL: &str = "Derivación facial local · ACER HD User Facing";
+pub(crate) const NOD_CAPABILITY: &str = "workspace.files.operate";
+pub(crate) const NOD_OPERATION: &str = "operateWorkspaceFiles";
+const NOD_RESOURCE_STABLE_ID: &str = "nyxia-workspace-01";
+const NOD_RESOURCE_LABEL: &str = "Espacio de trabajo de Nyxia";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct PreparePermissionRequestInput {
     pub(crate) idempotency_key: String,
@@ -51,11 +57,19 @@ pub(crate) struct PreparePermissionRequestInput {
     pub(crate) parameters: PermissionRequestParameters,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum PermissionRequestParameters {
     Foreground(ForegroundControlParameters),
     Sensor(SensorSessionParameters),
+    Nod(NodToolParameters),
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct NodToolParameters {
+    pub(crate) tool: String,
+    pub(crate) args: Value,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -88,6 +102,14 @@ pub(crate) struct ExecutePermissionGrantInput {
     pub(crate) grant_id: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct ExecuteNodToolInput {
+    pub(crate) grant_id: String,
+    pub(crate) tool: String,
+    pub(crate) args: Value,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ContextObservationExecutionResult {
@@ -100,6 +122,14 @@ pub(crate) struct ContextObservationExecutionResult {
 pub(crate) struct SensorLeaseExecutionResult {
     pub(crate) grant: PermissionGrant,
     pub(crate) lease: SensorLeaseSnapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct NodToolExecutionResult {
+    pub(crate) grant: PermissionGrant,
+    pub(crate) tool: String,
+    pub(crate) result: Value,
 }
 
 #[tauri::command]
@@ -333,6 +363,47 @@ pub(crate) fn execute_sensor_lease_grant(
 }
 
 #[tauri::command]
+pub(crate) fn execute_nod_tool_grant(
+    input: ExecuteNodToolInput,
+    gateway: State<'_, PermissionGateway>,
+    app: AppHandle,
+) -> Result<NodToolExecutionResult, String> {
+    input.validate()?;
+    let audit = gateway.audit_context_for_grant(&input.grant_id)?;
+    let started = Instant::now();
+    match execute_nod_tool_grant_impl(&gateway, &app, &input) {
+        Ok(result) => {
+            if let Err(error) = record_permission_audit(
+                &app,
+                &audit,
+                AuditStage::Execution,
+                None,
+                AuditOutcome::Success,
+                elapsed_ms(started),
+                "NOD_TOOL_EXECUTED",
+            ) {
+                return Err(format!(
+                    "La herramienta se ejecutó pero no pudo registrarse en R3: {error}"
+                ));
+            }
+            Ok(result)
+        }
+        Err(error) => {
+            let _ = record_permission_audit(
+                &app,
+                &audit,
+                AuditStage::Error,
+                None,
+                AuditOutcome::Error,
+                elapsed_ms(started),
+                "NOD_TOOL_BLOCKED",
+            );
+            Err(error)
+        }
+    }
+}
+
+#[tauri::command]
 pub(crate) fn stop_sensor_lease(
     input: ExecutePermissionGrantInput,
     gateway: State<'_, PermissionGateway>,
@@ -419,6 +490,89 @@ fn execute_sensor_lease_grant_impl(
             }
         }
     })
+}
+
+fn execute_nod_tool_grant_impl(
+    gateway: &PermissionGateway,
+    app: &AppHandle,
+    input: &ExecuteNodToolInput,
+) -> Result<NodToolExecutionResult, String> {
+    let execution = gateway.authorize_one_shot(&input.grant_id)?;
+    if let Err(error) = validate_nod_execution(&execution, input) {
+        let _ = gateway.complete_one_shot(&input.grant_id, false);
+        return Err(error);
+    }
+
+    let data_root = match alice_data_root_path(app) {
+        Ok(path) => path,
+        Err(error) => {
+            let _ = gateway.complete_one_shot(&input.grant_id, false);
+            return Err(error);
+        }
+    };
+    let python = match crate::nod_executor::python_path() {
+        Ok(path) => path,
+        Err(error) => {
+            let _ = gateway.complete_one_shot(&input.grant_id, false);
+            return Err(error);
+        }
+    };
+    let result = crate::nod_executor::execute_tool(
+        &data_root,
+        &python,
+        &input.tool,
+        &input.args,
+        Some(input.tool.as_str()),
+    );
+    let grant = match gateway.complete_one_shot(&input.grant_id, result.is_ok()) {
+        Ok(grant) => grant,
+        Err(error) => return Err(error),
+    };
+    let result = result?;
+    Ok(NodToolExecutionResult {
+        grant,
+        tool: input.tool.clone(),
+        result,
+    })
+}
+
+fn validate_nod_execution(
+    execution: &AuthorizedExecution,
+    input: &ExecuteNodToolInput,
+) -> Result<(), String> {
+    let grant = &execution.grant;
+    if grant.capability_id != NOD_CAPABILITY || grant.operation != NOD_OPERATION {
+        return Err("El grant no autoriza workspace.files.operate".into());
+    }
+    if grant.mode != PermissionMode::OneShot {
+        return Err("Las mutaciones de Nod exigen un grant oneShot".into());
+    }
+    let plan = execution
+        .parameters
+        .as_object()
+        .ok_or_else(|| "El plan privado de Nod no es un objeto".to_string())?;
+    let expected_keys = ["approval", "argsDigest", "rootStableId", "tool"];
+    if plan.len() != expected_keys.len() || !expected_keys.iter().all(|key| plan.contains_key(*key))
+    {
+        return Err("El plan privado de Nod contiene campos inesperados".into());
+    }
+    if !is_supported_tool(&input.tool) || !requires_approval(&input.tool) {
+        return Err("La herramienta solicitada no admite ejecución por grant".into());
+    }
+    if plan["tool"].as_str() != Some(input.tool.as_str()) {
+        return Err("La herramienta no coincide con el plan aprobado".into());
+    }
+    if plan["approval"].as_str() != Some("oneShot") {
+        return Err("El plan aprobado no exige un modo oneShot".into());
+    }
+    if plan["rootStableId"].as_str() != Some(NOD_RESOURCE_STABLE_ID) {
+        return Err("El recurso aprobado no es el espacio de trabajo de Nyxia".into());
+    }
+    let args_digest = sha256_digest(&encode_args(&input.args)?);
+    if plan["argsDigest"].as_str() != Some(args_digest.as_str()) {
+        return Err("Los argumentos no coinciden con el plan aprobado".into());
+    }
+    Ok(())
 }
 
 fn stop_sensor_lease_impl(
@@ -595,12 +749,15 @@ fn prepare_supported_permission_trace(
     gateway: &PermissionGateway,
     input: PreparePermissionRequestInput,
 ) -> Result<PreparedPermissionTrace, String> {
-    match input.parameters {
+    match input.parameters.clone() {
         PermissionRequestParameters::Foreground(parameters) => {
             prepare_foreground_permission_trace(gateway, input, parameters.enabled)
         }
         PermissionRequestParameters::Sensor(parameters) => {
             prepare_sensor_permission_trace(gateway, input, parameters.duration_seconds)
+        }
+        PermissionRequestParameters::Nod(parameters) => {
+            prepare_nod_permission_trace(gateway, input, parameters.clone())
         }
     }
 }
@@ -762,6 +919,80 @@ fn prepare_face_permission_trace(
             "identityAllowed": false,
             "rawPersistence": false,
             "sourceStableId": CAMERA_STABLE_ID
+        }),
+    )
+}
+
+fn prepare_nod_permission_trace(
+    gateway: &PermissionGateway,
+    input: PreparePermissionRequestInput,
+    parameters: NodToolParameters,
+) -> Result<PreparedPermissionTrace, String> {
+    if input.capability_id != NOD_CAPABILITY || input.operation != NOD_OPERATION {
+        return Err("Los parámetros de Nod exigen workspace.files.operate".into());
+    }
+    if !is_supported_tool(&parameters.tool) {
+        return Err(format!(
+            "Herramienta nod_executor no habilitada: {}",
+            parameters.tool
+        ));
+    }
+    if !requires_approval(&parameters.tool) {
+        return Err("Las herramientas de lectura de Nod no requieren un grant R2".into());
+    }
+    if !parameters.args.is_object() {
+        return Err("Los argumentos de Nod deben ser un objeto JSON".into());
+    }
+    let args_digest = sha256_digest(&encode_args(&parameters.args)?);
+    let tool = parameters.tool;
+    let terminal = tool == "execute_terminal";
+    let effects = if terminal {
+        vec![PermissionEffect::ProcessLaunch]
+    } else {
+        vec![PermissionEffect::LocalWrite]
+    };
+    let mut data_scopes = vec!["workspaceFiles".to_string(), "auditMetadata".to_string()];
+    if terminal {
+        data_scopes.push("terminalTaskReceipt".to_string());
+    }
+
+    let draft = PermissionRequestDraft {
+        schema_version: PERMISSION_GATEWAY_SCHEMA_VERSION,
+        request_id: "assigned_by_gateway".into(),
+        idempotency_key: input.idempotency_key,
+        capability_id: input.capability_id,
+        capability_version: 1,
+        operation: input.operation,
+        mode: PermissionMode::OneShot,
+        purpose: input.purpose,
+        resource: PermissionResource {
+            kind: PermissionResourceKind::Directory,
+            stable_id: NOD_RESOURCE_STABLE_ID.into(),
+            label: NOD_RESOURCE_LABEL.into(),
+        },
+        data_scopes,
+        effects,
+        risk: PermissionRisk::High,
+        created_at: "1970-01-01T00:00:00Z".into(),
+        decision_expires_at: "1970-01-01T00:00:01Z".into(),
+        requested_duration_seconds: None,
+        maximum_duration_seconds: None,
+        summary: format!(
+            "Alice solicita ejecutar una sola vez la herramienta {tool} sobre el espacio de trabajo aislado de Nyxia."
+        ),
+        warnings: vec![
+            "El permiso se consume en una sola ejecución; no crea automatización persistente.".into(),
+            format!("Sólo se ejecutará '{tool}' con los argumentos exactamente revisados."),
+            "El espacio de trabajo es independiente de la memoria y de Obsidian.".into(),
+        ],
+    };
+    gateway.prepare_request_traced(
+        draft,
+        json!({
+            "approval": "oneShot",
+            "argsDigest": args_digest,
+            "rootStableId": NOD_RESOURCE_STABLE_ID,
+            "tool": tool,
         }),
     )
 }
@@ -1198,6 +1429,20 @@ impl RevokePermissionGrantInput {
 impl ExecutePermissionGrantInput {
     fn validate(&self) -> Result<(), String> {
         validate_opaque_id("grantId", &self.grant_id)
+    }
+}
+
+impl ExecuteNodToolInput {
+    fn validate(&self) -> Result<(), String> {
+        validate_opaque_id("grantId", &self.grant_id)?;
+        if !is_supported_tool(&self.tool) || !requires_approval(&self.tool) {
+            return Err("La herramienta solicitada no admite ejecución por grant".into());
+        }
+        if !self.args.is_object() {
+            return Err("Los argumentos de Nod deben ser un objeto JSON".into());
+        }
+        encode_args(&self.args)?;
+        Ok(())
     }
 }
 
@@ -1652,6 +1897,44 @@ mod tests {
             warnings: vec!["No se conservarán fotogramas ni geometría facial.".into()],
             ..draft()
         }
+    }
+
+    fn nod_prepare_input(
+        idempotency_key: &str,
+        tool: &str,
+        args: Value,
+    ) -> PreparePermissionRequestInput {
+        PreparePermissionRequestInput {
+            idempotency_key: idempotency_key.into(),
+            capability_id: NOD_CAPABILITY.into(),
+            operation: NOD_OPERATION.into(),
+            purpose: "Guardar una nota en el espacio de trabajo aislado.".into(),
+            parameters: PermissionRequestParameters::Nod(NodToolParameters {
+                tool: tool.into(),
+                args,
+            }),
+        }
+    }
+
+    fn approved_nod_gateway(
+        idempotency_key: &str,
+        args: Value,
+    ) -> (PermissionGateway, PermissionGrant) {
+        let gateway = PermissionGateway::default();
+        let request = prepare_supported_permission_request(
+            &gateway,
+            nod_prepare_input(idempotency_key, "write_file", args),
+        )
+        .unwrap();
+        let grant = gateway
+            .decide(PermissionDecisionInput {
+                request_id: request.request_id,
+                preview_digest: request.preview_digest,
+                decision: PermissionDecision::Approve,
+            })
+            .unwrap()
+            .unwrap();
+        (gateway, grant)
     }
 
     fn one_shot_grant() -> PermissionGrant {
@@ -2605,5 +2888,132 @@ mod tests {
         );
         assert!(parse_utc_timestamp("test", "2100-02-29T00:00:00Z").is_err());
         assert!(parse_utc_timestamp("test", "2026-08-09T24:00:00Z").is_err());
+    }
+
+    #[test]
+    fn nod_preparation_is_one_shot_and_binds_the_exact_tool_and_arguments() {
+        let gateway = PermissionGateway::default();
+        let args = json!({ "subpath": "nota.md", "content": "Hola Nyxia" });
+        let request = prepare_supported_permission_request(
+            &gateway,
+            nod_prepare_input("nod-write-001-canary", "write_file", args.clone()),
+        )
+        .unwrap();
+
+        assert_eq!(request.capability_id, NOD_CAPABILITY);
+        assert_eq!(request.operation, NOD_OPERATION);
+        assert_eq!(request.mode, PermissionMode::OneShot);
+        assert_eq!(request.risk, PermissionRisk::High);
+        assert_eq!(request.resource.kind, PermissionResourceKind::Directory);
+        assert_eq!(request.resource.stable_id, NOD_RESOURCE_STABLE_ID);
+        assert_eq!(request.effects, vec![PermissionEffect::LocalWrite]);
+        assert!(request.requested_duration_seconds.is_none());
+        assert!(request.maximum_duration_seconds.is_none());
+        assert_eq!(request.warnings.len(), 3);
+        assert_ne!(request.execution_plan_digest, sha256_digest(b"{}"));
+        request.validate().unwrap();
+
+        let repeated = prepare_supported_permission_request(
+            &gateway,
+            nod_prepare_input(
+                "nod-write-001-canary",
+                "write_file",
+                json!({ "subpath": "otra.md", "content": "Otro" }),
+            ),
+        );
+        assert!(repeated
+            .unwrap_err()
+            .contains("idempotencyKey ya existe con un plan de ejecución diferente"));
+    }
+
+    #[test]
+    fn nod_preparation_rejects_read_only_unknown_and_malformed_requests() {
+        let gateway = PermissionGateway::default();
+        for (tool, args) in [
+            ("read_file", json!({ "subpath": "nota.md" })),
+            ("unknown_tool", json!({})),
+        ] {
+            assert!(prepare_supported_permission_request(
+                &gateway,
+                nod_prepare_input("nod-rejected-001-a", tool, args),
+            )
+            .is_err());
+        }
+        assert!(prepare_supported_permission_request(
+            &gateway,
+            PreparePermissionRequestInput {
+                idempotency_key: "nod-wrong-cap-001-a".into(),
+                capability_id: "context.foreground.control".into(),
+                ..nod_prepare_input(
+                    "nod-unused-001-aaaa",
+                    "write_file",
+                    json!({ "subpath": "nota.md", "content": "Hola" })
+                )
+            },
+        )
+        .is_err());
+        assert!(prepare_supported_permission_request(
+            &gateway,
+            nod_prepare_input("nod-array-001-aaaa", "write_file", json!(["nota.md"])),
+        )
+        .is_err());
+
+        let malformed = json!({
+            "idempotencyKey": "nod-malformed-01",
+            "capabilityId": NOD_CAPABILITY,
+            "operation": NOD_OPERATION,
+            "purpose": "Guardar una nota en el espacio de trabajo aislado.",
+            "parameters": { "tool": "write_file", "args": {}, "extra": true }
+        });
+        assert!(serde_json::from_value::<PreparePermissionRequestInput>(malformed).is_err());
+    }
+
+    #[test]
+    fn nod_execution_only_accepts_the_consumed_plan_with_matching_args() {
+        let args = json!({ "subpath": "nota.md", "content": "Hola Nyxia" });
+        let (gateway, grant) = approved_nod_gateway("nod-execute-001-a", args.clone());
+        let execution = gateway.authorize_one_shot(&grant.grant_id).unwrap();
+        let valid = ExecuteNodToolInput {
+            grant_id: grant.grant_id.clone(),
+            tool: "write_file".into(),
+            args: args.clone(),
+        };
+        valid.validate().unwrap();
+        validate_nod_execution(&execution, &valid).unwrap();
+
+        let (gateway, grant) = approved_nod_gateway("nod-execute-002-a", args.clone());
+        let execution = gateway.authorize_one_shot(&grant.grant_id).unwrap();
+        let changed = ExecuteNodToolInput {
+            grant_id: grant.grant_id.clone(),
+            tool: "write_file".into(),
+            args: json!({ "subpath": "nota.md", "content": "Texto distinto" }),
+        };
+        assert!(validate_nod_execution(&execution, &changed).is_err());
+        let _ = gateway.complete_one_shot(&grant.grant_id, false);
+        assert_eq!(
+            gateway.grant(&grant.grant_id).unwrap().state,
+            PermissionGrantState::Error
+        );
+
+        let (gateway, grant) = approved_nod_gateway("nod-execute-003-a", args.clone());
+        let execution = gateway.authorize_one_shot(&grant.grant_id).unwrap();
+        let other_tool = ExecuteNodToolInput {
+            grant_id: grant.grant_id.clone(),
+            tool: "delete_file".into(),
+            args: json!({ "subpath": "nota.md" }),
+        };
+        assert!(validate_nod_execution(&execution, &other_tool).is_err());
+        let _ = gateway.complete_one_shot(&grant.grant_id, false);
+        assert_eq!(
+            gateway.grant(&grant.grant_id).unwrap().state,
+            PermissionGrantState::Error
+        );
+
+        let read_only = ExecuteNodToolInput {
+            grant_id: "grant_01234567890".into(),
+            tool: "read_file".into(),
+            args: json!({ "subpath": "nota.md" }),
+        };
+        assert!(read_only.validate().is_err());
     }
 }

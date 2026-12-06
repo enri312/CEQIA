@@ -152,6 +152,33 @@ pub fn page(props: PageProps) -> Element {
                             }
                             VoiceOutput { view: view.voice.clone(), on_action: voice_dispatch }
                             {learning(&view, dispatch)}
+                            if let Some(approval) = &view.workspace_approval {
+                                {
+                                    let approve_id = approval.id.clone();
+                                    let cancel_id = approval.id.clone();
+                                    rsx! {
+                                        section { class: "conversation-learning-review", "aria-labelledby": "nyxia-workspace-approval",
+                                            h3 { id: "nyxia-workspace-approval", "Espacio de trabajo: {approval.label}" }
+                                            p { "Solo en la carpeta de trabajo local. La autorización es de un solo uso y vence en un minuto." }
+                                            pre { style: "max-height: 13rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;",
+                                                "{approval.details}"
+                                            }
+                                            div { class: "conversation-message-actions",
+                                                button { r#type: "button", class: "secondary", disabled: approval.busy,
+                                                    onclick: move |_| dispatch.call(json!({"type":"cancelWorkspace","value":cancel_id})), "Cancelar" }
+                                                button { r#type: "button", class: "primary",
+                                                    disabled: approval.busy || writing_disabled,
+                                                    onclick: move |_| dispatch.call(json!({"type":"approveWorkspace","value":approve_id})),
+                                                    if approval.busy { "Procesando…" } else { "Aprobar y ejecutar" }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if !view.workspace_receipt.is_empty() {
+                                p { class: "conversation-learning-status", role: "status", "{view.workspace_receipt}" }
+                            }
                             if !view.error.is_empty() && view.review.is_none() { p { class: "cloud-error", role: "alert", "{view.error}" } }
                             if view.review.is_none() { {context_protection_notice(&view.protection_notice)} }
                             div { class: "composer",

@@ -179,6 +179,7 @@ pub(crate) enum CapabilityPermissionEnforcer {
 pub(crate) struct CapabilityProbeSnapshot {
     pub(crate) gemma_installed: bool,
     pub(crate) document_available: bool,
+    pub(crate) nod_available: bool,
     pub(crate) voice_configured: bool,
     pub(crate) cloud: CloudCapabilityProbe,
     pub(crate) observation: Result<ObservationCapabilityProbe, String>,
@@ -198,6 +199,7 @@ impl CapabilityProbeSnapshot {
         Self {
             gemma_installed: crate::local_inference::installed(),
             document_available: crate::tools::documents::available(),
+            nod_available: crate::nod_executor::available(),
             voice_configured: crate::voice::output::voice_is_configured_at(data_root),
             cloud: cloud_capability_probe(),
             observation: observation_store.capability_probe(),
@@ -214,7 +216,7 @@ pub(crate) fn capability_registry_from_probes(
     generated_at: String,
     probes: &CapabilityProbeSnapshot,
 ) -> Result<CapabilityRegistrySnapshot, String> {
-    let mut capabilities = Vec::with_capacity(43);
+    let mut capabilities = Vec::with_capacity(44);
     let document_available = probes.document_available;
     capabilities.push(capability(
         "memory.document.preview",
@@ -314,6 +316,30 @@ pub(crate) fn capability_registry_from_probes(
         permission(CapabilityPermissionMode::SessionOptIn, CapabilityPermissionEnforcer::CurrentUi,
             "Delegación específica para reproducir y pausar música. Canción literal, sitio YouTube, controles del reproductor y recibo verificado; sin consola ni rutas libres."),
         health(CapabilityHealthStatus::Unchecked, "La reproducción y el destino se verifican en cada petición; si el servicio requiere interacción se informa sin simular éxito.", None),
+    ));
+    capabilities.push(capability(
+        "workspace.files.operate",
+        "Operar archivos del espacio de trabajo",
+        "Ejecuta herramientas acotadas de Nod sobre <data_root>/workspace; nunca escribe en memoria canónica ni en Obsidian.",
+        CapabilityDomain::Task, CapabilityKind::Mutation, CapabilityMaturity::Implemented,
+        "nod_executor.py · puente Rust",
+        &["list_dir", "search_files", "read_file", "write_file", "move_file", "delete_file", "execute_terminal"],
+        if probes.nod_available { CapabilityState::Idle } else { CapabilityState::Unavailable },
+        CapabilityRisk::High,
+        &[CapabilityEffect::LocalRead, CapabilityEffect::LocalWrite, CapabilityEffect::ProcessLaunch],
+        &["workspaceFiles", "terminalTaskReceipt", "auditMetadata"],
+        &[
+            "Python del entorno privado disponible",
+            "Raíz dedicada <data_root>/workspace",
+            "Un grant oneShot por herramienta y argumentos",
+        ],
+        permission(CapabilityPermissionMode::ExplicitConfirmation, CapabilityPermissionEnforcer::Native,
+            "Las mutaciones preparan una vista previa R2, exigen aprobación explícita y consumen un grant oneShot ligado a la herramienta y sus argumentos; R3 registra el flujo sin texto privado."),
+        health(
+            if probes.nod_available { CapabilityHealthStatus::Unchecked } else { CapabilityHealthStatus::Unavailable },
+            "La disponibilidad de Python se comprueba al construir el inventario; cada ejecución valida de nuevo raíz, herramienta y límites.",
+            None,
+        ),
     ));
 
     let snapshot = CapabilityRegistrySnapshot {
@@ -2109,6 +2135,7 @@ mod tests {
         CapabilityProbeSnapshot {
             gemma_installed: false,
             document_available: false,
+            nod_available: false,
             voice_configured: false,
             cloud: CloudCapabilityProbe {
                 provider_count: 6,
@@ -2544,7 +2571,7 @@ mod tests {
     fn registry_contains_the_approved_inventory_without_invented_activity() {
         let snapshot = registry(&unavailable_probes());
 
-        assert_eq!(snapshot.capabilities.len(), 43);
+        assert_eq!(snapshot.capabilities.len(), 44);
         let hybrid = registered(&snapshot, "memory.retrieval.hybrid.preview");
         assert_eq!(hybrid.operations, vec!["preview_hybrid_memory_retrieval"]);
         assert_eq!(
@@ -2774,6 +2801,50 @@ mod tests {
     }
 
     #[test]
+    fn nod_workspace_capability_declares_bounded_tools_and_explicit_one_shot() {
+        let mut probes = unavailable_probes();
+        probes.nod_available = true;
+        let snapshot = registry(&probes);
+        let nod = registered(&snapshot, "workspace.files.operate");
+
+        assert_eq!(nod.domain, CapabilityDomain::Task);
+        assert_eq!(nod.kind, CapabilityKind::Mutation);
+        assert_eq!(nod.maturity, CapabilityMaturity::Implemented);
+        assert_eq!(nod.state, CapabilityState::Idle);
+        assert_eq!(nod.risk, CapabilityRisk::High);
+        assert_eq!(
+            nod.operations,
+            vec![
+                "list_dir",
+                "search_files",
+                "read_file",
+                "write_file",
+                "move_file",
+                "delete_file",
+                "execute_terminal"
+            ]
+        );
+        assert!(nod.effects.contains(&CapabilityEffect::LocalWrite));
+        assert!(nod.effects.contains(&CapabilityEffect::ProcessLaunch));
+        assert_eq!(
+            nod.permission.mode,
+            CapabilityPermissionMode::ExplicitConfirmation
+        );
+        assert_eq!(
+            nod.permission.enforced_by,
+            CapabilityPermissionEnforcer::Native
+        );
+        assert!(nod.permission.summary.contains("oneShot"));
+        assert!(nod.data_scopes.iter().all(|scope| scope != "memoryRecords"));
+
+        probes.nod_available = false;
+        let unavailable = registry(&probes);
+        let nod = registered(&unavailable, "workspace.files.operate");
+        assert_eq!(nod.state, CapabilityState::Unavailable);
+        assert_eq!(nod.health.status, CapabilityHealthStatus::Unavailable);
+    }
+
+    #[test]
     fn registry_maps_configured_active_and_valid_probe_states() {
         let mut probes = unavailable_probes();
         probes.gemma_installed = true;
@@ -2890,7 +2961,7 @@ mod tests {
         );
         let snapshot = registry(&probes);
 
-        assert_eq!(snapshot.capabilities.len(), 43);
+        assert_eq!(snapshot.capabilities.len(), 44);
         assert!(!root.exists());
     }
 

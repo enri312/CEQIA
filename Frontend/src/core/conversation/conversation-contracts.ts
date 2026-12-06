@@ -42,6 +42,7 @@ export type SendAuthorization = {
 };
 
 export type CloudResponse = {
+  workspaceProposal?: unknown;
   memoryContextMode?: "none" | "full" | "limited";
   text: string;
   provider: string;

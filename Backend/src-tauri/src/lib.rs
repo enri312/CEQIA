@@ -11,6 +11,7 @@ mod hybrid_retrieval;
 mod knowledge_graph;
 mod learning_candidates;
 mod memory_affect;
+mod nod_executor;
 // Shared arbitration and explicit runtime controls; voice UI remains pending.
 #[allow(dead_code)]
 mod local_inference;
@@ -75,12 +76,13 @@ use memory::{
     resolve_consolidation_candidate, restore_consolidation_transaction, restore_memory_backup,
     rollback_layered_memory, rollback_memory_lifecycle, save_memory,
 };
+use nod_executor::nod_tool_schema;
 use observation::{get_foreground_context, spawn_observer_thread, ObservationStore};
 use owner_profile::owner_profile_status;
 use permissions::{
     cancel_permission_request, decide_permission_request, execute_context_observation_grant,
-    execute_sensor_lease_grant, permission_gateway_status, prepare_permission_request,
-    revoke_permission_grant, stop_sensor_lease, PermissionGateway,
+    execute_nod_tool_grant, execute_sensor_lease_grant, permission_gateway_status,
+    prepare_permission_request, revoke_permission_grant, stop_sensor_lease, PermissionGateway,
 };
 use procedure_learning::procedure_detection_status;
 use procedure_store::{
@@ -176,6 +178,9 @@ pub fn run() {
             local_inference::start_local_runtime,
             local_inference::stop_local_runtime,
             capability_registry_status,
+            nod_tool_schema,
+            nod_executor::execute_nod_read,
+            nod_executor::run_nod_workspace_turn,
             knowledge_graph_snapshot,
             preview_knowledge_graph_association,
             confirm_knowledge_graph_association,
@@ -199,6 +204,7 @@ pub fn run() {
             revoke_permission_grant,
             execute_context_observation_grant,
             execute_sensor_lease_grant,
+            execute_nod_tool_grant,
             stop_sensor_lease,
             sensor_lease_status,
             audit_snapshot,

@@ -102,6 +102,7 @@ fn local_conversation_response(
         working_memory_error: None,
         conversation_history: None,
         conversation_history_error: None,
+        workspace_proposal: None,
     }
 }
 
@@ -173,6 +174,15 @@ pub(crate) struct CloudResponse {
     working_memory_error: Option<String>,
     conversation_history: Option<ConversationHistorySnapshot>,
     conversation_history_error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    workspace_proposal: Option<WorkspaceProposal>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WorkspaceProposal {
+    tool: String,
+    arguments: serde_json::Value,
 }
 
 #[derive(Serialize)]
@@ -550,7 +560,14 @@ pub(crate) async fn send_cloud_message(
     let desktop_action = !calculated
         && request.provider == "llamacpp"
         && crate::desktop_actions::direct_target(&request.message).is_some();
-    let audit_source = if desktop_action || media_action {
+    let workspace_action = !calculated
+        && !media_action
+        && !desktop_action
+        && request.provider == "llamacpp"
+        && request.voice_session_id.is_none()
+        && request.vision.is_none()
+        && crate::nod_executor::workspace_turn_candidate(&request.message);
+    let audit_source = if desktop_action || media_action || workspace_action {
         AuditSource::Capability
     } else {
         AuditSource::Cloud
@@ -559,6 +576,8 @@ pub(crate) async fn send_cloud_message(
         "desktop.approved.media"
     } else if desktop_action {
         "desktop.approved.open"
+    } else if workspace_action {
+        crate::permissions::NOD_CAPABILITY
     } else {
         "cloud.conversation.send"
     };
@@ -566,6 +585,8 @@ pub(crate) async fn send_cloud_message(
         "desktop.media"
     } else if desktop_action {
         "desktop.open"
+    } else if workspace_action {
+        "workspace.turn"
     } else {
         "cloud.send"
     };
@@ -688,6 +709,7 @@ pub(crate) async fn send_cloud_message(
                         && !attribution_withheld
                         && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")
+                        && !response.response_id.starts_with("workspace:")
                     {
                         if let Some(exchange) =
                             snapshot.exchange_for_response(&response.response_id)
@@ -776,6 +798,7 @@ async fn read_public_web_turn(app: &AppHandle, argument: &str) -> Result<CloudRe
         working_memory_error: None,
         conversation_history: None,
         conversation_history_error: None,
+        workspace_proposal: None,
     })
 }
 
@@ -864,6 +887,7 @@ async fn send_cloud_message_inner(
                 working_memory_error: None,
                 conversation_history: None,
                 conversation_history_error: None,
+                workspace_proposal: None,
             });
         }
         let mut tool_usage = (0, 0);
@@ -933,6 +957,56 @@ async fn send_cloud_message_inner(
                 working_memory_error: None,
                 conversation_history: None,
                 conversation_history_error: None,
+                workspace_proposal: None,
+            });
+        }
+        if request.voice_session_id.is_none()
+            && request.vision.is_none()
+            && crate::nod_executor::workspace_turn_candidate(&request.message)
+        {
+            let outcome = crate::nod_executor::run_nod_workspace_turn(
+                app.clone(),
+                request.message.clone(),
+            )
+            .await?;
+            let mut workspace_proposal = None;
+            let text = match outcome {
+                crate::nod_executor::NodWorkspaceTurnResult::Reply { reply } => reply,
+                crate::nod_executor::NodWorkspaceTurnResult::Completed {
+                    reply,
+                    reference_trimmed,
+                    ..
+                } => {
+                    if reference_trimmed {
+                        format!(
+                            "Aviso: se recortaron marcadores sospechosos en una lectura del espacio de trabajo.\n\n{reply}"
+                        )
+                    } else {
+                        reply
+                    }
+                }
+                crate::nod_executor::NodWorkspaceTurnResult::ApprovalRequired {
+                    tool,
+                    arguments,
+                    ..
+                } => {
+                    workspace_proposal = Some(WorkspaceProposal { tool, arguments });
+                    "Preparé una acción para tu espacio de trabajo. Revisá los detalles antes de aprobarla.".into()
+                }
+            };
+            return Ok(CloudResponse {
+                text,
+                provider: "Espacio de trabajo local".into(),
+                model: format!("{} · nod_executor", crate::local_inference::GEMMA_MODEL),
+                response_id: format!("workspace:{}", new_operation_id()),
+                input_tokens: 0,
+                output_tokens: 0,
+                memory_context_mode: MemoryContextMode::None,
+                working_memory: None,
+                working_memory_error: None,
+                conversation_history: None,
+                conversation_history_error: None,
+                workspace_proposal,
             });
         }
     }
@@ -1203,6 +1277,7 @@ async fn send_cloud_message_inner(
         working_memory_error: None,
         conversation_history: None,
         conversation_history_error: None,
+        workspace_proposal: None,
     })
 }
 
