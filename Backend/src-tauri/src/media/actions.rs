@@ -823,9 +823,11 @@ mod tests {
             let request = parse_request(text).unwrap_or_else(|| panic!("{text}"));
             assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
             assert_eq!(request.operation, MediaOperation::Play, "{text}");
-            assert!(crate::media::spotify_playlists::refers_to_configured_playlist(
-                request.query.as_deref().unwrap()
-            ));
+            assert!(
+                crate::media::spotify_playlists::refers_to_configured_playlist(
+                    request.query.as_deref().unwrap()
+                )
+            );
         }
         for text in [
             "¿Nixia, reproducen mi playlist de Spotify?",
@@ -971,13 +973,15 @@ mod tests {
         let request = parse_request("Nixia reproducen mi playlist de Spotify.").unwrap();
         assert_eq!(request.service, Some(MediaService::Spotify));
         assert_eq!(request.operation, MediaOperation::Play);
-        let target = crate::media::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
+        let target =
+            crate::media::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
         assert!(matches!(
             &target,
             crate::media::spotify_playlists::SpotifyTarget::Playlist { name, .. } if name == &expected
         ));
-        let receipt = crate::media::windows::spotify(request.operation, target, Arc::new(|| Ok(())))
-            .expect("Spotify debe confirmar la reproducción y la lista");
+        let receipt =
+            crate::media::windows::spotify(request.operation, target, Arc::new(|| Ok(())))
+                .expect("Spotify debe confirmar la reproducción y la lista");
         assert_eq!(receipt, format!("Spotify está reproduciendo {expected}."));
         println!("{receipt}");
     }
