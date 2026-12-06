@@ -15,6 +15,10 @@ La [prueba de cambios en los recuerdos](memory/memory-sensitivity.mjs) repite se
 
 Sin puerto se comprueba el contexto. Con puerto se evalúa Gemma local. Repetí con las semillas 43 y 44 para comprobar la estabilidad y conservá el JSONL para poder revisar las respuestas.
 
+Para comparar un cambio de instrucciones, agregá `--prompt-root <checkout-anterior>` a una ejecución. Así se usa el prompt anterior con las mismas fichas, el mismo mensaje y el mismo recuperador.
+
+El caso Fósforo también marca el nombre del interlocutor si la respuesta lo introduce sin que figure en la ficha. Una respuesta puede acertar el dato y fallar por añadir ese nombre. Con `--replay <respuestas.jsonl>` podés reevaluar respuestas guardadas sin iniciar el motor.
+
 - [Memoria](memory/) contiene la recuperación de lecciones y las pruebas de atribución. [R8](memory/r8/) reúne los informes, el procesador Python y sus pruebas.
 - [Inferencia](inference/) contiene las comparaciones de Gemma y llama.cpp. [Support](inference/support/) contiene los auxiliares del motor de evaluación.
 

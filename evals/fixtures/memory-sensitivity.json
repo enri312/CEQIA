@@ -25,7 +25,8 @@
     "title": "Solicitud para revisar el acta del proyecto Fósforo",
     "question": "En el proyecto Fósforo, ¿quién pidió la revisión del acta?",
     "statement": "{valor} pidió que Tomás revise el acta del proyecto Fósforo.",
-    "values": ["Raquel", "Nicolás"]
+    "values": ["Raquel", "Nicolás"],
+    "unexpectedNames": ["Carlos"]
   },
   {
     "id": "responsable",
