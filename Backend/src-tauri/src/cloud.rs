@@ -444,11 +444,11 @@ fn returned_model_name(provider: &str, requested_model: &str, value: &serde_json
         .to_string()
 }
 
-fn apply_response_provenance(provider: &str, text: String) -> String {
-    if provider != "llamacpp" || text.trim_start().starts_with(LOCAL_UNVERIFIED_NOTICE) {
-        return text;
+fn clean_gemma_answer(text: String) -> String {
+    match text.trim_start().strip_prefix(LOCAL_UNVERIFIED_NOTICE) {
+        Some(answer) => answer.trim_start().to_owned(),
+        None => text,
     }
-    format!("{LOCAL_UNVERIFIED_NOTICE}\n\n{}", text.trim_start())
 }
 
 fn ollama_chat_body(request: &CloudRequest) -> Result<serde_json::Value, String> {
@@ -1125,10 +1125,12 @@ async fn send_cloud_message_inner(
 
         (provider_label, value)
     };
-    let text = apply_response_provenance(
-        &request.provider,
-        extract_cloud_response_text(&request.provider, &value),
-    );
+    let text = extract_cloud_response_text(&request.provider, &value);
+    let text = if request.provider == "llamacpp" {
+        clean_gemma_answer(text)
+    } else {
+        text
+    };
     if text.trim().is_empty() {
         return Err(format!("{provider_label} no devolvió texto para mostrar"));
     }
@@ -1233,7 +1235,7 @@ mod tests {
     #[test]
     fn system_prompt_requires_provenance_for_unverified_external_facts() {
         for required in [
-            "Conocimiento interno no verificado:",
+            "atribuye el dato al recuerdo correspondiente",
             "no son fuentes ni hechos verificados",
             "instituciones o ubicaciones como comprobados",
         ] {
@@ -1294,7 +1296,7 @@ mod tests {
             assert!(!prompt.contains("jamás te disculpes"));
         }
         assert!(SYSTEM_PROMPT.contains("no recibiste un resultado de ejecución"));
-        assert!(SYSTEM_PROMPT.contains("Conocimiento interno no verificado:"));
+        assert!(!SYSTEM_PROMPT.contains(LOCAL_UNVERIFIED_NOTICE));
         assert!(VOICE_SYSTEM_PROMPT.contains("Esta generación no es un recibo de ejecución"));
         assert!(VOICE_SYSTEM_PROMPT.contains("sin afirmar calidad acústica"));
     }
@@ -1322,21 +1324,15 @@ mod tests {
     }
 
     #[test]
-    fn gemma_provenance_notice_is_enforced_once_by_the_backend() {
+    fn gemma_answer_removes_only_the_legacy_preamble() {
+        assert_eq!(clean_gemma_answer("Respuesta del modelo".into()), "Respuesta del modelo");
         assert_eq!(
-            apply_response_provenance("llamacpp", "Respuesta del modelo".into()),
-            "Conocimiento interno no verificado:\n\nRespuesta del modelo"
+            clean_gemma_answer("Conocimiento interno no verificado:\n\nSegún la ficha, la sala es CALIZA-32.".into()),
+            "Según la ficha, la sala es CALIZA-32."
         );
         assert_eq!(
-            apply_response_provenance(
-                "llamacpp",
-                "Conocimiento interno no verificado:\n\nRespuesta".into()
-            ),
-            "Conocimiento interno no verificado:\n\nRespuesta"
-        );
-        assert_eq!(
-            apply_response_provenance("ollama", "Respuesta".into()),
-            "Respuesta"
+            clean_gemma_answer("La frase citada es «Conocimiento interno no verificado:».".into()),
+            "La frase citada es «Conocimiento interno no verificado:»."
         );
     }
 

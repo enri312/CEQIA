@@ -497,11 +497,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       ...external, draft: input.draft, sending: sendPending, error, configured, desktopApp: input.desktopApp,
       protectionNotice: review?.protectionNotice ?? lastProtectionNotice,
       localInference, configuredProvider: provider?.label ?? input.provider,
-      model: input.model, protocol: provider?.protocol ?? "adaptador nativo",
-      retention: provider?.retentionMode ?? "retención según proveedor",
       automaticLabel, includeHistory, includeMemory, includeWindow,
       observationEnabled: input.observationEnabled, windowProcess: input.foregroundContext?.processName ?? null,
-      delegatedActions: input.desktopApp && input.provider === "llamacpp",
       voiceBusy: input.voice.active, voicePending: input.voice.pending,
       statusLabel: input.voice.statusLabel || (sendPending ? "Nyxia está respondiendo"
         : error ? "Hay un problema que revisar"

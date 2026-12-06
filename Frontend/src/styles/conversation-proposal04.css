@@ -95,7 +95,11 @@
 .shell.is-conversation .payload-detail pre { max-height:360px; overflow:auto; color:#d4ddf6; font:400 12px/1.6 var(--conversation-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
 .shell.is-conversation :is(.cloud-error,.vision-error) { color:#fda4af; border-color:#fb718550; border-radius:10px; }
 .shell.is-conversation .review-actions { flex-wrap:wrap; gap:10px; }
-.shell.is-conversation .conversation-secondary-tools { margin-top:14px; padding:0 16px; gap:0 22px; border:1px solid var(--conversation-line); border-radius:16px; background:#ffffff05; }
+.shell.is-conversation .conversation-secondary-tools,
+.shell.is-conversation .conversation-vision-drawer { display:block; margin-top:12px; padding:0 14px; border:1px solid var(--conversation-line); border-radius:12px; background:#ffffff05; }
+.shell.is-conversation :is(.conversation-secondary-tools,.conversation-vision-drawer)>summary { padding:10px 0; color:#e9eaf6; cursor:pointer; font:600 12px/1.5 "Sora",sans-serif; }
+.shell.is-conversation .conversation-provider-link { min-height:28px; padding:2px 4px; border:0; border-radius:4px; background:transparent; color:#b5d6e8; box-shadow:none; text-shadow:none; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.shell.is-conversation .conversation-provider-link:focus-visible { outline:2px solid #22d3ee; outline-offset:2px; }
 .shell.is-conversation .conversation-secondary-panel>summary { color:var(--conversation-sub); font:500 12px/1.6 "Sora",sans-serif; }
 .shell.is-conversation .conversation-secondary-panel>summary span { color:var(--conversation-muted); font:400 11px/1.6 "Sora",sans-serif; }
 

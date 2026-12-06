@@ -290,7 +290,7 @@ try {
   assert.equal(await evaluate('document.querySelectorAll(".screen-tabs button").length'),7,'Sólo las pestañas originales, sin flechas añadidas');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-heading"),"::before").content'),'none','Sin aro decorativo');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-heading")).clipPath'),'inset(50%)','Encabezado técnico compacto como antes');
-  assert.equal(await evaluate('document.querySelectorAll(".conversation-secondary-panel[open],.conversation-context-drawer[open]").length'),0);
+  assert.equal(await evaluate('document.querySelectorAll(".conversation-secondary-tools[open],.conversation-vision-drawer[open],.conversation-context-drawer[open]").length'),0);
   assert.ok(await evaluate('document.fonts.check(\'500 14px "Sora"\')&&document.fonts.check(\'500 14px "JetBrains Mono"\')'));
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-frame")).borderRadius'),'14px');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".composer")).display'),'flex');
@@ -324,6 +324,7 @@ try {
   await click('.review-actions .primary');
   await until(()=>evaluate('document.querySelector(".cloud-error")?.textContent.includes("Fallo sintético")'),'error visible sin perder el borrador');
   assert.equal(await evaluate('document.querySelector("#alice-message").value'),'Prueba del estado de error.');
+  await click('.conversation-secondary-tools>summary');
   await click('.conversation-secondary-panel:nth-of-type(2)>summary');
   await until(()=>evaluate('Boolean(document.querySelector(".document-preview input"))'),'lector local');
   await evaluate(`(() => {
@@ -726,12 +727,12 @@ try {
     await ready();
     await click('.conversation-context-drawer>summary');
   };
-  await showPermissions('Configurar observador en Gateway');
+  await showPermissions('Permisos de ventana en Gobernanza');
   await until(()=>evaluate(`Boolean(${buttonNamed('ACTIVAR')})`),'permiso aprobado espera la activación');
   assert.equal(await evaluate('__calls.filter(call=>call.cmd==="get_foreground_context").length'),0,'Aprobar no lee la ventana');
   await clickNamed('ACTIVAR');
   await goToConversationContext();
-  await until(()=>evaluate('Boolean(document.querySelector(".conversation-observer-state.active")) && document.querySelector(".conversation-context-drawer").textContent.includes("editor-aislado.exe")'),'muestra sólo la ventana autorizada');
+  await until(()=>evaluate('document.querySelector(".conversation-context-drawer").textContent.includes("editor-aislado.exe")'),'muestra sólo la ventana autorizada');
   await until(()=>evaluate('typeof __releaseWindow==="function"'),'segunda lectura permanece pendiente');
   await input('Consulta de prueba con contexto autorizado.');
   await evaluate('Array.from(document.querySelectorAll(".conversation-context-drawer .context-toggle")).find(label=>label.querySelector("strong")?.textContent==="Ventana actual").querySelector("input").click()');
@@ -741,12 +742,12 @@ try {
   await click('.review-actions .primary');
   await until(()=>evaluate('typeof __releaseReviewPermission==="function"'),'se comprueba R2 de nuevo antes de enviar');
   assert.equal(await evaluate('__calls.filter(call=>call.cmd==="send_cloud_message").length'),0,'Envío bloqueado mientras se valida el permiso');
-  await showPermissions('Administrar observador en Gateway');
+  await showPermissions('Permisos de ventana en Gobernanza');
   await clickNamed('REVOCAR');
   await until(()=>evaluate('document.querySelector(".permission-ledger").textContent.includes("Revocado")'),'revocación confirmada');
   await evaluate('__releaseWindow(); __releaseReviewPermission();');
   await goToConversationContext();
-  await until(()=>evaluate('document.querySelector(".conversation-observer-state")?.textContent.includes("INACTIVO")'),'observador inactivo al volver');
+  await until(()=>evaluate('document.querySelector(".conversation-context-drawer")?.textContent.includes("observador sin contexto")'),'observador inactivo al volver');
   assert.equal(await evaluate('document.querySelector(".conversation-context-drawer").textContent.includes(".exe")'),false,'Una lectura tardía no restaura contexto');
   assert.equal(await evaluate('__calls.filter(call=>call.cmd==="get_foreground_context").length'),2,'Revocar detiene las consultas');
   await until(()=>evaluate('document.querySelector(".composer-footer button")?.matches(":enabled")'),'el turno cancelado libera el compositor');

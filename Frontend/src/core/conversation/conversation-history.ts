@@ -127,8 +127,14 @@ export function parseConversationHistorySnapshot(value: unknown): ConversationHi
 }
 
 export function messagesFromConversationHistory(snapshot: ConversationHistorySnapshot) {
-  return snapshot.exchanges.flatMap((exchange) => [
-    { id: `${exchange.exchangeId}-user`, exchangeId: exchange.exchangeId, role: "user" as const, text: exchange.userText, createdAt: exchange.createdAt },
-    { id: `${exchange.exchangeId}-assistant`, exchangeId: exchange.exchangeId, role: "assistant" as const, text: exchange.assistantText, createdAt: exchange.createdAt, model: `${exchange.provider} · ${exchange.model}` },
-  ]);
+  return snapshot.exchanges.flatMap((exchange) => {
+    const gemma = exchange.provider === "Gemma local · llama.cpp" || exchange.provider === "llamacpp";
+    const assistantText = gemma
+      ? exchange.assistantText.replace(/^\s*Conocimiento interno no verificado:\s*/u, "") || "Sin respuesta de texto."
+      : exchange.assistantText;
+    return [
+      { id: `${exchange.exchangeId}-user`, exchangeId: exchange.exchangeId, role: "user" as const, text: exchange.userText, createdAt: exchange.createdAt },
+      { id: `${exchange.exchangeId}-assistant`, exchangeId: exchange.exchangeId, role: "assistant" as const, text: assistantText, createdAt: exchange.createdAt, model: `${exchange.provider} · ${exchange.model}` },
+    ];
+  });
 }

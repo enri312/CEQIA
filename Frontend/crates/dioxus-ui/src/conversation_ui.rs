@@ -102,9 +102,15 @@ pub fn page(props: PageProps) -> Element {
             div { class: "conversation-home-main",
                 section { class: "conversation-page embedded", "aria-label": "Conversación real con Nyxia",
                     div { class: status_class, role: "status", "aria-live": "polite",
-                        i { "aria-hidden": "true" } strong { "{view.status_label}" } span { "{status_provider}" }
+                        i { "aria-hidden": "true" } strong { "{view.status_label}" }
+                        button { r#type: "button", class: "conversation-provider-link",
+                            title: "Abrir Configuración de proveedor y modelo",
+                            onclick: move |_| dispatch.call(json!({"type":"openSettings"})), "{status_provider}" }
                     }
-                    VisionPanel { view: view.vision.clone(), on_action: dispatch }
+                    details { class: "conversation-vision-drawer", open: view.vision.camera || view.vision.desktop || view.vision.busy,
+                        summary { "Cámara y pantalla" }
+                        VisionPanel { view: view.vision.clone(), on_action: dispatch }
+                    }
                     div { class: "conversation-layout conversation-layout-focused",
                         div { class: "chat-column",
                             div { id: "alice-message-stream", class: if view.messages.is_empty() { "message-stream is-empty" } else { "message-stream has-messages" }, "aria-live": "polite",
@@ -114,7 +120,7 @@ pub fn page(props: PageProps) -> Element {
                                 for message in &view.messages {
                                     article { key: "{message.id}", class: "chat-message {message.role}",
                                         div { class: "message-author",
-                                            if message.role == "user" { "CARLOS NUÑEZ" } else { "ALICE" }
+                                            if message.role == "user" { "CARLOS NUÑEZ" } else { "NYXIA" }
                                             small { "{message.time}" }
                                         }
                                         p { "{message.text}" }
@@ -130,14 +136,12 @@ pub fn page(props: PageProps) -> Element {
                                                                 onclick: move |_| voice_dispatch.call(json!({"type":"preview","exchangeId":voice_id})),
                                                                 if view.voice_pending.as_deref() == Some("preview") { "Preparando voz…" } else { "Escuchar con la voz de Nyxia" }
                                                             }
-                                                            small { "Manual · revisás el texto antes de enviar una copia a Fish Audio." }
                                                         }
                                                         div { class: "conversation-learning-trigger",
                                                             button { r#type: "button", class: "secondary", disabled: !view.can_learn || view.learning_pending.is_some(),
                                                                 onclick: move |_| dispatch.call(json!({"type":"propose","value":learning_id})),
                                                                 if view.learning_pending.as_ref() == Some(exchange_id) { "Revisando tu mensaje…" } else { "Proponer recuerdo de este intercambio" }
                                                             }
-                                                            small { "Manual · sólo analiza tu mensaje, nunca esta respuesta." }
                                                         }
                                                     }
                                                 }
@@ -148,7 +152,6 @@ pub fn page(props: PageProps) -> Element {
                             }
                             VoiceOutput { view: view.voice.clone(), on_action: voice_dispatch }
                             {learning(&view, dispatch)}
-                            {feedback(&view, dispatch)}
                             if !view.error.is_empty() && view.review.is_none() { p { class: "cloud-error", role: "alert", "{view.error}" } }
                             if view.review.is_none() { {context_protection_notice(&view.protection_notice)} }
                             div { class: "composer",
@@ -187,7 +190,8 @@ pub fn page(props: PageProps) -> Element {
                     }
                 }
             }
-            div { class: "conversation-secondary-tools", "aria-label": "Herramientas complementarias",
+            details { class: "conversation-secondary-tools",
+                summary { "Herramientas de conversación" }
                 details { class: "conversation-secondary-panel",
                     summary { "Diagnóstico de entrada" span { "Ver cómo se analiza el mensaje" } }
                     InputDiagnostics { view: view.identification.clone(), on_action: dispatch }
@@ -196,6 +200,7 @@ pub fn page(props: PageProps) -> Element {
                     summary { "Documentos locales" span { "Abrir una vista previa independiente del chat" } }
                     DocumentPanel { view: view.document.clone(), on_action: dispatch }
                 }
+                {feedback(&view, dispatch)}
             }
         }
     }
@@ -228,14 +233,6 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
                 }
             }
             aside { class: "cloud-control",
-                p { class: "eyebrow", "CONTROL DE CONTEXTO" }
-                h3 { if local { "Qué puede procesar" } else { "Qué puede salir" } }
-                if view.delegated_actions {
-                    p { class: "conversation-delegated-actions",
-                        "Acciones autorizadas: Spotify · Tus me gusta · playlist configurada en Windows · YouTube en Chrome · discos D: y E: en Windows. Pide «abre Spotify y reproduce la playlist [nombre]», «pausa Spotify» o «reproduce [canción] en YouTube»."
-                    }
-                }
-                div { class: "context-section-label", strong { if local { "CONTEXTO LOCAL AUTORIZADO" } else { "SALIDA A LA NUBE" } } span { "FUENTES SELECCIONADAS · DATOS REALES" } }
                 label { class: history_class,
                     input { r#type: "checkbox", disabled: view.voice_busy || view.sending, checked: view.include_history,
                         onchange: move |event| dispatch.call(json!({"type":"history","included":event.checked()})) }
@@ -294,42 +291,10 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
                         }
                     }
                 }
-                div { class: if view.observation_enabled { "conversation-observer-state active" } else { "conversation-observer-state" },
-                    i {}
-                    span {
-                        strong { if view.observation_enabled { "OBSERVADOR LOCAL ACTIVO" } else { "OBSERVADOR LOCAL INACTIVO" } }
-                        small {
-                            if view.observation_enabled {
-                                if local { "Hay metadatos locales. Sólo se procesarán al marcar Ventana actual y autorizar." }
-                                else { "Hay metadatos locales. Sólo saldrán al marcar Ventana actual y autorizar." }
-                            } else { "No está autorizado ni está capturando metadatos de la ventana." }
-                        }
-                    }
-                }
                 if view.desktop_app {
-                    button { r#type: "button", class: if view.observation_enabled { "console-button observing" } else { "console-button" },
-                        onclick: move |_| dispatch.call(json!({"type":"toggleObservation"})),
-                        if view.observation_enabled { "Administrar observador en Gateway" } else { "Configurar observador en Gateway" }
+                    button { r#type: "button", class: "secondary",
+                        onclick: move |_| dispatch.call(json!({"type":"toggleObservation"})), "Permisos de ventana en Gobernanza"
                     }
-                }
-                p { class: "context-sensor-boundary", "El observador aporta metadatos. Para imágenes de cámara y escritorio usa Vista de Nyxia. Gemma las procesa mientras la vista está activa." }
-                div { class: "context-section-label local", strong { "CONTINUIDAD LOCAL" } span { "HISTORIAL + RAM" } }
-                div { class: "conversation-working-memory", i {} span { strong { "CONVERSACIÓN GUARDADA LOCALMENTE" }
-                    small { "Cada intercambio exitoso se conserva para continuar después de reiniciar. También entra en la RAM inmediata, sin convertirse automáticamente en recuerdo ni en hecho confirmado." }
-                } }
-                div { class: "conversation-route", strong { "MOTOR SELECCIONADO · SIN HERRAMIENTAS" }
-                    span { "{view.configured_provider}" } small { if view.model.is_empty() { "modelo sin configurar" } else { "{view.model}" } }
-                }
-                div { class: "cloud-rule",
-                    strong { if local { "POLÍTICA DE INFERENCIA" } else { "POLÍTICA DE ENVÍO" } }
-                    span {
-                        "{view.protocol} · {view.retention} · "
-                        if local { "contexto 4096 · máximo 900 tokens de salida" } else { "máximo 1200 tokens de salida" }
-                        " · sin herramientas · previsualización obligatoria"
-                    }
-                }
-                button { r#type: "button", class: "conversation-settings-link",
-                    onclick: move |_| dispatch.call(json!({"type":"openSettings"})), "Cambiar proveedor o modelo en Configuración"
                 }
             }
         }
@@ -511,11 +476,8 @@ fn feedback(view: &Payload, dispatch: EventHandler<Value>) -> Element {
         return rsx! {};
     }
     rsx! {
-        section { class: "retrieval-outcome-review", "aria-label": "Evaluación real de recuerdos recuperados",
-            header {
-                div { strong { "R6.5-F · RESULTADO DE RECUPERACIÓN" } span { "Confirmación humana · evaluación de utilidad" } }
-                em { if count == 1 { "1 pendiente" } else { "{count} pendientes" } }
-            }
+        details { class: "conversation-secondary-panel retrieval-outcome-review",
+            summary { "Evaluar recuerdos" span { if count == 1 { "1 pendiente" } else { "{count} pendientes" } } }
             for item in &view.retrievals {
                 {
                     let yes = item.key.clone();

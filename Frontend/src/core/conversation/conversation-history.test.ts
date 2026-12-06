@@ -31,6 +31,12 @@ describe("historial durable de conversación", () => {
 
     expect(messagesFromConversationHistory(snapshot)).toHaveLength(2);
     expect(snapshot.automaticMemoryPromotion).toBe(false);
+
+    const oldGemma = { ...snapshot.exchanges[0]!, provider: "Gemma local · llama.cpp",
+      assistantText: "Conocimiento interno no verificado:\n\nSegún la ficha, fue ayer." };
+    const restored = messagesFromConversationHistory({ ...snapshot, exchanges: [oldGemma] });
+    expect(restored[1]?.text).toBe("Según la ficha, fue ayer.");
+    expect(oldGemma.assistantText).toContain("Conocimiento interno no verificado:");
   });
 
   it("bloquea conteos, fuentes o promociones inventadas", () => {
