@@ -19,6 +19,10 @@ Para comparar un cambio de instrucciones, agregá `--prompt-root <checkout-anter
 
 El caso Fósforo también marca el nombre del interlocutor si la respuesta lo introduce sin que figure en la ficha. Una respuesta puede acertar el dato y fallar por añadir ese nombre. Con `--replay <respuestas.jsonl>` podés reevaluar respuestas guardadas sin iniciar el motor.
 
+El ensayo llama al modelo directamente. Para probar también la comprobación que aplica Conversación antes de guardar o mostrar una respuesta, ejecutá las pruebas Rust de atribución.
+
+    cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --lib conversation::attribution
+
 - [Memoria](memory/) contiene la recuperación de lecciones y las pruebas de atribución. [R8](memory/r8/) reúne los informes, el procesador Python y sus pruebas.
 - [Inferencia](inference/) contiene las comparaciones de Gemma y llama.cpp. [Support](inference/support/) contiene los auxiliares del motor de evaluación.
 

@@ -613,6 +613,20 @@ pub(crate) async fn send_cloud_message(
         .min(86_400_000);
     match result {
         Ok(mut response) => {
+            let attribution_withheld = !calculated
+                && request.provider == "llamacpp"
+                && request.voice_session_id.is_none()
+                && request.vision.is_none()
+                && !response.response_id.starts_with("desktop:")
+                && crate::conversation::attribution::unsupported_owner_name(
+                    &request.message,
+                    &request.payload,
+                    &response.text,
+                );
+            if attribution_withheld {
+                response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
+                response.memory_context_mode = MemoryContextMode::None;
+            }
             let response_digest = format!(
                 "sha256:{}",
                 crate::util::encode_hex_lower(Sha256::digest(response.text.as_bytes()))
@@ -635,7 +649,9 @@ pub(crate) async fn send_cloud_message(
                 },
                 Some(duration_ms),
                 Some(response_digest),
-                if needs_clarification {
+                if attribution_withheld {
+                    "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
+                } else if needs_clarification {
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {
                     "LOCAL_CALCULATION_VERIFIED"
@@ -669,6 +685,7 @@ pub(crate) async fn send_cloud_message(
             ) {
                 Ok(snapshot) => {
                     if !calculated
+                        && !attribution_withheld
                         && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")
                     {

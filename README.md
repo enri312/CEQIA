@@ -113,6 +113,8 @@ La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto 
 
 La [prueba de cambios en los recuerdos](evals/README.md) comprueba si Gemma sigue un dato o una persona cuando cambia la ficha y si se abstiene cuando la única fuente se retira. La identidad del interlocutor no basta para atribuirle una acción recordada.
 
+En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, Nyxia muestra que la atribución carece de respaldo y registra que la retuvo.
+
 En Windows, `powershell -File evals/inference/support/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `ALICE_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\Nyxia-model-evaluation`.
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
