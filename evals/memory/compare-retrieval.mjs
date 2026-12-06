@@ -11,10 +11,11 @@ const { values: options } = parseArgs({
     'openamika-root': { type: 'string' },
     'openjarvis-bin': { type: 'string' },
     'nyxia-baseline': { type: 'string' },
+    corpus: { type: 'string' },
     python: { type: 'string', default: 'python' },
   },
 });
-const raw = readFileSync(new URL('../fixtures/retrieval-comparison.json', import.meta.url), 'utf8');
+const raw = readFileSync(options.corpus ?? new URL('../fixtures/retrieval-comparison.json', import.meta.url), 'utf8');
 const { records, queries } = JSON.parse(raw);
 const knownIds = new Set(records.map(record => record.id));
 const memories = records.map(record => ({

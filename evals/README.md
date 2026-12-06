@@ -37,3 +37,11 @@ El parámetro `--nyxia-baseline` admite otro checkout de NYXIA con la ruta origi
     node --experimental-specifier-resolution=node evals/memory/compare-retrieval.mjs --openamika-root D:\OpenAmika
 
 Para añadir OpenJarvis compilá el [adaptador Rust](memory/comparison/openjarvis_retrieval.rs) como `src/main.rs` de un crate de prueba separado, con `serde_json = "1"` y `openjarvis-tools` apuntando a `rust/crates/openjarvis-tools` de ese checkout. Pasá la ruta del ejecutable resultante con `--openjarvis-bin`. Conservá el JSONL para identificar los casos que explican cada diferencia.
+
+## Abstención con contexto incompleto
+
+La [evaluación de abstención](memory/compare-abstention.mjs) usa un [corpus nuevo](fixtures/abstention-comparison.json) con ocho preguntas sin respuesta y cuatro controles con un dato verificable. Generá primero los rankings con `compare-retrieval.mjs --corpus evals/fixtures/abstention-comparison.json` y guardá el JSONL. Después ejecutá:
+
+    node --experimental-specifier-resolution=node evals/memory/compare-abstention.mjs --rankings <rankings.jsonl> --port 18089 --seed 42
+
+La evaluación mantiene fijos Gemma y el formato de contexto de NYXIA. Compara el turno sin recuerdos con los recuerdos que selecciona cada recuperador. Si dos recuperadores eligen las mismas fichas en el mismo orden, reutiliza la misma respuesta. Los resultados separan respuestas estrictas de «No consta» y aciertos en los controles. Revisá las respuestas que se apartan del formato para distinguir una abstención válida de una afirmación sin respaldo.

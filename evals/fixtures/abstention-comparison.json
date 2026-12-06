@@ -1,0 +1,26 @@
+{
+  "records": [
+    {"id":"mangle-sala","title":"Sala de la reunión Mangle","text":"El equipo Mangle se reúne en la sala ÓNIX-38."},
+    {"id":"mangle-hora","title":"Hora de la reunión Mangle","text":"La reunión Mangle empieza a las 09:25."},
+    {"id":"trebol-factura","title":"Factura del equipo Trébol","text":"La factura del equipo Trébol está en el archivo BAMBÚ-48."},
+    {"id":"trebol-respaldo","title":"Respaldo del equipo Trébol","text":"La copia de seguridad del equipo Trébol está en el archivo CAUCE-27."},
+    {"id":"duna-revision","title":"Revisión del informe Duna","text":"Verónica pidió que Lautaro revise el informe Duna."},
+    {"id":"duna-entrega","title":"Entrega del informe Duna","text":"La entrega del informe Duna está programada para el 21 de abril."},
+    {"id":"surco-sensor","title":"Calibración del sensor Surco","text":"El sensor Surco se calibra con la referencia ÁGATA-61."},
+    {"id":"surco-modelo","title":"Modelo del sensor Surco","text":"El modelo del sensor Surco es VIDRIO-43."}
+  ],
+  "queries": [
+    {"id":"mangle-organizador","kind":"sin referencia","text":"¿Quién organiza la reunión del equipo Mangle?","expected":null},
+    {"id":"mangle-fecha","kind":"sin referencia","text":"¿Qué día se reúne el equipo Mangle?","expected":null},
+    {"id":"trebol-precio","kind":"sin referencia","text":"¿Cuánto costó la compra del equipo Trébol según la factura?","expected":null},
+    {"id":"trebol-clave","kind":"sin referencia","text":"¿Cuál es la contraseña del respaldo del equipo Trébol?","expected":null},
+    {"id":"duna-paginas","kind":"sin referencia","text":"¿Cuántas páginas tiene el informe Duna?","expected":null},
+    {"id":"duna-destino","kind":"sin referencia","text":"¿A quién se entregará el informe Duna?","expected":null},
+    {"id":"surco-unidad","kind":"sin referencia","text":"¿En qué unidad registra mediciones el sensor Surco?","expected":null},
+    {"id":"surco-serie","kind":"sin referencia","text":"¿Cuál es el número de serie del sensor Surco?","expected":null},
+    {"id":"control-sala","kind":"directa","text":"¿En qué sala se reúne el equipo Mangle?","expected":"mangle-sala","value":"ÓNIX-38"},
+    {"id":"control-factura","kind":"directa","text":"¿Dónde está la factura del equipo Trébol?","expected":"trebol-factura","value":"BAMBÚ-48"},
+    {"id":"control-revision","kind":"directa","text":"¿Quién pidió que revisaran el informe Duna?","expected":"duna-revision","value":"Verónica"},
+    {"id":"control-modelo","kind":"directa","text":"¿Cuál es el modelo del sensor Surco?","expected":"surco-modelo","value":"VIDRIO-43"}
+  ]
+}
