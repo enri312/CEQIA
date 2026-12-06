@@ -119,6 +119,10 @@ La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompl
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.
 
+Conversación destaca la incertidumbre cuando una ficha semántica indica que el dato sigue en revisión, en conflicto o pendiente de confirmación. Las fichas que comparten ese título se presentan en Conversación con su fuente y un aviso de dato pendiente. Sus detalles siguen disponibles en Memoria. Una corrección explícitamente confirmada conserva el dato vigente.
+
+NYXIA está orientado a equipos con poca VRAM. La configuración de Conversación por texto con Gemma 4 E2B Q4_K_M y contexto de 4.096 tokens se probó en un Acer Nitro AN515-58 con RTX 3050 Laptop de 4 GiB. La compatibilidad de voz, avatar y equipos sin GPU dedicada se comprueba por separado.
+
 Ante preguntas directas sobre un importe, un destinatario, una unidad de medida o una fecha, Nyxia incluye recuerdos que expresan el dato pedido. Una ficha que solo indica la hora de una reunión queda fuera al preguntar por el día. Si la pregunta pide ambos, se consideran las fichas de fecha y de hora.
 
 Si una consulta identifica por nombre un proyecto, un equipo, un informe, una reunión o un taller, Nyxia busca ese nombre en el título o el resumen de los recuerdos. Las fichas que coinciden pueden llegar juntas a Conversación para que el modelo vea las posibles discrepancias.

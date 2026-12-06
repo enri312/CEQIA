@@ -73,6 +73,16 @@ function fragment(id: CloudPayloadFragmentId, label: string, optional: boolean, 
   return { id, label, optional, content };
 }
 
+const unresolvedEvidence = /\b(?:en conflicto|(?:en|bajo) revisi[oó]n|(?:pendiente(?:s)? de|(?:se )?espera) confirmaci[oó]n|sin confirmar|no se han? confirmado|ningun[oa][^.\n;]{0,64}\bse han? confirmado|no consta cu[aá]l (?:de las versiones|versi[oó]n))\b/iu;
+
+const explicitCorrection = /^(?:correcci[oó]n|rectificaci[oó]n) (?:confirmada|aprobada)\b/iu;
+
+function semanticEvidenceTopic(memory: PayloadMemory) {
+  if (memory.studyLearning || memory.automaticLearning || memory.memoryType !== "semantic"
+    || memory.kind === "Perfil" || memory.kind === "Conversación") return "";
+  return promptReferencePrefix(memory.intention).normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
 function memoryEvidenceLabel(memory: PayloadMemory) {
   if (memory.kind === "Perfil") return "PERFIL CONFIRMADO POR CARLOS";
   if (memory.kind === "Conversación" || memory.memoryType === "episodic") return "EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO";
@@ -82,7 +92,7 @@ function memoryEvidenceLabel(memory: PayloadMemory) {
   return "RECUERDO LOCAL";
 }
 
-function formatMemory(memory: PayloadMemory, quote: (value: string) => string) {
+function formatMemory(memory: PayloadMemory, provisional: boolean, quote: (value: string) => string) {
   if (memory.studyLearning) {
     return `- [AUTOESTUDIO · FUENTE CURADA · COMPRENSIÓN COMPROBADA EN UN EJERCICIO · NO DECLARACIÓN DEL PROPIETARIO] ${quote(memory.intention)}: ${quote(memory.summary || "sin resumen")}. Fuente: ${quote(memory.source || "fuente no disponible")}. El ejercicio aprobado no garantiza dominio general ni verifica todos los hechos de la fuente.`;
   }
@@ -90,6 +100,9 @@ function formatMemory(memory: PayloadMemory, quote: (value: string) => string) {
     return `- [${memory.ownerReviewed ? "CORRECCIÓN DEL PROPIETARIO" : "DECLARACIÓN DE CARLOS · SELECCIÓN AUTOMÁTICA · SIN REVISIÓN MANUAL"}] Carlos declaró: ${quote(memory.summary || memory.intention)}. Fuente: ${quote(memory.source || "conversación local")}`;
   }
   const source = memory.source ? ` · Fuente: ${quote(memory.source)}` : "";
+  if (provisional) {
+    return `- [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] ${quote(memory.intention)}: dato pendiente de confirmación.${source}`;
+  }
   if (memory.kind === "Conversación") {
     return `- [${memoryEvidenceLabel(memory)}] Carlos dijo o preguntó: ${quote(memory.intention)}. La respuesta histórica del modelo no se incorpora como conocimiento.${source}`;
   }
@@ -117,15 +130,29 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
     return `${author}: ${quoteHistory(item.text)}`;
   });
   const quoteWindow = quote("window");
-  const memories = input.includeMemory ? input.memories.map((memory, index) =>
-    formatMemory(memory, value => quoteReference(value, () => {
+  const authorizedMemories = input.includeMemory ? input.memories : [];
+  const provisionalTopics = new Set<string>();
+  authorizedMemories.forEach(memory => {
+    const topic = semanticEvidenceTopic(memory);
+    if (topic && [topic, promptReferencePrefix(memory.summary ?? "")].some(value => unresolvedEvidence.test(value))) {
+      provisionalTopics.add(topic);
+    }
+  });
+  const provisionalGuidance = provisionalTopics.size
+    ? "Si el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n"
+    : "";
+  const memories = authorizedMemories.map((memory, index) => {
+    const provisional = provisionalTopics.has(semanticEvidenceTopic(memory))
+      && !explicitCorrection.test(promptReferencePrefix(memory.summary ?? "").trim());
+    return formatMemory(memory, provisional, value => quoteReference(value, () => {
       trimmedSources.add("memory");
       trimmedMemoryIndexes.add(index);
-    }))) : [];
+    }));
+  });
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${provisionalGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

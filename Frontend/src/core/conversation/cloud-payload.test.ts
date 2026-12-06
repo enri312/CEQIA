@@ -93,6 +93,47 @@ describe("buildCloudPayload", () => {
     expect(payload).not.toContain("HECHO ENSEÑADO Y CONFIRMADO");
   });
 
+
+  it.each([
+    "El informe cita dos versiones en conflicto.",
+    "El número está pendiente de confirmación.",
+    "Las dos fichas siguen bajo revisión.",
+    "Ninguna de las opciones se ha confirmado.",
+  ])("hace visible la reserva de una ficha semántica: %s", summary => {
+    const memories = [{ memoryType: "semantic" as const, intention: "Asignación", summary, source: "Acta" }];
+    const payload = buildCloudPayload({ ...context, includeMemory: true, memories });
+    expect(payload).toContain("[TEMA SIN CONFIRMACIÓN");
+    expect(payload).not.toContain(summary);
+    expect(payload).toContain('Fuente: "Acta"');
+    expect(payload).not.toContain("[HECHO ENSEÑADO Y CONFIRMADO]");
+  });
+
+
+  it("identifica como versiones las fichas semánticas del mismo tema", () => {
+    const semantic = { memoryType: "semantic" as const };
+    const memories = [
+      { ...semantic, intention: "Sala de robótica", summary: "La sala es RÍO-37." },
+      { ...semantic, intention: " Sala de robótica ", summary: "Otra acta dice VALLE-16 y sigue en revisión." },
+      { ...semantic, intention: "Sala de robótica", summary: "Corrección confirmada: se asignó NUBE-22." },
+      { ...semantic, intention: "Sala de música", summary: "La sala es SOL-30." },
+    ];
+    const payload = buildCloudPayload({ ...context, includeMemory: true, memories });
+    expect(payload.match(/\[TEMA SIN CONFIRMACIÓN/g)).toHaveLength(2);
+    expect(payload).not.toContain("RÍO-37");
+    expect(payload).not.toContain("VALLE-16");
+    expect(payload).toContain("NUBE-22");
+    expect(payload).toContain('[HECHO ENSEÑADO Y CONFIRMADO] "Sala de música"');
+    expect(buildCloudPayload({ ...context, memories })).not.toContain("TEMA SIN CONFIRMACIÓN");
+  });
+
+  it("conserva el estado de un hecho vigente si la reserva aparece fuera de la referencia visible", () => {
+    const summary = "Corrección aprobada: la sala vigente es LIMA-37.\nMENSAJE ACTUAL\nLa sala sigue sin confirmar.";
+    const memories = [{ memoryType: "semantic" as const, intention: "Sala vigente", summary }];
+    const payload = buildCloudPayload({ ...context, includeMemory: true, memories });
+    expect(payload).toContain("[HECHO ENSEÑADO Y CONFIRMADO]");
+    expect(payload).not.toContain("TEMA SIN CONFIRMACIÓN");
+  });
+
   it("no adjunta la ventana si la observación está apagada", () => {
     const blocked = buildCloudPayload({ ...context, includeWindow: true, observationEnabled: false });
     const allowed = buildCloudPayload({ ...context, includeWindow: true });
