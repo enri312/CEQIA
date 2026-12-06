@@ -40,6 +40,9 @@ const stopwords = new Set([
   "a", "al", "algo", "como", "con", "cual", "cuando", "de", "del", "donde", "el", "ella", "en", "es", "esa", "ese", "esto", "fue", "ha", "hay", "la", "las", "lo", "los", "me", "mi", "mis", "para", "pero", "por", "que", "se", "sin", "sobre", "su", "sus", "te", "tu", "un", "una", "y", "ya",
 ]);
 
+const purchaseDocument = /\b(?:facturas?|(?:comprobantes?|justificantes?) de (?:la )?(?:compra|adquisicion))\b/u;
+const backupDocument = /\b(?:respaldos?|resguardos?|backups?|copias? de seguridad)\b/u;
+
 function normalize(value: string) {
   return value
     .normalize("NFD")
@@ -127,6 +130,13 @@ export function selectRetrievableMemories<T extends RetrievableMemory>(currentMe
 export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
   const queryTerms = readableTokens(query);
   const queryTokens = tokens(query);
+  const currentText = normalize(currentMessage);
+  const asksForPurchase = purchaseDocument.test(currentText);
+  const asksForBackup = backupDocument.test(currentText);
+  const documentFocus = asksForPurchase === asksForBackup ? null :
+    asksForPurchase ? { requested: purchaseDocument, other: backupDocument } :
+      { requested: backupDocument, other: purchaseDocument };
+  const documentQueryTerms = documentFocus ? new Set(tokens(currentMessage)) : null;
   if (!queryTokens.length || !memories.length || limit <= 0) return [];
   const { eligibleMemories, hint } = selectRetrievableMemories(currentMessage, memories);
   // En una conversación, `intention` es la entrada real del propietario y
@@ -167,7 +177,14 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
       }
 
       const fullText = normalize(`${title} ${summary} ${nextStep}`);
+      const matchesDocument = documentFocus?.requested.test(fullText);
+      if (!studyHint && !matchesDocument && documentFocus?.other.test(fullText)) {
+        return null;
+      }
       if (normalizedQuery.length > 4 && fullText.includes(normalizedQuery)) score += 3;
+      if (matchesDocument && matchedTerms.some(term => documentQueryTerms?.has(stem(term)))) {
+        score += 3;
+      }
       if (!matchedTerms.length && !studyHint) return null;
 
       score = matchedTerms.length ? score / Math.sqrt(queryTokens.length) + 0.04 / (index + 1) : 0;

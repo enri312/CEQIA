@@ -115,6 +115,8 @@ La [prueba de cambios en los recuerdos](evals/README.md) comprueba si Gemma sigu
 
 La [comparación léxica de recuperación](evals/README.md#comparación-léxica-de-recuperación) usa las mismas fichas y consultas para comparar qué contexto seleccionan NYXIA, OpenJarvis y OpenAmika.
 
+Al buscar un comprobante de compra o un respaldo, Nyxia usa el tipo de documento pedido en el mensaje actual para distinguir recuerdos sobre el mismo equipo. Si pedís ambos, considera los dos.
+
 En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, Nyxia muestra que la atribución carece de respaldo y registra que la retuvo.
 
 En Windows, `powershell -File evals/inference/support/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `ALICE_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\Nyxia-model-evaluation`.
