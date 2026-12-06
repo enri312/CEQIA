@@ -2,7 +2,7 @@
 
 La primera herramienta de [tools](../Backend/src-tauri/src/tools/) es aritmética local. Conserva fracciones exactas y pide aclaración cuando la consulta de varianza no indica el tipo.
 
-La prueba del backend usa las preguntas de [varianza sin especificar](fixtures/unspecified-variance.json). Ejecutala desde la raíz del repositorio.
+Las pruebas del backend usan los [casos de varianza poblacional](fixtures/variance-types.json) y las preguntas de [varianza sin especificar](fixtures/unspecified-variance.json). Ejecutalas desde la raíz del repositorio.
 
     cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --lib variance
 

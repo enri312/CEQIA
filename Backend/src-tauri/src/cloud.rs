@@ -1393,13 +1393,32 @@ mod tests {
         let mut request = valid_cloud_request("llamacpp");
         for question in [
             "¿Qué es la varianza muestral?",
-            "Calcula la varianza poblacional de 1, 2 y 3",
+            "Calcula la varianza poblacional de 2,5 y 4",
             "Varianza muestral de 1",
             "Varianza muestral de 2,5 y 4",
             "Varianza muestral de 2, 4 y 6 y explica cuándo conviene usarla",
         ] {
             request.message = question.into();
             assert!(direct_calculation_response(&request).is_none(), "{question}");
+        }
+    }
+
+    #[test]
+    fn variance_distinguishes_population_from_sample() {
+        let cases: Vec<(String, String, String)> = serde_json::from_str(include_str!(
+            "../../../evals/fixtures/variance-types.json"
+        ))
+        .unwrap();
+        let mut request = valid_cloud_request("llamacpp");
+        for (question, expected, divisor) in cases {
+            request.message = question;
+            let response = direct_calculation_response(&request).expect(&request.message);
+            assert_eq!(response.provider, "Cálculo local");
+            assert_eq!(response.model, "Varianza poblacional exacta");
+            assert!(response.text.starts_with(&format!("La varianza poblacional es {expected}.")), "{}", response.text);
+            assert!(response.text.ends_with(&format!("entre n = {divisor}.")), "{}", response.text);
+            assert_eq!(response.memory_context_mode, MemoryContextMode::None);
+            assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
         }
     }
 

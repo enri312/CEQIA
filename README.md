@@ -30,7 +30,7 @@ Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué 
 [![Vite 8.4.1](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)](package-lock.json)
 [![Vitest 5.1.2](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
 
-En Conversación por texto con Gemma local, podés pedirle la varianza muestral de una lista explícita de enteros. **Cálculo local** muestra el resultado exacto, la media, la suma de las desviaciones al cuadrado y la división entre n − 1. Si el pedido omite el tipo de varianza, Nyxia pregunta si querés la muestral o la poblacional. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
+En Conversación por texto con Gemma local, podés pedir la varianza muestral o poblacional de una lista explícita de enteros. **Cálculo local** muestra la fracción exacta, la media, la suma de las desviaciones al cuadrado y el divisor. Si el pedido omite el tipo de varianza, Nyxia te pide que lo aclares. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
 
 El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
 

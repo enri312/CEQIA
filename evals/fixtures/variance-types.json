@@ -1,0 +1,10 @@
+[
+  ["¿Cuál es la varianza poblacional de 1, 2 y 3?", "2/3", "3"],
+  ["Calculá la varianza de la población de 3, 7 y 8", "14/3", "3"],
+  ["Varianza poblacional de 2, 4 y 5", "14/9", "3"],
+  ["Varianza poblacional de -4, -1 y 2", "6", "3"],
+  ["Varianza poblacional de 0 y 1", "1/4", "2"],
+  ["Varianza poblacional de 999999999998 y 999999999999", "1/4", "2"],
+  ["Varianza poblacional de -999999999999 y 999999999999", "999999999998000000000001", "2"],
+  ["Varianza poblacional con estos datos: 2, 2, 2", "0", "3"]
+]

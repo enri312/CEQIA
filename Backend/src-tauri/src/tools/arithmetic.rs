@@ -21,11 +21,11 @@ static DIRECT: LazyLock<Regex> = LazyLock::new(|| {
 )).expect("mean request pattern")
 });
 
-static SAMPLE_VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
+static VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"\A{VARIANCE_REQUEST}(?:varianza muestral|varianza de la muestra){VARIANCE_SEPARATOR}{VARIANCE_VALUES}\z"
+        r"\A{VARIANCE_REQUEST}varianza (?P<kind>muestral|de la muestra|poblacional|de la poblacion){VARIANCE_SEPARATOR}{VARIANCE_VALUES}\z"
     ))
-    .expect("sample variance request pattern")
+    .expect("typed variance request pattern")
 });
 
 static UNSPECIFIED_VARIANCE: LazyLock<Regex> = LazyLock::new(|| {
@@ -189,9 +189,7 @@ pub(crate) fn calculation_reply(message: &str) -> Option<(&'static str, String)>
     let question = normalized_question(message)?;
     mean_reply(&question)
         .map(|reply| ("Media aritmética exacta", reply))
-        .or_else(|| {
-            sample_variance_reply(&question).map(|reply| ("Varianza muestral exacta", reply))
-        })
+        .or_else(|| variance_reply(&question))
         .or_else(|| rectangle_reply(&question).map(|reply| ("Perímetro rectangular", reply)))
         .or_else(|| linear_reply(&question).map(|reply| ("Ecuación lineal exacta", reply)))
 }
@@ -252,8 +250,12 @@ fn parse_integer_values(text: &str) -> Option<Vec<i64>> {
     (2..=32).contains(&values.len()).then_some(values)
 }
 
-fn sample_variance_reply(question: &str) -> Option<String> {
-    let captures = SAMPLE_VARIANCE.captures(question)?;
+fn variance_reply(question: &str) -> Option<(&'static str, String)> {
+    let captures = VARIANCE.captures(question)?;
+    let sample = matches!(
+        captures.name("kind")?.as_str(),
+        "muestral" | "de la muestra"
+    );
     let values = parse_integer_values(captures.name("values")?.as_str())?;
     let count = values.len() as i128;
     let sum: i128 = values.iter().copied().map(i128::from).sum();
@@ -264,9 +266,13 @@ fn sample_variance_reply(question: &str) -> Option<String> {
         .sum();
     let mean = fraction(sum, count);
     let deviations = fraction(scaled_sum, count * count);
-    let divisor = count - 1;
+    let (label, kind, rule, divisor) = if sample {
+        ("Varianza muestral exacta", "muestral", "n − 1", count - 1)
+    } else {
+        ("Varianza poblacional exacta", "poblacional", "n", count)
+    };
     let variance = fraction(scaled_sum, count * count * divisor);
-    Some(format!("La varianza muestral es {variance}. La media de los {count} datos es {mean}. La suma de los cuadrados de sus desviaciones respecto de la media es {deviations}. Dividí esa suma entre n − 1 = {divisor}."))
+    Some((label, format!("La varianza {kind} es {variance}. La media de los {count} datos es {mean}. La suma de los cuadrados de sus desviaciones respecto de la media es {deviations}. Dividí esa suma entre {rule} = {divisor}.")))
 }
 
 fn rectangle_reply(question: &str) -> Option<String> {
