@@ -40,6 +40,49 @@ const stopwords = new Set([
   "a", "al", "algo", "como", "con", "cual", "cuando", "de", "del", "donde", "el", "ella", "en", "es", "esa", "ese", "esto", "fue", "ha", "hay", "la", "las", "lo", "los", "me", "mi", "mis", "para", "pero", "por", "que", "se", "sin", "sobre", "su", "sus", "te", "tu", "un", "una", "y", "ya",
 ]);
 
+type MemoryFact = "price" | "recipient" | "unit";
+
+function fold(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+const requestedFacts: ReadonlyArray<readonly [MemoryFact, RegExp]> = [
+  ["price", /^(?:cuanto\s+(?:costo|costaba|cuesta|pagaron|pagamos|pague)|(?:cual|cuanto)\s+(?:es|fue|era)\s+el\s+(?:precio|costo|importe))\b/u],
+  ["recipient", /^(?:a quien\s+(?:(?:se|le)\s+)*entreg\w*|quien\s+(?:recibio|recibira|recibe)|cual\s+(?:es|fue|era)\s+el\s+destinatario)\b/u],
+  ["unit", /^(?:(?:en|con)\s+que\s+unidad(?:es)?\b|cual\s+(?:es|fue|era)\s+la\s+unidad\s+de\s+medida\b)/u],
+];
+
+const priceMarker = /\b(?:precio|costo|importe|total|costaba|cuesta|pagaron|pagamos|pague)\b\s*(?:final\s*)?(?:es\s+|fue\s+|era\s+|de\s+|:\s*)?(?:\p{Sc}\s*)?\d[\d., ]*(?:\s*(?:\p{Sc}|gs\b|pyg\b|usd\b|eur\b|pesos?\b|guaranies\b|dolares?\b|euros?\b))?/iu;
+const recipientMarker = /(?:\bdestinatari[oa]\s*(?:es\s+|fue\s+|:\s*)|\bentreg\w*\s+(?:a|para)\s+)([^.,;!?\n]+)/giu;
+const unitMarker = /\b(?:unidad(?:es)?\s+(?:de\s+medida\s*)?(?:es\s+|son\s+|:\s*)|(?:mide|registra|expresa|reporta)\s+(?:las\s+mediciones\s+|mediciones\s+|los\s+datos\s+)?en\s+)(?:grados?(?:\s+celsius)?|°\s*[cf]|voltios?|amperios?|ohmios?|pascales?|bares?|metros?|centimetros?|milimetros?|kilogramos?|gramos?|litros?|mililitros?|hercios?|hertz|por ciento|%|(?:mv|v|ma|a|pa|kpa|m|cm|mm|kg|g|l|ml|hz)\b)(?=$|[\s.,;!?])/iu;
+
+const hasPrice = (text: string) => priceMarker.test(text);
+const hasUnit = (text: string) => unitMarker.test(text);
+
+function hasRecipient(text: string) {
+  for (const [, destination] of text.matchAll(recipientMarker)) {
+    if (/^(?:\p{Lu}[\p{L}-]+|(?:el\s+|la\s+)?(?:equipo|area|secretaria|departamento|empresa)\s+\p{L})/u.test(destination.trim())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const evidenceChecks = { price: hasPrice, recipient: hasRecipient, unit: hasUnit };
+
+function requestedMemoryFact(message: string): MemoryFact | undefined {
+  const question = fold(message).toLowerCase().trim().replace(/^¿\s*/u, "");
+  if (/\?\s*\S|\b(?:y|ademas)\s+(?:que|quien|cual|cuando|donde|cuanto)\b/u.test(question)) {
+    return undefined;
+  }
+  return requestedFacts.find(([, pattern]) => pattern.test(question))?.[0];
+}
+
+function memoryHasRequestedFact(fact: MemoryFact, title: string, summary: string): boolean {
+  const check = evidenceChecks[fact];
+  return check(fold(title)) || check(fold(summary));
+}
+
 const purchaseDocument = /\b(?:facturas?|(?:comprobantes?|justificantes?) de (?:la )?(?:compra|adquisicion))\b/u;
 const backupDocument = /\b(?:respaldos?|resguardos?|backups?|copias? de seguridad)\b/u;
 
@@ -115,11 +158,24 @@ export function memoryCanEnterContext(memory: RetrievableMemory) {
       || (memory.studyState === "available" && Number.isSafeInteger(memory.studyPasses) && (memory.studyPasses ?? 0) > 0));
 }
 
+// En una conversación, el resumen es una respuesta previa del asistente.
+function searchableFields(memory: RetrievableMemory) {
+  return memory.kind === "Conversación"
+    ? { title: memory.intention, summary: "", nextStep: "" }
+    : { title: memory.intention, summary: memory.summary ?? "", nextStep: memory.nextStep ?? "" };
+}
+
 export function selectRetrievableMemories<T extends RetrievableMemory>(currentMessage: string, memories: T[]) {
   const current = normalize(currentMessage);
   const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
   const hint = hints.length === 1 ? hints[0] : undefined;
-  const available = memories.filter(memoryCanEnterContext);
+  const fact = requestedMemoryFact(currentMessage);
+  const available = memories.filter(memory => {
+    if (!memoryCanEnterContext(memory)) return false;
+    if (!fact || (memory.studyLearning && memory.id === hint?.id)) return true;
+    const { title, summary } = searchableFields(memory);
+    return memoryHasRequestedFact(fact, title, summary);
+  });
   const studyDomain = hint && available.find(memory => memory.studyLearning && memory.id === hint.id)?.studyDomain;
   const eligibleMemories = studyDomain ? available.filter(memory =>
     !memory.studyLearning || !memory.studyDomain || memory.studyDomain === studyDomain
@@ -139,12 +195,6 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
   const documentQueryTerms = documentFocus ? new Set(tokens(currentMessage)) : null;
   if (!queryTokens.length || !memories.length || limit <= 0) return [];
   const { eligibleMemories, hint } = selectRetrievableMemories(currentMessage, memories);
-  // En una conversación, `intention` es la entrada real del propietario y
-  // `summary` contiene la antigua respuesta del modelo. Esa respuesta puede estar
-  // equivocada o desactualizada y no debe funcionar como evidencia RAG.
-  const searchableFields = (memory: T) => memory.kind === "Conversación"
-    ? { title: memory.intention, summary: "", nextStep: "" }
-    : { title: memory.intention, summary: memory.summary ?? "", nextStep: memory.nextStep ?? "" };
   const documentTokens = eligibleMemories.map((memory) => {
     const fields = searchableFields(memory);
     return new Set(tokens(`${fields.title} ${fields.summary} ${fields.nextStep}`));
