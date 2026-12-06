@@ -170,16 +170,28 @@ function searchableFields(memory: RetrievableMemory) {
     : { title: memory.intention, summary: memory.summary ?? "", nextStep: memory.nextStep ?? "" };
 }
 
+function namedMemorySubject(message: string): string | undefined {
+  // A topic label followed by a proper name is stronger evidence than a shared word such as "sala".
+  const mentions = [...message.normalize("NFC").matchAll(
+    /\b(?:proyecto|reuni[oó]n|taller|equipo|informe)\s+([\p{L}][\p{L}\p{N}-]*)/giu,
+  )].map(([, name]) => name).filter(name => /^\p{Lu}/u.test(name));
+  const subjects = new Set(mentions.map(name => fold(name).toLowerCase()));
+  return subjects.size === 1 ? subjects.values().next().value : undefined;
+}
+
 export function selectRetrievableMemories<T extends RetrievableMemory>(currentMessage: string, memories: T[]) {
   const current = normalize(currentMessage);
   const hints = studyHints.filter(rule => !rule.excluded?.test(current) && rule.clues.every(clue => clue.test(current)));
   const hint = hints.length === 1 ? hints[0] : undefined;
   const fact = requestedMemoryFact(currentMessage);
+  const subject = namedMemorySubject(currentMessage);
   const available = memories.filter(memory => {
     if (!memoryCanEnterContext(memory)) return false;
-    if (!fact || (memory.studyLearning && memory.id === hint?.id)) return true;
+    if (memory.studyLearning && memory.id === hint?.id) return true;
+    if (!subject && !fact) return true;
     const { title, summary } = searchableFields(memory);
-    return memoryHasRequestedFact(fact, title, summary);
+    if (subject && !fold(`${title} ${summary}`).toLowerCase().match(/[\p{L}\p{N}-]+/gu)?.includes(subject)) return false;
+    return !fact || memoryHasRequestedFact(fact, title, summary);
   });
   const studyDomain = hint && available.find(memory => memory.studyLearning && memory.id === hint.id)?.studyDomain;
   const eligibleMemories = studyDomain ? available.filter(memory =>

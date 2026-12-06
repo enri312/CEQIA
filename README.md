@@ -121,6 +121,8 @@ La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recu
 
 Ante preguntas directas sobre un importe, un destinatario, una unidad de medida o una fecha, Nyxia incluye recuerdos que expresan el dato pedido. Una ficha que solo indica la hora de una reunión queda fuera al preguntar por el día. Si la pregunta pide ambos, se consideran las fichas de fecha y de hora.
 
+Si una consulta identifica por nombre un proyecto, un equipo, un informe, una reunión o un taller, Nyxia busca ese nombre en el título o el resumen de los recuerdos. Las fichas que coinciden pueden llegar juntas a Conversación para que el modelo vea las posibles discrepancias.
+
 Al buscar un comprobante de compra o un respaldo, Nyxia usa el tipo de documento pedido en el mensaje actual para distinguir recuerdos sobre el mismo equipo. Si pedís ambos, considera los dos.
 
 En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, Nyxia muestra que la atribución carece de respaldo y registra que la retuvo.
