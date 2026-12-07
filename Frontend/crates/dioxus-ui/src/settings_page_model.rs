@@ -76,6 +76,8 @@ impl Payload {
 #[serde(rename_all = "camelCase")]
 pub struct Runtime {
     pub running: bool,
+    #[serde(default)]
+    pub text_only: bool,
     pub pending: Option<RuntimeOperation>,
     pub message: String,
 }

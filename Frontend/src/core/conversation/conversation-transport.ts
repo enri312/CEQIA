@@ -127,7 +127,7 @@ export async function cancelVoiceOutput(requestId: string): Promise<void> {
 
 export async function prepareVoiceTurn(): Promise<void> {
   if (!isTauri()) throw new Error("La voz requiere la aplicación de escritorio.");
-  const runtime = await invoke<{ running: boolean }>("start_local_runtime");
+  const runtime = await invoke<{ running: boolean }>("start_local_runtime", { textOnly: false });
   if (!runtime.running) throw new Error("Gemma no está listo para escuchar.");
   selectCloudProvider("llamacpp");
   recordEvent("PERCEPTION", "VOICE_TURN_READY", "Gemma preparado por solicitud del propietario; micrófono todavía apagado.");

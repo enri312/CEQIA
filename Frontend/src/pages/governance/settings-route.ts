@@ -9,8 +9,8 @@ import {
 import "../../styles/settings-runtime.css";
 
 type Operation = "start" | "stop";
-type Runtime = { running: boolean; pending: Operation | null; message: string };
-let runtime: Runtime = { running: false, pending: null, message: "" };
+type Runtime = { running: boolean; textOnly: boolean; pending: Operation | null; message: string };
+let runtime: Runtime = { running: false, textOnly: false, pending: null, message: "" };
 let runtimeRevision = 0;
 let settingsReply: ((value: unknown) => void) | undefined;
 let learningOperation = { pending: false, error: "" };
@@ -26,10 +26,10 @@ function publish(next: Runtime) {
   settingsReply?.({ type: "runtime", runtime });
 }
 
-async function readRuntime(command: "local_runtime_status" | "start_local_runtime" | "stop_local_runtime") {
-  const result = await invoke<{ running?: unknown }>(command);
+async function readRuntime(command: "local_runtime_status" | "start_local_runtime" | "stop_local_runtime", textOnly?: boolean) {
+  const result = await invoke<{ running?: unknown; textOnly?: unknown }>(command, textOnly === undefined ? undefined : { textOnly });
   if (typeof result?.running !== "boolean") throw new Error("Estado de Gemma inválido.");
-  return result.running;
+  return { running: result.running, textOnly: result.running && result.textOnly === true };
 }
 
 function createSettingsTransport(): RouteTransport {
@@ -46,10 +46,10 @@ function createSettingsTransport(): RouteTransport {
       reply(audioInput());
       if (!isTauri() || runtime.pending) return;
       const revision = ++runtimeRevision;
-      void readRuntime("local_runtime_status").then(running => {
+      void readRuntime("local_runtime_status").then(({ running, textOnly }) => {
         if (revision !== runtimeRevision) return;
         if (running && conversationSnapshot().cloudSelection.provider !== "llamacpp") selectCloudProvider("llamacpp");
-        publish({ running, pending: null, message: "" });
+        publish({ running, textOnly, pending: null, message: "" });
       }).catch(error => {
         if (revision === runtimeRevision) publish({ ...runtime, message: String(error) });
       });
@@ -115,16 +115,17 @@ function createSettingsTransport(): RouteTransport {
     if (action?.type === "model" && typeof action.model === "string" && selection.provider !== "llamacpp") selectConversationModel(action.model);
     if (action?.type === "history" && typeof action.enabled === "boolean") setFullConversationHistory(action.enabled);
     if (action?.type === "runtime" && (action.operation === "start" || action.operation === "stop") && isTauri()) {
+      const startInTextMode = action.textOnly === true;
       const operation: Operation = action.operation;
       const start = operation === "start";
       if (start ? runtime.running || runtime.pending : runtime.pending === "stop" || (!runtime.running && runtime.pending !== "start")) return;
       const revision = ++runtimeRevision;
       publish({ ...runtime, pending: operation, message: start ? "Iniciando Gemma… No se activa el micrófono." : "Cerrando el motor propio…" });
-      void readRuntime(start ? "start_local_runtime" : "stop_local_runtime").then(running => {
+      void readRuntime(start ? "start_local_runtime" : "stop_local_runtime", start ? startInTextMode : undefined).then(({ running, textOnly }) => {
         if (revision !== runtimeRevision) return;
         if (running) selectCloudProvider("llamacpp");
         else if (conversationSnapshot().cloudSelection.provider === "llamacpp") selectCloudProvider("ollama");
-        publish({ running, pending: null, message: running
+        publish({ running, textOnly, pending: null, message: running
           ? "Gemma iniciado y seleccionado como proveedor de conversación."
           : "Gemma apagado. Ollama quedó seleccionado, pero no se cargó ningún modelo automáticamente." });
       }).catch(error => {

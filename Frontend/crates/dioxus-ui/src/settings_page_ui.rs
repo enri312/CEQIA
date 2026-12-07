@@ -94,7 +94,7 @@ pub fn page(props: PageProps) -> Element {
         .map(|option| option.retention_mode.as_str())
         .unwrap_or("Seleccioná un proveedor para consultar su política.");
     let engine_state = if runtime.running {
-        "INICIADO"
+        if runtime.text_only { "SOLO TEXTO" } else { "VISIÓN Y AUDIO" }
     } else {
         "APAGADO O SIN VERIFICAR"
     };
@@ -153,10 +153,12 @@ pub fn page(props: PageProps) -> Element {
                     p { "Elegí explícitamente la ruta local. OpenRouter permanece pausado. Iniciar Gemma también lo selecciona; cambiar una tarjeta de proveedor no inicia ni apaga modelos." }
                     div { class: "settings-policy settings-runtime",
                         strong { "GEMMA LOCAL · {engine_state}" }
-                        p { "Un solo motor. Si Ollama conserva un modelo cargado, el inicio se rechazará; no se cerrará una sesión ajena. La conversación, transcripción y memoria automática usan Gemma. Los adaptadores antiguos que requieren Ollama quedan bloqueados mientras Gemma está activo." }
+                        p { "Solo texto usa menos VRAM y conserva conversación y memoria. Para usar cámara, compartir pantalla o escuchar por micrófono, elegí visión y audio. Apagá Gemma antes de cambiar de modo." }
                         div { class: "settings-runtime-actions",
                             button { class: "runtime-start", r#type: "button", disabled: !runtime.can_start(settings.desktop_app),
                                 onclick: move |_| dispatch.call(json!({"type":"runtime","operation":"start"})), "Iniciar Gemma local" }
+                            button { class: "runtime-text-start", r#type: "button", disabled: !runtime.can_start(settings.desktop_app),
+                                onclick: move |_| dispatch.call(json!({"type":"runtime","operation":"start","textOnly":true})), "Iniciar solo texto" }
                             button { class: "runtime-stop", r#type: "button", disabled: !runtime.can_stop(settings.desktop_app),
                                 onclick: move |_| dispatch.call(json!({"type":"runtime","operation":"stop"})),
                                 if runtime.pending == Some(RuntimeOperation::Start) { "Cancelar inicio / apagar" } else { "Apagar Gemma" }

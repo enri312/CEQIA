@@ -1322,6 +1322,7 @@ mod tests {
                 gemma_installed: false,
                 self_study: crate::self_study::SelfStudyCapabilityProbe::Ready,
                 document_available: false,
+                nod_available: false,
                 voice_configured: false,
                 cloud: CloudCapabilityProbe {
                     provider_count: 6,

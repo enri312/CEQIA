@@ -71,7 +71,7 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 **Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí Nyxia con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
 
-**Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Los motores y modelos locales se instalan por separado. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
+**Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Con Gemma podés elegir **Iniciar solo texto** en Configuración para reducir la VRAM. **Iniciar Gemma local** habilita también visión y audio. Los motores y modelos locales se instalan por separado. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
 
 ## Qué funciona actualmente
 

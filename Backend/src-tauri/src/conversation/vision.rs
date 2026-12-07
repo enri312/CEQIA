@@ -317,6 +317,7 @@ pub(crate) fn start_vision_session(
     state: State<'_, VisionSessionStore>,
     sources: VisionSources,
 ) -> Result<VisionStarted, String> {
+    crate::local_inference::runtime().require_multimodal()?;
     Ok(VisionStarted {
         session_id: state.begin(sources)?,
     })

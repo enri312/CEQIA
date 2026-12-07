@@ -19,11 +19,13 @@ const ADDRESS: &str = "127.0.0.1:18089";
 pub(crate) struct RuntimeSnapshot {
     pub(crate) running: bool,
     pub(crate) owned_pid: Option<u32>,
+    pub(crate) text_only: bool,
 }
 
 #[derive(Default)]
 pub(crate) struct LocalInferenceRuntime {
     child: Mutex<Option<Child>>,
+    text_only: AtomicBool,
     permit: Mutex<Option<InferencePermit<'static>>>,
     cancel: AtomicBool,
     generation: AtomicU64,
@@ -36,7 +38,6 @@ pub(crate) fn installed() -> bool {
     [
         crate::runtime_paths::llama_server(),
         crate::runtime_paths::gemma_model(),
-        crate::runtime_paths::gemma_projector(),
     ]
     .iter()
     .all(|p| p.as_ref().is_ok_and(|p| p.is_file()))
@@ -55,10 +56,15 @@ pub(crate) async fn local_runtime_status() -> Result<RuntimeSnapshot, String> {
         .map_err(|e| e.to_string())?
 }
 #[tauri::command]
-pub(crate) async fn start_local_runtime() -> Result<RuntimeSnapshot, String> {
-    tauri::async_runtime::spawn_blocking(|| runtime().start())
-        .await
-        .map_err(|e| e.to_string())?
+pub(crate) async fn start_local_runtime(
+    text_only: Option<bool>,
+) -> Result<RuntimeSnapshot, String> {
+    tauri::async_runtime::spawn_blocking(move || match text_only {
+        Some(mode) => runtime().start_profile(Some(mode)),
+        None => runtime().start(),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 #[tauri::command]
 pub(crate) async fn stop_local_runtime() -> Result<RuntimeSnapshot, String> {
@@ -72,12 +78,29 @@ pub(crate) async fn stop_local_runtime() -> Result<RuntimeSnapshot, String> {
     .map_err(|e| e.to_string())?
 }
 
+fn requires_projector(body: &serde_json::Value) -> bool {
+    body["messages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|message| {
+            message["content"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|item| matches!(item["type"].as_str(), Some("input_audio" | "image_url")))
+        })
+}
+
 pub(crate) async fn gemma_chat(body: serde_json::Value) -> Result<serde_json::Value, String> {
     let r = runtime();
     let foreground = r.priority.reserve_foreground();
     let generation = r.generation.load(Ordering::Acquire);
     tauri::async_runtime::spawn_blocking(move || {
         r.run_chat(generation, foreground, move || async move {
+            if requires_projector(&body) {
+                runtime().require_multimodal()?;
+            }
             let http = client()?;
             check_ollama(&http).await?;
             let response = http
@@ -465,6 +488,13 @@ impl LocalInferenceRuntime {
         result.map(Some)
     }
 
+    pub(crate) fn require_multimodal(&self) -> Result<(), String> {
+        if self.text_only.load(Ordering::Acquire) {
+            return Err("Gemma está en Solo texto. Para usar cámara, pantalla o micrófono, apagalo e iniciá Gemma con visión y audio en Configuración.".into());
+        }
+        Ok(())
+    }
+
     pub(crate) fn snapshot(&self) -> Result<RuntimeSnapshot, String> {
         let mut child = self
             .child
@@ -473,6 +503,7 @@ impl LocalInferenceRuntime {
         if let Some(process) = child.as_mut() {
             if process.try_wait().map_err(|e| e.to_string())?.is_some() {
                 *child = None;
+                self.text_only.store(false, Ordering::Release);
                 self.permit
                     .lock()
                     .map_err(|_| "Control de uso bloqueado")?
@@ -482,17 +513,22 @@ impl LocalInferenceRuntime {
         Ok(RuntimeSnapshot {
             running: child.is_some(),
             owned_pid: child.as_ref().map(Child::id),
+            text_only: child.is_some() && self.text_only.load(Ordering::Acquire),
         })
     }
 
     /// Call only on a blocking worker. Serialized startup prevents two owned
     /// children; stop and status wait at most the bounded readiness handshake.
     pub(crate) fn start(&self) -> Result<RuntimeSnapshot, String> {
+        self.start_profile(None)
+    }
+
+    fn start_profile(&self, text_only: Option<bool>) -> Result<RuntimeSnapshot, String> {
         let guard = self
             .child
             .lock()
             .map_err(|_| "Control de motor bloqueado")?;
-        self.start_with_guard(guard, None)
+        self.start_with_guard(guard, None, text_only)
     }
 
     /// Background startup cannot revive a generation explicitly stopped by the owner.
@@ -509,7 +545,7 @@ impl LocalInferenceRuntime {
             Err(TryLockError::WouldBlock) => return Ok(None),
             Err(TryLockError::Poisoned(_)) => return Err("Control de motor bloqueado".into()),
         };
-        self.start_with_guard(guard, Some(expected_generation))
+        self.start_with_guard(guard, Some(expected_generation), None)
             .map(Some)
     }
 
@@ -517,6 +553,7 @@ impl LocalInferenceRuntime {
         &self,
         mut guard: MutexGuard<'_, Option<Child>>,
         expected_generation: Option<u64>,
+        requested_text_only: Option<bool>,
     ) -> Result<RuntimeSnapshot, String> {
         if let Some(generation) = expected_generation {
             self.check_generation(generation)?;
@@ -525,12 +562,21 @@ impl LocalInferenceRuntime {
         }
         if let Some(child) = guard.as_mut() {
             if child.try_wait().map_err(|e| e.to_string())?.is_none() {
+                let text_only = self.text_only.load(Ordering::Acquire);
+                if requested_text_only.is_some_and(|requested| requested != text_only) {
+                    return Err(
+                        "Apagá Gemma antes de cambiar el modo de inferencia en Configuración."
+                            .into(),
+                    );
+                }
                 return Ok(RuntimeSnapshot {
                     running: true,
                     owned_pid: Some(child.id()),
+                    text_only,
                 });
             }
             *guard = None;
+            self.text_only.store(false, Ordering::Release);
             self.permit
                 .lock()
                 .map_err(|_| "Control de uso bloqueado")?
@@ -546,9 +592,14 @@ impl LocalInferenceRuntime {
         }
         let engine = crate::runtime_paths::llama_server()?;
         let model = crate::runtime_paths::gemma_model()?;
-        let projector = crate::runtime_paths::gemma_projector()?;
+        let text_only = requested_text_only.unwrap_or(false);
+        let projector = if text_only {
+            None
+        } else {
+            Some(crate::runtime_paths::gemma_projector()?)
+        };
         let gpu_layers = crate::runtime_paths::gpu_layers()?;
-        for file in [&engine, &model, &projector] {
+        for file in [&engine, &model].into_iter().chain(projector.as_ref()) {
             if !file.is_file() {
                 return Err(format!(
                     "Falta un archivo del motor evaluado: {}",
@@ -557,11 +608,23 @@ impl LocalInferenceRuntime {
             }
         }
         let mut command = Command::new(engine);
+        if let Some(projector) = projector {
+            command.arg("--mmproj").arg(projector).args([
+                "--mmproj-offload",
+                "--image-min-tokens",
+                "1120",
+                "--image-max-tokens",
+                "1120",
+            ]);
+        } else {
+            command
+                .arg("--no-mmproj")
+                .env_remove("LLAMA_ARG_MMPROJ")
+                .env_remove("LLAMA_ARG_MMPROJ_URL");
+        }
         command
             .arg("-m")
             .arg(model)
-            .arg("--mmproj")
-            .arg(projector)
             .args([
                 "--host",
                 "127.0.0.1",
@@ -573,7 +636,6 @@ impl LocalInferenceRuntime {
                 "1",
                 "-ngl",
                 &gpu_layers,
-                "--mmproj-offload",
                 "--reasoning",
                 "off",
                 "--jinja",
@@ -583,10 +645,6 @@ impl LocalInferenceRuntime {
                 "http://127.0.0.1:18089",
                 "--no-cors-credentials",
                 "--no-agent",
-                "--image-min-tokens",
-                "1120",
-                "--image-max-tokens",
-                "1120",
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -623,6 +681,7 @@ impl LocalInferenceRuntime {
                         return Ok(RuntimeSnapshot {
                             running: true,
                             owned_pid: guard.as_ref().map(Child::id),
+                            text_only,
                         });
                     }
                 }
@@ -633,6 +692,7 @@ impl LocalInferenceRuntime {
         if result.is_err() {
             stop_owned(&mut guard)?;
         } else {
+            self.text_only.store(text_only, Ordering::Release);
             *self.permit.lock().map_err(|_| "Control de uso bloqueado")? = Some(permit);
         }
         result
@@ -645,6 +705,7 @@ impl LocalInferenceRuntime {
             .lock()
             .map_err(|_| "Control de motor bloqueado")?;
         stop_owned(&mut guard)?;
+        self.text_only.store(false, Ordering::Release);
         self.permit
             .lock()
             .map_err(|_| "Control de uso bloqueado")?
@@ -1263,6 +1324,24 @@ mod tests {
         }
     }
     #[test]
+    fn multimodal_parts_require_the_projector_but_text_does_not() {
+        for kind in ["image_url", "input_audio"] {
+            assert!(requires_projector(&serde_json::json!({
+                "messages":[{"content":[{"type":"text"},{"type":kind}]}]
+            })));
+        }
+        assert!(!requires_projector(&serde_json::json!({
+            "messages":[{"content":"image_url es texto"}]
+        })));
+        let motor = LocalInferenceRuntime::default();
+        assert!(motor.require_multimodal().is_ok());
+        motor.text_only.store(true, Ordering::Release);
+        assert!(motor
+            .require_multimodal()
+            .unwrap_err()
+            .contains("Configuración"));
+    }
+    #[test]
     fn idle_stop_is_idempotent_and_has_no_process() {
         let runtime = LocalInferenceRuntime::default();
         runtime.stop().unwrap();
@@ -1271,7 +1350,8 @@ mod tests {
             runtime.snapshot().unwrap(),
             RuntimeSnapshot {
                 running: false,
-                owned_pid: None
+                owned_pid: None,
+                text_only: false,
             }
         );
     }
