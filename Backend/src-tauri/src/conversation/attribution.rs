@@ -80,8 +80,20 @@ enum CauseState {
 #[derive(serde::Deserialize)]
 struct HistoricalCause {
     refs: Vec<usize>,
+    #[serde(default)]
+    versions: Vec<CauseVersion>,
     #[serde(flatten)]
     state: CauseState,
+}
+
+#[derive(serde::Deserialize)]
+struct CauseVersion {
+    text: String,
+    refs: Vec<usize>,
+}
+
+fn valid_cause_text(text: &str) -> bool {
+    !text.is_empty() && text.chars().count() <= 240 && !text.chars().any(char::is_control)
 }
 
 pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
@@ -131,10 +143,30 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
             let references = cite(&cause.refs);
             let reason = match &cause.state {
                 CauseState::Documented { text } if confirmed && !references.is_empty()
-                    && !text.is_empty() && text.chars().count() <= 240 && !text.chars().any(char::is_control) => {
+                    && valid_cause_text(text) => {
                     format!("Motivo documentado «{text}» {}.", references.join(" "))
                 }
                 CauseState::Missing => "Las fichas no documentan el motivo.".into(),
+                CauseState::Uncertain if !cause.versions.is_empty() => {
+                    let versions: Vec<_> = cause.versions.iter().filter_map(|version| {
+                        let ranks: Vec<_> = version.refs.iter().copied().filter(|rank| cause.refs.contains(rank)).collect();
+                        let refs = cite(&ranks);
+                        (valid_cause_text(&version.text) && !refs.is_empty()).then(|| {
+                            format!("Versión sin confirmar «{}» {}.", version.text, refs.join(" "))
+                        })
+                    }).collect();
+                    let needed = if !confirmed {
+                        "Falta una fuente que confirme el cambio y vincule el motivo con ese cambio y su fecha de vigencia."
+                    } else if versions.len() > 1 {
+                        "Falta un acta o registro verificable que vincule cada motivo con este cambio y su fecha de vigencia, y aclare cuáles se sostienen."
+                    } else {
+                        "Falta una fuente verificable que confirme que el motivo indicado corresponde a ese cambio y su fecha de vigencia."
+                    };
+                    let mut lines = vec!["El motivo sigue sin confirmar.".to_owned()];
+                    lines.extend(versions);
+                    lines.push(needed.into());
+                    lines.join("\n")
+                }
                 _ if references.is_empty() => "El motivo sigue sin confirmar.".into(),
                 _ => format!("El motivo sigue sin confirmar {}.", references.join(" ")),
             };

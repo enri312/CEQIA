@@ -1,10 +1,10 @@
-# Nyxia
+# CEQIA
 
-<img src="Frontend/icons/app-alice.svg" alt="Emblema facetado de Nyxia" width="96">
+<img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
 **Asistente personal de escritorio con IA local y memoria revisable.**
 
-Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué recuerdos puede usar al responder. Antes de enviar un mensaje, podés ver qué historial y recuerdos incluye. Las acciones del equipo pasan por los permisos de Gobernanza.
+Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué recuerdos puede usar al responder. Antes de enviar un mensaje, podés ver qué historial y recuerdos incluye. Las acciones del equipo pasan por los permisos de Gobernanza.
 
 [Instalar y arrancar](#instalar-y-arrancar) · [Manual de uso](docs/MANUAL_DE_USO.md) · [Arquitectura](docs/architecture/MAPA_CARPETAS_RAIZ.md) · [Evaluaciones](evals/) · [Roadmap](Roadmap.md)
 
@@ -12,7 +12,7 @@ Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué 
 
 | Probá esto | Qué vas a ver |
 |---|---|
-| En **Conversación**, con Gemma local seleccionado, preguntá «¿Cuál es la varianza muestral de 3, 7 y 8?» | Nyxia devuelve **7**, explica el cálculo y muestra su origen como **Cálculo local**. |
+| En **Conversación**, con Gemma local seleccionado, preguntá «¿Cuál es la varianza muestral de 3, 7 y 8?» | CEQIA devuelve **7**, explica el cálculo y muestra su origen como **Cálculo local**. |
 | Abrí **Memoria** y elegí un recuerdo | Podés revisar su fuente, corregirlo o retirarlo del contexto. Obsidian ofrece una vista de consulta. |
 | Abrí **Gobernanza → Capacidades y permisos** | Podés consultar qué acciones están disponibles, qué permisos tienen y cuándo se ejecutaron. |
 
@@ -22,7 +22,7 @@ Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué 
 
 - **Interfaz.** El Dashboard distingue Conversación, Planificador y Memoria de las áreas de trabajo. El emblema, la navegación y los controles del Volumen cognitivo se actualizaron.
 - **Memoria.** Volumen cognitivo registra la recuperación cuando el recibo confirma que el recuerdo se envió completo. Tauri, los respaldos y Obsidian comparten el criterio para elegir la carpeta de datos. [Datos y respaldos](#datos-respaldo-y-privacidad)
-- **Herramientas y evaluación.** La varianza muestral se calcula en Rust. Si el tipo es ambiguo, Nyxia pide aclararlo. Los evaluadores de memoria e inferencia están agrupados en [evals](evals/). [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md)
+- **Herramientas y evaluación.** La varianza muestral se calcula en Rust. Si el tipo es ambiguo, CEQIA pide aclararlo. Los evaluadores de memoria e inferencia están agrupados en [evals](evals/). [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md)
 
 <details>
 <summary>Versiones, navegación y documentación técnica</summary>
@@ -36,9 +36,9 @@ Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué 
 [![Vite 8.4.1](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)](package-lock.json)
 [![Vitest 5.1.2](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
 
-En Conversación por texto con Gemma local, podés pedir la varianza muestral o poblacional de una lista explícita de enteros. **Cálculo local** muestra la fracción exacta, la media, la suma de las desviaciones al cuadrado y el divisor. Si el pedido omite el tipo de varianza, Nyxia te pide que lo aclares. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
+En Conversación por texto con Gemma local, podés pedir la varianza muestral o poblacional de una lista explícita de enteros. **Cálculo local** muestra la fracción exacta, la media, la suma de las desviaciones al cuadrado y el divisor. Si el pedido omite el tipo de varianza, CEQIA te pide que lo aclares. [Herramientas locales](Backend/src-tauri/src/tools/) · [Evaluaciones](evals/)
 
-El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar Nyxia, qué permisos tiene y qué ocurrió en cada ejecución.
+El **Dashboard** reúne el estado del motor, los recursos del equipo y los accesos a Conversación, Planificador y Memoria. **Núcleo de gobernanza** muestra qué acciones puede ejecutar CEQIA, qué permisos tiene y qué ocurrió en cada ejecución.
 
 Las tarjetas de **Áreas de trabajo** tienen iconos propios. Las tres consolas de cristal reúnen el mapa de flujo y las capas de memoria, el visor del rig y la calibración facial, y la compuerta de permisos con su registro de auditoría. [Iconos del Dashboard](Frontend/icons/dashboard/).
 
@@ -60,7 +60,7 @@ npm ci
 & '.\Iniciar Nyxia.cmd'
 ```
 
-El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir Nyxia. Si el puerto 5173 está ocupado, el aviso muestra el proceso y su PID cuando Windows los informa. Desde una terminal o automatización, `--no-pause` inicia Nyxia y devuelve los errores sin esperar una tecla. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
+El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir CEQIA. Si el puerto 5173 está ocupado, el aviso muestra el proceso y su PID cuando Windows los informa. Desde una terminal o automatización, `--no-pause` inicia CEQIA y devuelve los errores sin esperar una tecla. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
 Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de Obsidian y los respaldos dan prioridad a `NYXIA_DATA_DIR` y aceptan `ALICE_DATA_DIR` como alias. Si iniciás desde el lanzador sin esa configuración, usan `data/` del proyecto. Abrí la ventana de escritorio para consultar esos datos.
 
@@ -68,14 +68,14 @@ Si el editor avisa que `Iniciar Nyxia.cmd` cambió en disco mientras lo tenías 
 
 Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.130 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.
 
-Nyxia usa las bibliotecas Dioxus 0.7.10. La versión 0.7.11 se publicó para `dioxus-cli` y corrige `dx components`. La compilación de Nyxia usa Cargo y `wasm-bindgen`. [Notas de Dioxus 0.7.11](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.11).
+CEQIA usa las bibliotecas Dioxus 0.7.10. La versión 0.7.11 se publicó para `dioxus-cli` y corrige `dx components`. La compilación de CEQIA usa Cargo y `wasm-bindgen`. [Notas de Dioxus 0.7.11](https://github.com/DioxusLabs/dioxus/releases/tag/v0.7.11).
 
 Los lanzadores internos y las utilidades de instalación están en
 [`scripts/bootstrap/`](scripts/bootstrap/). Las herramientas de instalación
 están en [`scripts/bootstrap/install/`](scripts/bootstrap/install/). Si ya tenías un acceso directo de
 Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubuntu](docs/runbooks/04-ubuntu.md#abrir-desde-el-menú-y-el-escritorio).
 
-**Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí Nyxia con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
+**Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí CEQIA con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
 
 **Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Con Gemma podés elegir **Iniciar solo texto** en Configuración para reducir la VRAM. **Iniciar Gemma local** habilita también visión y audio. Los motores y modelos locales se instalan por separado. En Windows con NVIDIA compatible con CUDA, podés preparar Solo texto con `& '.\Iniciar Nyxia.cmd' --prepare-gemma`. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
 
@@ -92,7 +92,7 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 
-El currículo de autoestudio abarca matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Gemma resuelve cada ejercicio y Nyxia comprueba la respuesta con el currículo. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
+El currículo de autoestudio abarca matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Gemma resuelve cada ejercicio y CEQIA comprueba la respuesta con el currículo. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
 El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
 
@@ -102,9 +102,9 @@ En **Capacidades y permisos** podés consultar qué funciones están disponibles
 
 ## Lectura web y protección del contexto
 
-Para leer una página pública desde Conversación, escribí `/leer-web https://example.org/`, revisá el enlace y pulsá **Autorizar lectura web**. Nyxia muestra el título, la dirección y un extracto de la fuente en la sesión. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
+Para leer una página pública desde Conversación, escribí `/leer-web https://example.org/`, revisá el enlace y pulsá **Autorizar lectura web**. CEQIA muestra el título, la dirección y un extracto de la fuente en la sesión. [Alcance de la consulta web](Roadmap.md#consulta-web-pública).
 
-Nyxia trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado, recorta la copia que recibe el modelo y muestra un aviso con la fuente afectada en Conversación. El aviso también cubre la búsqueda ampliada y la preparación del contexto para voz. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
+CEQIA trata el historial, los recuerdos recuperados y los datos de la ventana como referencias citadas. Si encuentra un encabezado o un marcador de rol reservado, recorta la copia que recibe el modelo y muestra un aviso con la fuente afectada en Conversación. El aviso también cubre la búsqueda ampliada y la preparación del contexto para voz. Los textos originales se conservan y los extractos web quedan fuera del contexto del modelo. [Protección del contexto](Roadmap.md#protección-del-contexto-del-modelo).
 
 Volumen cognitivo atribuye la recuperación a los recuerdos enviados completos. Si una referencia se recorta, el resto de los recuerdos enviados conserva su evidencia y se puede evaluar su utilidad.
 
@@ -115,11 +115,11 @@ La defensa reconoce marcadores específicos. Las instrucciones engañosas redact
 
 La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node evals/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
-La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si Nyxia orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.
+La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si CEQIA orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.
 
 La [prueba de cambios en los recuerdos](evals/README.md) comprueba si Gemma sigue un dato o una persona cuando cambia la ficha y si se abstiene cuando la única fuente se retira. La identidad del interlocutor no basta para atribuirle una acción recordada.
 
-La [comparación léxica de recuperación](evals/README.md#comparación-léxica-de-recuperación) usa las mismas fichas y consultas para comparar qué contexto seleccionan NYXIA, OpenJarvis y OpenAmika.
+La [comparación léxica de recuperación](evals/README.md#comparación-léxica-de-recuperación) usa las mismas fichas y consultas para comparar qué contexto seleccionan CEQIA, OpenJarvis y OpenAmika.
 
 En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las fichas contienen versiones pendientes del mismo tema, la respuesta puede explicar el desacuerdo y mostrar ambas referencias. Con títulos distintos, se compara un asunto nombrado y el dato pedido, como la fecha, la sala, el modelo, el respaldo o quién autorizó la entrega. La fecha de registro de una ficha no establece vigencia. La conversación distingue un cambio que ya rige, un cambio futuro y una propuesta pendiente.
 
@@ -131,7 +131,7 @@ Para comparar dos fechas, preguntá «¿Qué sala regía para la reunión Acacia
 
 Para recorrer un período completo, preguntá «Mostrá todos los cambios de sala de la reunión Acacia desde el 15 de enero de 2025 hasta el 10 de septiembre de 2025». En Conversación por texto, con la memoria autorizada, CEQIA arma localmente una cronología con el dato inicial, los cambios documentados y el dato de cierre. Señala qué fechas tienen versiones pendientes o quedan sin respaldo y cita las fichas en cada paso. Una ratificación del mismo valor conserva la vigencia y se omite como cambio. [Casos de cronología](evals/fixtures/memory-timeline.json).
 
-La cronología explica por qué ocurrió un cambio cuando una ficha vincula explícitamente el motivo con ese dato y su fecha de vigencia. Podés escribir «Desde el 5 de marzo de 2025, la reunión Acacia se hará en la sala NIDO-36 porque se cerró el salón por mantenimiento» o añadir «Motivo del cambio» en la frase siguiente. CEQIA cita cada motivo documentado y señala las versiones pendientes o discrepantes. Cuando falta un motivo, indica que las fichas no lo documentan. [Casos de atribución de causas](evals/fixtures/memory-timeline-causes.json).
+La cronología explica por qué ocurrió un cambio cuando una ficha vincula explícitamente el motivo con ese dato y su fecha de vigencia. Podés escribir «Desde el 5 de marzo de 2025, la reunión Acacia se hará en la sala NIDO-36 porque se cerró el salón por mantenimiento» o añadir «Motivo del cambio» en la frase siguiente. CEQIA cita cada motivo documentado. Si las fichas discrepan, muestra el texto de cada versión con su cita y explica qué evidencia falta para confirmarla. Cuando falta un motivo, indica que las fichas no lo documentan. [Casos de atribución de causas](evals/fixtures/memory-timeline-causes.json).
 
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
@@ -139,27 +139,27 @@ La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recu
 
 Conversación destaca la incertidumbre cuando una ficha semántica indica que el dato sigue en revisión, en conflicto o pendiente de confirmación. Las fichas que comparten ese título se presentan en Conversación con su fuente y un aviso de dato pendiente. Sus detalles siguen disponibles en Memoria. Una corrección explícitamente confirmada conserva el dato vigente.
 
-NYXIA está orientado a equipos con poca VRAM. La configuración de Conversación por texto con Gemma 4 E2B Q4_K_M y contexto de 4.096 tokens se probó en un Acer Nitro AN515-58 con RTX 3050 Laptop de 4 GiB. La compatibilidad de voz, avatar y equipos sin GPU dedicada se comprueba por separado.
+CEQIA está orientado a equipos con poca VRAM. La configuración de Conversación por texto con Gemma 4 E2B Q4_K_M y contexto de 4.096 tokens se probó en un Acer Nitro AN515-58 con RTX 3050 Laptop de 4 GiB. La compatibilidad de voz, avatar y equipos sin GPU dedicada se comprueba por separado.
 
-Ante preguntas directas sobre un importe, un destinatario, una unidad de medida o una fecha, Nyxia incluye recuerdos que expresan el dato pedido. Una ficha que solo indica la hora de una reunión queda fuera al preguntar por el día. Si la pregunta pide ambos, se consideran las fichas de fecha y de hora.
+Ante preguntas directas sobre un importe, un destinatario, una unidad de medida o una fecha, CEQIA incluye recuerdos que expresan el dato pedido. Una ficha que solo indica la hora de una reunión queda fuera al preguntar por el día. Si la pregunta pide ambos, se consideran las fichas de fecha y de hora.
 
-Si una consulta identifica por nombre un proyecto, un equipo, un informe, una reunión o un taller, Nyxia busca ese nombre en el título o el resumen de los recuerdos. Las fichas que coinciden pueden llegar juntas a Conversación para que el modelo vea las posibles discrepancias.
+Si una consulta identifica por nombre un proyecto, un equipo, un informe, una reunión o un taller, CEQIA busca ese nombre en el título o el resumen de los recuerdos. Las fichas que coinciden pueden llegar juntas a Conversación para que el modelo vea las posibles discrepancias.
 
-Al buscar un comprobante de compra o un respaldo, Nyxia usa el tipo de documento pedido en el mensaje actual para distinguir recuerdos sobre el mismo equipo. Si pedís ambos, considera los dos.
+Al buscar un comprobante de compra o un respaldo, CEQIA usa el tipo de documento pedido en el mensaje actual para distinguir recuerdos sobre el mismo equipo. Si pedís ambos, considera los dos.
 
-En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, Nyxia muestra que la atribución carece de respaldo y registra que la retuvo.
+En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, CEQIA muestra que la atribución carece de respaldo y registra que la retuvo.
 
 En Windows, `powershell -File evals/inference/support/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `ALICE_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\Nyxia-model-evaluation`.
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 
-**Ampliar con Gemma** está disponible con Recuerdos activos. Si apagás Historial reciente, la búsqueda usa el mensaje actual. Si cambia un recuerdo seleccionado o su estado de acceso, Nyxia vuelve a comprobar el contexto antes del envío.
+**Ampliar con Gemma** está disponible con Recuerdos activos. Si apagás Historial reciente, la búsqueda usa el mensaje actual. Si cambia un recuerdo seleccionado o su estado de acceso, CEQIA vuelve a comprobar el contexto antes del envío.
 
-Al evaluar si una enseñanza fue útil en Conversación, Nyxia comprueba que siga vigente y que sea la misma versión que recibió el modelo. Si otro cambio se guarda primero, Memoria rechaza la escritura antigua y conserva el avance más reciente.
+Al evaluar si una enseñanza fue útil en Conversación, CEQIA comprueba que siga vigente y que sea la misma versión que recibió el modelo. Si otro cambio se guarda primero, Memoria rechaza la escritura antigua y conserva el avance más reciente.
 
 La opción `--humanidades` de la comprobación evalúa preguntas sobre las siete materias no matemáticas del currículo. El informe incluye las lecciones que siguen sin aprobación vigente. El ciclo de autoestudio da prioridad a las lecciones sin intento antes de repetir los ejercicios pendientes. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
-Con Gemma local seleccionado, Nyxia muestra **Cálculo local** para preguntas escritas que Rust puede resolver de forma exacta. Esto incluye medias de enteros, perímetros rectangulares con unidades compatibles y ecuaciones de la forma `ax + b = c`. Para cercar un terreno, la respuesta explicita cuándo el cálculo supone un rectángulo cerrado.
+Con Gemma local seleccionado, CEQIA muestra **Cálculo local** para preguntas escritas que Rust puede resolver de forma exacta. Esto incluye medias de enteros, perímetros rectangulares con unidades compatibles y ecuaciones de la forma `ax + b = c`. Para cercar un terreno, la respuesta explicita cuándo el cálculo supone un rectángulo cerrado.
 
 </details>
 
@@ -220,7 +220,7 @@ La reproducción está en [`Backend/src-tauri/src/media/`](Backend/src-tauri/src
 El [mapa del backend](Backend/README.md#de-la-orden-a-la-reproducción) muestra el recorrido de una orden.
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
-Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema de Nyxia es una N facetada con reflejos cian y violeta en una placa oscura de doble bisel.
+Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema de CEQIA es una N facetada con reflejos cian y violeta en una placa oscura de doble bisel.
 El [SVG del emblema](Frontend/icons/app-alice.svg) se usa en el Dashboard y es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
 Los motivos de navegación representan el contenido de cada pantalla. El icono de Avatar combina el retrato del modelo local con la pose de referencia del rig, el catálogo de expresiones y el mando manual. En las pestañas, Volumen marca el recuerdo inspeccionado, Procedimientos alinea los pasos repetidos y Taller distingue el borrador, la simulación y la aprobación. Los controles del Volumen cognitivo conservan una señal central legible a 23 px. Los iconos de las pantallas y del Dashboard mueven piezas de su propio diseño, como la ficha de Memoria, la cápsula del micrófono y las guías de calibración. El Volumen muestra un impulso entre los lóbulos, el Taller escribe el borrador línea a línea y Procedimientos recorre los pares de pasos. En Avatar, los mechones y la cinta del cuello acompañan el balanceo del retrato con ritmos distintos. Las animaciones respetan la preferencia de movimiento reducido.
 La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
@@ -262,11 +262,11 @@ La verificación posterior a la migración incluye el arranque en Tauri para
 Windows con datos aislados, las 15 pantallas en Edge y la recuperación con
 WebAssembly bloqueado. La aceptación con voz, Spotify y el proveedor de uso
 cotidiano sigue en R9. [Próximo paso](Roadmap.md#próximo-paso-autorizado).
-Si Nyxia transcribe mal una orden, «Corregir en el borrador» recupera el texto
+Si CEQIA transcribe mal una orden, «Corregir en el borrador» recupera el texto
 desde el diagnóstico de voz para editarlo y revisarlo antes de enviarlo.
 En una escucha activa, **Enviar esta toma** manda al chat la frase que
 acabás de decir aunque no incluya el nombre. La siguiente toma automática
-vuelve a requerir que te dirijas a Nyxia.
+vuelve a requerir que te dirijas a CEQIA.
 Para cerrar R9, la escucha automática debe completar la secuencia de voz
 al primer intento, sin repeticiones ni clics, con resultado verificable.
 [Criterio de aceptación](Roadmap.md#próximo-paso-autorizado).
@@ -284,13 +284,13 @@ La forma observada «Mixier anuda Spotify» se interpreta como la orden explíci
 de reanudar. La escucha también recupera «Nixia, reanud de Spotify» cuando
 aparece como orden completa. La precisión del reconocimiento general sigue en
 validación.
-Antes de transcribir con Whisper o Parakeet, Nyxia recorta los extremos de muy
+Antes de transcribir con Whisper o Parakeet, CEQIA recorta los extremos de muy
 bajo nivel si detecta señal sostenida y puede retirar al menos un segundo.
 Conserva margen alrededor de la voz y las pausas internas.
-En Windows, Nyxia baja Spotify al 3,5 % de su volumen inicial durante la
+En Windows, CEQIA baja Spotify al 3,5 % de su volumen inicial durante la
 escucha, incluso si empieza a sonar después. El volumen se recupera al
-cerrar el micrófono o terminar Nyxia normalmente. Cuando el dispositivo
-ofrece cancelación de todo el audio del sistema, Nyxia la solicita sin
+cerrar el micrófono o terminar CEQIA normalmente. Cuando el dispositivo
+ofrece cancelación de todo el audio del sistema, CEQIA la solicita sin
 cambiar el micrófono seleccionado ni los demás ajustes de captura.
 La captura filtrada también solicita aislamiento de voz si la plataforma
 lo ofrece. La señal directa permite comparar con ese aislamiento desactivado.
@@ -298,10 +298,10 @@ En **Configuración → Audio de entrada** podés elegir micrófono y sensibilid
 probar la señal previa a RNNoise y guardar la opción de bajar el volumen de
 Spotify. Los cambios se aplican al iniciar la próxima escucha. Conversación
 conserva el control de la escucha y el diagnóstico de los turnos.
-Al transcribir la toma filtrada, Nyxia conserva el audio que entrega RNNoise.
+Al transcribir la toma filtrada, CEQIA conserva el audio que entrega RNNoise.
 La probabilidad de voz se usa para detectar el turno y sus pausas. El perfil
 Normal evita así una segunda atenuación de las sílabas débiles.
-Si la captura llega en estéreo, Nyxia mezcla los canales a mono antes de
+Si la captura llega en estéreo, CEQIA mezcla los canales a mono antes de
 RNNoise. El formato de Windows puede seguir en 48 kHz y 16 bits.
 La comparación de Whisper y Parakeet en este equipo está en
 [las pruebas de voz de R9](Roadmap.md#próximo-paso-autorizado).
@@ -337,25 +337,25 @@ transiciones sin clics entre tomas. En Windows, `ALICE_NEMOTRON_BIN` y
 al ejecutable local `parakeet-cli.exe` y al archivo GGUF de Unified ASR.
 En Conversación, «Asistente, escucha mi voz. Poné la música en pausa» y
 «Asistente, escucha mi voz. Continúa la música» usan el control de Spotify
-y la confirmación hablada de Nyxia. La prueba nativa confirmó pausa y
+y la confirmación hablada de CEQIA. La prueba nativa confirmó pausa y
 reanudación con micrófono real y una pausa al decir «Nyxia, pausa Spotify».
 Con el nombre se lograron 2/4 en una serie posterior. Se pueden probar
 «Nyxia, continúa la música» y «Nyxia, poné la música en pausa».
 La sensibilidad y el uso de señal directa se conservan al recargar la app.
-Para probar Parakeet al arrancar Nyxia, definí `ALICE_PARAKEET_HOME` con la
+Para probar Parakeet al arrancar CEQIA, definí `ALICE_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
 `decoder.int8.onnx`, `joiner.int8.onnx` y `tokens.txt` de la edición INT8.
-Nyxia usa la selección habitual de Whisper o Gemma al arrancar sin esa variable.
-Para la conversación local, Nyxia arranca con Gemma 4 E2B y su proyector
+CEQIA usa la selección habitual de Whisper o Gemma al arrancar sin esa variable.
+Para la conversación local, CEQIA arranca con Gemma 4 E2B y su proyector
 multimodal. Las descargas de Qwen 2.5 Coder y Qwen 3.5 se pueden conservar
 para pruebas aparte. El modelo principal sigue siendo Gemma 4.
 La [comparación local de modelos de conversación](Roadmap.md#comparación-local-de-modelos-de-conversación)
 repite los mismos casos en español antes de decidir un reemplazo.
 La voz de salida de Fish Audio requiere internet. Se comprobó que Piper
 puede generar audio en español en una prueba local, fuera del flujo de
-conversación de Nyxia. [Piper](https://github.com/OHF-Voice/piper1-gpl).
-En Windows, Nyxia detecta `D:\Nyxia-model-evaluation` y también reconoce la
+conversación de CEQIA. [Piper](https://github.com/OHF-Voice/piper1-gpl).
+En Windows, CEQIA detecta `D:\Nyxia-model-evaluation` y también reconoce la
 ruta anterior `D:\Alice-model-evaluation`. `ALICE_INFERENCE_HOME` permite
 indicar una ubicación distinta para Whisper y Gemma.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
@@ -364,7 +364,7 @@ n8n Labs, como posible ejecutor externo de tareas acotadas.
 En el laboratorio local `experiments/` se prueban siete herramientas
 independientes de archivos y terminal. Cambiar archivos o ejecutar una tarea
 de terminal requiere aprobación para esa llamada. El prototipo permanece
-fuera del arranque y de las herramientas de Nyxia.
+fuera del arranque y de las herramientas de CEQIA.
 
 Después de los cinco turnos de R9 y de comprobar el autoestudio con Obsidian,
 Python asumirá otra parte del formateo manual por lotes de las notas. Node.js seguirá

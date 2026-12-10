@@ -258,6 +258,7 @@ type HistoricalCause = {
   state: "documented" | "uncertain" | "missing";
   text?: string;
   refs: number[];
+  versions?: { text: string; refs: number[] }[];
 };
 
 type HistoricalPoint = {
@@ -280,10 +281,20 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
   });
   const refs = [...new Set(reports.map(report => report.index))];
   if (!reports.length) return { state: "missing", refs };
-  const variants = new Set(reports.map(report => report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ")));
-  return point.state === "confirmed" && variants.size === 1 && reports.every(report => !report.doubtful)
-    ? { state: "documented", text: reports[0].text, refs }
-    : { state: "uncertain", refs };
+  const variants = new Map<string, { text: string; refs: Set<number> }>();
+  for (const report of reports) {
+    const key = report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
+    const version = variants.get(key) ?? { text: report.text, refs: new Set<number>() };
+    version.refs.add(report.index);
+    variants.set(key, version);
+  }
+  if (point.state === "confirmed" && variants.size === 1 && reports.every(report => !report.doubtful)) {
+    return { state: "documented", text: reports[0].text, refs };
+  }
+  return {
+    state: "uncertain", refs,
+    versions: [...variants.values()].map(version => ({ text: version.text, refs: [...version.refs] })),
+  };
 }
 
 function describeHistoricalDay(entries: FactEvidence[], day: string, today: string): HistoricalPoint {
@@ -401,7 +412,10 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
   const reviewPoints = (points: HistoricalPoint[]) => JSON.stringify(points.map(({ day, state, value, refs, cause }) => ({
     day, state, value, refs: refs.map(index => index + 1),
-    cause: cause && { ...cause, refs: cause.refs.map(index => index + 1) },
+    cause: cause && {
+      ...cause, refs: cause.refs.map(index => index + 1),
+      versions: cause.versions?.map(version => ({ ...version, refs: version.refs.map(index => index + 1) })),
+    },
   })));
   const comparisonLine = comparison
     ? "COMPARACIÓN DE VIGENCIA " + reviewPoints(comparison.dates) + "\n"

@@ -28,6 +28,7 @@ const iconFileNames = Object.keys(import.meta.glob("../../../icons/*.svg", { que
 
 const expectedIconFileNames = [
   "app-alice.svg",
+  "app-ceqia.svg",
   "camera-orbit-control.svg",
   "camera-pan-control.svg",
   "camera-reset-control.svg",

@@ -13,6 +13,14 @@ const options = {
   includeWindow: false, observationEnabled: false, foregroundContext: null,
 };
 const header = "CRONOLOGÍA DE VIGENCIA ";
+type ExpectedVersion = { text: string; refs: string[] };
+type ExpectedChange = {
+  day: string;
+  state: string;
+  refs: string[];
+  value?: string;
+  cause: { state: string; refs: string[]; text?: string; versions?: ExpectedVersion[] };
+};
 
 describe("causas en la cronología de vigencia", () => {
   it.each(fixture.queries)("$id", ({ text, changes, hidden }) => {
@@ -23,7 +31,7 @@ describe("causas en la cronología de vigencia", () => {
     const rows = JSON.parse(line!.slice(header.length));
     expect(rows).toHaveLength(changes.length);
     const ids = (refs: number[]) => refs.map(rank => memories[rank - 1].id).sort();
-    changes.forEach((expected, index) => {
+    changes.forEach((expected: ExpectedChange, index) => {
       const row = rows[index];
       expect(row).toMatchObject({ day: expected.day, state: expected.state });
       expect(row.value).toBe(expected.value);
@@ -34,9 +42,12 @@ describe("causas en la cronología de vigencia", () => {
       } else {
         expect(cited).toEqual([...expected.refs].sort());
       }
-      expect({ ...row.cause, refs: ids(row.cause.refs) }).toEqual({
-        ...expected.cause, refs: [...expected.cause.refs].sort(),
-      });
+      expect(row.cause.state).toBe(expected.cause.state);
+      expect(row.cause.text).toBe(expected.cause.text);
+      expect(ids(row.cause.refs)).toEqual([...expected.cause.refs].sort());
+      const byText = (left: {text: string}, right: {text: string}) => left.text.localeCompare(right.text);
+      expect(row.cause.versions?.map((version: { text: string; refs: number[] }) => ({ text: version.text, refs: ids(version.refs) })).sort(byText))
+        .toEqual(expected.cause.versions?.map(version => ({ ...version, refs: [...version.refs].sort() })).sort(byText));
     });
     for (const value of hidden) expect(payload).not.toContain(value);
   });

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Emblema de CEQIA" data-icon="ceqia" data-visual-style="ceqia-signal" data-motion="static">
+  <title>CEQIA</title>
+  <desc>Una N facetada de cristal, con aristas de luz cian y violeta, sobre una placa de obsidiana biselada.</desc>
+  <defs>
+    <linearGradient id="ceqia-case" x1="65" y1="40" x2="447" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#334969"/>
+      <stop offset=".34" stop-color="#162237"/>
+      <stop offset=".73" stop-color="#0a1225"/>
+      <stop offset="1" stop-color="#2b2244"/>
+    </linearGradient>
+    <linearGradient id="ceqia-rim" x1="77" y1="37" x2="425" y2="469" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b1e9ff"/>
+      <stop offset=".28" stop-color="#50708d"/>
+      <stop offset=".65" stop-color="#333b59"/>
+      <stop offset="1" stop-color="#ae8ed1"/>
+    </linearGradient>
+    <radialGradient id="ceqia-well" cx="187" cy="148" r="327" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#243d58"/>
+      <stop offset=".5" stop-color="#131c33"/>
+      <stop offset="1" stop-color="#0c101f"/>
+    </radialGradient>
+    <linearGradient id="ceqia-left" x1="128" y1="151" x2="214" y2="383" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d8faff"/>
+      <stop offset=".54" stop-color="#79dced"/>
+      <stop offset="1" stop-color="#3b92c2"/>
+    </linearGradient>
+    <linearGradient id="ceqia-right" x1="324" y1="138" x2="379" y2="378" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d0c8ff"/>
+      <stop offset=".46" stop-color="#ad9af2"/>
+      <stop offset="1" stop-color="#7856c3"/>
+    </linearGradient>
+    <linearGradient id="ceqia-bridge" x1="149" y1="138" x2="365" y2="371" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c6f5ff"/>
+      <stop offset=".34" stop-color="#80d7f5"/>
+      <stop offset=".68" stop-color="#99b1fb"/>
+      <stop offset="1" stop-color="#c8a4fa"/>
+    </linearGradient>
+    <linearGradient id="ceqia-divider" x1="73" y1="76" x2="440" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#94cbdd"/>
+      <stop offset=".43" stop-color="#506a95" stop-opacity=".12"/>
+      <stop offset=".68" stop-color="#514887" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ae8ed1"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M103 38h281l87 87v257l-91 91H126l-85-85V100Z" fill="#050914" opacity=".9"/>
+  <path d="M102 28h280l90 90v264l-90 90H128l-88-88V90Z" fill="url(#ceqia-case)" stroke="url(#ceqia-rim)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M112 48h262l76 76v250l-77 77H136l-75-75V99Z" fill="url(#ceqia-well)" stroke="#090e1b" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M59 167v-65l53-53h108M454 345v30l-79 79H274" fill="none" stroke="url(#ceqia-rim)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M66 280v94l72 72h93m212-252v-67l-71-71h-91" fill="none" stroke="url(#ceqia-divider)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M79 166v-47l46-46h38M433 347v20l-66 66h-31" fill="none" stroke="#6b93af" stroke-opacity=".42" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M128 73h22" fill="none" stroke="#a3ddeb" stroke-opacity=".74" stroke-width="4" stroke-linecap="round"/>
+  <path d="M336 433h22" fill="none" stroke="#ccafea" stroke-opacity=".69" stroke-width="4" stroke-linecap="round"/>
+
+  <g data-part="ceqia-monogram" stroke-linejoin="round">
+    <path d="M122 373V158l50-35h27l127 147V157l50-35h21v225l-52 36h-28L186 230v117l-49 35H122Z" fill="#060b19" stroke="#060b19" stroke-width="19" transform="translate(0 9)"/>
+    <path d="M122 373V158l50-35h27l127 147V157l50-35h21v225l-52 36h-28L186 230v117l-49 35H122Z" fill="#131d35" stroke="#344b68" stroke-width="6"/>
+    <path d="M122 158l50-35h27l-13 86v138l-49 35h-15Z" fill="url(#ceqia-left)"/>
+    <path d="M122 158l15 12v212h-15Z" fill="#b2f4ff" opacity=".65"/>
+    <path d="M137 382l49-35V211l-18 119Z" fill="#326da5" opacity=".75"/>
+    <path d="M141 199v163l24-18" fill="none" stroke="#d4faff" stroke-opacity=".44" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M326 157l50-35h21v225l-52 36-28-20 9-55Z" fill="url(#ceqia-right)"/>
+    <path d="M376 122h21v225l-21 14Z" fill="#6a58ab"/>
+    <path d="M326 157l50-35h21l-57 40Z" fill="#ddd6ff" opacity=".85"/>
+    <path d="M338 164l33-23v144" fill="none" stroke="#e2d3ff" stroke-opacity=".57" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M172 123h27l173 200-5 34-22 26h-28L136 173l-14-15Z" fill="url(#ceqia-bridge)"/>
+    <path d="M122 158l50-35h27l173 200-22 5-164-185Z" fill="#e1f8ff" opacity=".64"/>
+    <path d="M136 173l181 210h28l22-26-29 11L157 163Z" fill="#687fca" opacity=".76"/>
+    <path d="M158 157l26-17 165 189m-12 39 29-12" fill="none" stroke="#e5f8ff" stroke-opacity=".72" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

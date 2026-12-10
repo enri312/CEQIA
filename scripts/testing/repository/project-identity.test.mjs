@@ -56,7 +56,8 @@ describe("Identidad de Nyxia", () => {
   it("brands the UI and documentation without renaming the character asset", () => {
     expect(read("Frontend/crates/dioxus-ui/src/navigation_ui.rs")).toContain("NYXIA · MEMORIA, COGNICIÓN Y PRESENCIA");
     expect(read("Frontend/index.html")).toContain("<title>Nyxia</title>");
-    expect(read("README.md")).toMatch(/^# Nyxia/);
+    expect(read("README.md")).toMatch(/^# CEQIA$/m);
+    expect(read("README.md")).toContain('alt="Emblema de CEQIA"');
     expect(read("docs/Proyecto_Nyxia.html")).toContain("<title>Nyxia — Documento maestro</title>");
     const emblem = read("Frontend/icons/app-alice.svg");
     expect(emblem).toContain('aria-label="Emblema de Nyxia"');
