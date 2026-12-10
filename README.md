@@ -125,6 +125,8 @@ Para comparar dos fechas, preguntá «¿Qué sala regía para la reunión Acacia
 
 Para recorrer un período completo, preguntá «Mostrá todos los cambios de sala de la reunión Acacia desde el 15 de enero de 2025 hasta el 10 de septiembre de 2025». En Conversación por texto, con la memoria autorizada, CEQIA arma localmente una cronología con el dato inicial, los cambios documentados y el dato de cierre. Señala qué fechas tienen versiones pendientes o quedan sin respaldo y cita las fichas en cada paso. Una ratificación del mismo valor conserva la vigencia y se omite como cambio. [Casos de cronología](evals/fixtures/memory-timeline.json).
 
+La cronología explica por qué ocurrió un cambio cuando una ficha vincula explícitamente el motivo con ese dato y su fecha de vigencia. Podés escribir «Desde el 5 de marzo de 2025, la reunión Acacia se hará en la sala NIDO-36 porque se cerró el salón por mantenimiento» o añadir «Motivo del cambio» en la frase siguiente. CEQIA cita cada motivo documentado y señala las versiones pendientes o discrepantes. Cuando falta un motivo, indica que las fichas no lo documentan. [Casos de atribución de causas](evals/fixtures/memory-timeline-causes.json).
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

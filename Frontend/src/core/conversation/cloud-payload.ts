@@ -1,4 +1,5 @@
 import { calendarDate, calendarDayAfter, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
+import { splitFactCause } from "./timeline-causes";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -134,7 +135,10 @@ function collectFactEvidence(draft: string, memories: PayloadMemory[], history: 
     const field = rule.evidence ?? rule.field;
     if (names.size !== 1 || !names.has(subject)) return [];
     const clauses = summary.split(/[;\n]|(?<=[.!?])\s+/u);
-    return clauses.flatMap((clause, i) => {
+    return clauses.flatMap((original, i) => {
+      const { fact: clause, cause } = history
+        ? splitFactCause(original, clauses[i + 1] ?? "")
+        : { fact: original, cause: undefined };
       if (!field.test(clause) && !field.test(title)) return [];
       if (negatedFact.test(clause)) return [];
       const values = new Map([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => {
@@ -150,7 +154,11 @@ function collectFactEvidence(draft: string, memories: PayloadMemory[], history: 
       const current = explicitCorrection.test(clause) || changedInForce.test(clause);
       if (!values.size || (!history && !current && !effect && !doubtful && previousOrAlternative.test(`${title} ${clause}`))) return [];
       const strength = !doubtful && (current || effect) ? effect ?? "undated" : undefined;
-      return [...values].map(([value, display]) => ({ index, value, display, strength, doubtful, effect, end, current, clause: clause.trim() }));
+      const linkedCause = cause && crossTitleFacts.filter(fact => (fact.evidence ?? fact.field).test(clause)).length <= 1
+        ? cause : undefined;
+      return [...values].map(([value, display]) => ({
+        index, value, display, strength, doubtful, effect, end, current, clause: clause.trim(), cause: linkedCause,
+      }));
     });
   });
 }
@@ -246,6 +254,12 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
   return result;
 }
 
+type HistoricalCause = {
+  state: "documented" | "uncertain" | "missing";
+  text?: string;
+  refs: number[];
+};
+
 type HistoricalPoint = {
   day: string;
   state: "confirmed" | "conflict" | "uncertain" | "gap" | "invalid" | "future";
@@ -253,7 +267,24 @@ type HistoricalPoint = {
   refs: number[];
   clauses: { index: number; text: string }[];
   key: string;
+  cause?: HistoricalCause;
 };
+
+function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint): HistoricalCause {
+  const reports = entries.flatMap(entry => {
+    if (!entry.cause || entry.effect !== point.day) return [];
+    const matches = point.state === "confirmed"
+      ? entry.value === point.value?.toLowerCase()
+      : point.refs.includes(entry.index);
+    return matches ? [{ ...entry.cause, doubtful: entry.cause.doubtful || Boolean(entry.doubtful), index: entry.index }] : [];
+  });
+  const refs = [...new Set(reports.map(report => report.index))];
+  if (!reports.length) return { state: "missing", refs };
+  const variants = new Set(reports.map(report => report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ")));
+  return point.state === "confirmed" && variants.size === 1 && reports.every(report => !report.doubtful)
+    ? { state: "documented", text: reports[0].text, refs }
+    : { state: "uncertain", refs };
+}
 
 function describeHistoricalDay(entries: FactEvidence[], day: string, today: string): HistoricalPoint {
   const point: HistoricalPoint = { day, state: "gap", refs: [], clauses: [], key: "gap" };
@@ -298,7 +329,7 @@ function compareHistoricalDates(draft: string, memories: PayloadMemory[]) {
     let previous = first;
     for (const day of [...boundaries].sort()) {
       const current = describeHistoricalDay(entries, day, today);
-      if (current.key !== previous.key) changes.push(current);
+      if (current.key !== previous.key) changes.push({ ...current, cause: explainHistoricalChange(entries, current) });
       previous = current;
     }
   }
@@ -308,7 +339,7 @@ function compareHistoricalDates(draft: string, memories: PayloadMemory[]) {
 export function rankHistoricalMemoryIndexes(draft: string, memories: PayloadMemory[]) {
   const comparison = compareHistoricalDates(draft, memories);
   if (comparison) return [...new Set(
-    [...comparison.dates, ...comparison.changes].flatMap(date => date.refs),
+    [...comparison.dates, ...comparison.changes].flatMap(date => [...date.refs, ...(date.cause?.refs ?? [])]),
   )];
   if (!historicalQuestion(draft, localCalendarDay(new Date()))) return undefined;
   const { historicalDay, labels, chosen } = compareMemoryFacts(draft, memories);
@@ -368,8 +399,9 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const authorizedMemories = input.includeMemory ? input.memories : [];
   const comparison = input.includeMemory && input.citeMemories ? compareHistoricalDates(input.draft, authorizedMemories) : undefined;
   const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
-  const reviewPoints = (points: HistoricalPoint[]) => JSON.stringify(points.map(({ day, state, value, refs }) => ({
+  const reviewPoints = (points: HistoricalPoint[]) => JSON.stringify(points.map(({ day, state, value, refs, cause }) => ({
     day, state, value, refs: refs.map(index => index + 1),
+    cause: cause && { ...cause, refs: cause.refs.map(index => index + 1) },
   })));
   const comparisonLine = comparison
     ? "COMPARACIÓN DE VIGENCIA " + reviewPoints(comparison.dates) + "\n"

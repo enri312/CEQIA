@@ -27,7 +27,7 @@ describe("cronología de vigencia", () => {
         expect(line).toBeDefined();
         const rows: { day: string; state: string; value?: string; refs: number[] }[] =
           JSON.parse(line!.slice(header.length));
-        expect(rows.map(row => ({ ...row, refs: row.refs.map(rank => memories[rank - 1].id).sort() })))
+        expect(rows.map(({ day, state, value, refs }) => ({ day, state, ...(value === undefined ? {} : { value }), refs: refs.map(rank => memories[rank - 1].id).sort() })))
           .toEqual(expected.map(row => ({ ...row, refs: [...row.refs].sort() })));
       }
       for (const value of hidden) expect(payload).not.toContain(value);

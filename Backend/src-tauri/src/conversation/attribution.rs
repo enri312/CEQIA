@@ -64,8 +64,24 @@ enum HistoricalState {
 struct HistoricalPoint {
     day: String,
     refs: Vec<usize>,
+    cause: Option<HistoricalCause>,
     #[serde(flatten)]
     state: HistoricalState,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase", tag = "state")]
+enum CauseState {
+    Documented { text: String },
+    Uncertain,
+    Missing,
+}
+
+#[derive(serde::Deserialize)]
+struct HistoricalCause {
+    refs: Vec<usize>,
+    #[serde(flatten)]
+    state: CauseState,
 }
 
 pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
@@ -87,10 +103,13 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
         let entry = TIMELINE_CITATION.captures(line)?;
         Some((entry[1].parse().ok()?, serde_json::from_str(&entry[2]).ok()?))
     }).collect();
-    let render = |point: &HistoricalPoint| {
-        let refs: Vec<_> = point.refs.iter().filter_map(|rank| titles.get(rank).map(|title| {
+    let cite = |ranks: &[usize]| {
+        ranks.iter().filter_map(|rank| titles.get(rank).map(|title| {
             format!("(ficha {rank} «{}»)", title.replace(['\r', '\n'], " "))
-        })).collect();
+        })).collect::<Vec<_>>()
+    };
+    let render = |point: &HistoricalPoint| {
+        let refs = cite(&point.refs);
         let (description, confirmed) = match &point.state {
             HistoricalState::Confirmed { value }
                 if !refs.is_empty() && !value.is_empty() && value.len() <= 120
@@ -107,10 +126,26 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
         };
         let day = if point.day.is_empty() { "Fecha sin resolver" } else { &point.day };
         let suffix = if refs.is_empty() { String::new() } else { format!(" {}", refs.join(" ")) };
-        (format!("{day}: {description}{suffix}."), confirmed)
+        let mut line = format!("{day}: {description}{suffix}.");
+        if let Some(cause) = &point.cause {
+            let references = cite(&cause.refs);
+            let reason = match &cause.state {
+                CauseState::Documented { text } if confirmed && !references.is_empty()
+                    && !text.is_empty() && text.chars().count() <= 240 && !text.chars().any(char::is_control) => {
+                    format!("Motivo documentado «{text}» {}.", references.join(" "))
+                }
+                CauseState::Missing => "Las fichas no documentan el motivo.".into(),
+                _ if references.is_empty() => "El motivo sigue sin confirmar.".into(),
+                _ => format!("El motivo sigue sin confirmar {}.", references.join(" ")),
+            };
+            line.push('\n');
+            line.push_str(&reason);
+        }
+        (line, confirmed)
     };
     let (first_line, first_confirmed) = render(&first);
-    let (last_line, last_confirmed) = render(&last);
+    let closing_point = changes.iter().find(|point| point.day == last.day).unwrap_or(&last);
+    let (last_line, last_confirmed) = render(closing_point);
     let mut output = vec![first_line];
     let mut unresolved = !first_confirmed || !last_confirmed;
     let mut confirmed_change = false;
