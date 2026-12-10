@@ -21,6 +21,12 @@ Usá `--no-pause` para iniciar desde una terminal o automatización y recibir el
 código de salida inmediatamente si ocurre un error. El doble clic conserva la
 pausa ante un fallo para que puedas leerlo.
 
+## Preparar Gemma Solo texto
+
+En Windows x64 con GPU NVIDIA compatible con CUDA 12.4, ejecutá `& '.\Iniciar Nyxia.cmd' --prepare-gemma`. La preparación instala Gemma 4 E2B Q4_K_M y llama.cpp en la carpeta de inferencia. Si se interrumpe una descarga, repetí el comando. Se conserva el archivo parcial y se comprueba SHA-256 antes de publicar cada descarga. Reservá unos 5 GB libres para el modelo, los paquetes y el motor extraído.
+
+Se usa la ruta absoluta de `ALICE_INFERENCE_HOME` cuando está configurada. Si ya existe la instalación de evaluación en D:, se usa esa misma carpeta. En una instalación nueva se usa `runtime/inference/`. Para usar los archivos preparados, abrí Nyxia y elegí **Configuración → Iniciar solo texto**. El modo de visión y audio requiere instalar el proyector por separado.
+
 ## Si el arranque se detiene
 
 | Qué ves | Qué comprobar |
