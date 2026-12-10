@@ -72,7 +72,12 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
     }
     use crate::tools::arithmetic;
     if let Some((model, text)) = arithmetic::calculation_reply(&request.message) {
-        return Some(local_conversation_response(text, "Cálculo local", model, "calculation"));
+        return Some(local_conversation_response(
+            text,
+            "Cálculo local",
+            model,
+            "calculation",
+        ));
     }
     arithmetic::needs_variance_kind(&request.message).then(|| {
         local_conversation_response(
@@ -564,7 +569,9 @@ pub(crate) async fn send_cloud_message(
     let calculated = calculation.is_some();
     let uses_local_answer = calculated || timeline_rendered;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
-        response.response_id.starts_with("calculation-clarification:")
+        response
+            .response_id
+            .starts_with("calculation-clarification:")
     });
     let media_action = !uses_local_answer
         && request.provider == "llamacpp"
@@ -1494,14 +1501,30 @@ mod tests {
             ("Calcula la varianza muestral de 2, 4 y 5", "7/3"),
             ("¿Cómo se calcula la varianza muestral de -4, -1 y 2?", "9"),
             ("Varianza muestral de 0 y 1", "1/2"),
-            ("Calculá la varianza muestral de 999999999998 y 999999999999", "1/2"),
-            ("Calcula la varianza muestral de -999999999999 y 999999999999", "1999999999996000000000002"),
+            (
+                "Calculá la varianza muestral de 999999999998 y 999999999999",
+                "1/2",
+            ),
+            (
+                "Calcula la varianza muestral de -999999999999 y 999999999999",
+                "1999999999996000000000002",
+            ),
             ("Varianza muestral de 2, 2 y 2", "0"),
-            ("Dame la varianza de la muestra con estos datos: 1, 2, 3, 4", "5/3"),
+            (
+                "Dame la varianza de la muestra con estos datos: 1, 2, 3, 4",
+                "5/3",
+            ),
         ] {
             request.message = question.into();
-            let response = direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
-            assert!(response.text.starts_with(&format!("La varianza muestral es {expected}.")), "{}", response.text);
+            let response =
+                direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
+            assert!(
+                response
+                    .text
+                    .starts_with(&format!("La varianza muestral es {expected}.")),
+                "{}",
+                response.text
+            );
             assert!(!response.text.contains("**"));
             assert!(response.text.contains("n − 1"));
             assert_eq!(response.model, "Varianza muestral exacta");
@@ -1520,7 +1543,10 @@ mod tests {
             "Varianza muestral de 2, 4 y 6 y explica cuándo conviene usarla",
         ] {
             request.message = question.into();
-            assert!(direct_calculation_response(&request).is_none(), "{question}");
+            assert!(
+                direct_calculation_response(&request).is_none(),
+                "{question}"
+            );
         }
     }
 
@@ -1555,7 +1581,9 @@ mod tests {
             let response = direct_calculation_response(&request).expect(&request.message);
             assert_eq!(response.provider, "Aclaración local");
             assert!(response.text.contains("muestral o la poblacional"));
-            assert!(response.response_id.starts_with("calculation-clarification:"));
+            assert!(response
+                .response_id
+                .starts_with("calculation-clarification:"));
             assert_eq!(response.memory_context_mode, MemoryContextMode::None);
             assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
         }

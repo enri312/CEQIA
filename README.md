@@ -1,6 +1,6 @@
 # Nyxia
 
-<img src="Frontend/public/favicon.svg" alt="Icono de Nyxia" width="80">
+<img src="Frontend/icons/app-alice.svg" alt="Emblema facetado de Nyxia" width="96">
 
 **Asistente personal de escritorio con IA local y memoria revisable.**
 
@@ -17,6 +17,12 @@ Conversá con Gemma en tu equipo, enseñale información a Nyxia y revisá qué 
 | Abrí **Gobernanza → Capacidades y permisos** | Podés consultar qué acciones están disponibles, qué permisos tienen y cuándo se ejecutaron. |
 
 **Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
+
+### Cambios recientes
+
+- **Interfaz.** El Dashboard distingue Conversación, Planificador y Memoria de las áreas de trabajo. El emblema, la navegación y los controles del Volumen cognitivo se actualizaron.
+- **Memoria.** Volumen cognitivo registra la recuperación cuando el recibo confirma que el recuerdo se envió completo. Tauri, los respaldos y Obsidian comparten el criterio para elegir la carpeta de datos. [Datos y respaldos](#datos-respaldo-y-privacidad)
+- **Herramientas y evaluación.** La varianza muestral se calcula en Rust. Si el tipo es ambiguo, Nyxia pide aclararlo. Los evaluadores de memoria e inferencia están agrupados en [evals](evals/). [Mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md)
 
 <details>
 <summary>Versiones, navegación y documentación técnica</summary>
