@@ -135,6 +135,8 @@ La cronología explica por qué ocurrió un cambio cuando una ficha vincula expl
 
 Para actualizar una causa, enseñale a CEQIA una ficha que identifique el mismo asunto, el dato y su fecha de vigencia. En la frase siguiente, escribí «Confirmación de causa el 1 de junio de 2025: falló el módulo de lectura» o «Descarte de causa el 3 de junio de 2025: venció el contrato de mantenimiento». La cronología cita la revisión y conserva las versiones anteriores. Si dos revisiones del mismo día se contradicen, la causa queda sin confirmar. [Casos de revisión](evals/fixtures/memory-cause-revisions.json).
 
+La revisión puede usar otra redacción si identifica de forma inequívoca el mismo hecho y el mismo elemento afectado. Por ejemplo, «falló el módulo de lectura» puede vincularse con «el módulo lector dejó de funcionar». Una ficha que sólo diga «falló el módulo» queda citada como revisión pendiente si la causa precisa sigue siendo ambigua.
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

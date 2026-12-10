@@ -1,5 +1,5 @@
 import { calendarDate, calendarDayAfter, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
-import { splitFactCause } from "./timeline-causes";
+import { causeTextKey, matchCauseVersion, splitFactCause } from "./timeline-causes";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -254,7 +254,14 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
   return result;
 }
 
-type CauseReview = { day: string; decision: "confirmed" | "discarded"; pending: boolean; index: number; text: string };
+type CauseReview = {
+  day: string;
+  decision: "confirmed" | "discarded";
+  pending: boolean;
+  index: number;
+  text: string;
+  ambiguous?: boolean;
+};
 type CauseVersion = {
   text: string;
   refs: number[];
@@ -294,13 +301,15 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
   if (!reports.length) return { state: "missing", refs };
   const variants = new Map<string, CauseVersion>();
   const hasReviews = reports.some(report => report.revision);
+  const originalKeys = [...new Set(reports.filter(report => !report.revision).map(report => causeTextKey(report.text, true)))];
   for (const report of reports) {
-    const normalized = report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
-    const key = hasReviews ? normalized.replace(/^(?:quiz[aá]s?|posiblemente|probablemente|tal vez)\s+/iu, "") : normalized;
+    const exact = causeTextKey(report.text, hasReviews);
+    const matched = report.revision && originalKeys.length ? matchCauseVersion(report.text, originalKeys) : exact;
+    const key = matched ?? "unlinked:" + exact;
     const version = variants.get(key) ?? { text: report.text, refs: [] };
     if (report.revision) {
-      const pending = point.state !== "confirmed" || report.doubtful;
-      (version.reviews ??= []).push({ ...report.revision, pending, index: report.index, text: report.text });
+      const pending = point.state !== "confirmed" || report.doubtful || !matched;
+      (version.reviews ??= []).push({ ...report.revision, pending, index: report.index, text: report.text, ambiguous: matched ? undefined : true });
     } else {
       if (!version.refs.length) version.text = report.text;
       if (!version.refs.includes(report.index)) version.refs.push(report.index);

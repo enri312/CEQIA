@@ -117,6 +117,8 @@ struct CauseReview {
     day: String,
     decision: ReviewDecision,
     pending: bool,
+    #[serde(default)]
+    ambiguous: bool,
     text: String,
     r#ref: usize,
 }
@@ -160,6 +162,13 @@ fn render_cause_reviews(
                 ReviewDecision::Discarded => "descarta",
                 ReviewDecision::Uncertain => "pone en duda",
             };
+            if review.ambiguous {
+                lines.push(format!(
+                    "Revisión del {} «{}» {reference}. Falta identificar a qué versión corresponde.",
+                    review.day, review.text
+                ));
+                continue;
+            }
             let label = if review.pending { "Revisión pendiente del" } else { "Revisión del" };
             lines.push(format!("{label} {} {action} «{}» {reference}.", review.day, review.text));
         }
