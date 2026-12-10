@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 
 const MEMORY_HEADER: &str = "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n";
 const COMPARISON_HEADER: &str = "COMPARACIÓN DE VIGENCIA ";
+const TIMELINE_HEADER: &str = "CRONOLOGÍA DE VIGENCIA ";
 const CITATION_LIMIT: usize = 4;
 pub(crate) const NO_SUPPORTED_ACTOR: &str =
     "No consta una fuente que respalde esa atribución en los recuerdos disponibles.";
@@ -22,6 +23,10 @@ static CITATION_ENTRY: LazyLock<Regex> = LazyLock::new(|| {
 });
 static CITATION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r" *\[(F[0-9]+(?:, *F[0-9]+)*)\]").expect("memory citation"));
+static TIMELINE_CITATION: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"^- \[F([1-9][0-9]*)\] ("(?:[^"\\]|\\.)*") "#)
+        .expect("numbered timeline entry")
+});
 
 fn citation_index(token: &str) -> Option<usize> {
     let index = token
@@ -49,6 +54,7 @@ pub(crate) fn has_historical_comparison(payload: &str) -> bool {
 enum HistoricalState {
     Confirmed { value: String },
     Conflict,
+    Uncertain,
     Gap,
     Invalid,
     Future,
@@ -60,6 +66,81 @@ struct HistoricalPoint {
     refs: Vec<usize>,
     #[serde(flatten)]
     state: HistoricalState,
+}
+
+pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
+    let section = memory_section(payload)?.strip_prefix(COMPARISON_HEADER)?;
+    let mut lines = section.lines();
+    let endpoints = lines.next()?;
+    let timeline = lines.next()?.strip_prefix(TIMELINE_HEADER)?;
+    let unavailable = "No consta evidencia completa para reconstruir la cronología.".to_owned();
+    let Ok([first, last]) = serde_json::from_str::<[HistoricalPoint; 2]>(endpoints) else {
+        return Some(unavailable);
+    };
+    let Ok(changes) = serde_json::from_str::<Vec<HistoricalPoint>>(timeline) else {
+        return Some(unavailable);
+    };
+    if !first.day.is_empty() && first.day == last.day {
+        return Some("Las dos referencias corresponden al mismo día. Indicá dos fechas distintas.".into());
+    }
+    let titles: std::collections::BTreeMap<usize, String> = lines.filter_map(|line| {
+        let entry = TIMELINE_CITATION.captures(line)?;
+        Some((entry[1].parse().ok()?, serde_json::from_str(&entry[2]).ok()?))
+    }).collect();
+    let render = |point: &HistoricalPoint| {
+        let refs: Vec<_> = point.refs.iter().filter_map(|rank| titles.get(rank).map(|title| {
+            format!("(ficha {rank} «{}»)", title.replace(['\r', '\n'], " "))
+        })).collect();
+        let (description, confirmed) = match &point.state {
+            HistoricalState::Confirmed { value }
+                if !refs.is_empty() && !value.is_empty() && value.len() <= 120
+                    && !value.chars().any(char::is_control) => (format!("consta {value}"), true),
+            HistoricalState::Conflict if !refs.is_empty() => {
+                ("hay versiones distintas y el dato sigue sin confirmar".into(), false)
+            }
+            HistoricalState::Uncertain if !refs.is_empty() => {
+                ("el dato sigue sin confirmar".into(), false)
+            }
+            HistoricalState::Invalid => ("indicá una fecha de calendario válida".into(), false),
+            HistoricalState::Future => ("la fecha todavía no llegó".into(), false),
+            _ => ("no consta un dato vigente con el respaldo disponible".into(), false),
+        };
+        let day = if point.day.is_empty() { "Fecha sin resolver" } else { &point.day };
+        let suffix = if refs.is_empty() { String::new() } else { format!(" {}", refs.join(" ")) };
+        (format!("{day}: {description}{suffix}."), confirmed)
+    };
+    let (first_line, first_confirmed) = render(&first);
+    let (last_line, last_confirmed) = render(&last);
+    let mut output = vec![first_line];
+    let mut unresolved = !first_confirmed || !last_confirmed;
+    let mut confirmed_change = false;
+    for point in changes.iter().filter(|point| first.day < point.day && point.day < last.day) {
+        let (line, confirmed) = render(point);
+        output.push(line);
+        unresolved |= !confirmed;
+        confirmed_change |= confirmed && matches!((&first.state, &point.state),
+            (HistoricalState::Confirmed { value: before }, HistoricalState::Confirmed { value: during })
+                if before.to_lowercase() != during.to_lowercase());
+    }
+    output.push(last_line);
+    if first_confirmed && last_confirmed {
+        let same_endpoints = matches!((&first.state, &last.state),
+            (HistoricalState::Confirmed { value: before }, HistoricalState::Confirmed { value: after })
+                if before.to_lowercase() == after.to_lowercase());
+        if same_endpoints {
+            output.push(if confirmed_change {
+                "El dato coincide al inicio y al cierre. Las fichas registran cambios intermedios."
+            } else {
+                "El dato coincide al inicio y al cierre."
+            }.into());
+        } else {
+            output.push("El dato vigente al cierre difiere del que regía al inicio.".into());
+        }
+    }
+    if unresolved {
+        output.push("La cronología tiene tramos sin confirmar.".into());
+    }
+    Some(output.join("\n\n"))
 }
 
 // The reviewed payload already resolves each day from authorized fichas.

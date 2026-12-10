@@ -84,6 +84,16 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
     })
 }
 
+fn direct_memory_timeline(request: &CloudRequest) -> Option<CloudResponse> {
+    if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
+        return None;
+    }
+    let text = crate::conversation::attribution::render_memory_timeline(&request.payload)?;
+    let mut response = local_conversation_response(text, "Memoria local", "Cronología de recuerdos", "memory-timeline");
+    response.memory_context_mode = conversation_memory_context_mode(request);
+    Some(response)
+}
+
 fn local_conversation_response(
     text: String,
     provider: &str,
@@ -548,19 +558,22 @@ pub(crate) async fn send_cloud_message(
     }
     validate_cloud_request(&request)?;
 
-    let calculation = direct_calculation_response(&request);
+    let timeline = direct_memory_timeline(&request);
+    let timeline_rendered = timeline.is_some();
+    let calculation = if timeline_rendered { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
+    let uses_local_answer = calculated || timeline_rendered;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
         response.response_id.starts_with("calculation-clarification:")
     });
-    let media_action = !calculated
+    let media_action = !uses_local_answer
         && request.provider == "llamacpp"
         && (crate::media::actions::parse_request(&request.message).is_some()
             || crate::media::actions::clarification(&request.message).is_some());
-    let desktop_action = !calculated
+    let desktop_action = !uses_local_answer
         && request.provider == "llamacpp"
         && crate::desktop_actions::direct_target(&request.message).is_some();
-    let workspace_action = !calculated
+    let workspace_action = !uses_local_answer
         && !media_action
         && !desktop_action
         && request.provider == "llamacpp"
@@ -614,13 +627,15 @@ pub(crate) async fn send_cloud_message(
             "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
         } else if calculated {
             "LOCAL_CALCULATION_ACCEPTED"
+        } else if timeline_rendered {
+            "LOCAL_MEMORY_TIMELINE_ACCEPTED"
         } else {
             "OUTBOUND_REQUEST_ACCEPTED"
         },
     )?;
 
     let started = Instant::now();
-    let result = match calculation {
+    let result = match timeline.or(calculation) {
         Some(response) => Ok(response),
         None => send_cloud_message_inner(&app, &request).await,
     };
@@ -634,13 +649,13 @@ pub(crate) async fn send_cloud_message(
         .min(86_400_000);
     match result {
         Ok(mut response) => {
-            let historical_comparison = !calculated
+            let historical_comparison = !uses_local_answer
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
                 && !response.response_id.starts_with("desktop:")
                 && crate::conversation::attribution::has_historical_comparison(&request.payload);
             let attribution_withheld = !historical_comparison
-                && !calculated
+                && !uses_local_answer
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
                 && request.vision.is_none()
@@ -653,8 +668,8 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
-            } else if historical_comparison || (request.provider == "llamacpp"
-                && response.memory_context_mode != MemoryContextMode::None)
+            } else if !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
+                && response.memory_context_mode != MemoryContextMode::None))
             {
                 response.text = crate::conversation::attribution::render_memory_citations(
                     &request.message,
@@ -692,6 +707,8 @@ pub(crate) async fn send_cloud_message(
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {
                     "LOCAL_CALCULATION_VERIFIED"
+                } else if timeline_rendered {
+                    "LOCAL_MEMORY_TIMELINE_RETURNED"
                 } else {
                     "CLOUD_RESPONSE_RECEIVED"
                 },

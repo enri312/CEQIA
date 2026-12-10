@@ -28,8 +28,13 @@ export function localCalendarDay(now: Date) {
   return isoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+export function calendarDayAfter(day: string) {
+  return new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10);
+}
+
 const historicalCue = /\b(?:era|fue|estaba|estuvo|ten[ií]a|tuvo|hab[ií]a|reg[ií]a|val[ií]a|segu[ií]a vigente|(?:a |con )fecha del?|en esa fecha|hasta (?:el|la))\b/iu;
 const partialDate = new RegExp("\\b(?:" + month + "|la semana pasada|el mes pasado|el a[ñn]o pasado)\\b", "iu");
+const timelineCue = /\b(?:cronolog[ií]a|historial|cambios|evoluci[oó]n)(?!\p{L})/iu;
 const comparisonCue = /\b(?:compar[áa]|compara(?:ci[oó]n|r|me)|cambi[oó]|diferencia|vigente|vigencia)(?!\p{L})/iu;
 const secondDateConnector = /^\s*,?\s*(?:y|o bien|vs\.?|frente a|en comparaci[oó]n con)\s+(?:(?:qu[eé]|cu[aá]l)(?:\s+(?:era|estaba vigente|reg[ií]a))?\s+)?(?:(?:el|al|en|para el|(?:a |con )fecha del?)\s+)?(?:d[ií]a\s+)?$/iu;
 
@@ -45,10 +50,12 @@ const datePrefixInQuestion = /\b(?:a |con )fecha del?\s+(?:d[ií]a\s+)?$/iu;
 
 export function historicalComparison(draft: string, today: string) {
   const found = [...draft.matchAll(dates)];
-  if (found.length !== 2 || (!historicalCue.test(draft) && !comparisonCue.test(draft))) return undefined;
+  const timeline = timelineCue.test(draft);
+  if (found.length !== 2 || (!historicalCue.test(draft) && !comparisonCue.test(draft) && !timeline)) return undefined;
   const [first, second] = found;
   const between = draft.slice(first.index + first[0].length, second.index);
-  if (!secondDateConnector.test(between)) return undefined;
+  const range = timeline && /^\s*(?:hasta(?:\s+el)?|al|a(?:\s+el)?)\s+(?:d[ií]a\s+)?$/iu.test(between);
+  if (!range && !secondDateConnector.test(between)) return undefined;
   const factQuestion = draft.slice(0, first.index).replace(datePrefixInQuestion, "")
     + " " + draft.slice(second.index + second[0].length);
   const days = [resolveDate(first[0], today), resolveDate(second[0], today)].sort();

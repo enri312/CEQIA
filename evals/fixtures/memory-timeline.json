@@ -1,0 +1,29 @@
+{
+  "records": [
+    {"id":"acacia-1","title":"Acacia · plano de enero","text":"Desde el 1 de enero de 2025, la reunión Acacia se hará en la sala PUMA-18."},
+    {"id":"acacia-2","title":"Acacia · traslado de febrero","text":"El 5 de febrero de 2025, la reunión Acacia se trasladó a la sala NIDO-36."},
+    {"id":"acacia-3","title":"Acacia · traslado de marzo","text":"Desde el 10 de marzo de 2025, la reunión Acacia se hará en la sala CORAL-51; usar cable VAPOR-80."},
+    {"id":"acacia-repeat","title":"Acacia · ratificación de abril","text":"Desde el 1 de abril de 2025, la reunión Acacia se hará en la sala CORAL-51."},
+    {"id":"acacia-4","title":"Acacia · reserva de mayo","text":"Desde el 4 de mayo de 2025, la reunión Acacia se hará en la sala NUBE-90."},
+    {"id":"acacia-5","title":"Acacia · acta de junio","text":"Desde el 18 de junio de 2025, la reunión Acacia se hará en la sala ROBLE-50."},
+    {"id":"acacia-6","title":"Acacia · acta de julio","text":"Desde el 12 de julio de 2025, la reunión Acacia se hará en la sala CAUCE-49."},
+    {"id":"acacia-7","title":"Acacia · retorno de agosto","text":"El 1 de agosto de 2025, la reunión Acacia se trasladó a la sala PUMA-18."},
+    {"id":"nandu-1","title":"Ñandú · sede original","text":"Desde el 1 de febrero de 2025, el taller Ñandú se hará en la sala LUMA-20."},
+    {"id":"nandu-p","title":"Ñandú · propuesta pendiente","text":"Desde el 9 de marzo de 2025, el taller Ñandú podría hacerse en la sala OMBÚ-72 si se confirma."},
+    {"id":"nandu-2","title":"Ñandú · corrección aprobada","text":"Desde el 5 de abril de 2025, el taller Ñandú se hará en la sala TRIGO-38."},
+    {"id":"copal-short","title":"Copal · primer plazo","text":"Desde el 2 de marzo de 2025 hasta el 30 de abril de 2025, el equipo Copal usa el modelo que es HILO-43."},
+    {"id":"copal-long","title":"Copal · plazo vigente ampliado","text":"Desde el 2 de marzo de 2025 hasta el 31 de mayo de 2025, el equipo Copal usa el modelo que es HILO-43."},
+    {"id":"copal-2","title":"Copal · renovación de julio","text":"Desde el 5 de julio de 2025, el equipo Copal usa el modelo que es NUDO-11."},
+    {"id":"pino-p","title":"Pino · instalación propuesta","text":"Desde el 1 de abril de 2025, se propone que el modelo del sensor Pino pasa a ser SEDA-40, por confirmar."},
+    {"id":"pino-c","title":"Pino · instalación confirmada","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60."},
+    {"id":"onix","title":"Ónix · agenda y su corrección","text":"Desde el 7 de marzo de 2025, la reunión Ónix se hará el 12 de mayo de 2025; desde el 1 de abril de 2025, se reprogramó para el 26 de mayo de 2025 la reunión Ónix."}
+  ],
+  "queries": [
+    {"id":"retorno-con-seis-cambios","text":"Mostrá todos los cambios de sala de la reunión Acacia desde el 15 de enero de 2025 hasta el 10 de septiembre de 2025.","points":[{"day":"2025-01-15","state":"confirmed","refs":["acacia-1"],"value":"PUMA-18"},{"day":"2025-09-10","state":"confirmed","refs":["acacia-7"],"value":"PUMA-18"}],"changes":[{"day":"2025-02-05","state":"confirmed","refs":["acacia-2"],"value":"NIDO-36"},{"day":"2025-03-10","state":"confirmed","refs":["acacia-3"],"value":"CORAL-51"},{"day":"2025-05-04","state":"confirmed","refs":["acacia-4"],"value":"NUBE-90"},{"day":"2025-06-18","state":"confirmed","refs":["acacia-5"],"value":"ROBLE-50"},{"day":"2025-07-12","state":"confirmed","refs":["acacia-6"],"value":"CAUCE-49"},{"day":"2025-08-01","state":"confirmed","refs":["acacia-7"],"value":"PUMA-18"}],"hidden":["VAPOR-80","ratificación de abril"],"conclusion":"Las fichas registran cambios intermedios"},
+    {"id":"discrepancia-entre-dos-datos-confirmados","text":"¿Qué cambios hubo en la sala del taller Ñandú entre el 15 de febrero de 2025 y el 8 de abril de 2025?","points":[{"day":"2025-02-15","state":"confirmed","refs":["nandu-1"],"value":"LUMA-20"},{"day":"2025-04-08","state":"confirmed","refs":["nandu-2"],"value":"TRIGO-38"}],"changes":[{"day":"2025-03-09","state":"conflict","refs":["nandu-1","nandu-p"]},{"day":"2025-04-05","state":"confirmed","refs":["nandu-2"],"value":"TRIGO-38"}],"hidden":["OMBÚ-72"],"conclusion":"La cronología tiene tramos sin confirmar"},
+    {"id":"vencimiento-y-nuevo-modelo","text":"Mostrá la cronología del modelo del equipo Copal del 15/03/2025 al 10/07/2025.","points":[{"day":"2025-03-15","state":"confirmed","refs":["copal-long"],"value":"HILO-43"},{"day":"2025-07-10","state":"confirmed","refs":["copal-2"],"value":"NUDO-11"}],"changes":[{"day":"2025-06-01","state":"gap","refs":["copal-long"]},{"day":"2025-07-05","state":"confirmed","refs":["copal-2"],"value":"NUDO-11"}],"hidden":["primer plazo"],"conclusion":"La cronología tiene tramos sin confirmar"},
+    {"id":"cambio-en-la-fecha-de-cierre","text":"¿Cuáles fueron los cambios de fecha de la reunión Ónix entre el 15 de marzo de 2025 y el 1 de abril de 2025?","points":[{"day":"2025-03-15","state":"confirmed","refs":["onix"],"value":"2025-05-12"},{"day":"2025-04-01","state":"confirmed","refs":["onix"],"value":"2025-05-26"}],"changes":[{"day":"2025-04-01","state":"confirmed","refs":["onix"],"value":"2025-05-26"}],"hidden":[],"conclusion":"El dato vigente al cierre difiere"},
+    {"id":"propuesta-sin-confirmacion","text":"¿Cuál era el modelo del sensor Pino el 3 de abril de 2025 y el 10 de mayo de 2025?","points":[{"day":"2025-04-03","state":"uncertain","refs":["pino-p"]},{"day":"2025-05-10","state":"confirmed","refs":["pino-c"],"value":"ARENA-60"}],"changes":[{"day":"2025-05-05","state":"confirmed","refs":["pino-c"],"value":"ARENA-60"}],"hidden":["SEDA-40"],"conclusion":"La cronología tiene tramos sin confirmar"},
+    {"id":"sin-fichas","text":"¿Cuál era el modelo del sensor Turquesa el 9 de marzo de 2025 y el 12 de abril de 2025?","points":[{"day":"2025-03-09","state":"gap","refs":[]},{"day":"2025-04-12","state":"gap","refs":[]}],"changes":[],"hidden":[],"conclusion":"La cronología tiene tramos sin confirmar"}
+  ]
+}

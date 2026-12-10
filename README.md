@@ -123,6 +123,8 @@ Para consultar un dato histórico, preguntá, por ejemplo, «¿Cuál era la sala
 
 Para comparar dos fechas, preguntá «¿Qué sala regía para la reunión Acacia el 9 de marzo de 2025 y el 15 de abril de 2025?». Con Gemma local por texto y la memoria autorizada, cada día muestra sus propias fichas. Si un extremo sigue sin confirmación, se conserva el resultado del otro y se indica que el cambio no puede establecerse. Los valores iguales indican coincidencia en las dos fechas consultadas. [Casos de comparación](evals/fixtures/memory-date-comparison.json).
 
+Para recorrer un período completo, preguntá «Mostrá todos los cambios de sala de la reunión Acacia desde el 15 de enero de 2025 hasta el 10 de septiembre de 2025». En Conversación por texto, con la memoria autorizada, CEQIA arma localmente una cronología con el dato inicial, los cambios documentados y el dato de cierre. Señala qué fechas tienen versiones pendientes o quedan sin respaldo y cita las fichas en cada paso. Una ratificación del mismo valor conserva la vigencia y se omite como cambio. [Casos de cronología](evals/fixtures/memory-timeline.json).
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

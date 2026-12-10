@@ -203,7 +203,7 @@ export function selectRetrievableMemories<T extends RetrievableMemory>(currentMe
   return { eligibleMemories, hint };
 }
 
-export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query): MemoryMatch<T>[] {
+export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query, includeTimeline = false): MemoryMatch<T>[] {
   const queryTerms = readableTokens(query);
   const queryTokens = tokens(query);
   const currentText = normalize(currentMessage);
@@ -269,8 +269,8 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
     .filter((match): match is MemoryMatch<T> => Boolean(match))
     .sort((left, right) => Number(Boolean(right.studyHint)) - Number(Boolean(left.studyHint)) || right.score - left.score);
   const historical = rankHistoricalMemoryIndexes(currentMessage, ranked.map(match => match.memory));
-  if (historical.length) return historical.slice(0, limit).map(index => ({
-    ...ranked[index], historicalEvidence: true, reason: "Ficha del asunto y dato consultados para la fecha indicada.",
+  if (historical) return (includeTimeline ? historical : historical.slice(0, limit)).map(index => ({
+    ...ranked[index], historicalEvidence: true, reason: "Ficha del asunto y dato consultados en el período indicado.",
   }));
   return ranked.slice(0, limit);
 }

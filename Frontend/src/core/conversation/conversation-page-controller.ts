@@ -201,7 +201,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const history = input.messages.filter(message => !message.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)).slice(-10);
     const query = protectedRetrievalQuery(input.draft, includeHistory ? history : []);
     const comparison = input.provider === "llamacpp" && historicalComparison(input.draft, localCalendarDay(new Date()));
-    const lexical = retrieveMemories(query, input.memories, comparison ? 4 : 3, input.draft);
+    const lexical = retrieveMemories(query, input.memories, 3, input.draft, Boolean(comparison));
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
     const candidates = activePreview ? retrievalCandidates(input.draft, input.memories) : [];
