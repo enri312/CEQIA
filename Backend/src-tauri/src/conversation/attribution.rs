@@ -47,12 +47,17 @@ pub(crate) fn render_memory_citations(
     let mut titles = [None, None, None];
     let mut provisional = [false; 3];
     let mut comparable = Vec::new();
-    for line in memory_section(payload).into_iter().flat_map(str::lines) {
+    let mut historical_gaps = Vec::new();
+    let memory = memory_section(payload).unwrap_or_default();
+    for line in memory.lines() {
         if let Some(entry) = CITATION_ENTRY.captures(line) {
             let slot = usize::from(entry[1].as_bytes()[0] - b'1');
             titles[slot] = serde_json::from_str::<String>(&entry[2]).ok();
             let status = &line[entry.get(0).unwrap().end()..];
             provisional[slot] = status.starts_with("[TEMA SIN CONFIRMACIÓN");
+            if status.starts_with("[VIGENCIA HISTÓRICA SIN RESPALDO] ") {
+                historical_gaps.push(slot);
+            }
             if status.starts_with("[CONFLICTO DEL DATO PEDIDO] ") && !comparable.contains(&slot) {
                 comparable.push(slot);
             }
@@ -70,6 +75,16 @@ pub(crate) fn render_memory_citations(
             )
         })
     };
+    if full_context && question.trim_end().ends_with('?') && question.matches('?').count() == 1 {
+        if memory.starts_with("FECHA HISTÓRICA INDETERMINADA\n") {
+            return "¿Para qué día exacto querés comprobar la vigencia? Indicá una fecha de calendario válida.".into();
+        }
+        if memory.starts_with("VIGENCIA HISTÓRICA SIN RESPALDO\n") {
+            let references = historical_gaps.into_iter().filter_map(citation).collect::<Vec<_>>();
+            let suffix = if references.is_empty() { String::new() } else { format!(" {}", references.join(" ")) };
+            return format!("No consta qué dato estaba vigente en la fecha consultada{suffix}.");
+        }
+    }
     if full_context
         && comparable.len() >= 2
         && question.trim_end().ends_with('?')
@@ -170,6 +185,23 @@ mod tests {
     use super::*;
 
     const QUESTION: &str = "En el proyecto Fósforo, ¿quién pidió la revisión del acta?";
+
+    #[test]
+    fn historical_gap_cites_only_the_authorized_related_records() {
+        let reviewed = payload(concat!(
+            "VIGENCIA HISTÓRICA SIN RESPALDO\n",
+            "- [F1] \"Acta posterior\" [VIGENCIA HISTÓRICA SIN RESPALDO] \"Sin fecha aplicable\"\n",
+            "- [F2] \"Otro asunto\" [HECHO] \"Sin relación\""
+        ));
+        let question = "¿Cuál era la sala de la reunión Sol el 9 de marzo de 2025?";
+        assert_eq!(
+            render_memory_citations(question, &reviewed, "LIMA-34 [F2].", true),
+            "No consta qué dato estaba vigente en la fecha consultada (ficha 1 «Acta posterior»)."
+        );
+        assert_eq!(render_memory_citations(question, &reviewed, "No consta [F1].", false), "No consta.");
+        let invalid = reviewed.replace("VIGENCIA HISTÓRICA SIN RESPALDO\n", "FECHA HISTÓRICA INDETERMINADA\n");
+        assert!(render_memory_citations(question, &invalid, "LIMA-34.", true).contains("día exacto"));
+    }
 
     fn payload(note: &str) -> String {
         format!("{MEMORY_HEADER}{note}\n\nMENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\n{QUESTION}")

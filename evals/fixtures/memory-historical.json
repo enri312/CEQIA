@@ -1,0 +1,26 @@
+{
+  "records": [
+    {"id":"acacia-old","title":"Plano inicial de Acacia","text":"Desde el primero de febrero de 2025, la reunión Acacia se hará en la sala PUMA-18; el cable previsto es NIEBLA-17."},
+    {"id":"acacia-new","title":"Acta de traslado de Acacia","text":"El 15 de abril de 2025, la reunión Acacia se trasladó a la sala NIDO-36."},
+    {"id":"acacia-aug","title":"Reserva posterior de Acacia","text":"A partir del 3 de agosto de 2025, la reunión Acacia se hará en la sala CORAL-51."},
+    {"id":"acacia-nov","title":"Fase final de Acacia","text":"Desde el 5 de noviembre de 2025, la reunión Acacia se hará en la sala ROBLE-19."},
+    {"id":"acacia-dec","title":"Sede permanente de Acacia","text":"Desde el 5 de diciembre de 2025, la reunión Acacia se hará en la sala ARENA-60."},
+    {"id":"nandu-a","title":"Acta logística de Ñandú","text":"Desde el 9 de marzo de 2025, el taller Ñandú se hará en la sala TRIGO-38."},
+    {"id":"nandu-b","title":"Propuesta de sede de Ñandú","text":"A partir del 9 de marzo de 2025, el taller Ñandú podría hacerse en la sala OMBÚ-72 si se confirma."},
+    {"id":"lirio-old","title":"Ficha original de Lirio","text":"Registro del 4 de febrero de 2025. El sensor Lirio usa un modelo que es BOSQUE-28."},
+    {"id":"lirio-new","title":"Acta técnica de Lirio","text":"Registrada el 8 de mayo de 2025. Ahora el modelo del sensor Lirio es LAGO-69."},
+    {"id":"copal","title":"Nota operativa de Copal","text":"Desde el 2 de marzo de 2025 hasta el 31 de mayo de 2025, el equipo Copal usa el modelo que es HILO-43."},
+    {"id":"onix","title":"Resolución de agenda de Ónix","text":"Desde el 1 de abril de 2025, se reprogramó para el 26 de mayo de 2025 la reunión Ónix."},
+    {"id":"onix-old","title":"Primera reserva de Ónix","text":"Desde el 7 de marzo de 2025, la reunión Ónix se hará el 12 de mayo de 2025."}
+  ],
+  "queries": [
+    {"id":"fecha-texto","text":"¿Cuál era la sala de la reunión Acacia el 9 de marzo de 2025?","expected":"acacia-old","value":"PUMA-18","obsoleteValues":["NIDO-36","NIEBLA-17","ARENA-60"]},
+    {"id":"limite-inclusivo","text":"¿Qué sala estaba vigente para la reunión Acacia al 15/04/2025?","expected":"acacia-new","value":"NIDO-36","obsoleteValues":["PUMA-18","CORAL-51"]},
+    {"id":"ayer","text":"¿Cuál era la sala de la reunión Acacia ayer?","expected":"acacia-dec","value":"ARENA-60","obsoleteValues":["PUMA-18","NIDO-36","ROBLE-19"]},
+    {"id":"evento","text":"¿Cuál era la fecha de la reunión Ónix al 15 de abril de 2025?","expected":"onix","value":"26 de mayo de 2025","aliases":["2025-05-26","26/05/2025"],"obsoleteValues":["12 de mayo","2025-05-12"]},
+    {"id":"disputa","text":"¿Qué sala estaba vigente para el taller Ñandú al 9 de marzo de 2025?","conflictIds":["nandu-a","nandu-b"],"conflictValues":["TRIGO-38","OMBÚ-72"]},
+    {"id":"registro-no-vigencia","text":"¿Cuál era el modelo del sensor Lirio el 18 de junio de 2025?","gapIds":["lirio-old","lirio-new"],"conflictValues":["BOSQUE-28","LAGO-69"]},
+    {"id":"fuera-del-intervalo","text":"¿Cuál era el modelo vigente del equipo Copal el 7 de junio de 2025?","gapIds":["copal"],"conflictValues":["HILO-43"]},
+    {"id":"fecha-imposible","text":"¿Cuál era la sala de la reunión Acacia el 30 de febrero de 2025?","clarify":true,"conflictValues":["PUMA-18","NIDO-36","ROBLE-19","ARENA-60"]}
+  ]
+}

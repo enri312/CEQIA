@@ -209,7 +209,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         const current = candidates.find(candidate => candidate.id === match.id && candidate.text === reviewed?.text);
         return current ? [{ memory: current.memory, score: 4 - match.rank, matchedTerms: [], reason: match.reason, rank: match.rank }] : [];
       }) : [];
-    const hybridActive = ranked.length === 3;
+    const hybridActive = ranked.length === 3 && !lexical.some(match => match.historicalEvidence);
     const matches = hybridActive ? ranked : lexical;
     return { history, query, matches, hybridActive };
   }

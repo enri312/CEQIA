@@ -119,6 +119,8 @@ En Conversación por texto con Gemma local, las fichas autorizadas aparecen nume
 
 Autoestudio incorpora tres especializaciones de Ética con ejercicios propios: Ética profesional, Ética descriptiva y Ética del hacking. Cada lección entra en recuperación al aprobar su ejercicio.
 
+Para consultar un dato histórico, preguntá, por ejemplo, «¿Cuál era la sala de la reunión Acacia el 9 de marzo de 2025?». Conversación admite fechas en español con día, mes y año, fechas ISO y referencias como «ayer» calculadas con la fecha local. Busca fichas del asunto y compara desde cuándo aplica cada cambio. Si las fichas no establecen qué dato regía ese día, lo indica con las referencias disponibles. [Casos de vigencia histórica](evals/fixtures/memory-historical.json).
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

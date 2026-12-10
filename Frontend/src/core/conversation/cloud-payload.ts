@@ -1,3 +1,5 @@
+import { calendarDate, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
+
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
   studyLearning?: boolean;
@@ -88,9 +90,9 @@ function semanticEvidenceTopic(memory: PayloadMemory) {
 // unrelated fields, historical entries and alternatives are not disagreements.
 const codedValue = String.raw`\b([A-ZÁÉÍÓÚÑ]{2,}[0-9]*-\d+)\b`;
 const crossTitleFacts = [
-  { field: /\b(?:fecha|qu[eé] d[ií]a)\b/iu, evidence: /\b(?:fecha|se (?:har[aá] el|reprogram[oó] para el))/iu, value: /\b(?:fecha\b[^.!?;]{0,45}?\b(?:es|ser[aá]|queda para)|se (?:har[aá] el|reprogram[oó] para el))\s+(\d{4}-\d{2}-\d{2})\b/iu },
+  { field: /\b(?:fecha|qu[eé] d[ií]a)\b/iu, evidence: /\b(?:fecha|se (?:har[aá] el|reprogram[oó] para el))/iu, value: new RegExp("\\b(?:fecha\\b[^.!?;]{0,45}?\\b(?:es|era|ser[aá]|queda para)|se (?:har[aá] el|reprogram[oó] para el))\\s+(?:el\\s+)?(" + calendarDate + ")", "iu"), dateValue: true },
   { field: /\bsala\b/iu, value: new RegExp(String.raw`\bsala\s+${codedValue}`, "iu") },
-  { field: /\bmodelo\b/iu, value: new RegExp(String.raw`\bmodelo\b[^.!?;]{0,75}?\b(?:es|figura como|pasa a ser|queda como)\s+${codedValue}`, "iu") },
+  { field: /\bmodelo\b/iu, value: new RegExp(String.raw`\bmodelo\b[^.!?;]{0,75}?\b(?:es|era|figura como|pas[aó] a ser|qued[aó] como)\s+${codedValue}`, "iu") },
   { field: /\b(?:respaldo|resguardo|copia de seguridad)\b/iu, value: new RegExp(String.raw`\barchivo\s+${codedValue}`, "iu") },
   { field: /\bqui[eé]n autoriz[oó](?!\p{L})/iu, evidence: /\bautoriz[oó](?!\p{L})/iu, value: /(?:^|[.!?]\s+)(\p{Lu}\p{L}+(?: \p{Lu}\p{L}+)?)\s+autorizó(?!\p{L})/u },
 ];
@@ -102,32 +104,38 @@ function namedSubjects(text: string) {
     .filter(match => /^\p{Lu}/u.test(match[2])).map(match => `${match[1].normalize("NFD").replace(/\p{M}/gu, "")} ${match[2]}`.toLowerCase()));
 }
 
-const explicitEffect = /\b(?:desde|a partir del?)\s+(\d{4}-\d{2}-\d{2})\b/iu;
+const effectStart = /\b(?:desde|a partir del?|(?:entr[oó] en vigor|con efecto) el)\s+(?:el\s+)?(?:d[ií]a\s+)?/iu;
+const effectEnd = /\bhasta\s+(?:el\s+)?(?:d[ií]a\s+)?/iu;
+const datedChange = /^\s*el\s+(?:d[ií]a\s+)?/iu;
+const changedOnDate = /\b(?:se traslad[oó]|se reprogram[oó]|pas[oó] a ser|qued[oó] (?:como|en))(?!\p{L})/iu;
+const datePrefix = new RegExp("^(" + calendarDate + ")", "iu");
+const negatedFact = /\bno (?:es|era|ser[aá]|se (?:har[aá]|traslad[oó]|reprogram[oó])|autoriz[oó])(?!\p{L})/iu;
 const changedInForce = /\b(?:ahora|se traslad[oó]|se reprogram[oó]|pasa a ser|queda como|queda en)(?!\p{L})/iu;
 const pendingFact = /\b(?:podr[ií]a|si se aprueba|si se confirma|propuest[oa]|a confirmar|por confirmar)\b/iu;
 
-function effectiveDay(clause: string) {
-  const date = explicitEffect.exec(clause)?.[1];
-  if (!date) return undefined;
-  const stamp = Date.parse(date);
-  return Number.isFinite(stamp) && new Date(stamp).toISOString().startsWith(date) ? date : "";
+function effectiveDay(clause: string, cue: RegExp) {
+  const marker = cue.exec(clause);
+  if (!marker) return undefined;
+  const date = datePrefix.exec(clause.slice(marker.index + marker[0].length))?.[1];
+  return date ? normalizeCalendarDate(date) : "";
 }
 
 function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
-  const labels = new Map<number, "conflict" | "replaced" | "future">();
+  const labels = new Map<number, "conflict" | "replaced" | "future" | "historical-gap">();
   const chosen = new Map<number, string>();
-  const result = { labels, chosen };
+  const result: { labels: typeof labels; chosen: typeof chosen; historicalDay?: string; historicalGap?: boolean } = { labels, chosen };
   if (!draft.trimEnd().endsWith("?") || draft.split("?").length !== 2
-    || /\b(?:era|anterior|antes|original|inicial)\b|\d{4}-\d{2}-\d{2}/iu.test(draft)
     || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return result;
-  const facts = crossTitleFacts.filter(rule => rule.field.test(draft));
+  const today = localCalendarDay(new Date());
+  const history = historicalQuestion(draft, today);
+  if (!history && /\b(?:era|anterior|antes|original|inicial)\b|\d{4}-\d{2}-\d{2}/iu.test(draft)) return result;
+  const facts = crossTitleFacts.filter(rule => rule.field.test(history?.factQuestion ?? draft));
   const subjects = namedSubjects(draft);
   if (facts.length !== 1 || subjects.size !== 1) return result;
+  const day = history?.day ?? today;
+  if (history) result.historicalDay = day;
   const [subject] = subjects;
   const rule = facts[0];
-  const now = new Date();
-  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map(part => String(part).padStart(2, "0")).join("-");
   const comparable = memories.flatMap((memory, index) => {
     if (!semanticEvidenceTopic(memory)) return [];
     const summary = promptReferencePrefix(memory.summary ?? "").trim();
@@ -138,20 +146,56 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
     const clauses = summary.split(/[;\n]|(?<=[.!?])\s+/u);
     return clauses.flatMap((clause, i) => {
       if (!field.test(clause) && !field.test(title)) return [];
-      const values = new Set([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => match[1].toLowerCase()));
-      const effect = effectiveDay(clause);
-      const doubtful = effect === "" || unresolvedEvidence.test(clause) || pendingFact.test(clause)
+      if (negatedFact.test(clause)) return [];
+      const values = new Set([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))]
+        .map(match => rule.dateValue ? normalizeCalendarDate(match[1]) : match[1].toLowerCase()));
+      const effect = effectiveDay(clause, effectStart)
+        ?? (changedOnDate.test(clause) ? effectiveDay(clause, datedChange) : undefined);
+      const end = effectiveDay(clause, effectEnd);
+      const doubtful = effect === "" || end === "" || (effect && end && end < effect)
+        || values.has("") || values.size > 1 || unresolvedEvidence.test(clause) || pendingFact.test(clause)
         || /^\s*(?:ese dato|esa versi[oó]n|todav[ií]a)\b[^.]*\b(?:sin confirmar|en revisi[oó]n|pendiente)\b/iu.test(clauses[i + 1] ?? "");
       const current = explicitCorrection.test(clause) || changedInForce.test(clause);
-      if (!values.size || (!current && !effect && !doubtful && previousOrAlternative.test(`${title} ${clause}`))) return [];
+      if (!values.size || (!history && !current && !effect && !doubtful && previousOrAlternative.test(`${title} ${clause}`))) return [];
       const strength = !doubtful && (current || effect) ? effect ?? "undated" : undefined;
-      if (effect && effect > today) {
+      if (!history && effect && effect > day) {
         labels.set(index, "future");
         return [];
       }
-      return [...values].map(value => ({ index, value, strength, doubtful, clause: clause.trim() }));
+      return [...values].map(value => ({ index, value, strength, doubtful, effect, end, current, clause: clause.trim() }));
     });
   });
+  if (history) {
+    const eligible = comparable.filter(entry => entry.effect && entry.effect <= day);
+    const latest = eligible.filter(entry => !entry.doubtful).map(entry => entry.effect).sort().at(-1);
+    const active = eligible.filter(entry => !entry.doubtful && entry.effect === latest && (!entry.end || entry.end >= day));
+    const uncertainty = comparable.filter(entry =>
+      (entry.doubtful || (entry.current && !entry.effect))
+      && (!entry.effect || (entry.effect <= day && (!latest || entry.effect >= latest)))
+      && (!entry.end || entry.end >= day));
+    const contenders = [...active, ...uncertainty];
+    const values = new Set(contenders.map(entry => entry.value));
+    const validDay = day && day <= today;
+    if (validDay && active.length && values.size === 1 && !values.has("")) {
+      for (const entry of comparable) labels.set(entry.index, entry.effect && entry.effect > day ? "future" : "replaced");
+      for (const entry of active) {
+        labels.delete(entry.index);
+        chosen.set(entry.index, entry.clause);
+      }
+    } else if (validDay && values.size >= 2 && new Set(contenders.map(entry => entry.index)).size >= 2) {
+      // Put distinct versions first so limiting the payload cannot hide disagreement.
+      for (const entry of new Map(contenders.map(entry => [entry.value, entry])).values()) {
+        labels.set(entry.index, "conflict");
+      }
+      for (const entry of contenders) labels.set(entry.index, "conflict");
+      for (const entry of comparable) if (!labels.has(entry.index)) labels.set(entry.index, "historical-gap");
+    } else {
+      result.historicalGap = true;
+      const ordered = [...eligible].sort((a, b) => (b.effect ?? "").localeCompare(a.effect ?? ""));
+      for (const entry of [...ordered, ...comparable]) labels.set(entry.index, "historical-gap");
+    }
+    return result;
+  }
   // A recording date does not establish when the fact took effect.
   const strongest = comparable.filter(entry => entry.strength);
   const latestDay = strongest.map(entry => entry.strength!).filter(date => date !== "undated").sort().at(-1);
@@ -179,6 +223,15 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
     }
   }
   return result;
+}
+
+export function rankHistoricalMemoryIndexes(draft: string, memories: PayloadMemory[]) {
+  if (!historicalQuestion(draft, localCalendarDay(new Date()))) return [];
+  const { historicalDay, labels, chosen } = compareMemoryFacts(draft, memories);
+  if (historicalDay === undefined) return [];
+  if (chosen.size) return [...chosen.keys()];
+  const conflicts = [...labels].filter(([, label]) => label === "conflict").map(([index]) => index);
+  return conflicts.length ? conflicts : [...labels.keys()];
 }
 
 function memoryEvidenceLabel(memory: PayloadMemory) {
@@ -229,7 +282,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const quoteWindow = quote("window");
   const authorizedMemories = input.includeMemory ? input.memories : [];
-  const { labels: factLabels, chosen } = compareMemoryFacts(input.draft, authorizedMemories);
+  const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(input.draft, authorizedMemories);
   const provisionalTopics = new Set<string>();
   authorizedMemories.forEach(memory => {
     const topic = semanticEvidenceTopic(memory);
@@ -240,7 +293,11 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const provisionalGuidance = (provisionalTopics.size || [...factLabels.values()].includes("conflict"))
     ? "Si el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n"
     : "";
-  const correctionGuidance = [...factLabels.values()].some(label => label === "replaced" || label === "future")
+  const historicalGuidance = historicalGap
+    ? (historicalDay ? "VIGENCIA HISTÓRICA SIN RESPALDO\nNo consta qué dato regía en el día consultado.\n"
+      : "FECHA HISTÓRICA INDETERMINADA\nPedí una única fecha de calendario válida.\n")
+    : historicalDay ? "Respondé para el día solicitado (" + historicalDay + "). Citá la ficha con evidencia para ese día.\n" : "";
+  const correctionGuidance = historicalDay === undefined && [...factLabels.values()].some(label => label === "replaced" || label === "future")
     ? "Usa el dato vigente. Una ficha marcada DATO REEMPLAZADO es un antecedente. Una ficha de VIGENCIA FUTURA todavía no confirma un dato actual.\n"
     : "";
   const citationGuidance = input.citeMemories && authorizedMemories.length
@@ -255,10 +312,12 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       trimmedSources.add("memory");
       trimmedMemoryIndexes.add(index);
     });
-    const formatted = label === "replaced"
+    const formatted = label === "historical-gap"
+      ? "- [VIGENCIA HISTÓRICA SIN RESPALDO] " + quoteMemory(memory.intention) + ": no permite establecer el dato para el día consultado."
+      : label === "replaced"
       ? `- [DATO REEMPLAZADO] ${quoteMemory(memory.intention)}: ver la corrección confirmada.`
       : label === "future"
-        ? `- [VIGENCIA FUTURA] ${quoteMemory(memory.intention)}: el dato todavía no rige.`
+        ? `- [VIGENCIA FUTURA] ${quoteMemory(memory.intention)}: el cambio empieza después del día consultado.`
         : formatMemory(chosen.has(index) ? { ...memory, summary: chosen.get(index), nextStep: undefined } : memory, provisional, quoteMemory);
     const marker = conflict ? "[CONFLICTO DEL DATO PEDIDO] " : "";
     return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${marker}${formatted.slice(2)}` : formatted;
@@ -266,7 +325,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

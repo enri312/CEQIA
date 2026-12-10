@@ -1,3 +1,5 @@
+import { rankHistoricalMemoryIndexes } from "../conversation/cloud-payload";
+
 export type RetrievableMemory = {
   id?: string;
   kind?: string;
@@ -22,6 +24,7 @@ export type MemoryMatch<T extends RetrievableMemory = RetrievableMemory> = {
   matchedTerms: string[];
   reason: string;
   studyHint?: true;
+  historicalEvidence?: true;
 };
 
 export type RetrievalHistoryMessage = { role: "user" | "assistant"; text: string };
@@ -222,7 +225,7 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
   }
 
   const normalizedQuery = normalize(query);
-  return eligibleMemories
+  const ranked = eligibleMemories
     .map((memory, index): MemoryMatch<T> | null => {
       const studyHint = memory.studyLearning && hint?.id === memory.id ? hint : undefined;
       const { title, summary, nextStep } = searchableFields(memory);
@@ -264,6 +267,10 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
       };
     })
     .filter((match): match is MemoryMatch<T> => Boolean(match))
-    .sort((left, right) => Number(Boolean(right.studyHint)) - Number(Boolean(left.studyHint)) || right.score - left.score)
-    .slice(0, limit);
+    .sort((left, right) => Number(Boolean(right.studyHint)) - Number(Boolean(left.studyHint)) || right.score - left.score);
+  const historical = rankHistoricalMemoryIndexes(currentMessage, ranked.map(match => match.memory));
+  if (historical.length) return historical.slice(0, limit).map(index => ({
+    ...ranked[index], historicalEvidence: true, reason: "Ficha del asunto y dato consultados para la fecha indicada.",
+  }));
+  return ranked.slice(0, limit);
 }
