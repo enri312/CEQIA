@@ -288,7 +288,7 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
                 if has_draft {
                     div { class: if view.hybrid_active { "memory-retrieval-preview hybrid" } else { "memory-retrieval-preview" }, "aria-live": "polite",
                         div { strong { "RECUPERACIÓN LOCAL" }
-                            span { if view.hybrid_active { "GEMMA · TOP 3 · REVISABLE" } else { "LEXICAL · MÁX. 3 · REPOSO Y SUPRESIÓN EXCLUIDOS" } }
+                            span { if view.hybrid_active { "GEMMA · TOP 3 · REVISABLE" } else { "LEXICAL · REPOSO Y SUPRESIÓN EXCLUIDOS" } }
                         }
                         if view.memory_matches.is_empty() {
                             p { class: "retrieval-empty", "No hay recuerdos accesibles relacionados. No se adjuntará memoria." }

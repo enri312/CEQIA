@@ -3,6 +3,7 @@ import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, Hyb
 import { isPublicWebCommand, PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import type { ConversationLearningApproval, ConversationLearningCandidate, ConversationLearningPreview } from "./conversation-learning";
 import { buildCloudPayloadReview, promptReferencePrefix, type TrimmedContextSource } from "./cloud-payload";
+import { historicalComparison, localCalendarDay } from "./memory-dates";
 import { affectPalette } from "../cognitive/affect";
 import { buildRetrievalQuery, memoryCanEnterContext, retrieveMemories, selectRetrievableMemories } from "../memory/memory-retrieval";
 import type { CognitiveMemoryInput } from "../memory/cognitive-memory";
@@ -199,7 +200,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     }
     const history = input.messages.filter(message => !message.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)).slice(-10);
     const query = protectedRetrievalQuery(input.draft, includeHistory ? history : []);
-    const lexical = retrieveMemories(query, input.memories, 3, input.draft);
+    const comparison = input.provider === "llamacpp" && historicalComparison(input.draft, localCalendarDay(new Date()));
+    const lexical = retrieveMemories(query, input.memories, comparison ? 4 : 3, input.draft);
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
     const candidates = activePreview ? retrievalCandidates(input.draft, input.memories) : [];
@@ -209,7 +211,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         const current = candidates.find(candidate => candidate.id === match.id && candidate.text === reviewed?.text);
         return current ? [{ memory: current.memory, score: 4 - match.rank, matchedTerms: [], reason: match.reason, rank: match.rank }] : [];
       }) : [];
-    const hybridActive = ranked.length === 3 && !lexical.some(match => match.historicalEvidence);
+    const hybridActive = ranked.length === 3 && !comparison && !lexical.some(match => match.historicalEvidence);
     const matches = hybridActive ? ranked : lexical;
     return { history, query, matches, hybridActive };
   }

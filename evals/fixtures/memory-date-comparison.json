@@ -1,0 +1,26 @@
+{
+  "records": [
+    {"id":"acacia-old","title":"Plano inicial de Acacia","text":"Desde el primero de febrero de 2025, la reunión Acacia se hará en la sala PUMA-18; el cable previsto es NIEBLA-17."},
+    {"id":"acacia-new","title":"Acta de traslado de Acacia","text":"El 15 de abril de 2025, la reunión Acacia se trasladó a la sala NIDO-36."},
+    {"id":"acacia-future","title":"Reserva posterior de Acacia","text":"A partir del 3 de agosto de 2025, la reunión Acacia se hará en la sala CORAL-51."},
+    {"id":"nandu-old","title":"Turno inicial de Ñandú","text":"Desde el 1 de febrero de 2025, el taller Ñandú se hará en la sala LUMA-20."},
+    {"id":"nandu-a","title":"Acta logística de Ñandú","text":"Desde el 9 de marzo de 2025, el taller Ñandú se hará en la sala TRIGO-38."},
+    {"id":"nandu-b","title":"Propuesta de sede de Ñandú","text":"A partir del 9 de marzo de 2025, el taller Ñandú podría hacerse en la sala OMBÚ-72 si se confirma."},
+    {"id":"lirio-a","title":"Sede de Lirio en marzo","text":"Desde el 1 de marzo de 2025, la reunión Lirio se hará en la sala MORA-11."},
+    {"id":"lirio-b","title":"Reserva de Lirio en marzo","text":"Desde el 1 de marzo de 2025, la reunión Lirio se hará en la sala PALMA-28."},
+    {"id":"lirio-c","title":"Sede de Lirio en junio","text":"Desde el 1 de junio de 2025, la reunión Lirio se hará en la sala LAGO-69."},
+    {"id":"lirio-d","title":"Reserva de Lirio en junio","text":"Desde el 1 de junio de 2025, la reunión Lirio se hará en la sala CRUZ-12."},
+    {"id":"copal","title":"Nota operativa de Copal","text":"Desde el 2 de marzo de 2025 hasta el 31 de mayo de 2025, el equipo Copal usa el modelo que es HILO-43."},
+    {"id":"onix","title":"Acta con dos programas de Ónix","text":"Desde el 7 de marzo de 2025, la reunión Ónix se hará el 12 de mayo de 2025; desde el 1 de abril de 2025, se reprogramó para el 26 de mayo de 2025 la reunión Ónix."}
+  ],
+  "queries": [
+    {"id":"cambio-orden-inverso","text":"¿Qué sala estaba vigente para la reunión Acacia al 15/04/2025 y al 9 de marzo de 2025?","points":[{"day":"2025-03-09","state":"confirmed","refs":["acacia-old"],"value":"PUMA-18"},{"day":"2025-04-15","state":"confirmed","refs":["acacia-new"],"value":"NIDO-36"}],"conclusion":"cambió","hidden":["NIEBLA-17","CORAL-51"]},
+    {"id":"coincidencia","text":"Compará la sala vigente de la reunión Acacia entre el 9 de marzo de 2025 y el 1 de abril de 2025.","points":[{"day":"2025-03-09","state":"confirmed","refs":["acacia-old"],"value":"PUMA-18"},{"day":"2025-04-01","state":"confirmed","refs":["acacia-old"],"value":"PUMA-18"}],"conclusion":"coincide","hidden":["NIDO-36"]},
+    {"id":"disputa-en-un-dia","text":"¿Cuál era la sala del taller Ñandú el 15 de febrero de 2025 y cuál el 20 de marzo de 2025?","points":[{"day":"2025-02-15","state":"confirmed","refs":["nandu-old"],"value":"LUMA-20"},{"day":"2025-03-20","state":"conflict","refs":["nandu-a","nandu-b"]}],"conclusion":"no se puede establecer","hidden":["TRIGO-38","OMBÚ-72"]},
+    {"id":"dos-disputas-cuatro-fichas","text":"¿Qué sala regía para la reunión Lirio al 15 de marzo de 2025 y al 15 de junio de 2025?","points":[{"day":"2025-03-15","state":"conflict","refs":["lirio-a","lirio-b"]},{"day":"2025-06-15","state":"conflict","refs":["lirio-c","lirio-d"]}],"conclusion":"no se puede establecer","hidden":["MORA-11","PALMA-28","LAGO-69","CRUZ-12"]},
+    {"id":"una-fecha-sin-respaldo","text":"¿Cuál era el modelo vigente del equipo Copal el 15 de marzo de 2025 y el 7 de junio de 2025?","points":[{"day":"2025-03-15","state":"confirmed","refs":["copal"],"value":"HILO-43"},{"day":"2025-06-07","state":"gap","refs":["copal"]}],"conclusion":"no se puede establecer","hidden":[]},
+    {"id":"un-acta-dos-versiones-vigentes","text":"¿Cuál era la fecha de la reunión Ónix al 15 de marzo de 2025 y al 15 de abril de 2025?","points":[{"day":"2025-03-15","state":"confirmed","refs":["onix"],"value":"2025-05-12"},{"day":"2025-04-15","state":"confirmed","refs":["onix"],"value":"2025-05-26"}],"conclusion":"cambió","hidden":[]},
+    {"id":"fecha-invalida","text":"¿Cuál era la sala de la reunión Acacia el 30 de febrero de 2025 y el 9 de marzo de 2025?","points":[{"day":"","state":"invalid","refs":[]},{"day":"2025-03-09","state":"confirmed","refs":["acacia-old"],"value":"PUMA-18"}],"conclusion":"no se puede establecer","hidden":["NIDO-36"]},
+    {"id":"sin-fichas","text":"¿Cuál era el modelo del sensor Turquesa el 9 de marzo de 2025 y el 12 de abril de 2025?","points":[{"day":"2025-03-09","state":"gap","refs":[]},{"day":"2025-04-12","state":"gap","refs":[]}],"conclusion":"no se puede establecer","hidden":[]}
+  ]
+}

@@ -1,4 +1,4 @@
-import { calendarDate, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
+import { calendarDate, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -120,14 +120,16 @@ function effectiveDay(clause: string, cue: RegExp) {
   return date ? normalizeCalendarDate(date) : "";
 }
 
-function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
+type HistoricalDate = { day: string; factQuestion: string };
+
+function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: HistoricalDate) {
   const labels = new Map<number, "conflict" | "replaced" | "future" | "historical-gap">();
   const chosen = new Map<number, string>();
-  const result: { labels: typeof labels; chosen: typeof chosen; historicalDay?: string; historicalGap?: boolean } = { labels, chosen };
-  if (!draft.trimEnd().endsWith("?") || draft.split("?").length !== 2
+  const result: { labels: typeof labels; chosen: typeof chosen; historicalDay?: string; historicalGap?: boolean; value?: string } = { labels, chosen };
+  if ((!date && !draft.trimEnd().endsWith("?")) || draft.split("?").length > 2
     || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return result;
   const today = localCalendarDay(new Date());
-  const history = historicalQuestion(draft, today);
+  const history = date ?? historicalQuestion(draft, today);
   if (!history && /\b(?:era|anterior|antes|original|inicial)\b|\d{4}-\d{2}-\d{2}/iu.test(draft)) return result;
   const facts = crossTitleFacts.filter(rule => rule.field.test(history?.factQuestion ?? draft));
   const subjects = namedSubjects(draft);
@@ -147,8 +149,10 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
     return clauses.flatMap((clause, i) => {
       if (!field.test(clause) && !field.test(title)) return [];
       if (negatedFact.test(clause)) return [];
-      const values = new Set([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))]
-        .map(match => rule.dateValue ? normalizeCalendarDate(match[1]) : match[1].toLowerCase()));
+      const values = new Map([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => {
+        const display = rule.dateValue ? normalizeCalendarDate(match[1]) : match[1];
+        return [display.toLowerCase(), display];
+      }));
       const effect = effectiveDay(clause, effectStart)
         ?? (changedOnDate.test(clause) ? effectiveDay(clause, datedChange) : undefined);
       const end = effectiveDay(clause, effectEnd);
@@ -162,7 +166,7 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
         labels.set(index, "future");
         return [];
       }
-      return [...values].map(value => ({ index, value, strength, doubtful, effect, end, current, clause: clause.trim() }));
+      return [...values].map(([value, display]) => ({ index, value, display, strength, doubtful, effect, end, current, clause: clause.trim() }));
     });
   });
   if (history) {
@@ -177,6 +181,7 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
     const values = new Set(contenders.map(entry => entry.value));
     const validDay = day && day <= today;
     if (validDay && active.length && values.size === 1 && !values.has("")) {
+      result.value = active[0].display;
       for (const entry of comparable) labels.set(entry.index, entry.effect && entry.effect > day ? "future" : "replaced");
       for (const entry of active) {
         labels.delete(entry.index);
@@ -184,9 +189,12 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
       }
     } else if (validDay && values.size >= 2 && new Set(contenders.map(entry => entry.index)).size >= 2) {
       // Put distinct versions first so limiting the payload cannot hide disagreement.
-      for (const entry of new Map(contenders.map(entry => [entry.value, entry])).values()) {
-        labels.set(entry.index, "conflict");
-      }
+      const first = contenders[0];
+      const different = contenders.find(entry => entry.index !== first.index && entry.value !== first.value);
+      // Use two separate fichas when possible. Several clauses in one ficha
+      // can disagree even when a second ficha only corroborates one of them.
+      const pair = different ? [first, different] : contenders;
+      for (const entry of pair) labels.set(entry.index, "conflict");
       for (const entry of contenders) labels.set(entry.index, "conflict");
       for (const entry of comparable) if (!labels.has(entry.index)) labels.set(entry.index, "historical-gap");
     } else {
@@ -225,7 +233,27 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
   return result;
 }
 
+function compareHistoricalDates(draft: string, memories: PayloadMemory[]) {
+  const today = localCalendarDay(new Date());
+  const comparison = historicalComparison(draft, today);
+  if (!comparison) return undefined;
+  const dates = comparison.days.map(day => {
+    const selection = compareMemoryFacts(comparison.factQuestion, memories, { day, factQuestion: comparison.factQuestion });
+    const { labels, chosen, value, historicalDay } = selection;
+    if (historicalDay === undefined) return undefined;
+    if (!day || day > today) return { day, state: day ? "future" : "invalid", refs: [] as number[], chosen };
+    if (value) return { day, state: "confirmed", value, refs: [...chosen.keys()].slice(0, 1), chosen };
+    const conflicts = [...labels].filter(([, label]) => label === "conflict").map(([index]) => index);
+    if (conflicts.length) return { day, state: "conflict", refs: conflicts.slice(0, 2), chosen };
+    return { day, state: "gap", refs: [...labels.keys()].slice(0, 1), chosen };
+  });
+  if (dates.some(date => !date)) return undefined;
+  return dates.flatMap(date => date ? [date] : []);
+}
+
 export function rankHistoricalMemoryIndexes(draft: string, memories: PayloadMemory[]) {
+  const comparison = compareHistoricalDates(draft, memories);
+  if (comparison) return [...new Set(comparison.flatMap(date => date.refs))];
   if (!historicalQuestion(draft, localCalendarDay(new Date()))) return [];
   const { historicalDay, labels, chosen } = compareMemoryFacts(draft, memories);
   if (historicalDay === undefined) return [];
@@ -282,7 +310,13 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const quoteWindow = quote("window");
   const authorizedMemories = input.includeMemory ? input.memories : [];
-  const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(input.draft, authorizedMemories);
+  const comparison = input.includeMemory && input.citeMemories ? compareHistoricalDates(input.draft, authorizedMemories) : undefined;
+  const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
+  const comparisonLine = comparison
+    ? "COMPARACIÓN DE VIGENCIA " + JSON.stringify(comparison.map(({ day, state, value, refs }) => ({
+      day, state, value, refs: refs.map(index => index + 1),
+    }))) + "\n"
+    : "";
   const provisionalTopics = new Set<string>();
   authorizedMemories.forEach(memory => {
     const topic = semanticEvidenceTopic(memory);
@@ -312,7 +346,12 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       trimmedSources.add("memory");
       trimmedMemoryIndexes.add(index);
     });
-    const formatted = label === "historical-gap"
+    const comparedClauses = comparison?.flatMap(date => date.refs.includes(index) ? [date.chosen.get(index)] : []).filter(Boolean);
+    const formatted = comparison
+      ? (comparedClauses?.length
+        ? formatMemory({ ...memory, summary: [...new Set(comparedClauses)].join(" "), nextStep: undefined }, false, quoteMemory)
+        : "- [FICHA REVISADA PARA LA COMPARACIÓN] " + quoteMemory(memory.intention) + ".")
+      : label === "historical-gap"
       ? "- [VIGENCIA HISTÓRICA SIN RESPALDO] " + quoteMemory(memory.intention) + ": no permite establecer el dato para el día consultado."
       : label === "replaced"
       ? `- [DATO REEMPLAZADO] ${quoteMemory(memory.intention)}: ver la corrección confirmada.`
@@ -324,8 +363,8 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
-    fragment("memory", "Recuerdos relevantes", true, memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
+    fragment("memory", "Recuerdos relevantes", true, memories.length || comparisonLine
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${comparisonLine}${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

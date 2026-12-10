@@ -3,6 +3,8 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 const MEMORY_HEADER: &str = "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n";
+const COMPARISON_HEADER: &str = "COMPARACIÓN DE VIGENCIA ";
+const CITATION_LIMIT: usize = 4;
 pub(crate) const NO_SUPPORTED_ACTOR: &str =
     "No consta una fuente que respalde esa atribución en los recuerdos disponibles.";
 
@@ -16,7 +18,7 @@ static JSON_STRING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""(?:[^"\\]|\\.)*""#).expect("serialized reference string"));
 
 static CITATION_ENTRY: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"^- \[F([1-3])\] ("(?:[^"\\]|\\.)*") "#).expect("numbered memory entry")
+    Regex::new(r#"^- \[F([1-4])\] ("(?:[^"\\]|\\.)*") "#).expect("numbered memory entry")
 });
 static CITATION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r" *\[(F[0-9]+(?:, *F[0-9]+)*)\]").expect("memory citation"));
@@ -28,7 +30,7 @@ fn citation_index(token: &str) -> Option<usize> {
         .parse::<usize>()
         .ok()?
         .checked_sub(1)?;
-    (index < 3).then_some(index)
+    (index < CITATION_LIMIT).then_some(index)
 }
 
 fn memory_section(payload: &str) -> Option<&str> {
@@ -38,14 +40,81 @@ fn memory_section(payload: &str) -> Option<&str> {
         .find_map(|section| section.strip_prefix(MEMORY_HEADER))
 }
 
+pub(crate) fn has_historical_comparison(payload: &str) -> bool {
+    memory_section(payload).is_some_and(|section| section.starts_with(COMPARISON_HEADER))
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase", tag = "state")]
+enum HistoricalState {
+    Confirmed { value: String },
+    Conflict,
+    Gap,
+    Invalid,
+    Future,
+}
+
+#[derive(serde::Deserialize)]
+struct HistoricalPoint {
+    day: String,
+    refs: Vec<usize>,
+    #[serde(flatten)]
+    state: HistoricalState,
+}
+
+// The reviewed payload already resolves each day from authorized fichas.
+// Render that evidence in date order without letting free text merge the days.
+fn render_historical_comparison(
+    evidence: &str,
+    citation: impl Fn(usize) -> Option<String>,
+) -> Option<String> {
+    let [first, second]: [HistoricalPoint; 2] =
+        serde_json::from_str(evidence.lines().next()?).ok()?;
+    if !first.day.is_empty() && first.day == second.day {
+        return Some("Las dos referencias corresponden al mismo día. Indicá dos fechas distintas para comparar la vigencia.".into());
+    }
+    let render_point = |point: &HistoricalPoint| {
+        let refs: Vec<_> = point.refs.iter().take(2).filter_map(|index| {
+            index.checked_sub(1).filter(|slot| *slot < CITATION_LIMIT).and_then(&citation)
+        }).collect();
+        let suffix = if refs.is_empty() { String::new() } else { format!(" {}", refs.join(" ")) };
+        let label = if point.day.is_empty() { "Fecha sin resolver" } else { point.day.as_str() };
+        let details = match &point.state {
+            HistoricalState::Confirmed { value }
+                if !refs.is_empty() && !value.is_empty() && value.len() <= 120
+                    && !value.chars().any(char::is_control) => format!("consta {value}"),
+            HistoricalState::Conflict if refs.len() >= 2 => "hay versiones distintas y el dato sigue sin confirmar".into(),
+            HistoricalState::Invalid => "indicá una fecha de calendario válida".into(),
+            HistoricalState::Future => "la fecha todavía no llegó".into(),
+            _ => "no consta un dato vigente con el respaldo disponible".into(),
+        };
+        let confirmed = details.starts_with("consta ");
+        (format!("{label}: {details}{suffix}."), confirmed)
+    };
+    let (first_line, first_confirmed) = render_point(&first);
+    let (second_line, second_confirmed) = render_point(&second);
+    let conclusion = match (&first.state, &second.state) {
+        (HistoricalState::Confirmed { value: before }, HistoricalState::Confirmed { value: after })
+            if first_confirmed && second_confirmed => {
+                if before.to_lowercase() == after.to_lowercase() {
+                    "El dato coincide en las dos fechas."
+                } else {
+                    "El dato cambió entre las dos fechas consultadas."
+                }
+            }
+        _ => "Con este respaldo no se puede establecer qué cambió entre las dos fechas.",
+    };
+    Some(format!("{first_line}\n\n{second_line}\n\n{conclusion}"))
+}
+
 pub(crate) fn render_memory_citations(
     question: &str,
     payload: &str,
     answer: &str,
     full_context: bool,
 ) -> String {
-    let mut titles = [None, None, None];
-    let mut provisional = [false; 3];
+    let mut titles: [Option<String>; CITATION_LIMIT] = Default::default();
+    let mut provisional = [false; CITATION_LIMIT];
     let mut comparable = Vec::new();
     let mut historical_gaps = Vec::new();
     let memory = memory_section(payload).unwrap_or_default();
@@ -63,9 +132,6 @@ pub(crate) fn render_memory_citations(
             }
         }
     }
-    if titles.iter().all(Option::is_none) {
-        return answer.to_owned();
-    }
     let citation = |index: usize| {
         titles[index].as_ref().map(|title| {
             format!(
@@ -75,6 +141,17 @@ pub(crate) fn render_memory_citations(
             )
         })
     };
+    if let Some(evidence) = memory.strip_prefix(COMPARISON_HEADER) {
+        if full_context {
+            if let Some(response) = render_historical_comparison(evidence, citation) {
+                return response;
+            }
+        }
+        return "No consta evidencia completa para comparar la vigencia en las dos fechas.".into();
+    }
+    if titles.iter().all(Option::is_none) {
+        return answer.to_owned();
+    }
     if full_context && question.trim_end().ends_with('?') && question.matches('?').count() == 1 {
         if memory.starts_with("FECHA HISTÓRICA INDETERMINADA\n") {
             return "¿Para qué día exacto querés comprobar la vigencia? Indicá una fecha de calendario válida.".into();
@@ -185,6 +262,31 @@ mod tests {
     use super::*;
 
     const QUESTION: &str = "En el proyecto Fósforo, ¿quién pidió la revisión del acta?";
+
+    #[test]
+    fn comparison_renders_only_the_fichas_assigned_to_each_day() {
+        let reviewed = payload(concat!(
+            "COMPARACIÓN DE VIGENCIA [{\"day\":\"2025-03-09\",\"state\":\"confirmed\",\"value\":\"LIMA-17\",\"refs\":[1]},",
+            "{\"day\":\"2025-04-15\",\"state\":\"conflict\",\"refs\":[2,4]}]\n",
+            "- [F1] \"Acta de marzo\" [HECHO] \"LIMA-17\"\n",
+            "- [F2] \"Acta de abril\" [FICHA] \"A\"\n",
+            "- [F3] \"Otro asunto\" [FICHA] \"C\"\n",
+            "- [F4] \"Propuesta de abril\" [FICHA] \"B\""
+        ));
+        let composed = render_memory_citations(QUESTION, &reviewed, "Inventado [F3]", true);
+        assert_eq!(
+            composed,
+            concat!(
+                "2025-03-09: consta LIMA-17 (ficha 1 «Acta de marzo»).\n\n",
+                "2025-04-15: hay versiones distintas y el dato sigue sin confirmar ",
+                "(ficha 2 «Acta de abril») (ficha 4 «Propuesta de abril»).\n\n",
+                "Con este respaldo no se puede establecer qué cambió entre las dos fechas."
+            ),
+        );
+        let limited = render_memory_citations(QUESTION, &reviewed, "Inventado [F3]", false);
+        assert!(!limited.contains("Inventado") && !limited.contains("LIMA-17"));
+        assert!(has_historical_comparison(&reviewed));
+    }
 
     #[test]
     fn historical_gap_cites_only_the_authorized_related_records() {

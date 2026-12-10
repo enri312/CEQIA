@@ -634,7 +634,13 @@ pub(crate) async fn send_cloud_message(
         .min(86_400_000);
     match result {
         Ok(mut response) => {
-            let attribution_withheld = !calculated
+            let historical_comparison = !calculated
+                && request.provider == "llamacpp"
+                && request.voice_session_id.is_none()
+                && !response.response_id.starts_with("desktop:")
+                && crate::conversation::attribution::has_historical_comparison(&request.payload);
+            let attribution_withheld = !historical_comparison
+                && !calculated
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
                 && request.vision.is_none()
@@ -647,14 +653,15 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
-            } else if request.provider == "llamacpp"
-                && response.memory_context_mode != MemoryContextMode::None
+            } else if historical_comparison || (request.provider == "llamacpp"
+                && response.memory_context_mode != MemoryContextMode::None)
             {
                 response.text = crate::conversation::attribution::render_memory_citations(
                     &request.message,
                     &request.payload,
                     &response.text,
-                    response.memory_context_mode == MemoryContextMode::Full,
+                    response.memory_context_mode == MemoryContextMode::Full
+                        || (historical_comparison && request.vision.is_none() && request.memory_count == 0),
                 );
             }
             let response_digest = format!(
