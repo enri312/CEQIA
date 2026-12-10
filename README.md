@@ -133,6 +133,8 @@ Para recorrer un período completo, preguntá «Mostrá todos los cambios de sal
 
 La cronología explica por qué ocurrió un cambio cuando una ficha vincula explícitamente el motivo con ese dato y su fecha de vigencia. Podés escribir «Desde el 5 de marzo de 2025, la reunión Acacia se hará en la sala NIDO-36 porque se cerró el salón por mantenimiento» o añadir «Motivo del cambio» en la frase siguiente. CEQIA cita cada motivo documentado. Si las fichas discrepan, muestra el texto de cada versión con su cita y explica qué evidencia falta para confirmarla. Cuando falta un motivo, indica que las fichas no lo documentan. [Casos de atribución de causas](evals/fixtures/memory-timeline-causes.json).
 
+Para actualizar una causa, enseñale a CEQIA una ficha que identifique el mismo asunto, el dato y su fecha de vigencia. En la frase siguiente, escribí «Confirmación de causa el 1 de junio de 2025: falló el módulo de lectura» o «Descarte de causa el 3 de junio de 2025: venció el contrato de mantenimiento». La cronología cita la revisión y conserva las versiones anteriores. Si dos revisiones del mismo día se contradicen, la causa queda sin confirmar. [Casos de revisión](evals/fixtures/memory-cause-revisions.json).
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

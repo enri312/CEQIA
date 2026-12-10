@@ -75,6 +75,7 @@ enum CauseState {
     Documented { text: String },
     Uncertain,
     Missing,
+    Reviewed,
 }
 
 #[derive(serde::Deserialize)]
@@ -90,6 +91,83 @@ struct HistoricalCause {
 struct CauseVersion {
     text: String,
     refs: Vec<usize>,
+    status: Option<ReviewDecision>,
+    #[serde(default)]
+    originals: Vec<OriginalCause>,
+    #[serde(default)]
+    reviews: Vec<CauseReview>,
+}
+
+#[derive(serde::Deserialize)]
+struct OriginalCause {
+    text: String,
+    refs: Vec<usize>,
+}
+
+#[derive(serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum ReviewDecision {
+    Confirmed,
+    Discarded,
+    Uncertain,
+}
+
+#[derive(serde::Deserialize)]
+struct CauseReview {
+    day: String,
+    decision: ReviewDecision,
+    pending: bool,
+    text: String,
+    r#ref: usize,
+}
+
+fn render_cause_reviews(
+    cause: &HistoricalCause,
+    change_confirmed: bool,
+    cite: impl Fn(&[usize]) -> Vec<String>,
+) -> String {
+    let mut lines = Vec::new();
+    let mut unresolved = false;
+    for version in &cause.versions {
+        let mut reviews = Vec::new();
+        for review in &version.reviews {
+            if !cause.refs.contains(&review.r#ref) || !valid_cause_text(&review.text) {
+                continue;
+            }
+            if let Some(reference) = cite(&[review.r#ref]).into_iter().next() {
+                reviews.push((review, reference));
+            }
+        }
+        let effective = reviews.iter().rev().find(|(review, _)| {
+            change_confirmed && !review.pending && version.status.as_ref() == Some(&review.decision)
+        });
+        if let Some((review, reference)) = effective {
+            let label = if review.decision == ReviewDecision::Confirmed { "Causa confirmada" } else { "Causa descartada" };
+            lines.push(format!("{label} «{}» {reference}.", review.text));
+        } else if valid_cause_text(&version.text) {
+            lines.push(format!("Causa sin confirmar «{}».", version.text));
+            unresolved = true;
+        }
+        for original in &version.originals {
+            let refs = cite(&original.refs);
+            if !refs.is_empty() && valid_cause_text(&original.text) {
+                lines.push(format!("Versión anterior «{}» {}.", original.text, refs.join(" ")));
+            }
+        }
+        for (review, reference) in reviews {
+            let action = match review.decision {
+                ReviewDecision::Confirmed => "respalda",
+                ReviewDecision::Discarded => "descarta",
+                ReviewDecision::Uncertain => "pone en duda",
+            };
+            let label = if review.pending { "Revisión pendiente del" } else { "Revisión del" };
+            lines.push(format!("{label} {} {action} «{}» {reference}.", review.day, review.text));
+        }
+    }
+    if unresolved {
+        lines.push("Falta evidencia concluyente que vincule las versiones pendientes con el cambio y su fecha de vigencia.".into());
+    }
+    lines.join("\n")
 }
 
 fn valid_cause_text(text: &str) -> bool {
@@ -147,6 +225,7 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
                     format!("Motivo documentado «{text}» {}.", references.join(" "))
                 }
                 CauseState::Missing => "Las fichas no documentan el motivo.".into(),
+                CauseState::Reviewed => render_cause_reviews(cause, confirmed, cite),
                 CauseState::Uncertain if !cause.versions.is_empty() => {
                     let versions: Vec<_> = cause.versions.iter().filter_map(|version| {
                         let ranks: Vec<_> = version.refs.iter().copied().filter(|rank| cause.refs.contains(rank)).collect();

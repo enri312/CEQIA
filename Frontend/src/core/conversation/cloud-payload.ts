@@ -254,11 +254,20 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
   return result;
 }
 
+type CauseReview = { day: string; decision: "confirmed" | "discarded"; pending: boolean; index: number; text: string };
+type CauseVersion = {
+  text: string;
+  refs: number[];
+  status?: "confirmed" | "discarded" | "uncertain";
+  reviews?: CauseReview[];
+  originals?: { text: string; refs: number[] }[];
+};
+
 type HistoricalCause = {
-  state: "documented" | "uncertain" | "missing";
+  state: "documented" | "uncertain" | "missing" | "reviewed";
   text?: string;
   refs: number[];
-  versions?: { text: string; refs: number[] }[];
+  versions?: CauseVersion[];
 };
 
 type HistoricalPoint = {
@@ -271,9 +280,11 @@ type HistoricalPoint = {
   cause?: HistoricalCause;
 };
 
-function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint): HistoricalCause {
+function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint, today: string): HistoricalCause {
   const reports = entries.flatMap(entry => {
     if (!entry.cause || entry.effect !== point.day) return [];
+    const review = entry.cause.revision;
+    if (review && (review.day <= point.day || review.day > today)) return [];
     const matches = point.state === "confirmed"
       ? entry.value === point.value?.toLowerCase()
       : point.refs.includes(entry.index);
@@ -281,19 +292,43 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
   });
   const refs = [...new Set(reports.map(report => report.index))];
   if (!reports.length) return { state: "missing", refs };
-  const variants = new Map<string, { text: string; refs: Set<number> }>();
+  const variants = new Map<string, CauseVersion>();
+  const hasReviews = reports.some(report => report.revision);
   for (const report of reports) {
-    const key = report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
-    const version = variants.get(key) ?? { text: report.text, refs: new Set<number>() };
-    version.refs.add(report.index);
+    const normalized = report.text.normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
+    const key = hasReviews ? normalized.replace(/^(?:quiz[aá]s?|posiblemente|probablemente|tal vez)\s+/iu, "") : normalized;
+    const version = variants.get(key) ?? { text: report.text, refs: [] };
+    if (report.revision) {
+      const pending = point.state !== "confirmed" || report.doubtful;
+      (version.reviews ??= []).push({ ...report.revision, pending, index: report.index, text: report.text });
+    } else {
+      if (!version.refs.length) version.text = report.text;
+      if (!version.refs.includes(report.index)) version.refs.push(report.index);
+      if (hasReviews) {
+        const originals = version.originals ??= [];
+        const original = originals.find(original => original.text === report.text);
+        if (!original) originals.push({ text: report.text, refs: [report.index] });
+        else if (!original.refs.includes(report.index)) original.refs.push(report.index);
+      }
+    }
     variants.set(key, version);
+  }
+  if (hasReviews) {
+    for (const version of variants.values()) {
+      version.reviews?.sort((left, right) => left.day.localeCompare(right.day));
+      const decisive = version.reviews?.filter(review => !review.pending) ?? [];
+      const latestDay = decisive.at(-1)?.day;
+      const latest = new Set(decisive.filter(review => review.day === latestDay).map(review => review.decision));
+      version.status = latest.size === 1 ? decisive.at(-1)?.decision : "uncertain";
+    }
+    return { state: "reviewed", refs, versions: [...variants.values()] };
   }
   if (point.state === "confirmed" && variants.size === 1 && reports.every(report => !report.doubtful)) {
     return { state: "documented", text: reports[0].text, refs };
   }
   return {
     state: "uncertain", refs,
-    versions: [...variants.values()].map(version => ({ text: version.text, refs: [...version.refs] })),
+    versions: [...variants.values()],
   };
 }
 
@@ -340,7 +375,7 @@ function compareHistoricalDates(draft: string, memories: PayloadMemory[]) {
     let previous = first;
     for (const day of [...boundaries].sort()) {
       const current = describeHistoricalDay(entries, day, today);
-      if (current.key !== previous.key) changes.push({ ...current, cause: explainHistoricalChange(entries, current) });
+      if (current.key !== previous.key) changes.push({ ...current, cause: explainHistoricalChange(entries, current, today) });
       previous = current;
     }
   }
@@ -414,7 +449,11 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
     day, state, value, refs: refs.map(index => index + 1),
     cause: cause && {
       ...cause, refs: cause.refs.map(index => index + 1),
-      versions: cause.versions?.map(version => ({ ...version, refs: version.refs.map(index => index + 1) })),
+      versions: cause.versions?.map(version => ({
+        ...version, refs: version.refs.map(index => index + 1),
+        reviews: version.reviews?.map(({ index, ...review }) => ({ ...review, ref: index + 1 })),
+        originals: version.originals?.map(original => ({ ...original, refs: original.refs.map(index => index + 1) })),
+      })),
     },
   })));
   const comparisonLine = comparison
