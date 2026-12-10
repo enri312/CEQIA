@@ -173,7 +173,7 @@ function searchableFields(memory: RetrievableMemory) {
 function namedMemorySubject(message: string): string | undefined {
   // A topic label followed by a proper name is stronger evidence than a shared word such as "sala".
   const mentions = [...message.normalize("NFC").matchAll(
-    /\b(?:proyecto|reuni[oó]n|taller|equipo|informe)\s+([\p{L}][\p{L}\p{N}-]*)/giu,
+    /\b(?:proyecto|reuni[oó]n|taller|equipo|informe|sensor|notebook)\s+([\p{L}][\p{L}\p{N}-]*)/giu,
   )].map(([, name]) => name).filter(name => /^\p{Lu}/u.test(name));
   const subjects = new Set(mentions.map(name => fold(name).toLowerCase()));
   return subjects.size === 1 ? subjects.values().next().value : undefined;

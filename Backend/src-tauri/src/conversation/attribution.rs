@@ -46,12 +46,16 @@ pub(crate) fn render_memory_citations(
 ) -> String {
     let mut titles = [None, None, None];
     let mut provisional = [false; 3];
+    let mut comparable = Vec::new();
     for line in memory_section(payload).into_iter().flat_map(str::lines) {
         if let Some(entry) = CITATION_ENTRY.captures(line) {
             let slot = usize::from(entry[1].as_bytes()[0] - b'1');
             titles[slot] = serde_json::from_str::<String>(&entry[2]).ok();
-            provisional[slot] =
-                line[entry.get(0).unwrap().end()..].starts_with("[TEMA SIN CONFIRMACIÓN");
+            let status = &line[entry.get(0).unwrap().end()..];
+            provisional[slot] = status.starts_with("[TEMA SIN CONFIRMACIÓN");
+            if status.starts_with("[CONFLICTO DEL DATO PEDIDO] ") && !comparable.contains(&slot) {
+                comparable.push(slot);
+            }
         }
     }
     if titles.iter().all(Option::is_none) {
@@ -66,6 +70,22 @@ pub(crate) fn render_memory_citations(
             )
         })
     };
+    if full_context
+        && comparable.len() >= 2
+        && question.trim_end().ends_with('?')
+        && question.matches('?').count() == 1
+    {
+        let references = comparable
+            .into_iter()
+            .filter_map(citation)
+            .collect::<Vec<_>>();
+        if references.len() >= 2 {
+            return format!(
+                "Hay versiones distintas y ninguna está confirmada {}.",
+                references.join(" ")
+            );
+        }
+    }
     let mentions_other = CITATION.captures_iter(answer).any(|group| {
         group[1]
             .split(',')
@@ -118,7 +138,13 @@ pub(crate) fn unsupported_owner_name(question: &str, payload: &str, answer: &str
 fn memory_text_mentions_owner(line: &str) -> bool {
     let ordinary;
     let line = if let Some(prefix) = CITATION_ENTRY.find(line) {
-        ordinary = format!("- {}", &line[prefix.end()..]);
+        let content = &line[prefix.end()..];
+        ordinary = format!(
+            "- {}",
+            content
+                .strip_prefix("[CONFLICTO DEL DATO PEDIDO] ")
+                .unwrap_or(content)
+        );
         &ordinary
     } else {
         line
@@ -184,6 +210,24 @@ mod tests {
         assert_eq!(direct, "Junio (ficha 3 «Entrega confirmada»).");
         let multiple = render_memory_citations("Dos consultas", &reviewed, "Ver [F1, F2].", true);
         assert_eq!(multiple, "Ver (ficha 1 «Acta») (ficha 2 «Acta»).");
+    }
+
+    #[test]
+    fn conflicting_values_can_come_from_two_different_titles() {
+        let reviewed = payload(concat!(
+            "- [F1] \"Acta de logística\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN] \"Acta\"\n",
+            "- [F2] \"Otro asunto\" [HECHO] \"No tiene relación\"\n",
+            "- [F3] \"Registro de despacho\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN] \"Registro\""
+        ));
+        let answer =
+            render_memory_citations("¿Quién autorizó la entrega?", &reviewed, "Ana [F3].", true);
+        assert!(answer.contains("versiones distintas"));
+        assert!(answer.contains("Acta de logística") && answer.contains("Registro de despacho"));
+        assert!(!answer.contains("Ana") && !answer.contains("Otro asunto"));
+        assert_eq!(
+            render_memory_citations("¿Quién autorizó?", &reviewed, "No consta [F1].", false),
+            "No consta."
+        );
     }
 
     #[test]

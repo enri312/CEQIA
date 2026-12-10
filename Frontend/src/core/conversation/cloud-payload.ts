@@ -84,6 +84,56 @@ function semanticEvidenceTopic(memory: PayloadMemory) {
   return promptReferencePrefix(memory.intention).normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+// Compare only a named subject and one supported fact. Different values in
+// unrelated fields, historical entries and alternatives are not disagreements.
+const codedValue = String.raw`\b([A-ZÁÉÍÓÚÑ]{2,}[0-9]*-\d+)\b`;
+const crossTitleFacts = [
+  { field: /\bsala\b/iu, value: new RegExp(String.raw`\bsala\s+${codedValue}`, "iu") },
+  { field: /\bmodelo\b/iu, value: new RegExp(String.raw`\bmodelo\b[^.!?;]{0,75}?\b(?:es|figura como)\s+${codedValue}`, "iu") },
+  { field: /\b(?:respaldo|resguardo|copia de seguridad)\b/iu, value: new RegExp(String.raw`\barchivo\s+${codedValue}`, "iu") },
+  { field: /\bqui[eé]n autoriz[oó](?!\p{L})/iu, evidence: /\bautoriz[oó](?!\p{L})/iu, value: /(?:^|[.!?]\s+)(\p{Lu}\p{L}+(?: \p{Lu}\p{L}+)?)\s+autorizó(?!\p{L})/u },
+];
+const previousOrAlternative = /\b(?:no (?:es|ser[aá]|se har[aá]|autoriz[oó])|anterior(?:es|mente)?|antigu[oa]s?|hist[oó]ric[oa]s?|alternativ[oa]s?|tentativ[oa]s?|reemplazad[oa]s?|revocad[oa]s?)\b/iu;
+const subjectPattern = /\b(proyecto|reuni[oó]n|taller|equipo|informe|sensor|notebook|entrega de)\s+([\p{L}][\p{L}\p{N}-]*)/giu;
+
+function namedSubjects(text: string) {
+  return new Set([...text.normalize("NFC").matchAll(subjectPattern)]
+    .filter(match => /^\p{Lu}/u.test(match[2])).map(match => `${match[1].normalize("NFD").replace(/\p{M}/gu, "")} ${match[2]}`.toLowerCase()));
+}
+
+function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
+  const labels = new Map<number, "conflict" | "replaced">();
+  if (!draft.trimEnd().endsWith("?") || draft.split("?").length !== 2
+    || /\b(?:era|anterior|antes|original|inicial)\b/iu.test(draft)
+    || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return labels;
+  const facts = crossTitleFacts.filter(rule => rule.field.test(draft));
+  const subjects = namedSubjects(draft);
+  if (facts.length !== 1 || subjects.size !== 1) return labels;
+  const [subject] = subjects;
+  const rule = facts[0];
+  const comparable = memories.flatMap((memory, index) => {
+    if (!semanticEvidenceTopic(memory)) return [];
+    const summary = promptReferencePrefix(memory.summary ?? "").trim();
+    const title = promptReferencePrefix(memory.intention);
+    const names = namedSubjects(`${title} ${summary}`);
+    const field = rule.evidence ?? rule.field;
+    if (names.size !== 1 || !names.has(subject) || !field.test(`${title} ${summary}`)) return [];
+    const values = new Set([...summary.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => match[1].toLowerCase()));
+    const current = explicitCorrection.test(summary);
+    if (values.size !== 1 || (!current && previousOrAlternative.test(`${title} ${summary}`))) return [];
+    return [{ index, current, value: [...values][0] }];
+  });
+  const corrections = comparable.filter(entry => entry.current);
+  if (corrections.length === 1) {
+    for (const entry of comparable) {
+      if (entry.value !== corrections[0].value) labels.set(entry.index, "replaced");
+    }
+  } else if (corrections.length === 0 && new Set(comparable.map(entry => entry.value)).size >= 2) {
+    for (const entry of comparable) labels.set(entry.index, "conflict");
+  }
+  return labels;
+}
+
 function memoryEvidenceLabel(memory: PayloadMemory) {
   if (memory.kind === "Perfil") return "PERFIL CONFIRMADO POR CARLOS";
   if (memory.kind === "Conversación" || memory.memoryType === "episodic") return "EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO";
@@ -132,6 +182,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const quoteWindow = quote("window");
   const authorizedMemories = input.includeMemory ? input.memories : [];
+  const factLabels = compareMemoryFacts(input.draft, authorizedMemories);
   const provisionalTopics = new Set<string>();
   authorizedMemories.forEach(memory => {
     const topic = semanticEvidenceTopic(memory);
@@ -139,26 +190,34 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       provisionalTopics.add(topic);
     }
   });
-  const provisionalGuidance = provisionalTopics.size
+  const provisionalGuidance = (provisionalTopics.size || [...factLabels.values()].includes("conflict"))
     ? "Si el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n"
+    : "";
+  const correctionGuidance = [...factLabels.values()].includes("replaced")
+    ? "Usa la corrección confirmada. Una ficha marcada como DATO REEMPLAZADO es solo un antecedente.\n"
     : "";
   const citationGuidance = input.citeMemories && authorizedMemories.length
     ? "Cita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n"
     : "";
   const memories = authorizedMemories.map((memory, index) => {
-    const provisional = provisionalTopics.has(semanticEvidenceTopic(memory))
+    const label = factLabels.get(index);
+    const conflict = label === "conflict";
+    const provisional = (conflict || provisionalTopics.has(semanticEvidenceTopic(memory)))
       && !explicitCorrection.test(promptReferencePrefix(memory.summary ?? "").trim());
     const quoteMemory = (value: string) => quoteReference(value, () => {
       trimmedSources.add("memory");
       trimmedMemoryIndexes.add(index);
     });
-    const formatted = formatMemory(memory, provisional, quoteMemory);
-    return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${formatted.slice(2)}` : formatted;
+    const formatted = label === "replaced"
+      ? `- [DATO REEMPLAZADO] ${quoteMemory(memory.intention)}: ver la corrección confirmada.`
+      : formatMemory(memory, provisional, quoteMemory);
+    const marker = conflict ? "[CONFLICTO DEL DATO PEDIDO] " : "";
+    return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${marker}${formatted.slice(2)}` : formatted;
   });
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${citationGuidance}${provisionalGuidance}${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

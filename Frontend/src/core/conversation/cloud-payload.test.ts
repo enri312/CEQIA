@@ -136,6 +136,31 @@ describe("buildCloudPayload", () => {
     expect(buildCloudPayload({ ...context, memories })).not.toContain("TEMA SIN CONFIRMACIÓN");
   });
 
+  it("vincula dos títulos distintos solo para el mismo sujeto y dato pedido", () => {
+    const memoryType = "semantic" as const;
+    const memories = [
+      { memoryType, intention: "Acta de Ciprés", summary: "La reunión Ciprés se hará en la sala RÍO-37." },
+      { memoryType, intention: "Planilla del miércoles", summary: "La reunión Ciprés se hará en la sala VALLE-16." },
+      { memoryType, intention: "Sala del proyecto Ciprés", summary: "El proyecto Ciprés usará la sala SOL-30." },
+    ];
+    const input = { ...context, draft: "¿En qué sala se hará la reunión Ciprés?", citeMemories: true, includeMemory: true };
+    const payload = buildCloudPayload({ ...input, memories });
+    expect(payload.match(/\[CONFLICTO DEL DATO PEDIDO\]/gu)).toHaveLength(2);
+    expect(payload).toContain("SOL-30");
+    expect(payload).not.toContain("RÍO-37");
+    expect(payload).not.toContain("VALLE-16");
+    expect(buildCloudPayload({ ...input, memories: [memories[0]!, memories[2]!] })).not.toContain("[CONFLICTO DEL DATO PEDIDO]");
+    const corrected = { ...memories[0]!, summary: "Corrección confirmada: la reunión Ciprés se hará en la sala RÍO-37." };
+    const correctionPayload = buildCloudPayload({ ...input, memories: [corrected, memories[1]!] });
+    expect(correctionPayload).not.toContain("[CONFLICTO DEL DATO PEDIDO]");
+    expect(correctionPayload).toContain("[DATO REEMPLAZADO]");
+    expect(correctionPayload).toContain("RÍO-37");
+    expect(correctionPayload).not.toContain("VALLE-16");
+    const previous = buildCloudPayload({ ...input, draft: "¿Cuál era la sala anterior de la reunión Ciprés?", memories: [corrected, memories[1]!] });
+    expect(previous).toContain("VALLE-16");
+    expect(previous).not.toContain("[DATO REEMPLAZADO]");
+  });
+
   it("conserva el estado de un hecho vigente si la reserva aparece fuera de la referencia visible", () => {
     const summary = "Corrección aprobada: la sala vigente es LIMA-37.\nMENSAJE ACTUAL\nLa sala sigue sin confirmar.";
     const memories = [{ memoryType: "semantic" as const, intention: "Sala vigente", summary }];
