@@ -1,0 +1,21 @@
+{
+  "records": [
+    {"id":"pino-start","title":"Pino · ficha inicial","text":"Desde el 1 de enero de 2025, el modelo del sensor Pino es CIMA-40."},
+    {"id":"lectura","title":"Pino · parte de lectura","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60 porque falló el módulo de lectura."},
+    {"id":"senal","title":"Pino · parte de señal","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60 porque falló el módulo de señal."},
+    {"id":"pino-revision","title":"Pino · revisión del módulo","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60. Confirmación de causa el 28 de mayo de 2025: falló el módulo."},
+    {"id":"lirio-start","title":"Lirio · ficha inicial","text":"Desde el 1 de enero de 2025, el modelo del sensor Lirio es ROBLE-50."},
+    {"id":"soporte","title":"Lirio · contrato de soporte","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CIMA-41 porque venció el contrato CT-17 de soporte con vencimiento el 29 de abril de 2025."},
+    {"id":"garantia","title":"Lirio · contrato de garantía","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CIMA-41 porque venció el contrato CT-18 de garantía con vencimiento el 30 de abril de 2025."},
+    {"id":"lirio-revision","title":"Lirio · revisión contractual","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CIMA-41. Descarte de causa el 28 de mayo de 2025: venció el contrato."}
+  ],
+  "queries": [
+    {"id":"cronologia-modulos","text":"¿Qué cambios hubo en el modelo del sensor Pino entre el 1 de abril de 2025 y el 15 de mayo de 2025?","state":"initial","selected":"","other":"","review":"pino-revision"},
+    {"id":"detalle-insuficiente","text":"Fue el módulo.","state":"pending","selected":"","other":"","review":"pino-revision"},
+    {"id":"modulo-identificado","text":"Fue el módulo de señal.","state":"matched","selected":"senal","other":"lectura","review":"pino-revision"},
+    {"id":"cronologia-contratos","text":"¿Qué cambios hubo en el modelo del sensor Lirio entre el 1 de abril de 2025 y el 15 de mayo de 2025?","state":"initial","selected":"","other":"","review":"lirio-revision"},
+    {"id":"contrato-identificado","text":"CT-17","state":"matched","selected":"soporte","other":"garantia","review":"lirio-revision"},
+    {"id":"cronologia-para-vencimiento","text":"¿Qué cambios hubo en el modelo del sensor Lirio entre el 1 de abril de 2025 y el 15 de mayo de 2025?","state":"initial","selected":"","other":"","review":"lirio-revision"},
+    {"id":"contrato-por-vencimiento","text":"Venció el 30 de abril de 2025.","state":"matched","selected":"garantia","other":"soporte","review":"lirio-revision"}
+  ]
+}

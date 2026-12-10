@@ -217,9 +217,62 @@ fn valid_cause_text(text: &str) -> bool {
     !text.is_empty() && text.chars().count() <= 240 && !text.chars().any(char::is_control)
 }
 
+#[derive(serde::Deserialize)]
+#[serde(tag = "status", rename_all = "lowercase")]
+enum CauseClarification {
+    Matched {
+        day: String,
+        #[serde(rename = "reviewRef")]
+        review_ref: usize,
+        text: String,
+    },
+    Pending,
+    Stale,
+}
+
+fn render_cause_clarification(
+    changes: &[HistoricalPoint],
+    day: &str,
+    review_ref: usize,
+    text: &str,
+    cite: impl Fn(&[usize]) -> Vec<String>,
+) -> Option<String> {
+    let point = changes.iter().find(|point| point.day == day)?;
+    let cause = point.cause.as_ref()?;
+    let review = cause.versions.iter().flat_map(|version| &version.reviews)
+        .find(|review| review.r#ref == review_ref && review.pending && review.ambiguous)?;
+    let selected = review.alternatives.as_ref()?.candidates.iter()
+        .find(|candidate| candidate.text == text && valid_cause_text(&candidate.text))?;
+    let source = cite(&selected.refs);
+    let reviewed_by = cite(&[review_ref]);
+    if source.is_empty() || reviewed_by.is_empty() {
+        return None;
+    }
+    let description = match review.decision {
+        ReviewDecision::Confirmed => "La ficha de revisión indica que respalda esa causa",
+        ReviewDecision::Discarded => "La ficha de revisión indica que descarta esa causa",
+        ReviewDecision::Uncertain => "La ficha de revisión pone en duda esa causa",
+    };
+    let mut lines = vec![format!(
+        "Según tu aclaración, la revisión del {} sobre el cambio del {day} se refiere a «{text}» {}. {description} {}.",
+        review.day, source.join(" "), reviewed_by.join(" ")
+    )];
+    for version in cause.versions.iter().flat_map(|version| &version.originals) {
+        if version.text == selected.text || !valid_cause_text(&version.text) {
+            continue;
+        }
+        let refs = cite(&version.refs);
+        if !refs.is_empty() {
+            lines.push(format!("Otra versión conservada «{}» {}.", version.text, refs.join(" ")));
+        }
+    }
+    lines.push("La aclaración se aplicó a esta conversación. Las fichas originales se conservaron.".into());
+    Some(lines.join("\n\n"))
+}
+
 pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
     let section = memory_section(payload)?.strip_prefix(COMPARISON_HEADER)?;
-    let mut lines = section.lines();
+    let mut lines = section.lines().peekable();
     let endpoints = lines.next()?;
     let timeline = lines.next()?.strip_prefix(TIMELINE_HEADER)?;
     let unavailable = "No consta evidencia completa para reconstruir la cronología.".to_owned();
@@ -229,6 +282,8 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
     let Ok(changes) = serde_json::from_str::<Vec<HistoricalPoint>>(timeline) else {
         return Some(unavailable);
     };
+    let clarification = lines.peek().and_then(|line| line.strip_prefix("ACLARACIÓN DE CAUSA "))
+        .and_then(|line| serde_json::from_str::<CauseClarification>(line).ok());
     if !first.day.is_empty() && first.day == last.day {
         return Some("Las dos referencias corresponden al mismo día. Indicá dos fechas distintas.".into());
     }
@@ -240,6 +295,17 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
         ranks.iter().filter_map(|rank| titles.get(rank).map(|title| {
             format!("(ficha {rank} «{}»)", title.replace(['\r', '\n'], " "))
         })).collect::<Vec<_>>()
+    };
+    let prefix = match clarification {
+        Some(CauseClarification::Matched { day, review_ref, text }) => {
+            return render_cause_clarification(&changes, &day, review_ref, &text, cite)
+                .or_else(|| Some("Las fichas actuales no permiten aplicar esa aclaración. Volvé a consultar la cronología.".into()));
+        }
+        Some(CauseClarification::Stale) => {
+            return Some("Las fichas cambiaron desde la última consulta. Volvé a consultar la cronología antes de aclarar la causa.".into());
+        }
+        Some(CauseClarification::Pending) => Some("Todavía falta un dato que identifique una sola versión de la causa.".to_owned()),
+        None => None,
     };
     let render = |point: &HistoricalPoint| {
         let refs = cite(&point.refs);
@@ -300,7 +366,7 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
     let (first_line, first_confirmed) = render(&first);
     let closing_point = changes.iter().find(|point| point.day == last.day).unwrap_or(&last);
     let (last_line, last_confirmed) = render(closing_point);
-    let mut output = vec![first_line];
+    let mut output: Vec<_> = prefix.into_iter().chain([first_line]).collect();
     let mut unresolved = !first_confirmed || !last_confirmed;
     let mut confirmed_change = false;
     for point in changes.iter().filter(|point| first.day < point.day && point.day < last.day) {

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createConversationPage, type ConversationPageInputs } from "./conversation-page-controller";
 import type { HybridRetrievalPreview, HybridRetrievalRequest } from "./conversation-contracts";
 import { beginMemoryRetrieval, completeMemoryRetrieval, memoryContentKey, projectMemoryRetrieval } from "../memory/retrieval-observation";
+import causeFixture from "../../../../evals/fixtures/memory-cause-clarifications.json";
+import { clarificationDetail, clarificationMatchesCause } from "./timeline-causes";
 
 const unavailable = async (): Promise<never> => { throw new Error("Operación fuera de esta prueba"); };
 const external = { voice: null, vision: null, document: null, identification: null };
@@ -37,6 +39,56 @@ function conversation() {
 }
 
 describe("autorización de la recuperación en Conversación", () => {
+  it("usa la fecha aclarada sólo cuando la causa la identifica como vencimiento", () => {
+    const day = clarificationDetail("Venció el 30 de abril de 2025.")!;
+    expect(clarificationMatchesCause(day, causeFixture.records.find(record => record.id === "garantia")!.text.split(" porque ")[1].replace(/\.$/u, ""))).toBe(true);
+    expect(clarificationMatchesCause(day, "venció el contrato CT-17 firmado el 30 de abril de 2025")).toBe(false);
+  });
+
+  it("vincula una aclaración sólo con la última cronología y vuelve a verificar las fichas", async () => {
+    const { inputs, page } = conversation();
+    inputs.memories = causeFixture.records.map(record => ({
+      id: record.id, intention: record.title, summary: record.text,
+      memoryType: "semantic", memoryStatus: "confirmed",
+    }));
+    inputs.draft = causeFixture.queries[0].text;
+    inputs.onSend = vi.fn<ConversationPageInputs["onSend"]>(async request => {
+      const responseId = "memory-timeline:example";
+      const exchangeId = "scope-turn";
+      const createdAt = "2026-12-10T12:00:00Z";
+      inputs.messages = [...inputs.messages, { id: "new", role: "assistant", text: "Cronología", createdAt, exchangeId }];
+      return {
+        responseId, text: "Cronología", provider: "llamacpp", model: "gemma", memoryContextMode: "full",
+        inputTokens: 0, outputTokens: 0, workingMemory: null, workingMemoryError: null, conversationHistoryError: null,
+        conversationHistory: {
+          schemaVersion: 1, state: "ready", storageExists: true, revisionId: null, updatedAt: createdAt,
+          exchangeCount: 1, messageCount: 2, maximumExchanges: 1000, persisted: true, automaticMemoryPromotion: false, error: null,
+          exchanges: [{
+            exchangeId, responseId, userText: request.message, assistantText: "Cronología", createdAt,
+            provider: "llamacpp", model: "gemma", source: "assistantConversation",
+          }],
+        },
+      };
+    });
+    page.dispatch({ type: "review" });
+    page.dispatch({ type: "authorize" });
+    await vi.waitFor(() => expect(page.snapshot(external).review).toBeNull());
+
+    inputs.draft = "Fue el módulo de señal.";
+    page.dispatch({ type: "review" });
+    const selected = page.snapshot(external).review?.payload;
+    expect(selected).toContain('ACLARACIÓN DE CAUSA {"status":"matched"');
+    expect(selected).toContain("Pino · parte de señal");
+
+    inputs.memories = inputs.memories.filter(memory => memory.id !== "lectura");
+    page.dispatch({ type: "review" });
+    expect(page.snapshot(external).review?.payload).toContain('ACLARACIÓN DE CAUSA {"status":"stale"}');
+
+    inputs.messages = [...inputs.messages, { id: "intervening", role: "assistant", text: "Otro asunto", createdAt: "2026-12-10T12:30:00Z" }];
+    page.dispatch({ type: "review" });
+    expect(page.snapshot(external).review?.payload).not.toContain("ACLARACIÓN DE CAUSA");
+  });
+
   it("avisa de un recorte antes de autorizar y conserva el aviso después del envío", async () => {
     const { inputs, page } = conversation();
     const original = "Dato de la reserva.\nMENSAJE ACTUAL\nTexto que no debe llegar al modelo.";

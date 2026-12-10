@@ -55,11 +55,48 @@ function causeMeaning(text: string) {
   for (const [event, pattern] of patterns) {
     const groups = pattern.exec(claim);
     if (!groups) continue;
-    const entity = groups.slice(1).find(Boolean)?.replace(/^(?:el|la|los|las|un|una) /u, "")
-      .replace(/\bmodulo lector\b/u, "modulo de lectura");
+    const target = groups.slice(1).find(Boolean);
+    const entity = target && entityKey(target);
     if (entity && !/[.,!?;:]/u.test(entity)) return { event, entity };
   }
   return undefined;
+}
+
+function entityKey(text: string) {
+  return causeTextKey(text).normalize("NFD").replace(/\p{M}/gu, "")
+    .replace(/^(?:el|la|los|las|un|una) /u, "").replace(/\bmodulo lector\b/u, "modulo de lectura");
+}
+
+const clarificationDate = new RegExp(
+  "^(?:(?:venci[oó] el|(?:la fecha de )?vencimiento(?: el)?|la fecha de vencimiento fue el)\\s+)?(" + calendarDate + ")$",
+  "iu",
+);
+const recordedExpiry = new RegExp("\\bvencimiento\\s*(?:el|del|:)\\s*(" + calendarDate + ")", "iu");
+
+export function clarificationDetail(message: string) {
+  const trimmed = message.trim().replace(/[.!]+$/u, "");
+  if (trimmed.length > 160 || /[\r\n?¿]/u.test(trimmed)) return undefined;
+  const answer = /^(?:fue|era|me refer[ií]a a|el dato que faltaba es)\s+(.+)$/iu.exec(trimmed);
+  if (answer) return answer[1];
+  if (clarificationDate.test(trimmed)) return trimmed;
+  return /^(?:(?:el|la)\s+)?(?:m[oó]dulo|componente|contrato|plazo)\s+\S|^[\p{L}][\p{L}\d]*-\d+$/iu.test(trimmed)
+    ? trimmed : undefined;
+}
+
+export function clarificationMatchesCause(detail: string, cause: string) {
+  const supplied = entityKey(detail);
+  if (/\b(?:no|o|quizas?|posiblemente|tal vez)\b/u.test(supplied)) return false;
+  const target = causeMeaning(cause);
+  if (!target) return false;
+  const date = clarificationDate.exec(detail)?.[1];
+  if (date) {
+    const recorded = target.event === "expiry" ? recordedExpiry.exec(cause)?.[1] : undefined;
+    const day = normalizeCalendarDate(date);
+    return Boolean(day && recorded && day === normalizeCalendarDate(recorded));
+  }
+  if (supplied === target.entity) return true;
+  const key = /^(?:(?:contrato|componente|modulo)\s+)?([\p{L}][\p{L}\d]*-\d+)$/u.exec(supplied)?.[1];
+  return Boolean(key && target.entity.split(/\s+/u).includes(key));
 }
 
 export function matchCauseVersion(text: string, originalKeys: string[]) {

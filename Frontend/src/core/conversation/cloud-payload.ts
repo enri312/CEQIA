@@ -1,5 +1,5 @@
 import { calendarDate, calendarDayAfter, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
-import { causeTextKey, matchCauseVersion, possibleCauseVersions, splitFactCause } from "./timeline-causes";
+import { causeTextKey, clarificationMatchesCause, matchCauseVersion, possibleCauseVersions, splitFactCause } from "./timeline-causes";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -17,6 +17,7 @@ export type PayloadWindow = { windowTitle: string; processName: string };
 
 export type CloudPayloadInput = {
   draft: string;
+  causeClarification?: { scope: string; detail: string; evidenceChanged: boolean };
   includeHistory: boolean;
   includeAssistantDialogue?: boolean;
   recentHistory: PayloadMessage[];
@@ -50,6 +51,7 @@ export type CloudPayloadBudget = {
 
 export type CloudPayloadReview = {
   payload: string;
+  causeFollowup?: { scope: string };
   budget: CloudPayloadBudget;
   trimmedSources: TrimmedContextSource[];
   trimmedMemoryIndexes: number[];
@@ -466,7 +468,21 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const quoteWindow = quote("window");
   const authorizedMemories = input.includeMemory ? input.memories : [];
-  const comparison = input.includeMemory && input.citeMemories ? compareHistoricalDates(input.draft, authorizedMemories) : undefined;
+  const followup = input.causeClarification;
+  const scope = followup?.scope ?? input.draft;
+  const comparison = input.includeMemory && input.citeMemories ? compareHistoricalDates(scope, authorizedMemories) : undefined;
+  const pendingReviews = comparison?.changes.flatMap(point => (point.cause?.versions ?? []).flatMap(version =>
+    (version.reviews ?? []).filter(review => review.alternatives?.candidates.length).map(review => ({ day: point.day, review })))) ?? [];
+  const matches = followup && pendingReviews.flatMap(({ day, review }) => {
+    const candidates = review.alternatives?.candidates.filter(candidate => clarificationMatchesCause(followup.detail, candidate.text)) ?? [];
+    // Several fichas may describe the same candidate. A choice still has to
+    // identify one original cause and one pending review.
+    const distinct = new Map(candidates.map(candidate => [causeTextKey(candidate.text, true), candidate.text]));
+    return [...distinct.values()].map(text => ({ day, reviewRef: review.index + 1, text }));
+  });
+  const clarification = followup && (followup.evidenceChanged
+    ? { status: "stale" }
+    : matches?.length === 1 ? { status: "matched", ...matches[0] } : { status: "pending" });
   const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
   const reviewPoints = (points: HistoricalPoint[]) => JSON.stringify(points.map(({ day, state, value, refs, cause }) => ({
     day, state, value, refs: refs.map(index => index + 1),
@@ -489,6 +505,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const comparisonLine = comparison
     ? "COMPARACIÓN DE VIGENCIA " + reviewPoints(comparison.dates) + "\n"
       + "CRONOLOGÍA DE VIGENCIA " + reviewPoints(comparison.changes) + "\n"
+      + (clarification ? "ACLARACIÓN DE CAUSA " + JSON.stringify(clarification) + "\n" : "")
     : "";
   const provisionalTopics = new Set<string>();
   authorizedMemories.forEach(memory => {
@@ -553,6 +570,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
 
   return {
     payload,
+    ...(pendingReviews.length && (!clarification || clarification.status === "pending") ? { causeFollowup: { scope } } : {}),
     trimmedSources: [...trimmedSources],
     trimmedMemoryIndexes: [...trimmedMemoryIndexes],
     budget: {

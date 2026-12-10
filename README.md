@@ -139,6 +139,8 @@ La revisión puede usar otra redacción si identifica de forma inequívoca el mi
 
 Si una revisión dice «falló el módulo» y las fichas del mismo cambio mencionan el módulo de lectura y el de señal, CEQIA muestra las dos coincidencias posibles con sus citas y pide el nombre o identificador del componente. Aplica la misma distinción a causas de vencimiento cuando falta identificar el contrato o plazo. Las coincidencias posibles quedan pendientes. [Casos con varias coincidencias](evals/fixtures/memory-cause-candidates.json).
 
+Podés aclarar la última cronología en la misma sesión de Conversación, con la memoria autorizada. Si CEQIA preguntó qué componente falló, respondé «Fue el módulo de lectura». Para un contrato podés indicar su identificador o una fecha registrada expresamente como vencimiento. Cuando el dato corresponde a una sola versión, CEQIA cita esa ficha y la revisión que motivó la duda. Las demás versiones siguen disponibles y la aclaración no modifica las fichas. Si las fichas cambiaron, CEQIA pide consultar de nuevo la cronología.
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.
