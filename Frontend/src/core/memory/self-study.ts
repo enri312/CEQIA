@@ -1,4 +1,4 @@
-export const selfStudyTracks = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics"] as const;
+export const selfStudyTracks = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics", "ethics-specializations"] as const;
 export type SelfStudyTrack = typeof selfStudyTracks[number];
 export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-intelligence" | "empathy" | "solidarity" | "humility" | "critical-thinking" | "ethics";
 export type SelfStudyPhase = "idle" | "studying" | "completed" | "partial" | "deferred" | "error" | "disabled";
@@ -32,7 +32,7 @@ export type SelfStudySnapshot = {
 export const selfStudyTrackLabels: Record<SelfStudyTrack, string> = {
   arithmetic: "Aritmética", algebra: "Álgebra", geometry: "Geometría", trigonometry: "Trigonometría",
   calculus: "Cálculo", "linear-algebra": "Álgebra lineal", probability: "Probabilidad", statistics: "Estadística", logic: "Lógica",
-  "biblical-history": "Historia bíblica católica", "emotional-intelligence": "Psicología e inteligencia emocional", empathy: "Empatía", solidarity: "Solidaridad", humility: "Humildad", "critical-thinking": "Pensamiento crítico", ethics: "Ética",
+  "biblical-history": "Historia bíblica católica", "emotional-intelligence": "Psicología e inteligencia emocional", empathy: "Empatía", solidarity: "Solidaridad", humility: "Humildad", "critical-thinking": "Pensamiento crítico", ethics: "Ética", "ethics-specializations": "Ética · especializaciones",
 };
 
 const recordKeys = ["id", "lessonId", "track", "domain", "title", "content", "sourceUrl", "sourceTitle", "lessonSha256", "studiedAt", "attempts", "passes", "lastPassed", "active"];
@@ -54,14 +54,14 @@ export function parseSelfStudySnapshot(value: unknown): SelfStudySnapshot {
   if (!object(value) || !exactKeys(value, snapshotKeys) || value.schemaVersion !== 1 || typeof value.enabled !== "boolean"
     || value.biblicalTradition !== "catholic" || !phases.includes(value.phase as SelfStudyPhase)
     || ![value.lastStartedAt, value.lastCompletedAt].every(date => date === null || validDate(date))
-    || !(value.lastError === null || validText(value.lastError, 2000)) || !Array.isArray(value.records) || value.records.length > 48) {
+    || !(value.lastError === null || validText(value.lastError, 2000)) || !Array.isArray(value.records) || value.records.length > selfStudyTracks.length * 3) {
     throw Error("El autoestudio no tiene un formato válido.");
   }
   const ids = new Set<string>();
   for (const record of value.records) {
     if (!object(record) || !exactKeys(record, recordKeys) || !validText(record.lessonId, 96) || !/^[a-z0-9-]+$/.test(record.lessonId)
       || record.id !== `study:${record.lessonId}` || ids.has(record.id as string) || !selfStudyTracks.includes(record.track as SelfStudyTrack)
-      || record.domain !== (selfStudyTracks.indexOf(record.track as SelfStudyTrack) < 9 ? "mathematics" : record.track)
+      || record.domain !== (selfStudyTracks.indexOf(record.track as SelfStudyTrack) < 9 ? "mathematics" : record.track === "ethics-specializations" ? "ethics" : record.track)
       || !validText(record.title, 240) || !validText(record.content, 8000) || !validText(record.sourceTitle, 300) || !validSource(record.sourceUrl)
       || typeof record.lessonSha256 !== "string" || !/^sha256:[a-f0-9]{64}$/i.test(record.lessonSha256) || !validDate(record.studiedAt)
       || !uint(record.attempts) || !uint(record.passes) || record.attempts < 1 || record.passes > record.attempts

@@ -45,8 +45,8 @@ describe("autoestudio separado y recuperable", () => {
     expect(catalog.cognitiveMemories.map(memory => memory.id)).toContain("hidden");
   });
 
-  it.each(["critical-thinking", "ethics"] as const)("acepta %s y conserva los registros anteriores", track => {
-    const lesson = { ...record, id: `study:${track}-1`, lessonId: `${track}-1`, domain: track, track };
+  it.each(["critical-thinking", "ethics", "ethics-specializations"] as const)("acepta %s y conserva los registros anteriores", track => {
+    const lesson = { ...record, id: `study:${track}-1`, lessonId: `${track}-1`, domain: track === "ethics-specializations" ? "ethics" : track, track };
     const parsed = parseSelfStudySnapshot({ ...snapshot, records: [record, lesson] });
     expect(parsed.records).toEqual([record, lesson]);
     expect(selfStudyForConversation(parsed)).toHaveLength(2);

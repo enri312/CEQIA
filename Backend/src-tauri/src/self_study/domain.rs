@@ -3,7 +3,7 @@ use super::model::{Curriculum, Lesson, StudyRecord, StudySnapshot};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
-pub(super) const TRACKS: [&str; 16] = [
+pub(super) const TRACKS: [&str; 17] = [
     "arithmetic",
     "algebra",
     "geometry",
@@ -20,6 +20,7 @@ pub(super) const TRACKS: [&str; 16] = [
     "humility",
     "critical-thinking",
     "ethics",
+    "ethics-specializations",
 ];
 
 pub(super) fn lesson_digest(lesson: &Lesson) -> Result<String, String> {
@@ -48,6 +49,8 @@ pub(super) fn curriculum() -> Result<Vec<Lesson>, String> {
             .ok_or("Materia de autoestudio no autorizada")?;
         let domain = if track < 9 {
             "mathematics"
+        } else if lesson.track == "ethics-specializations" {
+            "ethics"
         } else {
             TRACKS[track]
         };

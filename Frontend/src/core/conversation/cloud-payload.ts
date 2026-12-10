@@ -88,8 +88,9 @@ function semanticEvidenceTopic(memory: PayloadMemory) {
 // unrelated fields, historical entries and alternatives are not disagreements.
 const codedValue = String.raw`\b([A-ZÁÉÍÓÚÑ]{2,}[0-9]*-\d+)\b`;
 const crossTitleFacts = [
+  { field: /\b(?:fecha|qu[eé] d[ií]a)\b/iu, evidence: /\b(?:fecha|se (?:har[aá] el|reprogram[oó] para el))/iu, value: /\b(?:fecha\b[^.!?;]{0,45}?\b(?:es|ser[aá]|queda para)|se (?:har[aá] el|reprogram[oó] para el))\s+(\d{4}-\d{2}-\d{2})\b/iu },
   { field: /\bsala\b/iu, value: new RegExp(String.raw`\bsala\s+${codedValue}`, "iu") },
-  { field: /\bmodelo\b/iu, value: new RegExp(String.raw`\bmodelo\b[^.!?;]{0,75}?\b(?:es|figura como)\s+${codedValue}`, "iu") },
+  { field: /\bmodelo\b/iu, value: new RegExp(String.raw`\bmodelo\b[^.!?;]{0,75}?\b(?:es|figura como|pasa a ser|queda como)\s+${codedValue}`, "iu") },
   { field: /\b(?:respaldo|resguardo|copia de seguridad)\b/iu, value: new RegExp(String.raw`\barchivo\s+${codedValue}`, "iu") },
   { field: /\bqui[eé]n autoriz[oó](?!\p{L})/iu, evidence: /\bautoriz[oó](?!\p{L})/iu, value: /(?:^|[.!?]\s+)(\p{Lu}\p{L}+(?: \p{Lu}\p{L}+)?)\s+autorizó(?!\p{L})/u },
 ];
@@ -101,37 +102,83 @@ function namedSubjects(text: string) {
     .filter(match => /^\p{Lu}/u.test(match[2])).map(match => `${match[1].normalize("NFD").replace(/\p{M}/gu, "")} ${match[2]}`.toLowerCase()));
 }
 
+const explicitEffect = /\b(?:desde|a partir del?)\s+(\d{4}-\d{2}-\d{2})\b/iu;
+const changedInForce = /\b(?:ahora|se traslad[oó]|se reprogram[oó]|pasa a ser|queda como|queda en)(?!\p{L})/iu;
+const pendingFact = /\b(?:podr[ií]a|si se aprueba|si se confirma|propuest[oa]|a confirmar|por confirmar)\b/iu;
+
+function effectiveDay(clause: string) {
+  const date = explicitEffect.exec(clause)?.[1];
+  if (!date) return undefined;
+  const stamp = Date.parse(date);
+  return Number.isFinite(stamp) && new Date(stamp).toISOString().startsWith(date) ? date : "";
+}
+
 function compareMemoryFacts(draft: string, memories: PayloadMemory[]) {
-  const labels = new Map<number, "conflict" | "replaced">();
+  const labels = new Map<number, "conflict" | "replaced" | "future">();
+  const chosen = new Map<number, string>();
+  const result = { labels, chosen };
   if (!draft.trimEnd().endsWith("?") || draft.split("?").length !== 2
-    || /\b(?:era|anterior|antes|original|inicial)\b/iu.test(draft)
-    || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return labels;
+    || /\b(?:era|anterior|antes|original|inicial)\b|\d{4}-\d{2}-\d{2}/iu.test(draft)
+    || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return result;
   const facts = crossTitleFacts.filter(rule => rule.field.test(draft));
   const subjects = namedSubjects(draft);
-  if (facts.length !== 1 || subjects.size !== 1) return labels;
+  if (facts.length !== 1 || subjects.size !== 1) return result;
   const [subject] = subjects;
   const rule = facts[0];
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(part => String(part).padStart(2, "0")).join("-");
   const comparable = memories.flatMap((memory, index) => {
     if (!semanticEvidenceTopic(memory)) return [];
     const summary = promptReferencePrefix(memory.summary ?? "").trim();
     const title = promptReferencePrefix(memory.intention);
     const names = namedSubjects(`${title} ${summary}`);
     const field = rule.evidence ?? rule.field;
-    if (names.size !== 1 || !names.has(subject) || !field.test(`${title} ${summary}`)) return [];
-    const values = new Set([...summary.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => match[1].toLowerCase()));
-    const current = explicitCorrection.test(summary);
-    if (values.size !== 1 || (!current && previousOrAlternative.test(`${title} ${summary}`))) return [];
-    return [{ index, current, value: [...values][0] }];
+    if (names.size !== 1 || !names.has(subject)) return [];
+    const clauses = summary.split(/[;\n]|(?<=[.!?])\s+/u);
+    return clauses.flatMap((clause, i) => {
+      if (!field.test(clause) && !field.test(title)) return [];
+      const values = new Set([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => match[1].toLowerCase()));
+      const effect = effectiveDay(clause);
+      const doubtful = effect === "" || unresolvedEvidence.test(clause) || pendingFact.test(clause)
+        || /^\s*(?:ese dato|esa versi[oó]n|todav[ií]a)\b[^.]*\b(?:sin confirmar|en revisi[oó]n|pendiente)\b/iu.test(clauses[i + 1] ?? "");
+      const current = explicitCorrection.test(clause) || changedInForce.test(clause);
+      if (!values.size || (!current && !effect && !doubtful && previousOrAlternative.test(`${title} ${clause}`))) return [];
+      const strength = !doubtful && (current || effect) ? effect ?? "undated" : undefined;
+      if (effect && effect > today) {
+        labels.set(index, "future");
+        return [];
+      }
+      return [...values].map(value => ({ index, value, strength, doubtful, clause: clause.trim() }));
+    });
   });
-  const corrections = comparable.filter(entry => entry.current);
-  if (corrections.length === 1) {
-    for (const entry of comparable) {
-      if (entry.value !== corrections[0].value) labels.set(entry.index, "replaced");
+  // A recording date does not establish when the fact took effect.
+  const strongest = comparable.filter(entry => entry.strength);
+  const latestDay = strongest.map(entry => entry.strength!).filter(date => date !== "undated").sort().at(-1);
+  const candidates = strongest.filter(entry => entry.strength === latestDay || entry.strength === "undated");
+  const winningValues = new Set(candidates.map(entry => entry.value));
+  const winner = winningValues.size === 1 ? candidates[0]?.value : undefined;
+  if (winner && !comparable.some(entry => entry.doubtful && entry.value !== winner)) {
+    const supporting = new Set(candidates.map(entry => entry.index));
+    for (const entry of candidates) {
+      labels.delete(entry.index);
+      chosen.set(entry.index, entry.clause);
     }
-  } else if (corrections.length === 0 && new Set(comparable.map(entry => entry.value)).size >= 2) {
+    for (const entry of comparable) {
+      if (entry.value !== winner && !supporting.has(entry.index)) labels.set(entry.index, "replaced");
+    }
+  } else if (new Set(comparable.map(entry => entry.value)).size >= 2) {
     for (const entry of comparable) labels.set(entry.index, "conflict");
+  } else {
+    for (const entry of comparable) {
+      if (entry.doubtful) labels.set(entry.index, "conflict");
+      else if (labels.get(entry.index) === "future") {
+        labels.delete(entry.index);
+        chosen.set(entry.index, entry.clause);
+      }
+    }
   }
-  return labels;
+  return result;
 }
 
 function memoryEvidenceLabel(memory: PayloadMemory) {
@@ -182,7 +229,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   });
   const quoteWindow = quote("window");
   const authorizedMemories = input.includeMemory ? input.memories : [];
-  const factLabels = compareMemoryFacts(input.draft, authorizedMemories);
+  const { labels: factLabels, chosen } = compareMemoryFacts(input.draft, authorizedMemories);
   const provisionalTopics = new Set<string>();
   authorizedMemories.forEach(memory => {
     const topic = semanticEvidenceTopic(memory);
@@ -193,8 +240,8 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const provisionalGuidance = (provisionalTopics.size || [...factLabels.values()].includes("conflict"))
     ? "Si el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n"
     : "";
-  const correctionGuidance = [...factLabels.values()].includes("replaced")
-    ? "Usa la corrección confirmada. Una ficha marcada como DATO REEMPLAZADO es solo un antecedente.\n"
+  const correctionGuidance = [...factLabels.values()].some(label => label === "replaced" || label === "future")
+    ? "Usa el dato vigente. Una ficha marcada DATO REEMPLAZADO es un antecedente. Una ficha de VIGENCIA FUTURA todavía no confirma un dato actual.\n"
     : "";
   const citationGuidance = input.citeMemories && authorizedMemories.length
     ? "Cita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n"
@@ -210,7 +257,9 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
     });
     const formatted = label === "replaced"
       ? `- [DATO REEMPLAZADO] ${quoteMemory(memory.intention)}: ver la corrección confirmada.`
-      : formatMemory(memory, provisional, quoteMemory);
+      : label === "future"
+        ? `- [VIGENCIA FUTURA] ${quoteMemory(memory.intention)}: el dato todavía no rige.`
+        : formatMemory(chosen.has(index) ? { ...memory, summary: chosen.get(index), nextStep: undefined } : memory, provisional, quoteMemory);
     const marker = conflict ? "[CONFLICTO DEL DATO PEDIDO] " : "";
     return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${marker}${formatted.slice(2)}` : formatted;
   });

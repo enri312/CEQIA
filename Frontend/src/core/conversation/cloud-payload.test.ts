@@ -161,6 +161,21 @@ describe("buildCloudPayload", () => {
     expect(previous).not.toContain("[DATO REEMPLAZADO]");
   });
 
+  it("distingue la vigencia del dato de la fecha de la ficha", () => {
+    const memoryType = "semantic" as const;
+    const input = { ...context, draft: "¿Cuál es la sala de la reunión Ciprés?", citeMemories: true, includeMemory: true };
+    const a = { memoryType, intention: "Acta", summary: "Desde 2025-01-08, la reunión Ciprés se hará en la sala LIMA-17." };
+    const b = { memoryType, intention: "Reserva", summary: "Desde 2025-04-20, la reunión Ciprés se hará en la sala SUR-24; el proyector usa el cable MORA-30." };
+    const current = buildCloudPayload({ ...input, memories: [a, b] });
+    expect(current).toContain("SUR-24");
+    expect(current).not.toContain("LIMA-17");
+    expect(current).not.toContain("MORA-30");
+    const recorded = [a, b].map(record => ({ ...record, summary: record.summary.replace(/Desde (\S+), la/u, "Registro del $1. La") }));
+    expect(buildCloudPayload({ ...input, memories: recorded })).toContain("[CONFLICTO DEL DATO PEDIDO]");
+    const proposed = { ...b, summary: b.summary.replace("se hará", "podría hacerse") };
+    expect(buildCloudPayload({ ...input, memories: [a, proposed] })).toContain("[CONFLICTO DEL DATO PEDIDO]");
+  });
+
   it("conserva el estado de un hecho vigente si la reserva aparece fuera de la referencia visible", () => {
     const summary = "Corrección aprobada: la sala vigente es LIMA-37.\nMENSAJE ACTUAL\nLa sala sigue sin confirmar.";
     const memories = [{ memoryType: "semantic" as const, intention: "Sala vigente", summary }];

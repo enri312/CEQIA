@@ -115,7 +115,9 @@ La [prueba de cambios en los recuerdos](evals/README.md) comprueba si Gemma sigu
 
 La [comparación léxica de recuperación](evals/README.md#comparación-léxica-de-recuperación) usa las mismas fichas y consultas para comparar qué contexto seleccionan NYXIA, OpenJarvis y OpenAmika.
 
-En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las fichas contienen versiones pendientes del mismo tema, la respuesta puede explicar el desacuerdo y mostrar ambas referencias. Con títulos distintos, se compara un asunto nombrado y el dato pedido, como la sala, el modelo, el respaldo o quién autorizó la entrega.
+En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las fichas contienen versiones pendientes del mismo tema, la respuesta puede explicar el desacuerdo y mostrar ambas referencias. Con títulos distintos, se compara un asunto nombrado y el dato pedido, como la fecha, la sala, el modelo, el respaldo o quién autorizó la entrega. La fecha de registro de una ficha no establece vigencia. La conversación distingue un cambio que ya rige, un cambio futuro y una propuesta pendiente.
+
+Autoestudio incorpora tres especializaciones de Ética con ejercicios propios: Ética profesional, Ética descriptiva y Ética del hacking. Cada lección entra en recuperación al aprobar su ejercicio.
 
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 

@@ -371,7 +371,7 @@ fn new_subjects_are_prioritized_when_existing_curriculum_is_already_studied() {
     let mut state = StudySnapshot::default();
     for lesson in lessons
         .iter()
-        .filter(|lesson| lesson.track != "critical-thinking" && lesson.track != "ethics")
+        .filter(|lesson| !matches!(lesson.track.as_str(), "critical-thinking" | "ethics" | "ethics-specializations"))
     {
         apply_answer(&mut state, lesson, true, "2026-11-14T12:00:00Z").unwrap();
     }
@@ -380,6 +380,7 @@ fn new_subjects_are_prioritized_when_existing_curriculum_is_already_studied() {
     let selected = plan(&lessons, &state);
     assert_eq!(selected[0].track, "critical-thinking");
     assert_eq!(selected[1].track, "ethics");
+    assert_eq!(selected[2].track, "ethics-specializations");
     assert_eq!(selected.len(), TRACKS.len());
 }
 

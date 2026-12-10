@@ -865,6 +865,60 @@
       "correctOption": 0,
       "explanation": "Este enfoque relaciona la conducta con el carácter y las virtudes.",
       "level": 3
+    },
+    {
+      "id": "ethics-professional-1",
+      "track": "ethics-specializations",
+      "domain": "ethics",
+      "title": "Ética profesional",
+      "content": "En el ejercicio profesional, la honestidad, la competencia y la confidencialidad orientan las decisiones. Ante un conflicto de interés, comunicá el vínculo a quien deba gestionarlo y aceptá la revisión independiente o apartate según corresponda. Protegé los datos que se te confían.",
+      "sourceUrl": "https://www.acm.org/binaries/content/assets/about/acm-code-of-ethics-booklet.pdf",
+      "sourceTitle": "ACM Code of Ethics, secciones 1.3, 1.6, 1.7 y 2.2",
+      "question": "¿Qué conviene hacer si evaluás una oferta presentada por una empresa de tu familia?",
+      "options": [
+        "Ocultar el vínculo si conocés bien el trabajo",
+        "Declarar el vínculo y aceptar una revisión independiente",
+        "Divulgar públicamente todos los documentos de las ofertas"
+      ],
+      "correctOption": 1,
+      "explanation": "Declarar el conflicto ayuda a proteger la imparcialidad. La confidencialidad se conserva durante el proceso.",
+      "level": 1
+    },
+    {
+      "id": "ethics-descriptive-2",
+      "track": "ethics-specializations",
+      "domain": "ethics",
+      "title": "Ética descriptiva",
+      "content": "La ética descriptiva estudia empíricamente qué conductas, normas y juicios morales se observan en grupos o culturas. Una encuesta puede mostrar qué opina una mayoría. Para defender qué se debería hacer se necesitan razones normativas adicionales.",
+      "sourceUrl": "https://link.springer.com/chapter/10.1007/978-3-030-51110-4_3",
+      "sourceTitle": "Bartneck, Lütge, Wagner y Welsh, What Is Ethics?, sección 3.1",
+      "question": "¿Cuál de estas afirmaciones presenta un resultado de ética descriptiva?",
+      "options": [
+        "Toda organización debería adoptar esta norma",
+        "Que algo sea frecuente demuestra que es justo",
+        "En la encuesta, siete de cada diez personas consideraron aceptable la práctica"
+      ],
+      "correctOption": 2,
+      "explanation": "La encuesta informa una creencia observada. Su frecuencia por sí sola no justifica la práctica.",
+      "level": 2
+    },
+    {
+      "id": "ethics-hacking-3",
+      "track": "ethics-specializations",
+      "domain": "ethics",
+      "title": "Ética del hacking",
+      "content": "Una revisión de seguridad requiere autorización clara y un alcance acordado. Debe minimizar el impacto, proteger la privacidad y comunicar con responsabilidad los hallazgos al equipo encargado. Si un sistema o dato queda fuera del alcance, se detiene esa actividad y se consulta a la parte responsable.",
+      "sourceUrl": "https://www.acm.org/binaries/content/assets/about/acm-code-of-ethics-booklet.pdf",
+      "sourceTitle": "ACM Code of Ethics, secciones 1.2, 1.6, 2.8 y 2.9",
+      "question": "Una revisión autorizada de un entorno de práctica revela un servicio ajeno al alcance. ¿Qué decisión corresponde?",
+      "options": [
+        "Detenerse y consultar al responsable sin acceder al servicio",
+        "Ampliar la revisión porque pertenece a la misma organización",
+        "Copiar datos del servicio para justificar la ampliación"
+      ],
+      "correctOption": 0,
+      "explanation": "La autorización es específica. La protección de terceros exige respetar los límites y comunicar el hallazgo por el canal acordado.",
+      "level": 3
     }
   ]
 }
