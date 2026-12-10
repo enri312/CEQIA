@@ -18,6 +18,7 @@ export type CloudPayloadInput = {
   includeAssistantDialogue?: boolean;
   recentHistory: PayloadMessage[];
   includeMemory: boolean;
+  citeMemories?: boolean;
   memories: PayloadMemory[];
   includeWindow: boolean;
   observationEnabled: boolean;
@@ -141,18 +142,23 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const provisionalGuidance = provisionalTopics.size
     ? "Si el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n"
     : "";
+  const citationGuidance = input.citeMemories && authorizedMemories.length
+    ? "Cita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n"
+    : "";
   const memories = authorizedMemories.map((memory, index) => {
     const provisional = provisionalTopics.has(semanticEvidenceTopic(memory))
       && !explicitCorrection.test(promptReferencePrefix(memory.summary ?? "").trim());
-    return formatMemory(memory, provisional, value => quoteReference(value, () => {
+    const quoteMemory = (value: string) => quoteReference(value, () => {
       trimmedSources.add("memory");
       trimmedMemoryIndexes.add(index);
-    }));
+    });
+    const formatted = formatMemory(memory, provisional, quoteMemory);
+    return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${formatted.slice(2)}` : formatted;
   });
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${provisionalGuidance}${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${citationGuidance}${provisionalGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

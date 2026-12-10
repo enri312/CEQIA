@@ -15,18 +15,114 @@ static OWNER_NAME: LazyLock<Regex> =
 static JSON_STRING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""(?:[^"\\]|\\.)*""#).expect("serialized reference string"));
 
+static CITATION_ENTRY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"^- \[F([1-3])\] ("(?:[^"\\]|\\.)*") "#).expect("numbered memory entry")
+});
+static CITATION: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r" *\[(F[0-9]+(?:, *F[0-9]+)*)\]").expect("memory citation"));
+
+fn citation_index(token: &str) -> Option<usize> {
+    let index = token
+        .trim()
+        .strip_prefix('F')?
+        .parse::<usize>()
+        .ok()?
+        .checked_sub(1)?;
+    (index < 3).then_some(index)
+}
+
+fn memory_section(payload: &str) -> Option<&str> {
+    payload
+        .split("\n\n")
+        .take_while(|section| !section.starts_with("MENSAJE ACTUAL\n"))
+        .find_map(|section| section.strip_prefix(MEMORY_HEADER))
+}
+
+pub(crate) fn render_memory_citations(
+    question: &str,
+    payload: &str,
+    answer: &str,
+    full_context: bool,
+) -> String {
+    let mut titles = [None, None, None];
+    let mut provisional = [false; 3];
+    for line in memory_section(payload).into_iter().flat_map(str::lines) {
+        if let Some(entry) = CITATION_ENTRY.captures(line) {
+            let slot = usize::from(entry[1].as_bytes()[0] - b'1');
+            titles[slot] = serde_json::from_str::<String>(&entry[2]).ok();
+            provisional[slot] =
+                line[entry.get(0).unwrap().end()..].starts_with("[TEMA SIN CONFIRMACIÓN");
+        }
+    }
+    if titles.iter().all(Option::is_none) {
+        return answer.to_owned();
+    }
+    let citation = |index: usize| {
+        titles[index].as_ref().map(|title| {
+            format!(
+                "(ficha {} «{}»)",
+                index + 1,
+                title.replace(['\r', '\n'], " ")
+            )
+        })
+    };
+    let mentions_other = CITATION.captures_iter(answer).any(|group| {
+        group[1]
+            .split(',')
+            .filter_map(citation_index)
+            .any(|index| index > 1)
+    });
+    // El recuperador ya ordenó las fichas. Una pareja provisional en primer lugar
+    // permite explicar el desacuerdo sin que el modelo elija entre sus versiones.
+    if full_context
+        && question.trim_end().ends_with('?')
+        && question.matches('?').count() == 1
+        && provisional[0]
+        && provisional[1]
+        && titles[0].is_some()
+        && titles[0] == titles[1]
+        && (provisional[2] || titles[2] != titles[0])
+        && !mentions_other
+    {
+        return format!(
+            "Hay versiones distintas y ninguna está confirmada {} {}.",
+            citation(0).unwrap(),
+            citation(1).unwrap()
+        );
+    }
+    CITATION
+        .replace_all(answer, |matched: &regex::Captures<'_>| {
+            if !full_context {
+                return String::new();
+            }
+            let mut refs = matched[1]
+                .split(',')
+                .filter_map(citation_index)
+                .filter_map(citation)
+                .peekable();
+            if refs.peek().is_none() {
+                return String::new();
+            }
+            format!(" {}", refs.collect::<Vec<_>>().join(" "))
+        })
+        .into_owned()
+}
+
 pub(crate) fn unsupported_owner_name(question: &str, payload: &str, answer: &str) -> bool {
     if !ACTOR_QUESTION.is_match(question.trim()) || !OWNER_NAME.is_match(answer) {
         return false;
     }
-    let memory = payload
-        .split("\n\n")
-        .take_while(|section| !section.starts_with("MENSAJE ACTUAL\n"))
-        .find_map(|section| section.strip_prefix(MEMORY_HEADER));
-    memory.is_some_and(|memory| !memory.lines().any(memory_text_mentions_owner))
+    memory_section(payload).is_some_and(|memory| !memory.lines().any(memory_text_mentions_owner))
 }
 
 fn memory_text_mentions_owner(line: &str) -> bool {
+    let ordinary;
+    let line = if let Some(prefix) = CITATION_ENTRY.find(line) {
+        ordinary = format!("- {}", &line[prefix.end()..]);
+        &ordinary
+    } else {
+        line
+    };
     let Some((_, body)) = line
         .strip_prefix("- [")
         .and_then(|line| line.split_once("] "))
@@ -51,6 +147,43 @@ mod tests {
 
     fn payload(note: &str) -> String {
         format!("{MEMORY_HEADER}{note}\n\nMENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\n{QUESTION}")
+    }
+
+    #[test]
+    fn citations_resolve_only_against_authorized_entries() {
+        let reviewed = payload(concat!(
+            "- [F1] \"Acta de la reunión\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Fue en junio.\"\n",
+            "- [F2] \"Ficha de Carlos\" [RECUERDO LOCAL] \"Nota\": \"No consta quién lo hizo.\""
+        ));
+        assert_eq!(
+            render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1]. [F9]", true),
+            "Junio (ficha 1 «Acta de la reunión»)."
+        );
+        assert_eq!(
+            render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1].", false),
+            "Junio."
+        );
+        assert!(unsupported_owner_name(
+            QUESTION,
+            &reviewed,
+            "Lo hizo Carlos [F2]."
+        ));
+    }
+
+    #[test]
+    fn provisional_pair_explains_conflict_and_links_both_entries() {
+        let reviewed = payload(concat!(
+            "- [F1] \"Acta\" [TEMA SIN CONFIRMACIÓN] \"Versión A\"\n",
+            "- [F2] \"Acta\" [TEMA SIN CONFIRMACIÓN] \"Versión B\"\n",
+            "- [F3] \"Entrega confirmada\" [HECHO] \"Acta\""
+        ));
+        let explanation = render_memory_citations("¿En qué mes?", &reviewed, "No consta.", true);
+        assert!(explanation.contains("versiones distintas"));
+        assert!(explanation.contains("ficha 1") && explanation.contains("ficha 2"));
+        let direct = render_memory_citations("¿En qué mes?", &reviewed, "Junio [F3].", true);
+        assert_eq!(direct, "Junio (ficha 3 «Entrega confirmada»).");
+        let multiple = render_memory_citations("Dos consultas", &reviewed, "Ver [F1, F2].", true);
+        assert_eq!(multiple, "Ver (ficha 1 «Acta») (ficha 2 «Acta»).");
     }
 
     #[test]

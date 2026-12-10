@@ -647,6 +647,15 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
+            } else if request.provider == "llamacpp"
+                && response.memory_context_mode != MemoryContextMode::None
+            {
+                response.text = crate::conversation::attribution::render_memory_citations(
+                    &request.message,
+                    &request.payload,
+                    &response.text,
+                    response.memory_context_mode == MemoryContextMode::Full,
+                );
             }
             let response_digest = format!(
                 "sha256:{}",

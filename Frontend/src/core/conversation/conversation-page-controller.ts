@@ -221,6 +221,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const payload = buildCloudPayloadReview({
       draft: input.draft, includeHistory: !publicWeb && includeHistory, recentHistory: history,
       includeMemory: !publicWeb && includeMemory, memories,
+      citeMemories: !publicWeb && input.provider === "llamacpp",
       includeWindow: !publicWeb && includeWindow, observationEnabled: input.observationEnabled, foregroundContext: input.foregroundContext,
     });
     const completeMatches = includeMemory ? matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index)) : [];

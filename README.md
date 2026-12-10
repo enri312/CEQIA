@@ -115,6 +115,8 @@ La [prueba de cambios en los recuerdos](evals/README.md) comprueba si Gemma sigu
 
 La [comparación léxica de recuperación](evals/README.md#comparación-léxica-de-recuperación) usa las mismas fichas y consultas para comparar qué contexto seleccionan NYXIA, OpenJarvis y OpenAmika.
 
+En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las dos primeras fichas recuperadas contienen versiones pendientes del mismo tema, Nyxia puede explicar el desacuerdo y mostrar ambas referencias.
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

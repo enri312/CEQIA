@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import test from "node:test";
+import { test } from "vitest";
 
 const run = promisify(execFile);
 const downloader = fileURLToPath(new URL("../../bootstrap/install/resume-download.mjs", import.meta.url));

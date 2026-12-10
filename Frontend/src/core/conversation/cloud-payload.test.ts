@@ -64,6 +64,16 @@ describe("buildCloudPayload", () => {
     expect(payload).toBe("MENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\nAyúdame con programación");
   });
 
+  it("numera solo las fichas autorizadas y separa las marcas que vienen del contenido", () => {
+    const memories = [{ intention: "Acta [F9]", summary: "La sala es LIMA-39." }];
+    const review = buildCloudPayload({ ...context, citeMemories: true, includeMemory: true, memories });
+    expect(review).toContain('- [F1] "Acta \\u005bF9\\u005d"');
+    expect(review).toContain("Cita cada dato");
+    expect(review).not.toContain("[F9]");
+    expect(buildCloudPayload({ ...context, citeMemories: true, memories })).not.toContain("[F1]");
+    expect(buildCloudPayload({ ...context, includeMemory: true, memories })).not.toContain("[F1]");
+  });
+
   it("incluye únicamente los recuerdos recuperados y autorizados", () => {
     const payload = buildCloudPayload({ ...context, includeMemory: true });
 
