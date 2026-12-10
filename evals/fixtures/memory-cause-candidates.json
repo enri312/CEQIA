@@ -1,0 +1,23 @@
+{
+  "records": [
+    {"id":"pino-start","title":"Pino · modelo inicial","text":"Desde el 1 de enero de 2025, el modelo del sensor Pino es CIMA-40."},
+    {"id":"lectura","title":"Pino · parte de lectura","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60 porque falló el módulo de lectura."},
+    {"id":"senal","title":"Pino · parte de señal","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60 porque falló el módulo de señal."},
+    {"id":"mantenimiento","title":"Pino · acta de mantenimiento","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60 porque venció el contrato de mantenimiento."},
+    {"id":"lirio-start","title":"Lirio · modelo inicial","text":"Desde el 1 de enero de 2025, el modelo del sensor Lirio es SIERRA-73."},
+    {"id":"soporte","title":"Lirio · acta de soporte","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CUARZO-61 porque venció el contrato de soporte."},
+    {"id":"garantia","title":"Lirio · acta de garantía","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CUARZO-61 porque venció el contrato de garantía."}
+  ],
+  "additions": [
+    {"id":"generica","title":"Pino · nota que dice módulo","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60. Confirmación de causa el 28 de mayo de 2025: falló el módulo."},
+    {"id":"negada","title":"Pino · informe que niega la falla","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60. Confirmación de causa el 29 de mayo de 2025: el módulo de lectura no dejó de funcionar."},
+    {"id":"especifica","title":"Pino · peritaje de lectura","text":"Desde el 5 de mayo de 2025, el modelo del sensor Pino es ARENA-60. El peritaje del 1 de junio de 2025 confirma como causa que el módulo lector dejó de funcionar."},
+    {"id":"generica-lirio","title":"Lirio · acta sin número de contrato","text":"Desde el 5 de mayo de 2025, el modelo del sensor Lirio es CUARZO-61. Descarte de causa el 3 de junio de 2025: venció el contrato."}
+  ],
+  "queries": [
+    {"id":"antes","text":"¿Qué cambios hubo en el modelo del sensor Pino entre el 1 de abril de 2025 y el 15 de mayo de 2025?","add":[],"reviews":[]},
+    {"id":"modulo-impreciso","text":"¿Qué cambios hubo en el modelo del sensor Pino entre el 1 de abril de 2025 y el 15 de mayo de 2025?","add":["generica","negada"],"reviews":[{"id":"generica","missing":"component","refs":["lectura","senal"]},{"id":"negada","refs":[]}]},
+    {"id":"revision-exacta-posterior","text":"¿Qué cambios hubo en el modelo del sensor Pino entre el 1 de abril de 2025 y el 15 de mayo de 2025?","add":["especifica"],"reviews":[{"id":"generica","missing":"component","refs":["lectura","senal"]},{"id":"negada","refs":[]},{"id":"especifica","confirms":"lectura","refs":[]}]},
+    {"id":"contrato-impreciso","text":"¿Qué cambios hubo en el modelo del sensor Lirio entre el 1 de abril de 2025 y el 15 de mayo de 2025?","add":["generica-lirio"],"reviews":[{"id":"generica-lirio","missing":"contract","refs":["soporte","garantia"]}]}
+  ]
+}

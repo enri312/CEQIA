@@ -119,8 +119,23 @@ struct CauseReview {
     pending: bool,
     #[serde(default)]
     ambiguous: bool,
+    alternatives: Option<CauseAlternatives>,
     text: String,
     r#ref: usize,
+}
+
+#[derive(serde::Deserialize)]
+struct CauseAlternatives {
+    missing: CauseDistinction,
+    candidates: Vec<OriginalCause>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum CauseDistinction {
+    Component,
+    Contract,
+    Evidence,
 }
 
 fn render_cause_reviews(
@@ -163,10 +178,29 @@ fn render_cause_reviews(
                 ReviewDecision::Uncertain => "pone en duda",
             };
             if review.ambiguous {
-                lines.push(format!(
-                    "Revisión del {} «{}» {reference}. Falta identificar a qué versión corresponde.",
-                    review.day, review.text
-                ));
+                let mut heading = format!("Revisión del {} «{}» {reference}.", review.day, review.text);
+                let mut candidates = Vec::new();
+                if let Some(alternatives) = &review.alternatives {
+                    for candidate in &alternatives.candidates {
+                        let ranks: Vec<_> = candidate.refs.iter().copied().filter(|rank| cause.refs.contains(rank)).collect();
+                        let sources = cite(&ranks);
+                        if valid_cause_text(&candidate.text) && !sources.is_empty() {
+                            candidates.push(format!("Podría coincidir con «{}» {}.", candidate.text, sources.join(" ")));
+                        }
+                    }
+                    if !candidates.is_empty() {
+                        lines.push(heading);
+                        lines.extend(candidates);
+                        lines.push(match alternatives.missing {
+                            CauseDistinction::Component => "Falta identificar qué componente falló, por ejemplo con el nombre o identificador de la pieza.",
+                            CauseDistinction::Contract => "Falta identificar qué contrato o plazo venció, por ejemplo con su número o fecha de vencimiento.",
+                            CauseDistinction::Evidence => "Falta una fuente que aclare qué versión respalda la revisión o si las versiones describen el mismo hecho.",
+                        }.into());
+                        continue;
+                    }
+                }
+                heading.push_str(" Falta identificar a qué versión corresponde.");
+                lines.push(heading);
                 continue;
             }
             let label = if review.pending { "Revisión pendiente del" } else { "Revisión del" };

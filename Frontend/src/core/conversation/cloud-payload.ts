@@ -1,5 +1,5 @@
 import { calendarDate, calendarDayAfter, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
-import { causeTextKey, matchCauseVersion, splitFactCause } from "./timeline-causes";
+import { causeTextKey, matchCauseVersion, possibleCauseVersions, splitFactCause } from "./timeline-causes";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -254,6 +254,7 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
   return result;
 }
 
+type PossibleCause = NonNullable<ReturnType<typeof possibleCauseVersions>>;
 type CauseReview = {
   day: string;
   decision: "confirmed" | "discarded";
@@ -261,6 +262,7 @@ type CauseReview = {
   index: number;
   text: string;
   ambiguous?: boolean;
+  alternatives?: { missing: PossibleCause["missing"]; candidates: { text: string; refs: number[] }[] };
 };
 type CauseVersion = {
   text: string;
@@ -301,7 +303,16 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
   if (!reports.length) return { state: "missing", refs };
   const variants = new Map<string, CauseVersion>();
   const hasReviews = reports.some(report => report.revision);
-  const originalKeys = [...new Set(reports.filter(report => !report.revision).map(report => causeTextKey(report.text, true)))];
+  const originalsByKey = new Map<string, { text: string; refs: number[] }[]>();
+  for (const report of reports.filter(report => !report.revision)) {
+    const key = causeTextKey(report.text, true);
+    const originals = originalsByKey.get(key) ?? [];
+    const sameText = originals.find(original => original.text === report.text);
+    if (!sameText) originals.push({ text: report.text, refs: [report.index] });
+    else if (!sameText.refs.includes(report.index)) sameText.refs.push(report.index);
+    originalsByKey.set(key, originals);
+  }
+  const originalKeys = [...originalsByKey.keys()];
   for (const report of reports) {
     const exact = causeTextKey(report.text, hasReviews);
     const matched = report.revision && originalKeys.length ? matchCauseVersion(report.text, originalKeys) : exact;
@@ -309,16 +320,19 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
     const version = variants.get(key) ?? { text: report.text, refs: [] };
     if (report.revision) {
       const pending = point.state !== "confirmed" || report.doubtful || !matched;
-      (version.reviews ??= []).push({ ...report.revision, pending, index: report.index, text: report.text, ambiguous: matched ? undefined : true });
+      const possible = matched ? undefined : possibleCauseVersions(report.text, originalKeys);
+      const alternatives = possible && {
+        missing: possible.missing,
+        candidates: possible.keys.flatMap(key => originalsByKey.get(key) ?? []),
+      };
+      (version.reviews ??= []).push({
+        ...report.revision, pending, index: report.index, text: report.text,
+        ambiguous: matched ? undefined : true, alternatives,
+      });
     } else {
       if (!version.refs.length) version.text = report.text;
       if (!version.refs.includes(report.index)) version.refs.push(report.index);
-      if (hasReviews) {
-        const originals = version.originals ??= [];
-        const original = originals.find(original => original.text === report.text);
-        if (!original) originals.push({ text: report.text, refs: [report.index] });
-        else if (!original.refs.includes(report.index)) original.refs.push(report.index);
-      }
+      if (hasReviews) version.originals = originalsByKey.get(key);
     }
     variants.set(key, version);
   }
@@ -460,7 +474,14 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       ...cause, refs: cause.refs.map(index => index + 1),
       versions: cause.versions?.map(version => ({
         ...version, refs: version.refs.map(index => index + 1),
-        reviews: version.reviews?.map(({ index, ...review }) => ({ ...review, ref: index + 1 })),
+        reviews: version.reviews?.map(({ index, alternatives, ...review }) => ({
+          ...review, ref: index + 1,
+          alternatives: alternatives && {
+            ...alternatives, candidates: alternatives.candidates.map(candidate => ({
+              ...candidate, refs: candidate.refs.map(index => index + 1),
+            })),
+          },
+        })),
         originals: version.originals?.map(original => ({ ...original, refs: original.refs.map(index => index + 1) })),
       })),
     },

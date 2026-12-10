@@ -57,7 +57,7 @@ function causeMeaning(text: string) {
     if (!groups) continue;
     const entity = groups.slice(1).find(Boolean)?.replace(/^(?:el|la|los|las|un|una) /u, "")
       .replace(/\bmodulo lector\b/u, "modulo de lectura");
-    if (entity && !/[.,!?;:]/u.test(entity)) return event + ":" + entity;
+    if (entity && !/[.,!?;:]/u.test(entity)) return { event, entity };
   }
   return undefined;
 }
@@ -67,6 +67,26 @@ export function matchCauseVersion(text: string, originalKeys: string[]) {
   if (originalKeys.includes(exact)) return exact;
   const meaning = causeMeaning(text);
   if (!meaning) return undefined;
-  const matching = originalKeys.filter(key => causeMeaning(key) === meaning);
+  const matching = originalKeys.filter(key => {
+    const original = causeMeaning(key);
+    return original?.event === meaning.event && original.entity === meaning.entity;
+  });
   return matching.length === 1 ? matching[0] : undefined;
+}
+
+export function possibleCauseVersions(text: string, originalKeys: string[]) {
+  const meaning = causeMeaning(text);
+  if (!meaning) return undefined;
+  const matches = originalKeys.flatMap(key => {
+    const original = causeMeaning(key);
+    if (original?.event !== meaning.event) return [];
+    const partial = original.entity.startsWith(meaning.entity + " ")
+      || meaning.entity.startsWith(original.entity + " ");
+    return original.entity === meaning.entity || partial ? [{ key, partial }] : [];
+  });
+  if (!matches.length) return undefined;
+  const missing = matches.some(match => match.partial)
+    ? (meaning.event === "failure" ? "component" : "contract")
+    : "evidence";
+  return { keys: matches.map(match => match.key), missing };
 }

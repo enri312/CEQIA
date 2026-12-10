@@ -137,6 +137,8 @@ Para actualizar una causa, enseñale a CEQIA una ficha que identifique el mismo 
 
 La revisión puede usar otra redacción si identifica de forma inequívoca el mismo hecho y el mismo elemento afectado. Por ejemplo, «falló el módulo de lectura» puede vincularse con «el módulo lector dejó de funcionar». Una ficha que sólo diga «falló el módulo» queda citada como revisión pendiente si la causa precisa sigue siendo ambigua.
 
+Si una revisión dice «falló el módulo» y las fichas del mismo cambio mencionan el módulo de lectura y el de señal, CEQIA muestra las dos coincidencias posibles con sus citas y pide el nombre o identificador del componente. Aplica la misma distinción a causas de vencimiento cuando falta identificar el contrato o plazo. Las coincidencias posibles quedan pendientes. [Casos con varias coincidencias](evals/fixtures/memory-cause-candidates.json).
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.
