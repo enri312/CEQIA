@@ -110,6 +110,18 @@ input,textarea,select { border-color:var(--alice-border-strong); border-radius:2
 .avatar-viewer { position:absolute; inset:0; }
 .avatar-conversation-status { margin:0; padding:4px 7px; border:1px solid #385b6c; color:#b9d6e3; font:.68rem/1.35 system-ui,sans-serif; }
 .avatar-conversation-status[data-phase="processing"] { border-color:#78d4da; color:#d7fffc; }
+.avatar-chat { min-width:0; padding:.7rem .9rem; background:#0d1a29; color:#d9f3fc; border-top:1px solid #2b4a60; font-size:.85rem; }
+.avatar-chat summary { cursor:pointer; font-weight:600; }
+.avatar-chat form, .avatar-chat label { display:grid; gap:.45rem; min-width:0; }
+.avatar-chat form { margin-top:.7rem; }
+.avatar-chat textarea, .avatar-chat pre { width:100%; box-sizing:border-box; padding:.55rem; border:1px solid #3b586d; border-radius:.35rem; color:inherit; background:#08121d; }
+.avatar-chat textarea { resize:vertical; font:inherit; }
+.avatar-chat pre { max-height:11rem; margin:.45rem 0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+.avatar-chat button { justify-self:start; padding:.45rem .75rem; border:1px solid #528393; border-radius:.35rem; background:#13363f; color:inherit; font:inherit; cursor:pointer; }
+.avatar-chat button:disabled { opacity:.55; cursor:default; }
+.avatar-chat p { margin:.25rem 0; }
+.avatar-chat p:empty { display:none; }
+.avatar-chat-response { max-height:17rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; }
 .avatar-viewer canvas { display:block; width:100%; height:100%; outline:none; cursor:grab; touch-action:none; }
 .avatar-viewer canvas:active { cursor:grabbing; }.avatar-viewer canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--alice-primary); }
 .avatar-viewer-viewport::before { content:""; position:absolute; inset:0; z-index:2; border:1px solid rgba(56,189,248,.18); pointer-events:none; background:linear-gradient(90deg,#38bdf8 0 24px,transparent 24px) top left/80px 1px no-repeat,linear-gradient(#38bdf8 0 24px,transparent 24px) top left/1px 80px no-repeat,linear-gradient(270deg,#38bdf8 0 24px,transparent 24px) top right/80px 1px no-repeat,linear-gradient(180deg,#38bdf8 0 24px,transparent 24px) top right/1px 80px no-repeat,linear-gradient(90deg,#38bdf8 0 24px,transparent 24px) bottom left/80px 1px no-repeat,linear-gradient(0deg,#38bdf8 0 24px,transparent 24px) bottom left/1px 80px no-repeat,linear-gradient(270deg,#38bdf8 0 24px,transparent 24px) bottom right/80px 1px no-repeat,linear-gradient(0deg,#38bdf8 0 24px,transparent 24px) bottom right/1px 80px no-repeat; }

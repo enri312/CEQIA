@@ -54,6 +54,7 @@ type PreparedReview = {
   protectionNotice: string;
   causeFollowup?: { scope: string; evidence: string };
 };
+export type CauseFollowupState = { latest?: NonNullable<PreparedReview["causeFollowup"]> & { exchangeId: string } };
 type FeedbackReference = { key: string; recordId: string; contentKey: string };
 
 function locateFeedbackMemory(memories: MemoryExcerpt[], reference: FeedbackReference) {
@@ -90,13 +91,16 @@ function retrievalCandidates(draft: string, memories: MemoryExcerpt[]) {
     })).filter(candidate => candidate.text.length > 0);
 }
 
-export function createConversationPage(getInputs: () => ConversationPageInputs, onChange: () => void) {
+export function createConversationPage(
+  getInputs: () => ConversationPageInputs,
+  onChange: () => void,
+  { avatarText = false, causeFollowup = {} }: { avatarText?: boolean; causeFollowup?: CauseFollowupState } = {},
+) {
   let previousInputs = getInputs();
   let includeHistory = isLocal(previousInputs.provider);
   let includeMemory = includeHistory;
   let includeWindow = false;
   let review: PreparedReview | null = null;
-  let lastCauseFollowup: (NonNullable<PreparedReview["causeFollowup"]> & { exchangeId: string }) | undefined;
   let sending = false;
   let error = "";
   let lastProtectionNotice = "";
@@ -153,7 +157,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     if (input.provider !== previousInputs.provider) {
       includeHistory = isLocal(input.provider);
       includeMemory = includeHistory;
-      lastCauseFollowup = undefined;
+      causeFollowup.latest = undefined;
     }
     if (input.provider !== previousInputs.provider || input.model !== previousInputs.model || input.memories !== previousInputs.memories) {
       review = null;
@@ -204,13 +208,19 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     }
     const history = input.messages.filter(message => !message.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)).slice(-10);
     const detail = includeMemory && input.provider === "llamacpp" ? clarificationDetail(input.draft) : undefined;
+    const lastCauseFollowup = causeFollowup.latest;
     const followup = detail && lastCauseFollowup && input.messages.at(-1)?.exchangeId === lastCauseFollowup.exchangeId
       ? { scope: lastCauseFollowup.scope, detail, evidence: lastCauseFollowup.evidence }
       : undefined;
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
     const comparison = input.provider === "llamacpp" && historicalComparison(scope, localCalendarDay(new Date()));
-    const lexical = retrieveMemories(query, input.memories, 3, scope, Boolean(comparison));
+    // Una cronología explícita se ordena con su propia pregunta; el historial
+    // queda como recurso cuando la consulta no alcanza para identificar fichas.
+    const scopedTimeline = comparison && query !== scope.trim()
+      ? retrieveMemories(scope.trim(), input.memories, 3, scope, true) : undefined;
+    const lexical = scopedTimeline?.some(match => match.historicalEvidence)
+      ? scopedTimeline : retrieveMemories(query, input.memories, 3, scope, Boolean(comparison));
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
     const candidates = activePreview ? retrievalCandidates(input.draft, input.memories) : [];
@@ -240,6 +250,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     const completeMatches = includeMemory ? matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index)) : [];
     return {
       request: {
+        ...(avatarText ? { avatarText: true as const } : {}),
         message: input.draft.trim(), payload: payload.payload, provider: input.provider, model: input.model,
         historyCount: includeHistory ? history.filter(item => item.role === "user").length : 0,
         memoryCount: includeMemory ? memories.length : 0,
@@ -357,7 +368,8 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   }
 
   async function authorize(input: ConversationPageInputs) {
-    if (!review || isSending(input.cloudPending) || input.voice.active || !input.desktopApp) return;
+    if (!review || isSending(input.cloudPending) || input.voice.active || !input.desktopApp || workspace || workspaceBusy) return;
+    if (avatarText && (input.provider !== "llamacpp" || isPublicWebCommand(review.request.message))) return;
     if (!isPublicWebCommand(review.request.message)
         && (!input.status.providers.find(item => item.id === input.provider)?.configured || !review.request.model.trim())) return;
     const prepared = review;
@@ -394,7 +406,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         },
       });
       const exchangeId = response.conversationHistory?.exchanges.find(exchange => exchange.responseId === response.responseId)?.exchangeId;
-      lastCauseFollowup = prepared.causeFollowup && exchangeId && response.responseId.startsWith("memory-timeline:")
+      causeFollowup.latest = prepared.causeFollowup && exchangeId && response.responseId.startsWith("memory-timeline:")
         && response.memoryContextMode === "full" ? { ...prepared.causeFollowup, exchangeId } : undefined;
       if (!disposed && response.workspaceProposal !== undefined && response.responseId.startsWith("workspace:")
           && prepared.request.provider === "llamacpp") {
@@ -413,6 +425,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       if (response.conversationHistoryError) error = `La respuesta llegó, pero el historial local no pudo guardarse: ${response.conversationHistoryError}`;
       if (!disposed && read().draft === input.draft) setDraft("");
       review = null;
+      return response;
     } catch (cause) {
       error = String(cause);
     } finally {
@@ -475,6 +488,11 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
         invalidateReview();
         break;
       case "review":
+        if (avatarText && isPublicWebCommand(input.draft)) {
+          review = null;
+          error = "Abrí Conversación para autorizar una lectura web.";
+          break;
+        }
         if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active && !workspace) {
           error = "";
           review = prepare(input);
@@ -615,7 +633,17 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
     }
   }
 
-  return { dispatch, snapshot, processSpokenTurn, startVoiceSession, setVoiceDraft, invalidateReview, isSending,
+  function textReview() {
+    const input = read();
+    const provider = input.status.providers.find(item => item.id === input.provider);
+    const available = input.desktopApp && (!avatarText || input.provider === "llamacpp")
+      && Boolean(provider?.configured && input.model.trim());
+    return { busy: isSending(input.cloudPending), error, available, engine: input.model,
+      protectionNotice: review?.protectionNotice ?? lastProtectionNotice,
+      payload: review?.request.payload, memoryCount: review?.request.memoryCount };
+  }
+
+  return { dispatch, snapshot, textReview, authorizeText: () => authorize(read()), processSpokenTurn, startVoiceSession, setVoiceDraft, invalidateReview, isSending,
     observeRetrieval, dispose: () => {
       disposed = true;
       if (workspace && !workspaceBusy) void cancelWorkspaceApproval(workspace).catch(() => undefined);

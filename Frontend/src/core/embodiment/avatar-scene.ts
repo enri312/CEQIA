@@ -35,6 +35,7 @@ import {
 } from "./avatar-scale";
 import { footIKTargetNeedsReanchor, solveTwoBoneFootIK } from "./avatar-foot-ik";
 import { catalogAvatarExpressions } from "./avatar-expression-catalog";
+import { mountAvatarChat } from "./avatar-chat";
 import { mountAvatarConversation } from "./avatar-conversation";
 import {
   advanceAvatarBodyState,
@@ -401,6 +402,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   renderer.domElement.tabIndex = 0;
   host.appendChild(renderer.domElement);
   const avatarConversation = mountAvatarConversation(host);
+  const avatarChat = mountAvatarChat(host.closest<HTMLElement>(".avatar-stage") ?? host);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -811,6 +813,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();
+    avatarChat.dispose();
     avatarConversation.dispose();
   }
   return {

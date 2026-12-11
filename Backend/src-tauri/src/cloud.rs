@@ -153,6 +153,8 @@ struct CloudProvider {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CloudRequest {
     #[serde(default)]
+    avatar_text: bool,
+    #[serde(default)]
     behavior: Option<ConversationBehavior>,
     #[serde(default)]
     vision: Option<crate::conversation::vision::VisionInput>,
@@ -536,6 +538,26 @@ fn conversation_memory_context_mode(request: &CloudRequest) -> MemoryContextMode
     }
 }
 
+fn validate_avatar_text_request(request: &CloudRequest) -> Result<(), String> {
+    if !request.avatar_text {
+        return Ok(());
+    }
+    if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
+        return Err("El visor usa Gemma local en modo texto.".into());
+    }
+    let message = &request.message;
+    if public_web::command_argument(message).is_some()
+        || crate::media::actions::parse_request(message).is_some()
+        || crate::media::actions::clarification(message).is_some()
+        || crate::desktop_actions::direct_target(message).is_some()
+        || crate::desktop_actions::tool_candidate(message).is_some()
+        || crate::nod_executor::workspace_turn_candidate(message)
+    {
+        return Err("Abrí Conversación para revisar y autorizar esa acción.".into());
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub(crate) async fn send_cloud_message(
     app: AppHandle,
@@ -544,6 +566,7 @@ pub(crate) async fn send_cloud_message(
     voice_session: State<'_, crate::voice::session::VoiceSessionStore>,
     vision_session: State<'_, crate::conversation::vision::VisionSessionStore>,
 ) -> Result<CloudResponse, String> {
+    validate_avatar_text_request(&request)?;
     if request.voice_session_id.is_none() {
         if let Some(argument) = public_web::command_argument(&request.message) {
             return read_public_web_turn(&app, argument).await;
@@ -1459,6 +1482,7 @@ mod tests {
 
     fn valid_cloud_request(provider: &str) -> CloudRequest {
         CloudRequest {
+            avatar_text: false,
             behavior: None,
             vision: None,
             voice_session_id: None,
@@ -1473,6 +1497,28 @@ mod tests {
             history_count: 0,
             memory_count: 0,
         }
+    }
+
+    #[test]
+    fn avatar_text_preserves_local_conversation_and_blocks_other_routes() {
+        let mut request = valid_cloud_request("llamacpp");
+        request.avatar_text = true;
+        request.message = "¿Qué recuerdas del sensor Pino?".into();
+        assert!(validate_avatar_text_request(&request).is_ok());
+
+        for message in ["/leer-web https://example.org/", "Abre Spotify"] {
+            request.message = message.into();
+            assert!(validate_avatar_text_request(&request).is_err(), "{message}");
+        }
+        request.message = "¿Qué recuerdas del sensor Pino?".into();
+        request.voice_session_id = Some("voice".into());
+        assert!(validate_avatar_text_request(&request).is_err());
+        request.voice_session_id = None;
+        request.provider = "google".into();
+        assert!(validate_avatar_text_request(&request).is_err());
+
+        request.avatar_text = false;
+        assert!(validate_avatar_text_request(&request).is_ok());
     }
 
     #[test]

@@ -25,6 +25,7 @@ export type CloudStatus = {
 export type CloudProvider = { id: string; label: string; configured: boolean; defaultModel: string; protocol: string; retentionMode: string };
 
 export type CloudRequest = {
+  avatarText?: true;
   behavior?: ConversationBehaviorSettings;
   voiceSessionId?: string;
   message: string;

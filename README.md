@@ -123,7 +123,7 @@ La [comparación léxica de recuperación](evals/README.md#comparación-léxica-
 
 En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las fichas contienen versiones pendientes del mismo tema, la respuesta puede explicar el desacuerdo y mostrar ambas referencias. Con títulos distintos, se compara un asunto nombrado y el dato pedido, como la fecha, la sala, el modelo, el respaldo o quién autorizó la entrega. La fecha de registro de una ficha no establece vigencia. La conversación distingue un cambio que ya rige, un cambio futuro y una propuesta pendiente.
 
-En el visor de Avatar, un indicador sigue la actividad de Conversación. Cuando la última respuesta recibió recuerdos con contexto completo, muestra cuántas fichas se incluyeron sin exponer su contenido.
+En el visor de Avatar, abrí **Conversar por texto** con Gemma local seleccionado. **Revisar** muestra el historial y las fichas preparadas para el turno. Al pulsar **Autorizar y enviar**, CEQIA usa el mismo núcleo de Conversación y muestra sus citas junto con la respuesta. El intercambio se guarda en el historial compartido. Podés iniciar una cronología en una vista y aclarar la causa en la otra durante la misma sesión. El indicador muestra cuántas fichas recibió la última respuesta cuando el contexto llegó completo.
 
 Autoestudio incorpora tres especializaciones de Ética con ejercicios propios: Ética profesional, Ética descriptiva y Ética del hacking. Cada lección entra en recuperación al aprobar su ejercicio.
 

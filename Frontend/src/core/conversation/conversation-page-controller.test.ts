@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createConversationPage, type ConversationPageInputs } from "./conversation-page-controller";
+import { createConversationPage, type CauseFollowupState, type ConversationPageInputs } from "./conversation-page-controller";
 import type { HybridRetrievalPreview, HybridRetrievalRequest } from "./conversation-contracts";
 import { beginMemoryRetrieval, completeMemoryRetrieval, memoryContentKey, projectMemoryRetrieval } from "../memory/retrieval-observation";
 import causeFixture from "../../../../evals/fixtures/memory-cause-clarifications.json";
@@ -15,7 +15,7 @@ function preview({ candidates }: HybridRetrievalRequest): HybridRetrievalPreview
   };
 }
 
-function conversation() {
+function conversation(causeFollowup?: CauseFollowupState) {
   const rank = vi.fn(async (request: HybridRetrievalRequest) => preview(request));
   const inputs: ConversationPageInputs = {
     desktopApp: true, provider: "llamacpp", model: "gemma", draft: "¿Qué regla justa aplicarías y cómo la justificarías si dos equipos necesitan el mismo espacio?",
@@ -35,7 +35,7 @@ function conversation() {
     onHybridRetrieve: rank, onPreviewConversationLearning: unavailable, onConfirmConversationLearning: unavailable,
     onSend: unavailable, onRetrievalOutcome: unavailable,
   };
-  return { inputs, rank, page: createConversationPage(() => inputs, () => {}) };
+  return { inputs, rank, page: createConversationPage(() => inputs, () => {}, { causeFollowup }) };
 }
 
 describe("autorización de la recuperación en Conversación", () => {
@@ -45,8 +45,9 @@ describe("autorización de la recuperación en Conversación", () => {
     expect(clarificationMatchesCause(day, "venció el contrato CT-17 firmado el 30 de abril de 2025")).toBe(false);
   });
 
-  it("vincula una aclaración sólo con la última cronología y vuelve a verificar las fichas", async () => {
-    const { inputs, page } = conversation();
+  it("continúa en el visor la última cronología de Conversación y vuelve a verificar sus fichas", async () => {
+    const causeFollowup: CauseFollowupState = {};
+    const { inputs, page } = conversation(causeFollowup);
     inputs.memories = causeFixture.records.map(record => ({
       id: record.id, intention: record.title, summary: record.text,
       memoryType: "semantic", memoryStatus: "confirmed",
@@ -74,19 +75,73 @@ describe("autorización de la recuperación en Conversación", () => {
     page.dispatch({ type: "authorize" });
     await vi.waitFor(() => expect(page.snapshot(external).review).toBeNull());
 
+    page.dispose();
+    const avatar = createConversationPage(() => inputs, () => {}, { avatarText: true, causeFollowup });
     inputs.draft = "Fue el módulo de señal.";
-    page.dispatch({ type: "review" });
-    const selected = page.snapshot(external).review?.payload;
+    avatar.dispatch({ type: "review" });
+    const selected = avatar.textReview().payload;
     expect(selected).toContain('ACLARACIÓN DE CAUSA {"status":"matched"');
     expect(selected).toContain("Pino · parte de señal");
+    expect(inputs.onSend).toHaveBeenCalledTimes(1);
+    await avatar.authorizeText();
+    expect(inputs.onSend).toHaveBeenLastCalledWith(expect.objectContaining({
+      avatarText: true, payload: selected,
+    }), expect.anything(), expect.anything(), expect.anything());
+
+    // Start a fresh chronology to check that stale evidence cannot be applied.
+    inputs.draft = causeFixture.queries[0].text;
+    avatar.dispatch({ type: "review" });
+    await avatar.authorizeText();
+    inputs.draft = "Fue el módulo de señal.";
 
     inputs.memories = inputs.memories.filter(memory => memory.id !== "lectura");
-    page.dispatch({ type: "review" });
-    expect(page.snapshot(external).review?.payload).toContain('ACLARACIÓN DE CAUSA {"status":"stale"}');
+    avatar.dispatch({ type: "review" });
+    expect(avatar.textReview().payload).toContain('ACLARACIÓN DE CAUSA {"status":"stale"}');
 
     inputs.messages = [...inputs.messages, { id: "intervening", role: "assistant", text: "Otro asunto", createdAt: "2026-12-10T12:30:00Z" }];
+    avatar.dispatch({ type: "review" });
+    expect(avatar.textReview().payload).not.toContain("ACLARACIÓN DE CAUSA");
+  });
+
+  it("mantiene fichas y numeración al repetir una cronología con más historial", () => {
+    const { inputs, page } = conversation();
+    inputs.memories = causeFixture.records.map(record => ({
+      id: record.id, intention: record.title, summary: record.text,
+      memoryType: "semantic", memoryStatus: "confirmed",
+    }));
+    inputs.draft = causeFixture.queries[0].text;
     page.dispatch({ type: "review" });
-    expect(page.snapshot(external).review?.payload).not.toContain("ACLARACIÓN DE CAUSA");
+    const evidence = (payload: string | undefined) => payload?.split("\n")
+      .filter(line => line.startsWith("CRONOLOGÍA DE VIGENCIA ") || /^- \[F\d+\] /.test(line));
+    const first = evidence(page.textReview().payload);
+    expect(first?.join("\n")).toContain("Pino · parte de lectura");
+
+    inputs.messages = [...inputs.messages, {
+      id: "clarification", role: "user", text: causeFixture.queries[2].text,
+      createdAt: "2026-12-10T12:30:00Z",
+    }];
+    const avatar = createConversationPage(() => inputs, () => {}, { avatarText: true });
+    avatar.dispatch({ type: "review" });
+    expect(avatar.textReview().payload).toContain(causeFixture.queries[2].text);
+    expect(evidence(avatar.textReview().payload)).toEqual(first);
+  });
+
+  it("exige revisión explícita en el visor y rechaza proveedores remotos y comandos web", async () => {
+    const { inputs } = conversation();
+    const avatar = createConversationPage(() => inputs, () => {}, { avatarText: true });
+    const send = vi.fn<ConversationPageInputs["onSend"]>(unavailable);
+    inputs.onSend = send;
+    expect(await avatar.authorizeText()).toBeUndefined();
+    inputs.draft = "/leer-web https://example.org/";
+    avatar.dispatch({ type: "review" });
+    expect(avatar.textReview()).toMatchObject({ payload: undefined, error: expect.stringContaining("lectura web") });
+    expect(await avatar.authorizeText()).toBeUndefined();
+    inputs.draft = "¿Qué regla justa aplicarías?";
+    inputs.provider = "google";
+    avatar.dispatch({ type: "review" });
+    expect(avatar.textReview().available).toBe(false);
+    expect(await avatar.authorizeText()).toBeUndefined();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("avisa de un recorte antes de autorizar y conserva el aviso después del envío", async () => {

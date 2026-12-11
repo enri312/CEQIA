@@ -1,37 +1,15 @@
-import { createConversationPage } from "../../core/conversation/conversation-page-controller";
+import { conversationInputs as inputs, createAppConversation } from "../../core/conversation/conversation-app";
 import { createConversationVision, createDocumentReader } from "../../core/conversation/conversation-tools";
-import { conversationSnapshot, observeConversationRetrieval, setConversationDraft } from "../../core/conversation/conversation-session";
 import {
-  cancelVoiceOutput, confirmConversationLearning, confirmVoiceOutput,
-  previewConversationLearning, previewHybridMemoryRetrieval, previewVoiceOutput,
-  sendConversationTurn, speakVoiceSession, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
+  cancelVoiceOutput, confirmVoiceOutput, previewVoiceOutput,
+  speakVoiceSession, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
 } from "../../core/conversation/conversation-transport";
-import { assessRetrievalOutcome } from "../../core/memory/memory-session";
 import { createConversationVoice, measureInputDiagnostics } from "./conversation-voice-controller";
-import { observationSnapshot } from "../../core/governance/observation-session";
-import { appData, desktopApp, toggleObservation } from "../../core/navigation/app-sources";
-import { navigate } from "../../core/navigation/app-session";
 import type { Reply, RouteOptions } from "../../core/navigation/view-mount";
 import "../../components/documents/DocumentPreview.css";
 import "../../styles/conversation-home.css";
 import "../../styles/conversation-context.css";
 import "../../styles/conversation-vision.css";
-
-function inputs() {
-  const { catalog, learning } = appData();
-  const { cloudStatus, cloudSelection, draft, showFullHistory, messages, pending, retrieval } = conversationSnapshot();
-  const { grant, foregroundContext } = observationSnapshot();
-  return {
-    desktopApp, draft, showFullHistory, status: cloudStatus, provider: cloudSelection.provider, model: cloudSelection.model,
-    messages, memories: catalog.conversationalMemories, cloudPending: pending, foregroundContext, observationEnabled: Boolean(grant),
-    retrievedMemoryCount: retrieval.count, onDraftChange: setConversationDraft, onToggleObservation: toggleObservation,
-    onOpenSettings: () => navigate("configuracion"),
-    automaticLearning: learning.automaticMemory ? {
-      enabled: learning.automaticMemory.enabled, count: learning.automaticMemory.activeCount,
-      phase: learning.automaticPhase, onOpen: () => navigate("memoria"),
-    } : undefined,
-  };
-}
 
 function connect(element: HTMLDivElement, reply: Reply) {
   let active = true;
@@ -73,16 +51,9 @@ function connect(element: HTMLDivElement, reply: Reply) {
     confirm: confirmVoiceOutput,
     cancel: cancelVoiceOutput,
   }, publish);
-  const page: ReturnType<typeof createConversationPage> = createConversationPage(() => ({
-    ...inputs(),
-    voice: voice.snapshot(),
-    onSend: (request, ids, retrieval, authorization) => sendConversationTurn(request, ids, retrieval, vision.capture, authorization),
-    onMemoryRetrieval: observeConversationRetrieval,
-    onHybridRetrieve: previewHybridMemoryRetrieval,
-    onPreviewConversationLearning: previewConversationLearning,
-    onConfirmConversationLearning: confirmConversationLearning,
-    onRetrievalOutcome: assessRetrievalOutcome,
-  }), publish);
+  const page: ReturnType<typeof createAppConversation> = createAppConversation(() => ({
+    ...inputs(), voice: voice.snapshot(),
+  }), publish, { capture: vision.capture });
   isPageSending = page.isSending;
   const document = createDocumentReader(element, publish);
 
