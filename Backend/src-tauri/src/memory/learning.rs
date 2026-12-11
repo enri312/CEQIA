@@ -194,8 +194,9 @@ pub(crate) fn append_confirmed_learning(
 pub(super) fn confirmed_conversation_learning_source(
     input: &ConfirmedConversationLearningAppendInput,
 ) -> String {
+    let origin = if input.model == "cronologia-local" { "Aclaración aprobada" } else { "Gemma local" };
     format!(
-        "Gemma local · {} · intercambio {} · fuente {} · candidato {}",
+        "{origin} · {} · intercambio {} · fuente {} · candidato {}",
         input.model,
         input.conversation_exchange_id,
         input.conversation_source_sha256,

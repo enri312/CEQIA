@@ -1,5 +1,5 @@
 import { calendarDate, calendarDayAfter, historicalComparison, historicalQuestion, localCalendarDay, normalizeCalendarDate } from "./memory-dates";
-import { causeTextKey, clarificationMatchesCause, matchCauseVersion, possibleCauseVersions, splitFactCause } from "./timeline-causes";
+import { approvedCauseChoice, causeTextKey, clarificationMatchesCause, matchCauseVersion, possibleCauseVersions, splitFactCause } from "./timeline-causes";
 
 export type PayloadMessage = { role: "user" | "assistant"; text: string };
 export type PayloadMemory = {
@@ -158,8 +158,9 @@ function collectFactEvidence(draft: string, memories: PayloadMemory[], history: 
       const strength = !doubtful && (current || effect) ? effect ?? "undated" : undefined;
       const linkedCause = cause && crossTitleFacts.filter(fact => (fact.evidence ?? fact.field).test(clause)).length <= 1
         ? cause : undefined;
+      const approved = approvedCauseChoice(clauses[i + 1] ?? "", memory.source);
       return [...values].map(([value, display]) => ({
-        index, value, display, strength, doubtful, effect, end, current, clause: clause.trim(), cause: linkedCause,
+        index, value, display, strength, doubtful, effect, end, current, clause: clause.trim(), cause: linkedCause, approved,
       }));
     });
   });
@@ -168,6 +169,7 @@ function collectFactEvidence(draft: string, memories: PayloadMemory[], history: 
 type FactEvidence = NonNullable<ReturnType<typeof collectFactEvidence>>[number];
 
 function historicalCandidates(comparable: FactEvidence[], day: string) {
+  comparable = comparable.filter(entry => !entry.approved);
   const eligible = comparable.filter(entry => entry.effect && entry.effect <= day);
   const latest = eligible.filter(entry => !entry.doubtful).map(entry => entry.effect).sort().at(-1);
   const active = eligible.filter(entry => !entry.doubtful && entry.effect === latest && (!entry.end || entry.end >= day));
@@ -199,7 +201,7 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
     if (!entry.effect || entry.effect <= day) return true;
     labels.set(entry.index, "future");
     return false;
-  });
+  }).filter(entry => !entry.approved);
   if (history) {
     const { eligible, active, contenders, values } = historicalCandidates(comparable, day);
     const validDay = day && day <= today;
@@ -265,6 +267,7 @@ type CauseReview = {
   text: string;
   ambiguous?: boolean;
   alternatives?: { missing: PossibleCause["missing"]; candidates: { text: string; refs: number[] }[] };
+  savedClarifications?: { text: string; refs: number[]; candidateRefs: number[] }[];
 };
 type CauseVersion = {
   text: string;
@@ -339,6 +342,24 @@ function explainHistoricalChange(entries: FactEvidence[], point: HistoricalPoint
     variants.set(key, version);
   }
   if (hasReviews) {
+    const pending = [...variants.values()].flatMap(version => version.reviews ?? [])
+      .filter(review => review.ambiguous && review.alternatives);
+    for (const entry of entries) {
+      if (!entry.approved || entry.doubtful || point.state !== "confirmed"
+          || entry.effect !== point.day || entry.value !== point.value?.toLowerCase()) continue;
+      const approval = entry.approved;
+      const matching = pending.filter(review => review.day === approval.day && review.text === approval.review);
+      if (matching.length !== 1) continue;
+      const [review] = matching;
+      const candidateRefs = review.alternatives!.candidates.filter(candidate => candidate.text === approval.text)
+        .flatMap(candidate => candidate.refs);
+      if (!candidateRefs.length) continue;
+      const saved = review.savedClarifications ??= [];
+      const existing = saved.find(choice => choice.text === approval.text);
+      if (!existing) saved.push({ text: approval.text, refs: [entry.index], candidateRefs });
+      else if (!existing.refs.includes(entry.index)) existing.refs.push(entry.index);
+      if (!refs.includes(entry.index)) refs.push(entry.index);
+    }
     for (const version of variants.values()) {
       version.reviews?.sort((left, right) => left.day.localeCompare(right.day));
       const decisive = version.reviews?.filter(review => !review.pending) ?? [];
@@ -472,13 +493,13 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const scope = followup?.scope ?? input.draft;
   const comparison = input.includeMemory && input.citeMemories ? compareHistoricalDates(scope, authorizedMemories) : undefined;
   const pendingReviews = comparison?.changes.flatMap(point => (point.cause?.versions ?? []).flatMap(version =>
-    (version.reviews ?? []).filter(review => review.alternatives?.candidates.length).map(review => ({ day: point.day, review })))) ?? [];
-  const matches = followup && pendingReviews.flatMap(({ day, review }) => {
+    (version.reviews ?? []).filter(review => review.alternatives?.candidates.length).map(review => ({ point, review })))) ?? [];
+  const matches = followup && pendingReviews.flatMap(({ point, review }) => {
     const candidates = review.alternatives?.candidates.filter(candidate => clarificationMatchesCause(followup.detail, candidate.text)) ?? [];
     // Several fichas may describe the same candidate. A choice still has to
     // identify one original cause and one pending review.
     const distinct = new Map(candidates.map(candidate => [causeTextKey(candidate.text, true), candidate.text]));
-    return [...distinct.values()].map(text => ({ day, reviewRef: review.index + 1, text }));
+    return [...distinct.values()].map(text => ({ day: point.day, reviewRef: review.index + 1, text, fact: point.clauses[0]?.text }));
   });
   const clarification = followup && (followup.evidenceChanged
     ? { status: "stale" }
@@ -490,13 +511,16 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
       ...cause, refs: cause.refs.map(index => index + 1),
       versions: cause.versions?.map(version => ({
         ...version, refs: version.refs.map(index => index + 1),
-        reviews: version.reviews?.map(({ index, alternatives, ...review }) => ({
+        reviews: version.reviews?.map(({ index, alternatives, savedClarifications, ...review }) => ({
           ...review, ref: index + 1,
           alternatives: alternatives && {
             ...alternatives, candidates: alternatives.candidates.map(candidate => ({
               ...candidate, refs: candidate.refs.map(index => index + 1),
             })),
           },
+          savedClarifications: savedClarifications?.map(({ text, refs, candidateRefs }) => ({
+            text, refs: refs.map(index => index + 1), candidateRefs: candidateRefs.map(index => index + 1),
+          })),
         })),
         originals: version.originals?.map(original => ({ ...original, refs: original.refs.map(index => index + 1) })),
       })),

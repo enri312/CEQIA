@@ -53,6 +53,8 @@ pub(crate) struct ConversationHistoryExchange {
     pub(crate) provider: String,
     pub(crate) model: String,
     pub(crate) source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) cause_learning_summary: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -136,6 +138,12 @@ impl ConversationHistoryDocument {
             previous_timestamp = Some(&exchange.created_at);
             if exchange.source != "assistantConversation" {
                 return Err("El historial contiene una fuente desconocida".into());
+            }
+            if let Some(summary) = &exchange.cause_learning_summary {
+                validate_non_empty_text("causeLearningSummary", summary, 420)?;
+                if !exchange.response_id.starts_with("memory-timeline:") {
+                    return Err("Una aclaración para guardar debe proceder de la cronología local".into());
+                }
             }
         }
         if self
@@ -369,6 +377,7 @@ fn append_conversation_exchange_unlocked(
     provider: &str,
     model: &str,
     created_at: String,
+    cause_learning_summary: Option<String>,
 ) -> Result<ConversationHistorySnapshot, String> {
     validate_non_empty_text("responseId", response_id, MAX_RESPONSE_ID_CHARACTERS)?;
     validate_non_empty_text("userText", user_text, MAX_MESSAGE_CHARACTERS)?;
@@ -394,7 +403,8 @@ fn append_conversation_exchange_unlocked(
         let same_exchange = existing.user_text == user_text.trim()
             && existing.assistant_text == assistant_text.trim()
             && existing.provider == provider.trim()
-            && existing.model == model.trim();
+            && existing.model == model.trim()
+            && existing.cause_learning_summary == cause_learning_summary;
         return if same_exchange {
             Ok(snapshot_from_document(document))
         } else {
@@ -424,6 +434,7 @@ fn append_conversation_exchange_unlocked(
         provider: provider.trim().to_string(),
         model: model.trim().to_string(),
         source: "assistantConversation".into(),
+        cause_learning_summary,
     });
     document.validate()?;
     let bytes = serialize_document(&document)?;
@@ -452,6 +463,7 @@ fn append_conversation_exchange_at(
         provider,
         model,
         created_at,
+        None,
     )
 }
 
@@ -462,6 +474,7 @@ pub(crate) fn record_real_conversation_exchange(
     assistant_text: &str,
     provider: &str,
     model: &str,
+    cause_learning_summary: Option<String>,
 ) -> Result<ConversationHistorySnapshot, String> {
     let _guard = HISTORY_WRITE_LOCK
         .lock()
@@ -498,6 +511,7 @@ pub(crate) fn record_real_conversation_exchange(
         provider,
         model,
         created_at,
+        cause_learning_summary,
     );
     match result {
         Ok(snapshot) => {

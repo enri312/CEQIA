@@ -311,7 +311,10 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
   async function confirmLearning(input: ConversationPageInputs, id: string) {
     const candidate = learning?.candidates.find(item => item.candidateId === id);
     if (!input.desktopApp || !learning || !candidate || learningPending) return;
-    if (!window.confirm(`¿Confirmás guardar este recuerdo para Nyxia?\n\n${candidate.intention}\n\nLa propuesta se basó sólo en tu mensaje. También se guardará cualquier interpretación emocional que figure en la propuesta.`)) return;
+    const explanation = learning.model === "cronologia-local"
+      ? "Se guardará una ficha nueva que vincula tu aclaración con la revisión. Las fichas anteriores se conservan."
+      : "La propuesta se basó sólo en tu mensaje. También se guardará cualquier interpretación emocional que figure en la propuesta.";
+    if (!window.confirm(`¿Confirmás guardar este recuerdo?\n\n${candidate.intention}\n\n${explanation}`)) return;
     learningPending = id;
     learningMessage = "";
     error = "";
@@ -583,7 +586,7 @@ export function createConversationPage(getInputs: () => ConversationPageInputs, 
       learningMessage, learningPending,
       learning: learning?.candidates.map(candidate => ({
         id: candidate.candidateId, title: candidate.intention, description: candidate.summary,
-        score: `${memoryTypes[candidate.memoryType]} · ${Math.round(candidate.confidence * 100)}%`,
+        score: learning?.model === "cronologia-local" ? "ACLARACIÓN VINCULADA" : `${memoryTypes[candidate.memoryType]} · ${Math.round(candidate.confidence * 100)}%`,
         evidence: candidate.evidence, importance: importance[candidate.candidateId] ?? 3,
         affects: (candidate.affects ?? []).map(item => {
           const channel = affectPalette.find(option => option.id === item.emotion);

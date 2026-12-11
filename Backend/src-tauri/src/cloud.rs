@@ -743,9 +743,15 @@ pub(crate) async fn send_cloud_message(
                 &response.text,
                 &response.provider,
                 &response.model,
+                if timeline_rendered {
+                    crate::conversation::attribution::cause_learning_summary(&request.payload)
+                } else {
+                    None
+                },
             ) {
                 Ok(snapshot) => {
                     if !calculated
+                        && !timeline_rendered
                         && !attribution_withheld
                         && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")

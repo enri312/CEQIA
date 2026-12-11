@@ -718,6 +718,7 @@ mod tests {
             provider: "llamacpp".into(),
             model: "gemma".into(),
             source: "assistantConversation".into(),
+            cause_learning_summary: None,
         }
     }
     fn selection(text: &str) -> Selection {

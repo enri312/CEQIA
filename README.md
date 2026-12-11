@@ -141,6 +141,8 @@ Si una revisión dice «falló el módulo» y las fichas del mismo cambio mencio
 
 Podés aclarar la última cronología en la misma sesión de Conversación, con la memoria autorizada. Si CEQIA preguntó qué componente falló, respondé «Fue el módulo de lectura». Para un contrato podés indicar su identificador o una fecha registrada expresamente como vencimiento. Cuando el dato corresponde a una sola versión, CEQIA cita esa ficha y la revisión que motivó la duda. Las demás versiones siguen disponibles y la aclaración no modifica las fichas. Si las fichas cambiaron, CEQIA pide consultar de nuevo la cronología.
 
+Después de aclarar una causa, usá **Proponer recuerdo de este intercambio** para ver qué se guardaría. Con tu confirmación, CEQIA añade una ficha de aclaración. Al repetir la cronología en otra conversación, cita esa ficha junto con la revisión y la versión que vinculaste. Las demás versiones siguen disponibles.
+
 La [evaluación de abstención](evals/README.md#abstención-con-contexto-incompleto) mide cómo responde el mismo Gemma cuando no recibe contexto y cuando recibe recuerdos sobre el tema que pueden carecer del dato pedido.
 
 La [comparación de recuerdos corregidos y contradictorios](evals/README.md#recuerdos-corregidos-y-contradictorios) comprueba si Gemma usa el dato vigente y evita elegir entre versiones que siguen sin confirmar.

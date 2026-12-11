@@ -120,8 +120,18 @@ struct CauseReview {
     #[serde(default)]
     ambiguous: bool,
     alternatives: Option<CauseAlternatives>,
+    #[serde(default, rename = "savedClarifications")]
+    saved_clarifications: Vec<SavedCauseClarification>,
     text: String,
     r#ref: usize,
+}
+
+#[derive(serde::Deserialize)]
+struct SavedCauseClarification {
+    text: String,
+    refs: Vec<usize>,
+    #[serde(rename = "candidateRefs")]
+    candidate_refs: Vec<usize>,
 }
 
 #[derive(serde::Deserialize)]
@@ -178,6 +188,26 @@ fn render_cause_reviews(
                 ReviewDecision::Uncertain => "pone en duda",
             };
             if review.ambiguous {
+                let saved: Vec<_> = review.saved_clarifications.iter().filter_map(|choice| {
+                    let refs = cite(&choice.refs);
+                    let originals = cite(&choice.candidate_refs);
+                    let allowed = choice.refs.iter().chain(&choice.candidate_refs)
+                        .all(|rank| cause.refs.contains(rank));
+                    (allowed && !refs.is_empty() && !originals.is_empty() && valid_cause_text(&choice.text))
+                        .then_some((choice, refs, originals))
+                }).collect();
+                if let [(choice, notes, originals)] = saved.as_slice() {
+                    lines.push(format!(
+                        "La aclaración aprobada {} vincula la revisión del {} {reference} con «{}» {}. La revisión {action} esa versión.",
+                        notes.join(" "), review.day, choice.text, originals.join(" ")
+                    ));
+                    continue;
+                }
+                if saved.len() > 1 {
+                    for (choice, notes, _) in &saved {
+                        lines.push(format!("Aclaración aprobada en disputa «{}» {}.", choice.text, notes.join(" ")));
+                    }
+                }
                 let mut heading = format!("Revisión del {} «{}» {reference}.", review.day, review.text);
                 let mut candidates = Vec::new();
                 if let Some(alternatives) = &review.alternatives {
@@ -225,9 +255,62 @@ enum CauseClarification {
         #[serde(rename = "reviewRef")]
         review_ref: usize,
         text: String,
+        fact: Option<String>,
     },
     Pending,
     Stale,
+}
+
+fn cause_clarification_selection<'a>(
+    changes: &'a [HistoricalPoint],
+    day: &str,
+    review_ref: usize,
+    text: &str,
+) -> Option<(&'a HistoricalPoint, &'a HistoricalCause, &'a CauseReview, &'a OriginalCause)> {
+    let point = changes.iter().find(|point| point.day == day)?;
+    let cause = point.cause.as_ref()?;
+    let review = cause.versions.iter().flat_map(|version| &version.reviews)
+        .find(|review| review.r#ref == review_ref && review.pending && review.ambiguous)?;
+    let selected = review.alternatives.as_ref()?.candidates.iter()
+        .find(|candidate| candidate.text == text && valid_cause_text(&candidate.text))?;
+    Some((point, cause, review, selected))
+}
+
+pub(crate) fn cause_learning_summary(payload: &str) -> Option<String> {
+    let mut lines = memory_section(payload)?.strip_prefix(COMPARISON_HEADER)?.lines();
+    lines.next()?;
+    let changes: Vec<HistoricalPoint> = serde_json::from_str(lines.next()?.strip_prefix(TIMELINE_HEADER)?).ok()?;
+    let CauseClarification::Matched { day, review_ref, text, fact: Some(fact) } =
+        serde_json::from_str(lines.next()?.strip_prefix("ACLARACIÓN DE CAUSA ")?).ok()? else { return None; };
+    let (point, _, review, _) = cause_clarification_selection(&changes, &day, review_ref, &text)?;
+    if !matches!(&point.state, HistoricalState::Confirmed { .. })
+        || [&fact, &review.text, &text].iter().any(|item| {
+            !valid_cause_text(item) || item.contains(['«', '»'])
+        })
+    {
+        return None;
+    }
+    let anchored = lines.any(|line| {
+        let Some(entry) = TIMELINE_CITATION.captures(line) else { return false; };
+        entry[1].parse::<usize>().is_ok_and(|rank| point.refs.contains(&rank))
+            && JSON_STRING.find_iter(&line[entry.get(0).unwrap().end()..]).any(|value|
+                serde_json::from_str::<String>(value.as_str()).is_ok_and(|content| {
+                    content.match_indices(&fact).any(|(start, _)| {
+                        let before = &content[..start];
+                        let after = &content[start + fact.len()..];
+                        (before.is_empty() || before.trim_end().ends_with(['.', '!', '?', ';']))
+                            && (after.is_empty() || after.starts_with(char::is_whitespace))
+                    })
+                }))
+    });
+    if !anchored {
+        return None;
+    }
+    let summary = format!(
+        "{}.\nAclaración aprobada de la revisión {} «{}» para «{text}».",
+        fact.trim_end_matches('.'), review.day, review.text
+    );
+    (summary.chars().count() <= 420).then_some(summary)
 }
 
 fn render_cause_clarification(
@@ -237,12 +320,7 @@ fn render_cause_clarification(
     text: &str,
     cite: impl Fn(&[usize]) -> Vec<String>,
 ) -> Option<String> {
-    let point = changes.iter().find(|point| point.day == day)?;
-    let cause = point.cause.as_ref()?;
-    let review = cause.versions.iter().flat_map(|version| &version.reviews)
-        .find(|review| review.r#ref == review_ref && review.pending && review.ambiguous)?;
-    let selected = review.alternatives.as_ref()?.candidates.iter()
-        .find(|candidate| candidate.text == text && valid_cause_text(&candidate.text))?;
+    let (_, cause, review, selected) = cause_clarification_selection(changes, day, review_ref, text)?;
     let source = cite(&selected.refs);
     let reviewed_by = cite(&[review_ref]);
     if source.is_empty() || reviewed_by.is_empty() {
@@ -297,7 +375,7 @@ pub(crate) fn render_memory_timeline(payload: &str) -> Option<String> {
         })).collect::<Vec<_>>()
     };
     let prefix = match clarification {
-        Some(CauseClarification::Matched { day, review_ref, text }) => {
+        Some(CauseClarification::Matched { day, review_ref, text, .. }) => {
             return render_cause_clarification(&changes, &day, review_ref, &text, cite)
                 .or_else(|| Some("Las fichas actuales no permiten aplicar esa aclaración. Volvé a consultar la cronología.".into()));
         }

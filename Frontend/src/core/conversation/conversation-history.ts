@@ -74,7 +74,8 @@ function nullableText(value: unknown, field: string) {
 
 function parseExchange(value: unknown, index: number): ConversationHistoryExchange {
   const input = object(value, `exchanges[${index}]`);
-  exactKeys(input, exchangeKeys, `exchanges[${index}]`);
+  exactKeys(input, "causeLearningSummary" in input ? [...exchangeKeys, "causeLearningSummary"] : exchangeKeys, `exchanges[${index}]`);
+  if ("causeLearningSummary" in input) text(input.causeLearningSummary, `exchanges[${index}].causeLearningSummary`);
   if (input.source !== "assistantConversation") fail(`exchanges[${index}].source es desconocido`);
   return {
     exchangeId: uuid(input.exchangeId, `exchanges[${index}].exchangeId`),

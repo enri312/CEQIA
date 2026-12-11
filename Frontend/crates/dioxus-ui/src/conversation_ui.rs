@@ -429,7 +429,7 @@ fn learning(view: &Payload, dispatch: EventHandler<Value>) -> Element {
     rsx! {
         section { class: "conversation-learning-review", "aria-live": "polite",
             header {
-                div { strong { "PROPUESTA DE RECUERDO · REVISIÓN HUMANA" } span { "Gemma local · tu mensaje es la única evidencia" } }
+                div { strong { "PROPUESTA DE RECUERDO · REVISIÓN HUMANA" } span { "Tu mensaje es la evidencia de lo que aportaste a la conversación" } }
                 button { r#type: "button", class: "secondary", disabled: pending.is_some(),
                     onclick: move |_| dispatch.call(json!({"type":"closeLearning"})), "Cerrar"
                 }

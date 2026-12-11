@@ -11,6 +11,12 @@ const narrativeRevision = new RegExp(
     + ")\\s+(confirma|descarta)\\s+(?:como causa\\s+(?:que\\s+)?|que\\s+(?:la causa|el motivo)\\s+fu(?:e|era)\\s+)", "iu",
 );
 const doubtfulCause = /(?:^|[\s(])(?:quiz[aá]s?|tal vez|al parecer|aparentemente|posibl(?:e|emente)|probabl(?:e|emente)|presunt[oa]|supuest[oa]|podr[ií]a|habr[ií]a|preliminar|sin confirmar|a confirmar|por confirmar|pendiente|se (?:investiga|presume)|seg[uú]n una versi[oó]n|en (?:duda|revisi[oó]n)|no (?:consta|se (?:sabe|confirm[oó])))(?!\p{L})/iu;
+const approvedCause = /^\s*Aclaración aprobada de la revisión (\d{4}-\d{2}-\d{2}) «([^«»]+)» para «([^«»]+)»[.]?\s*$/u;
+
+export function approvedCauseChoice(clause: string, source?: string) {
+  const match = source?.startsWith("Aclaración aprobada · cronologia-local · ") && approvedCause.exec(clause);
+  return match ? { day: match[1], review: match[2], text: match[3] } : undefined;
+}
 
 export function splitFactCause(clause: string, next: string) {
   const inline = inlineCause.exec(clause);
