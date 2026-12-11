@@ -35,6 +35,7 @@ import {
 } from "./avatar-scale";
 import { footIKTargetNeedsReanchor, solveTwoBoneFootIK } from "./avatar-foot-ik";
 import { catalogAvatarExpressions } from "./avatar-expression-catalog";
+import { mountAvatarConversation } from "./avatar-conversation";
 import {
   advanceAvatarBodyState,
   bodyStateAnimation,
@@ -399,6 +400,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   renderer.domElement.setAttribute("aria-label", "Visor tridimensional local del avatar Nyxia");
   renderer.domElement.tabIndex = 0;
   host.appendChild(renderer.domElement);
+  const avatarConversation = mountAvatarConversation(host);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -809,6 +811,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     renderer.dispose();
     renderer.forceContextLoss();
     renderer.domElement.remove();
+    avatarConversation.dispose();
   }
   return {
     dispose,

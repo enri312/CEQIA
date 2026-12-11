@@ -123,6 +123,8 @@ La [comparación léxica de recuperación](evals/README.md#comparación-léxica-
 
 En Conversación por texto con Gemma local, las fichas autorizadas aparecen numeradas en la revisión del mensaje. Las referencias de la respuesta muestran el título de la ficha. Si las fichas contienen versiones pendientes del mismo tema, la respuesta puede explicar el desacuerdo y mostrar ambas referencias. Con títulos distintos, se compara un asunto nombrado y el dato pedido, como la fecha, la sala, el modelo, el respaldo o quién autorizó la entrega. La fecha de registro de una ficha no establece vigencia. La conversación distingue un cambio que ya rige, un cambio futuro y una propuesta pendiente.
 
+En el visor de Avatar, un indicador sigue la actividad de Conversación. Cuando la última respuesta recibió recuerdos con contexto completo, muestra cuántas fichas se incluyeron sin exponer su contenido.
+
 Autoestudio incorpora tres especializaciones de Ética con ejercicios propios: Ética profesional, Ética descriptiva y Ética del hacking. Cada lección entra en recuperación al aprobar su ejercicio.
 
 Para consultar un dato histórico, preguntá, por ejemplo, «¿Cuál era la sala de la reunión Acacia el 9 de marzo de 2025?». Conversación admite fechas en español con día, mes y año, fechas ISO y referencias como «ayer» calculadas con la fecha local. Busca fichas del asunto y compara desde cuándo aplica cada cambio. Si las fichas no establecen qué dato regía ese día, lo indica con las referencias disponibles. [Casos de vigencia histórica](evals/fixtures/memory-historical.json).
