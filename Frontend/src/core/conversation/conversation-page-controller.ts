@@ -220,7 +220,7 @@ export function createConversationPage(
     const scopedTimeline = comparison && query !== scope.trim()
       ? retrieveMemories(scope.trim(), input.memories, 3, scope, true) : undefined;
     const lexical = scopedTimeline?.some(match => match.historicalEvidence)
-      ? scopedTimeline : retrieveMemories(query, input.memories, 3, scope, Boolean(comparison));
+      ? scopedTimeline : retrieveMemories(query, input.memories, 3, scope, Boolean(comparison), includeMemory && input.provider === "llamacpp" && !followup);
     const activePreview = includeMemory && hybrid && hybrid.query === query && hybrid.input.memories === input.memories
       && hybrid.input.provider === input.provider && hybrid.input.model === input.model ? hybrid : null;
     const candidates = activePreview ? retrievalCandidates(input.draft, input.memories) : [];
@@ -243,6 +243,7 @@ export function createConversationPage(
     const payload = buildCloudPayloadReview({
       draft: input.draft, includeHistory: !publicWeb && includeHistory, recentHistory: history,
       includeMemory: !publicWeb && includeMemory, memories,
+      sharedReference: matches[1] && "sharedReference" in matches[1] ? matches[1].sharedReference : undefined,
       citeMemories: !publicWeb && input.provider === "llamacpp",
       includeWindow: !publicWeb && includeWindow, observationEnabled: input.observationEnabled, foregroundContext: input.foregroundContext,
       causeClarification: followup && { scope: followup.scope, detail: followup.detail, evidenceChanged: evidence !== followup.evidence },
@@ -258,7 +259,7 @@ export function createConversationPage(
       fragments: payload.budget,
       protectionNotice: contextProtectionNotice(payload.trimmedSources),
       causeFollowup: payload.causeFollowup && { scope: payload.causeFollowup.scope, evidence },
-      memoryIds: selectReinforceableMemoryIds(completeMatches.map(match => match.memory)),
+      memoryIds: selectReinforceableMemoryIds(completeMatches.filter(match => !("sharedReference" in match)).map(match => match.memory)),
       retrieval: prepareMemoryRetrieval(completeMatches, hybridActive ? "rank" : "lexical", true, input.draft.trim()),
     } satisfies PreparedReview;
   }

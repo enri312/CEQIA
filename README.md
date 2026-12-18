@@ -18,7 +18,12 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 **Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
 
+[Arquitectura cognitiva, diagnóstico y criterios de aceptación](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
+
 ### Cambios recientes
+
+- **Autoestudio.** CEQIA alterna cuatro muestras de varianza y verifica media, suma de cuadrados, divisor y resultado antes de aprobar el ejercicio.
+- **Memoria asociativa.** En el chat local, pedí «¿Qué fichas relacionadas hay con el proyecto Delta?». Si dos fichas elegibles comparten un identificador inequívoco, CEQIA puede citar ambas como posible vínculo sin guardarlo automáticamente.
 
 - **Interfaz.** El Dashboard distingue Conversación, Planificador y Memoria de las áreas de trabajo. El emblema, la navegación y los controles del Volumen cognitivo se actualizaron.
 - **Memoria.** Volumen cognitivo registra la recuperación cuando el recibo confirma que el recuerdo se envió completo. Tauri, los respaldos y Obsidian comparten el criterio para elegir la carpeta de datos. [Datos y respaldos](#datos-respaldo-y-privacidad)

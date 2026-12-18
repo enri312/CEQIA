@@ -23,6 +23,7 @@ export type CloudPayloadInput = {
   recentHistory: PayloadMessage[];
   includeMemory: boolean;
   citeMemories?: boolean;
+  sharedReference?: string;
   memories: PayloadMemory[];
   includeWindow: boolean;
   observationEnabled: boolean;
@@ -578,13 +579,19 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
     const marker = conflict ? "[CONFLICTO DEL DATO PEDIDO] " : "";
     return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${marker}${formatted.slice(2)}` : formatted;
   });
+  const association = input.citeMemories && input.sharedReference && memories.length === 2
+    && !comparison && !historicalGuidance && !trimmedMemoryIndexes.size
+    && /^(?:expediente|pedido|contrato|lote|caso) [A-Z]{2,12}-\d{2,10}$/u.test(input.sharedReference)
+    ? 'REFERENCIA COMPARTIDA ' + input.sharedReference + '\nCoincidencia sin confirmar. Cita ambas fichas sin inferir causalidad.\n' : "";
+  const roleGuidance = memories.length && /\ba\s+qui[eé]n\b/iu.test(input.draft) && /\b(?:pidi[oó]|encarg[oó]|solicit[oó])(?![\p{L}\p{N}])/iu.test(input.draft)
+    ? "Lee el sujeto del verbo de la ficha para identificar al solicitante y el sujeto de la acción subordinada para identificar a quien debía atender el pedido. Responde sin omitir al destinatario. No uses el saludo para deducir roles.\n" : "";
   const memoryGuidance = input.includeMemory && input.memories.some(memory => memory.automaticLearning && !memory.studyLearning)
     ? "Una declaración de Carlos es evidencia de lo que te contó, no de un hecho externo. Si contiene el dato pedido, responde con ese dato y atribúyelo: «según me dijiste».\n"
     : "";
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length || comparisonLine
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${comparisonLine}${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memoryGuidance}${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${association}${comparisonLine}${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${roleGuidance}${memoryGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`

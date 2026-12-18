@@ -1,9 +1,18 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-11-29**.  
-Producto: **0.1.0** · documento maestro: **0.65**.  
+Última actualización: **2026-12-12**.  
+Producto: **0.1.0** · documento maestro: **0.66**.  
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
+
+## Prioridad actual · 12 de diciembre de 2026
+
+[Arquitectura del núcleo, diagnóstico y plan verificable](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
+
+1. Conservar la historia de Git y verificar la instalación limpia de la base consolidada.
+2. Ampliar los ejercicios guiados y evaluar transferencia sin pistas. Verificar atribución, correcciones y asociación de fichas en la ventana de escritorio.
+3. Probar razonamiento por pasos, continuidad y preferencias entre sesiones.
+4. Medir memoria, latencia y fluidez con Gemma, voz y visor juntos. Validar el nuevo VRM en una copia antes de cualquier sustitución.
 
 **Identidad vigente.** CEQIA (Ník-sia) adopta el nombre visible y conversacional.
 La instalación usa los identificadores y las rutas existentes de CEQIA

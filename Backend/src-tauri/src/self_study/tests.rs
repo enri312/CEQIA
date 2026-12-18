@@ -130,6 +130,28 @@ fn observed_phase_requires_a_current_worker_and_preserves_the_saved_progress() {
 }
 
 #[test]
+fn variance_review_keeps_failures_and_persists_only_a_verified_pass() {
+    let store = Store::new();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    let mut state = StudySnapshot::default();
+    let now = "2026-11-11T12:00:00Z";
+    apply_answer(&mut state, &lesson, false, now).unwrap();
+    state.records[0].attempts = 111;
+    write_at(&store.0, &state).unwrap();
+    let answer = serde_json::json!({"lessonId":lesson.id, "media":4, "sumaCuadrados":8, "divisor":2, "varianza":4});
+    let response = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
+    for offset in [111, 112] {
+        persist_checked_attempt_at(&store.0, &lesson, offset, Ok(response.clone()), now, || true).unwrap();
+        let saved = read_at(&store.0).unwrap();
+        let record = &saved.records[0];
+        assert_eq!(record.attempts, offset as u32 + 1);
+        assert_eq!(record.passes, u32::from(offset == 112));
+        assert_eq!(record.active, offset == 112);
+        assert_eq!(record.lesson_sha256, lesson_digest(&lesson).unwrap());
+    }
+}
+
+#[test]
 fn a_technical_failure_preserves_previously_approved_knowledge() {
     let (store, lesson, before) = approved_study_store();
     let records_before = serde_json::to_vec(&before.records).unwrap();
@@ -460,6 +482,10 @@ fn shuffled_quiz_uses_a_hidden_key_and_rejects_fabricated_answers() {
             let body = quiz_body(&lesson, offset).to_string();
             assert!(!body.contains("correctOption"));
             assert!(!body.contains("explanation"));
+            if lesson.id == "statistics-3" {
+                assert!(checked_answer(&reply(&lesson, 2), &lesson, offset).is_err());
+                continue;
+            }
             for choice in 0..3 {
                 assert_eq!(
                     checked_answer(&reply(&lesson, choice), &lesson, offset).unwrap(),

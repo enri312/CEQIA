@@ -1,5 +1,7 @@
 # Evaluaciones de CEQIA
 
+[Protocolo del núcleo cognitivo y límites de la evaluación](../docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#repetición-local). En Node 26, el auxiliar local de resolución permite importar las fuentes TypeScript de la interfaz.
+
 La primera herramienta de [tools](../Backend/src-tauri/src/tools/) es aritmética local. Conserva fracciones exactas y pide aclaración cuando la consulta de varianza no indica el tipo.
 
 Las pruebas del backend usan los [casos de varianza poblacional](fixtures/variance-types.json) y las preguntas de [varianza sin especificar](fixtures/unspecified-variance.json). Ejecutalas desde la raíz del repositorio.
@@ -10,8 +12,8 @@ La [prueba de recuperación de lecciones](memory/study-retrieval-baseline.mjs) m
 
 La [prueba de cambios en los recuerdos](memory/memory-sensitivity.mjs) repite seis preguntas con una ficha original, una ficha con un solo dato cambiado y una ficha retirada. Usa [casos ficticios](fixtures/memory-sensitivity.json), sin historial. El informe cuenta cuántos pares cambian correctamente y si aparece un dato retirado. Distingue entre decir «no consta» y respetar el formato de responder únicamente «No consta». Una respuesta que añade texto requiere revisión.
 
-    node --experimental-specifier-resolution=node evals/memory/memory-sensitivity.mjs
-    node --experimental-specifier-resolution=node evals/memory/memory-sensitivity.mjs --port 18089 --seed 42
+    node --import ./evals/memory/resolve-ts.mjs evals/memory/memory-sensitivity.mjs
+    node --import ./evals/memory/resolve-ts.mjs evals/memory/memory-sensitivity.mjs --port 18089 --seed 42
 
 Sin puerto se comprueba el contexto. Con puerto se evalúa Gemma local. Repetí con las semillas 43 y 44 para comprobar la estabilidad y conservá el JSONL para poder revisar las respuestas.
 
@@ -34,7 +36,7 @@ La [comparación](memory/compare-retrieval.mjs) pasa las mismas [fichas ficticia
 
 El parámetro `--nyxia-baseline` admite otro checkout de CEQIA con la ruta original al recuperador. Para incluir OpenAmika, indicá la ruta de su checkout y, si hace falta, el ejecutable de Python.
 
-    node --experimental-specifier-resolution=node evals/memory/compare-retrieval.mjs --openamika-root D:\OpenAmika
+    node --import ./evals/memory/resolve-ts.mjs evals/memory/compare-retrieval.mjs --openamika-root D:\OpenAmika
 
 Para añadir OpenJarvis compilá el [adaptador Rust](memory/comparison/openjarvis_retrieval.rs) como `src/main.rs` de un crate de prueba separado, con `serde_json = "1"` y `openjarvis-tools` apuntando a `rust/crates/openjarvis-tools` de ese checkout. Pasá la ruta del ejecutable resultante con `--openjarvis-bin`. Conservá el JSONL para identificar los casos que explican cada diferencia.
 
@@ -42,7 +44,7 @@ Para añadir OpenJarvis compilá el [adaptador Rust](memory/comparison/openjarvi
 
 La [evaluación de abstención](memory/compare-abstention.mjs) usa un [corpus nuevo](fixtures/abstention-comparison.json) con ocho preguntas sin respuesta y cuatro controles con un dato verificable. Generá primero los rankings con `compare-retrieval.mjs --corpus evals/fixtures/abstention-comparison.json` y guardá el JSONL. Después ejecutá:
 
-    node --experimental-specifier-resolution=node evals/memory/compare-abstention.mjs --rankings <rankings.jsonl> --port 18089 --seed 42
+    node --import ./evals/memory/resolve-ts.mjs evals/memory/compare-abstention.mjs --rankings <rankings.jsonl> --port 18089 --seed 42
 
 La evaluación mantiene fijos Gemma y el formato de contexto de CEQIA. Compara el turno sin recuerdos con los recuerdos que selecciona cada recuperador. Si dos recuperadores eligen las mismas fichas en el mismo orden, reutiliza la misma respuesta. Los resultados separan respuestas estrictas de «No consta» y aciertos en los controles. Revisá las respuestas que se apartan del formato para distinguir una abstención válida de una afirmación sin respaldo.
 

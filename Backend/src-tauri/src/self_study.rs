@@ -182,7 +182,7 @@ async fn run_cycle_at(
     }
     let selected = if review { selected } else { plan(&lessons, &state) };
     let audit = CycleAudit::start(root);
-    let result = study_selected_lessons(root, voice, emit, ticket, &selected).await;
+    let result = study_selected_lessons(root, voice, emit, ticket, &selected, &state).await;
     if let Some(audit) = audit {
         audit.finish(root, &result);
     }
@@ -195,6 +195,7 @@ async fn study_selected_lessons(
     emit: StudyEmitter,
     ticket: u64,
     selected: &[model::Lesson],
+    progress: &StudySnapshot,
 ) -> Result<StudySnapshot, String> {
     let runtime = crate::local_inference::runtime();
     let startup_generation = runtime.current_generation();
@@ -246,7 +247,12 @@ async fn study_selected_lessons(
     let mut passed_count = 0;
     let mut attempted_count = 0;
     for lesson in selected {
-        let offset = usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3;
+        let offset = if lesson.id == "statistics-3" {
+            progress.records.iter().find(|r| r.lesson_id == lesson.id)
+                .map_or(0, |r| r.attempts as usize)
+        } else {
+            usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3
+        };
         let mut retries_remaining = 1;
         let response = loop {
             if Instant::now() >= deadline

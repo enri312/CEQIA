@@ -1,9 +1,11 @@
-import { rankHistoricalMemoryIndexes } from "../conversation/cloud-payload";
+import { promptReferencePrefix, rankHistoricalMemoryIndexes } from "../conversation/cloud-payload";
 
 export type RetrievableMemory = {
   id?: string;
   kind?: string;
   studyLearning?: boolean;
+  automaticLearning?: boolean;
+  ownerReviewed?: boolean;
   studyDomain?: string;
   studyState?: "available" | "review" | "withdrawn" | null;
   studyPasses?: number;
@@ -25,6 +27,7 @@ export type MemoryMatch<T extends RetrievableMemory = RetrievableMemory> = {
   reason: string;
   studyHint?: true;
   historicalEvidence?: true;
+  sharedReference?: string;
 };
 
 export type RetrievalHistoryMessage = { role: "user" | "assistant"; text: string };
@@ -128,6 +131,9 @@ function readableTokens(value: string) {
 const relatedVocabulary = [
   ["portátil", "portátiles", "notebook", "laptop", "computadora portátil"],
   ["respaldo", "respaldar", "respaldé", "backup", "copia de seguridad", "copias de seguridad"],
+  ["neumático", "neumáticos", "rueda", "ruedas", "cubierta", "cubiertas"],
+  ["utilitario", "camioneta", "furgoneta", "pickup"],
+  ["presión de neumáticos", "presión de ruedas", "aire de las ruedas", "inflado de cubiertas"],
   ["auricular", "auriculares", "audífono", "audífonos", "headset"],
   ["inalámbrico", "inalámbrica", "sin cable", "sin cables"],
   ["asignatura", "materia", "cátedra"],
@@ -224,7 +230,7 @@ function searchableFields(memory: RetrievableMemory) {
 function namedMemorySubject(message: string): string | undefined {
   // A topic label followed by a proper name is stronger evidence than a shared word such as "sala".
   const mentions = [...message.normalize("NFC").matchAll(
-    /\b(?:proyecto|reuni[oó]n|taller|equipo|informe|sensor|notebook)\s+([\p{L}][\p{L}\p{N}-]*)/giu,
+    /\b(?:proyecto|reuni[oó]n|taller|equipo|informe|sensor|notebook|etiqueta|baliza|casillero)\s+([\p{L}][\p{L}\p{N}-]*)/giu,
   )].map(([, name]) => name).filter(name => /^\p{Lu}/u.test(name));
   const subjects = new Set(mentions.map(name => fold(name).toLowerCase()));
   return subjects.size === 1 ? subjects.values().next().value : undefined;
@@ -251,7 +257,29 @@ export function selectRetrievableMemories<T extends RetrievableMemory>(currentMe
   return { eligibleMemories, hint };
 }
 
-export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query, includeTimeline = false): MemoryMatch<T>[] {
+// An explicit request may follow one shared, typed reference. This is a
+// contextual match, never a new confirmed relation in the persistent graph.
+function sharedReference<T extends RetrievableMemory>(message: string, memories: T[], ranked: MemoryMatch<T>[], limit: number) {
+  if (limit < 2 || ranked.length !== 1 || !/\b(?:fichas|recuerdos) (?:relacionad[ao]s|vinculad[ao]s|asociad[ao]s)\b/u.test(normalize(message))) return;
+  const anchor = ranked[0].memory;
+  const subject = namedMemorySubject(message);
+  const trusted = (m: T) => m.id && m.memoryStatus === "confirmed" && memoryCanEnterContext(m)
+    && [m.intention, m.summary ?? ""].every(field => field === promptReferencePrefix(field))
+    && !m.studyLearning && m.kind !== "Conversación" && (!m.automaticLearning || m.ownerReviewed);
+  if (!subject || !trusted(anchor) || !tokens(anchor.intention).includes(stem(subject))) return;
+  const refs = (m: T) => new Set([m.intention, m.summary ?? ""].flatMap(field =>
+    [...field.matchAll(/(?:^|\s)(expediente|pedido|contrato|lote|caso)\s+([A-Z]{2,12}-\d{2,10})(?=$|[\s.,;:!?])/giu)]
+      .map(([, type, code]) => type.toLowerCase() + " " + code.toUpperCase())));
+  const keys = refs(anchor);
+  if (keys.size !== 1) return;
+  const [key] = keys;
+  const candidates = memories.filter(m => m.id !== anchor.id && trusted(m) && refs(m).has(key));
+  if (candidates.length !== 1) return;
+  return { memory: candidates[0], sharedReference: key, score: ranked[0].score / 2, matchedTerms: [],
+    reason: "Posible vínculo por " + key + " compartido. Relación sin confirmar." };
+}
+
+export function retrieveMemories<T extends RetrievableMemory>(query: string, memories: T[], limit = 3, currentMessage = query, includeTimeline = false, allowAssociation = false): MemoryMatch<T>[] {
   const queryTerms = readableTokens(query);
   const queryTokens = tokens(query);
   const currentText = normalize(currentMessage);
@@ -352,5 +380,7 @@ export function retrieveMemories<T extends RetrievableMemory>(query: string, mem
         normalize(match.memory.intention) === normalize(lead.memory.intention) &&
         (/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/u.test(match.memory.summary ?? "") || hasDate(fold(match.memory.summary ?? "")))))
     : ranked;
+  const linked = allowAssociation && !includeTimeline && sharedReference(currentMessage, memories, ranked, limit);
+  if (linked) return [...ranked, linked];
   return narrowed.slice(0, limit);
 }

@@ -1,10 +1,13 @@
 //! Gemma quiz request/response adapter; answer keys stay in the application.
 use super::model::Lesson;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 const MAX_BASIS_CHARS: usize = 160;
 
 pub(super) fn quiz_body(lesson: &Lesson, offset: usize) -> serde_json::Value {
+    if lesson.id == "statistics-3" {
+        return variance_quiz(lesson, offset);
+    }
     let options: Vec<_> = (0..3)
         .map(|index| format!("{index}: {}", lesson.options[(index + offset) % 3]))
         .collect();
@@ -37,6 +40,14 @@ pub(super) fn checked_answer(
         .and_then(|value| value.as_str())
         .filter(|value| value.len() <= 2048)
         .ok_or("El ejercicio no recibio una respuesta completa")?;
+    if lesson.id == "statistics-3" {
+        let answer: VarianceWork =
+            serde_json::from_str(text).map_err(|_| "Faltan pasos de la varianza")?;
+        if answer.lesson_id != lesson.id {
+            return Err("El ejercicio no corresponde a la lección".into());
+        }
+        return Ok(answer == variance_solution(offset));
+    }
     let answer: QuizAnswer = serde_json::from_str(text)
         .map_err(|_| "La respuesta al ejercicio no cumple el contrato")?;
     if answer.basis.trim().is_empty() || answer.basis.chars().count() > MAX_BASIS_CHARS {
@@ -46,4 +57,142 @@ pub(super) fn checked_answer(
         return Err("La respuesta no corresponde al ejercicio actual".into());
     }
     Ok((answer.choice + offset) % 3 == lesson.correct_option)
+}
+
+// Rotate open exercises without changing the canonical lesson or its digest.
+fn sample(attempt: usize) -> [i32; 3] {
+    const SETS: [[i32; 3]; 4] = [[2, 4, 6], [3, 6, 9], [6, 7, 8], [1, 5, 9]];
+    SETS[attempt % SETS.len()]
+}
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct VarianceWork {
+    lesson_id: String,
+    media: i32,
+    suma_cuadrados: i32,
+    divisor: i32,
+    varianza: i32,
+}
+
+fn variance_solution(attempt: usize) -> VarianceWork {
+    let values = sample(attempt);
+    let n = values.len() as i32;
+    let media = values.iter().sum::<i32>() / n;
+    let suma_cuadrados = values.iter().map(|x| (x - media).pow(2)).sum::<i32>();
+    VarianceWork {
+        lesson_id: "statistics-3".into(),
+        media,
+        suma_cuadrados,
+        divisor: n - 1,
+        varianza: suma_cuadrados / (n - 1),
+    }
+}
+
+fn variance_quiz(lesson: &Lesson, attempt: usize) -> serde_json::Value {
+    let [a, b, c] = sample(attempt);
+    let mut guidance = String::new();
+    let step = b - a;
+    if attempt > 0 {
+        let previous = variance_solution(attempt - 1);
+        let prior = sample(attempt - 1);
+        guidance = format!("Repaso anterior {prior:?}: media {}, suma de cuadrados {}, divisor {}, varianza {}. Usa los nuevos datos.", previous.media, previous.suma_cuadrados, previous.divisor, previous.varianza);
+    }
+    serde_json::json!({
+        "model": crate::local_inference::GEMMA_MODEL, "temperature": 0, "max_tokens": 192,
+        "messages": [
+            {"role":"system","content":"Calcula la varianza MUESTRAL. Devuelve solo JSON. media es el promedio. sumaCuadrados es la suma de las diferencias con la media elevadas al cuadrado. divisor es el número de datos menos uno. varianza es sumaCuadrados dividida por divisor."},
+            {"role":"user","content":format!("{}\n{}\nEjercicio {}: calcula la varianza muestral de [{a}, {b}, {c}]. Son tres valores equidistantes. Halla la media. Las diferencias son -{step}, 0 y +{step}. Calcula sumaCuadrados = ({step} × {step}) + 0 + ({step} × {step}). El divisor es n - 1. Divide la suma por el divisor para obtener varianza.", lesson.content, guidance, lesson.id)}
+        ],
+        "response_format":{"type":"json_schema","json_schema":{"name":"variance_check","strict":true,"schema":{
+            "type":"object","properties":{"lessonId":{"type":"string","enum":[lesson.id]},
+                "media":{"type":"integer"},"sumaCuadrados":{"type":"integer"},
+                "divisor":{"type":"integer"},"varianza":{"type":"integer"}},
+            "required":["lessonId","media","sumaCuadrados","divisor","varianza"],"additionalProperties":false
+        }}}
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn lesson() -> Lesson {
+        super::super::domain::curriculum()
+            .unwrap()
+            .into_iter()
+            .find(|l| l.id == "statistics-3")
+            .unwrap()
+    }
+
+    #[test]
+    fn variance_requires_all_steps_and_changes_examples() {
+        let lesson = lesson();
+        for (i, (mean, squares, variance)) in [(4, 8, 4), (6, 18, 9), (7, 2, 1), (5, 32, 16)]
+            .into_iter()
+            .enumerate()
+        {
+            let work = serde_json::json!({"lessonId":"statistics-3","media":mean,"sumaCuadrados":squares,"divisor":2,"varianza":variance});
+            let grade = |w: &serde_json::Value| {
+                checked_answer(
+                    &serde_json::json!({"choices":[{"message":{"content":w.to_string()}}]}),
+                    &lesson,
+                    i,
+                )
+            };
+            assert_eq!(grade(&work), Ok(true));
+            for field in ["media", "sumaCuadrados", "divisor", "varianza"] {
+                let mut incorrect = work.clone();
+                incorrect[field] = serde_json::json!(0);
+                assert_eq!(grade(&incorrect), Ok(false));
+            }
+            assert!(grade(&serde_json::json!({"choice":2})).is_err());
+            assert_eq!(
+                checked_answer(
+                    &serde_json::json!({"choices":[{"message":{"content":work.to_string()}}]}),
+                    &lesson,
+                    i + 1
+                ),
+                Ok(false)
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "requiere Gemma local con CEQIA_QUIZ_PORT"]
+    fn live_variance_steps() {
+        let port = std::env::var("CEQIA_QUIZ_PORT")
+            .unwrap()
+            .parse::<u16>()
+            .unwrap();
+        let lesson = lesson();
+        tauri::async_runtime::block_on(async {
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(std::time::Duration::from_secs(60))
+                .build()
+                .unwrap();
+            let mut hits = 0;
+            for attempt in [0, 112, 113, 114, 115] {
+                let response = client
+                    .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+                    .json(&quiz_body(&lesson, attempt))
+                    .send()
+                    .await
+                    .unwrap()
+                    .error_for_status()
+                    .unwrap()
+                    .json::<serde_json::Value>()
+                    .await
+                    .unwrap();
+                let result = checked_answer(&response, &lesson, attempt);
+                println!(
+                    "attempt {attempt}: {:?} {result:?}",
+                    response.pointer("/choices/0/message/content")
+                );
+                hits += usize::from(result == Ok(true));
+            }
+            assert_eq!(hits, 5);
+        });
+    }
 }

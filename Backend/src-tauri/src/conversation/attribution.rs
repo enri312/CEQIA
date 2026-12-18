@@ -540,6 +540,21 @@ pub(crate) fn render_memory_citations(question: &str, payload: &str, answer: &st
     let citation = |index: usize| titles[index].as_ref().map(|title| {
         format!("(ficha {} «{}»)", index + 1, title.replace(['\r', '\n'], " "))
     });
+    if let Some(header) = memory.strip_prefix("REFERENCIA COMPARTIDA ") {
+        static KEY: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(r"^(expediente|pedido|contrato|lote|caso) [A-Z]{2,12}-[0-9]{2,10}$").unwrap()
+        });
+        let key = header.lines().next().unwrap_or_default();
+        if full_context && KEY.is_match(key) && titles.iter().flatten().count() == 2 {
+            let pattern = Regex::new(&format!(r"(?i)\b{}\b", regex::escape(key))).unwrap();
+            let supported = (1..=2).all(|i| memory.lines().any(|line|
+                line.starts_with(&format!("- [F{i}] ")) && pattern.is_match(line)));
+            if let (true, Some(a), Some(b)) = (supported, citation(0), citation(1)) {
+                return format!("Las dos fichas mencionan el mismo identificador, {key} {a} {b}. Es un posible vínculo sin confirmar. Falta una referencia explícita que relacione los dos registros.");
+            }
+        }
+        return "No tengo las dos referencias completas para comprobar el vínculo.".into();
+    }
     if let Some(evidence) = memory.strip_prefix(COMPARISON_HEADER) {
         if full_context {
             if let Some(response) = render_historical_comparison(evidence, citation) {
@@ -701,6 +716,21 @@ mod tests {
         assert_eq!(direct, "Junio (ficha 3 «Entrega confirmada»).");
         let multiple = render_memory_citations("Dos consultas", &reviewed, "Ver [F1, F2].", true);
         assert_eq!(multiple, "Ver (ficha 1 «Acta») (ficha 2 «Acta»).");
+    }
+
+    #[test]
+    fn shared_reference_requires_two_complete_sources_and_never_confirms_a_link() {
+        let reviewed = payload(concat!(
+            "REFERENCIA COMPARTIDA expediente ZX-42\n",
+            "- [F1] \"Proyecto Delta\" [HECHO] \"Expediente ZX-42.\"\n",
+            "- [F2] \"Entrega final\" [HECHO] \"Cerró el expediente ZX-42.\""
+        ));
+        let render = |text: &str, full| render_memory_citations("¿Fichas relacionadas?", text, "Sí.", full);
+        let answer = render(&reviewed, true);
+        assert!(answer.contains("Proyecto Delta") && answer.contains("Entrega final"));
+        assert!(answer.contains("sin confirmar") && answer.contains("ZX-42"));
+        assert!(!render(&reviewed, false).contains("ZX-42"));
+        assert!(!render(&reviewed.replace("Cerró el expediente ZX-42", "Cerró el expediente ZX-420"), true).contains("ZX-42"));
     }
 
     #[test]

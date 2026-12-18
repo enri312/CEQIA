@@ -16,6 +16,12 @@ const context = {
 };
 
 describe("buildCloudPayload", () => {
+  it("solicita identificar los dos roles solo con recuerdos autorizados", () => {
+    const draft = "¿Quién solicitó el informe y a quién se lo pidió?";
+    expect(buildCloudPayload({ ...context, draft, includeMemory: true })).toContain("sin omitir al destinatario");
+    expect(buildCloudPayload({ ...context, draft })).not.toContain("sin omitir al destinatario");
+    expect(buildCloudPayload({ ...context, includeMemory: true })).not.toContain("sin omitir al destinatario");
+  });
   it("atribuye la voz del recuerdo automático sin afirmar quién actuó", () => {
     const payload = buildCloudPayload({ ...context, includeMemory: true, memories: [{
       automaticLearning: true, intention: "Reparación", summary: "Julia reparó el equipo y yo lo probé.",

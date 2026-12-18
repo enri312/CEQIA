@@ -1,3 +1,4 @@
+import { buildCloudPayload } from "../conversation/cloud-payload";
 import { describe, expect, it } from "vitest";
 import { buildRetrievalQuery, retrieveMemories } from "./memory-retrieval";
 
@@ -173,4 +174,40 @@ it("evita recuerdos secundarios débiles si hay un tema exacto fuerte", () => {
   const other = { id: "alternative", intention: "Presupuesto Lirio partida verde preliminar" };
   expect(retrieveMemories("¿Quién revisó el presupuesto Lirio partida verde?", [topic,weak,other]).map(match => match.memory.id))
     .toEqual(["correct", "alternative"]);
+});
+
+describe("asociaciones locales de fichas", () => {
+  const first = { id: "a", memoryStatus: "confirmed", intention: "Proyecto Delta", summary: "Expediente ZX-42." } as const;
+  const other = { id: "b", memoryStatus: "confirmed", intention: "Entrega final", summary: "Cerró el expediente ZX-42." } as const;
+  const query = "¿Qué fichas relacionadas hay con el proyecto Delta?";
+  it("muestra las dos fuentes y distingue una coincidencia de una relación confirmada", () => {
+    const pair = retrieveMemories(query, [first, other], 3, query, false, true);
+    const payload = buildCloudPayload({ draft: query, includeMemory: true, citeMemories: true,
+      includeHistory: false, recentHistory: [], includeWindow: false, observationEnabled: false, foregroundContext: null,
+      memories: pair.map(m => m.memory), sharedReference: pair[1].sharedReference });
+    expect(payload).toContain("REFERENCIA COMPARTIDA expediente ZX-42\n");
+    expect(payload).toContain('[F1] "Proyecto Delta"');
+    expect(payload).toContain('[F2] "Entrega final"');
+    expect(retrieveMemories(query, [first, other])).toHaveLength(1);
+    expect(pair.map(m => m.memory.id)).toEqual(["a", "b"]);
+    expect(pair[1].reason).toContain("expediente ZX-42 compartido");
+    expect(pair[1].reason).toContain("sin confirmar");
+    expect(retrieveMemories(query, [first, other], 1, query, false, true)).toHaveLength(1);
+    expect(retrieveMemories("Proyecto Delta", [first, other])).toHaveLength(1);
+  });
+  it("descarta referencias ambiguas, retiradas y respuestas anteriores", () => {
+    for (const extra of [{ archiveStatus: "archived" }, { accessibilityStatus: "dormant" },
+      { suppressionStatus: "suppressed" }, { deletionStatus: "scheduled" }, { memoryStatus: "conflict" },
+      { kind: "Conversación" }, { automaticLearning: true }, { summary: "Pedido ZX-42." },
+      { summary: "Expediente ZX-420." }] as const) {
+      expect(retrieveMemories(query, [first, { ...other, ...extra }], 3, query, false, true)).toHaveLength(1);
+    }
+    expect(retrieveMemories(query, [first, other, { ...other, id: "c" }], 3, query, false, true)).toHaveLength(1);
+    expect(retrieveMemories(query, [{ ...first, summary: "Caso AA-12 y expediente ZX-42." }, other], 3, query, false, true)).toHaveLength(1);
+  });
+  it("asocia reformulaciones de dos conceptos sin depender de un único sinónimo", () => {
+    const cards = [{ intention: "Neumáticos del utilitario" }, { intention: "Revisión del utilitario" }];
+    expect(retrieveMemories("Ruedas de mi camioneta", cards).map(x => x.memory)).toEqual([cards[0]]);
+    expect(retrieveMemories("Cubiertas de la furgoneta", cards).map(x => x.memory)).toEqual([cards[0]]);
+  });
 });
