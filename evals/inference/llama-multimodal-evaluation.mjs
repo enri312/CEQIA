@@ -1,4 +1,4 @@
-// Actual local inference with controlled fixtures; never writes Alice's memories.
+// Actual local inference with controlled fixtures; never writes CEQIA's memories.
 import fs from 'node:fs';
 const root='runtime/artifacts/gemma-evaluation';
 const profile=process.argv[2]??'default';

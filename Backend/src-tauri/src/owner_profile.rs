@@ -1,4 +1,4 @@
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
@@ -168,7 +168,7 @@ fn load_owner_profile_at(data_root: &Path) -> Result<OwnerProfileSnapshot, Strin
 
 #[tauri::command]
 pub(crate) fn owner_profile_status(app: AppHandle) -> Result<OwnerProfileSnapshot, String> {
-    load_owner_profile_at(&alice_data_root_path(&app)?)
+    load_owner_profile_at(&ceqia_data_root_path(&app)?)
 }
 
 #[cfg(test)]
@@ -239,10 +239,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_private_profile_validates_the_real_sources() {
-        let root = std::env::var("ALICE_LIVE_DATA_DIR")
-            .expect("ALICE_LIVE_DATA_DIR requerido para la prueba real");
+        let root = std::env::var("CEQIA_LIVE_DATA_DIR")
+            .expect("CEQIA_LIVE_DATA_DIR requerido para la prueba real");
         let snapshot = load_owner_profile_at(Path::new(&root)).expect("live owner profile");
         assert_eq!(snapshot.state, "available");
         assert!(!snapshot.records.is_empty());

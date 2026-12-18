@@ -811,7 +811,7 @@ mod tests {
             decision_expires_at: "2000-01-01T00:00:01Z".into(),
             requested_duration_seconds: None,
             maximum_duration_seconds: None,
-            summary: "Alice solicita observar metadatos de la ventana activa.".into(),
+            summary: "CEQIA solicita observar metadatos de la ventana activa.".into(),
             warnings: vec!["La aplicación activa puede quedar visible en el panel local.".into()],
         }
     }
@@ -831,7 +831,7 @@ mod tests {
             effects: vec![PermissionEffect::CameraObserve],
             requested_duration_seconds: Some(120),
             maximum_duration_seconds: Some(300),
-            summary: "Alice solicita observar la cámara durante dos minutos.".into(),
+            summary: "CEQIA solicita observar la cámara durante dos minutos.".into(),
             warnings: vec!["La luz de la cámara puede encenderse.".into()],
             ..draft(key)
         }

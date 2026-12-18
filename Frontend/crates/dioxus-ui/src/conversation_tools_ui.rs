@@ -10,7 +10,7 @@ pub fn VisionPanel(view: VisionView, on_action: EventHandler<Value>) -> Element 
     } else if active {
         "Vista activa · Gemma local"
     } else {
-        "Vista de Nyxia"
+        "Vista de CEQIA"
     };
     let description = if !active {
         "Activa una vista para hablar de lo que tienes delante o de tu pantalla.".to_owned()
@@ -26,7 +26,7 @@ pub fn VisionPanel(view: VisionView, on_action: EventHandler<Value>) -> Element 
     rsx! {
         section {
             class: if active { "conversation-vision active" } else { "conversation-vision" },
-            aria_label: "Vista de Nyxia",
+            aria_label: "Vista de CEQIA",
             div { class: "vision-toolbar",
                 span { class: "vision-status", i {} "{status}" }
                 button { r#type: "button", aria_pressed: view.camera, disabled: !view.available || view.busy,
@@ -50,7 +50,7 @@ pub fn VisionPanel(view: VisionView, on_action: EventHandler<Value>) -> Element 
             }
             if view.camera {
                 label { class: "vision-device", "Cámara "
-                    select { aria_label: "Cámara para Nyxia", value: "{view.device_id}", disabled: view.busy,
+                    select { aria_label: "Cámara para CEQIA", value: "{view.device_id}", disabled: view.busy,
                         onchange: move |event| on_action.call(json!({"type":"visionDevice","value":event.value()})),
                         for device in view.devices.iter() {
                             option { key: "{device.id}", value: "{device.id}", selected: device.id == view.device_id, "{device.label}" }
@@ -91,37 +91,46 @@ pub fn VisionPanel(view: VisionView, on_action: EventHandler<Value>) -> Element 
 #[component]
 pub fn DocumentPanel(view: DocumentView, on_action: EventHandler<Value>) -> Element {
     rsx! {
-        section { class: "perception-vector document-preview", aria_labelledby: "document-preview-title",
+        section { class: "perception-vector document-preview session-tool-modern", aria_labelledby: "document-preview-title",
             header { h3 { id: "document-preview-title", "DOCUMENTO LOCAL · VISTA PREVIA" } }
-            p { "Seleccioná un documento y autorizá su lectura. La vista previa muestra el texto localmente, por separado del chat y la memoria." }
-            input { r#type: "file", accept: ".pdf,.md,.txt", disabled: view.busy,
-                aria_label: "Seleccionar documento local",
-                onchange: move |_| on_action.call(json!({"type":"documentSelect"})) }
-            button { r#type: "button", disabled: !view.has_file || view.busy,
-                onclick: move |_| on_action.call(json!({"type":"documentRead"})),
-                if view.busy { "Leyendo…" } else { "Autorizar lectura y ver texto" }
-            }
-            button { r#type: "button", disabled: view.busy || (!view.has_file && view.preview.is_none()),
-                onclick: move |_| on_action.call(json!({"type":"documentDiscard"})), "Descartar vista previa" }
-            if !view.error.is_empty() {
-                p { role: "alert", "{view.error}" }
+            div { class: "session-tools-card session-file-select",
+                p { class: "session-tools-kicker", "Archivo local · PDF, MD o TXT" }
+                p { "Seleccioná un documento y autorizá su lectura. La vista previa muestra el texto localmente, por separado del chat y la memoria." }
+                input { r#type: "file", accept: ".pdf,.md,.txt", disabled: view.busy,
+                    aria_label: "Seleccionar documento local",
+                    onchange: move |_| on_action.call(json!({"type":"documentSelect"})) }
+                p { "Hasta 16 MiB." }
+                div { class: "session-tools-actions",
+                    button { r#type: "button", class: "session-primary", disabled: !view.has_file || view.busy,
+                        onclick: move |_| on_action.call(json!({"type":"documentRead"})),
+                        if view.busy { "Leyendo…" } else { "Autorizar lectura y ver texto" }
+                    }
+                    button { r#type: "button", disabled: view.busy || (!view.has_file && view.preview.is_none()),
+                        onclick: move |_| on_action.call(json!({"type":"documentDiscard"})), "Descartar vista previa" }
+                }
+                if !view.error.is_empty() {
+                    p { role: "alert", "{view.error}" }
+                }
             }
             if let Some(preview) = view.preview.as_ref() {
-                div { aria_live: "polite",
-                    p {
-                        "{preview.total_pages} "
-                        if preview.total_pages == 1 { "página" } else { "páginas" }
-                        " · {preview.chunks.len()} fragmentos · lectura local"
-                    }
-                    if preview.status == "noText" {
-                        p { "El documento carece de texto extraíble. La vista previa admite PDF con capa de texto." }
-                    }
-                    small { "SHA-256: {preview.source_sha256}" }
-                    div { style: "max-height:24rem;overflow:auto;overflow-wrap:anywhere",
-                        for (index, part) in preview.chunks.iter().enumerate() {
-                            details { key: "{index}",
-                                summary { "Página {part.page} · fragmento {index + 1} · caracteres {part.start_char}–{part.end_char}" }
-                                pre { style: "white-space:pre-wrap", "{part.text}" }
+                div { class: "session-tools-card session-doc-preview",
+                    p { class: "session-tools-kicker", "Vista previa autorizada" }
+                    div { aria_live: "polite",
+                        p {
+                            "{preview.total_pages} "
+                            if preview.total_pages == 1 { "página" } else { "páginas" }
+                            " · {preview.chunks.len()} fragmentos · lectura local"
+                        }
+                        if preview.status == "noText" {
+                            p { "El documento carece de texto extraíble. La vista previa admite PDF con capa de texto." }
+                        }
+                        small { "SHA-256: {preview.source_sha256}" }
+                        div { style: "max-height:24rem;overflow:auto;overflow-wrap:anywhere",
+                            for (index, part) in preview.chunks.iter().enumerate() {
+                                details { key: "{index}",
+                                    summary { "Página {part.page} · fragmento {index + 1} · caracteres {part.start_char}–{part.end_char}" }
+                                    pre { style: "white-space:pre-wrap", "{part.text}" }
+                                }
                             }
                         }
                     }

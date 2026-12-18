@@ -3,7 +3,7 @@ use crate::audit::{
     append_event_at, new_operation_id, AuditEvent, AuditOutcome, AuditSource, AuditStage,
     AUDIT_MAX_BYTES,
 };
-use crate::util::{alice_data_root_path, encode_hex_lower};
+use crate::util::{ceqia_data_root_path, encode_hex_lower};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
@@ -39,7 +39,7 @@ fn extract(python: &Path, bytes: Vec<u8>, format: &str) -> Result<Value, String>
     }
     let mut child = command
         .spawn()
-        .map_err(|_| "Falta el entorno documental runtime/venv o ALICE_PYTHON_BIN")?;
+        .map_err(|_| "Falta el entorno documental runtime/venv o CEQIA_PYTHON_BIN")?;
     let mut input = child
         .stdin
         .take()
@@ -151,7 +151,7 @@ pub(crate) async fn preview_document(
     format: String,
     confirmed: bool,
 ) -> Result<Value, String> {
-    let root = alice_data_root_path(&app)?;
+    let root = ceqia_data_root_path(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
         preview_at(&root, &python_path()?, bytes, &format, confirmed)
     })

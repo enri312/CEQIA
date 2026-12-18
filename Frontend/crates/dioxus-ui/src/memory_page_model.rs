@@ -222,7 +222,8 @@ pub struct Working {
     pub exchange_count: u32,
     pub characters: String,
     pub max_characters: String,
-    pub usage: u32,
+    // The frontend rounds the character budget to one decimal place.
+    pub usage: f64,
     pub remaining: String,
     pub exchanges: Vec<Exchange>,
 }
@@ -276,6 +277,7 @@ pub struct Automatic {
 #[serde(rename_all = "camelCase")]
 pub struct AutomaticRecord {
     pub id: String,
+    pub updated_at: String,
     pub active: bool,
     pub corrected: bool,
     pub type_label: String,

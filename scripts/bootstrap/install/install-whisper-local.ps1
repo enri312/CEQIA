@@ -6,8 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 # Portable ASR used by Backend/src-tauri/src/voice/whisper.rs. No PATH, service or GPU changes.
 # Downloads occur only when this script is run explicitly, never at app startup.
-$inferenceRoot = if ($env:ALICE_INFERENCE_HOME) { $env:ALICE_INFERENCE_HOME } else { 'D:\Alice-model-evaluation' }
-if (-not [IO.Path]::IsPathRooted($inferenceRoot)) { throw 'ALICE_INFERENCE_HOME debe contener una ruta absoluta.' }
+$inferenceRoot = if ($env:CEQIA_INFERENCE_HOME) { $env:CEQIA_INFERENCE_HOME } else { 'D:\CEQIA-model-evaluation' }
+if (-not [IO.Path]::IsPathRooted($inferenceRoot)) { throw 'CEQIA_INFERENCE_HOME debe contener una ruta absoluta.' }
 $whisperRoot = Join-Path $inferenceRoot 'runtimes\whisper-v1.9.2'
 $whisperArchive = Join-Path $whisperRoot 'official-cpu-x64.zip'
 $whisperModel = Join-Path $inferenceRoot "models\whisper\ggml-$Model.bin"
@@ -55,6 +55,6 @@ if ((Get-FileHash -LiteralPath $whisperCli -Algorithm SHA256).Hash.ToLowerInvari
     throw 'El ejecutable no coincide con el paquete oficial verificado.'
 }
 Write-Output "Whisper $Model multilingüe verificado: CPU, español, cuatro hilos. Gemma sigue encargado del diálogo."
-Write-Output 'Alice prefiere small si está instalado; conserva base y respeta ALICE_WHISPER_MODEL si se configura.'
+Write-Output 'CEQIA prefiere small si está instalado; conserva base y respeta CEQIA_WHISPER_MODEL si se configura.'
 Write-Output ('Motor: ' + $whisperCli)
 Write-Output ('Modelo: ' + $whisperModel)

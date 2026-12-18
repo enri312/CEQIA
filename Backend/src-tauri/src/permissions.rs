@@ -16,7 +16,7 @@ use crate::sensory::{
 use crate::sensory::{
     CAMERA_CAPABILITY, CAMERA_OPERATION, MICROPHONE_CAPABILITY, MICROPHONE_OPERATION,
 };
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 pub(crate) use gateway::{
     AuthorizedExecution, PermissionAuditContext, PermissionDiagnosticProbe, PermissionGateway,
     PermissionGatewayStatus, PreparedPermissionTrace,
@@ -45,7 +45,7 @@ const FACE_PIPELINE_LABEL: &str = "Derivación facial local · ACER HD User Faci
 pub(crate) const NOD_CAPABILITY: &str = "workspace.files.operate";
 pub(crate) const NOD_OPERATION: &str = "operateWorkspaceFiles";
 const NOD_RESOURCE_STABLE_ID: &str = "nyxia-workspace-01";
-const NOD_RESOURCE_LABEL: &str = "Espacio de trabajo de Nyxia";
+const NOD_RESOURCE_LABEL: &str = "Espacio de trabajo de CEQIA";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -503,7 +503,7 @@ fn execute_nod_tool_grant_impl(
         return Err(error);
     }
 
-    let data_root = match alice_data_root_path(app) {
+    let data_root = match ceqia_data_root_path(app) {
         Ok(path) => path,
         Err(error) => {
             let _ = gateway.complete_one_shot(&input.grant_id, false);
@@ -566,7 +566,7 @@ fn validate_nod_execution(
         return Err("El plan aprobado no exige un modo oneShot".into());
     }
     if plan["rootStableId"].as_str() != Some(NOD_RESOURCE_STABLE_ID) {
-        return Err("El recurso aprobado no es el espacio de trabajo de Nyxia".into());
+        return Err("El recurso aprobado no es el espacio de trabajo de CEQIA".into());
     }
     let args_digest = sha256_digest(&encode_args(&input.args)?);
     if plan["argsDigest"].as_str() != Some(args_digest.as_str()) {
@@ -798,9 +798,9 @@ fn prepare_foreground_permission_trace(
         requested_duration_seconds: enabled.then_some(MAX_SESSION_DURATION_SECONDS),
         maximum_duration_seconds: enabled.then_some(MAX_SESSION_DURATION_SECONDS),
         summary: if enabled {
-            "Alice solicita observar temporalmente los metadatos de la ventana activa.".into()
+            "CEQIA solicita observar temporalmente los metadatos de la ventana activa.".into()
         } else {
-            "Alice solicita detener la observación de la ventana activa.".into()
+            "CEQIA solicita detener la observación de la ventana activa.".into()
         },
         warnings: if enabled {
             vec!["El título y proceso de la aplicación activa serán visibles localmente.".into()]
@@ -832,7 +832,7 @@ fn prepare_sensor_permission_trace(
             "cameraFrames",
             CAMERA_STABLE_ID,
             CAMERA_LABEL,
-            "Alice solicita abrir temporalmente la cámara integrada y descartar cada fotograma.",
+            "CEQIA solicita abrir temporalmente la cámara integrada y descartar cada fotograma.",
             "La luz de la cámara puede encenderse; no se guardarán imágenes ni video.",
         ),
         SensorKind::Microphone => (
@@ -841,7 +841,7 @@ fn prepare_sensor_permission_trace(
             "microphoneAudio",
             MICROPHONE_STABLE_ID,
             MICROPHONE_LABEL,
-            "Alice solicita abrir temporalmente el micrófono integrado y descartar cada muestra.",
+            "CEQIA solicita abrir temporalmente el micrófono integrado y descartar cada muestra.",
             "El indicador de micrófono permanecerá visible; no se guardará audio.",
         ),
     };
@@ -905,7 +905,7 @@ fn prepare_face_permission_trace(
         decision_expires_at: "1970-01-01T00:00:01Z".into(),
         requested_duration_seconds: Some(duration_seconds),
         maximum_duration_seconds: Some(SENSOR_SESSION_DURATION_SECONDS),
-        summary: "Alice solicita derivar temporalmente geometría facial efímera desde la cámara integrada.".into(),
+        summary: "CEQIA solicita derivar temporalmente geometría facial efímera desde la cámara integrada.".into(),
         warnings: vec![
             "Aprobar solo crea un grant: este incremento no abre la cámara ni inicia el modelo.".into(),
             "No se autoriza identidad, persistencia de video, fotografías ni memoria biométrica.".into(),
@@ -978,7 +978,7 @@ fn prepare_nod_permission_trace(
         requested_duration_seconds: None,
         maximum_duration_seconds: None,
         summary: format!(
-            "Alice solicita ejecutar una sola vez la herramienta {tool} sobre el espacio de trabajo aislado de Nyxia."
+            "CEQIA solicita ejecutar una sola vez la herramienta {tool} sobre el espacio de trabajo aislado de CEQIA."
         ),
         warnings: vec![
             "El permiso se consume en una sola ejecución; no crea automatización persistente.".into(),
@@ -1847,7 +1847,7 @@ mod tests {
             decision_expires_at: "2026-08-09T14:01:00Z".into(),
             requested_duration_seconds: None,
             maximum_duration_seconds: None,
-            summary: "Alice solicita observar metadatos de la ventana activa.".into(),
+            summary: "CEQIA solicita observar metadatos de la ventana activa.".into(),
             warnings: vec!["La aplicación activa puede quedar visible en el panel local.".into()],
         }
     }
@@ -1869,7 +1869,7 @@ mod tests {
             effects: vec![PermissionEffect::CameraObserve],
             requested_duration_seconds: Some(120),
             maximum_duration_seconds: Some(300),
-            summary: "Alice solicita observar la cámara durante un máximo de 2 minutos.".into(),
+            summary: "CEQIA solicita observar la cámara durante un máximo de 2 minutos.".into(),
             warnings: vec!["La luz de la cámara puede encenderse.".into()],
             ..draft()
         }
@@ -1893,7 +1893,7 @@ mod tests {
             risk: PermissionRisk::Critical,
             requested_duration_seconds: Some(60),
             maximum_duration_seconds: Some(60),
-            summary: "Alice solicita derivar geometría facial efímera.".into(),
+            summary: "CEQIA solicita derivar geometría facial efímera.".into(),
             warnings: vec!["No se conservarán fotogramas ni geometría facial.".into()],
             ..draft()
         }
@@ -2893,7 +2893,7 @@ mod tests {
     #[test]
     fn nod_preparation_is_one_shot_and_binds_the_exact_tool_and_arguments() {
         let gateway = PermissionGateway::default();
-        let args = json!({ "subpath": "nota.md", "content": "Hola Nyxia" });
+        let args = json!({ "subpath": "nota.md", "content": "Hola CEQIA" });
         let request = prepare_supported_permission_request(
             &gateway,
             nod_prepare_input("nod-write-001-canary", "write_file", args.clone()),
@@ -2970,7 +2970,7 @@ mod tests {
 
     #[test]
     fn nod_execution_only_accepts_the_consumed_plan_with_matching_args() {
-        let args = json!({ "subpath": "nota.md", "content": "Hola Nyxia" });
+        let args = json!({ "subpath": "nota.md", "content": "Hola CEQIA" });
         let (gateway, grant) = approved_nod_gateway("nod-execute-001-a", args.clone());
         let execution = gateway.authorize_one_shot(&grant.grant_id).unwrap();
         let valid = ExecuteNodToolInput {

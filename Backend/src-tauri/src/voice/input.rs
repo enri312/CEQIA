@@ -44,7 +44,7 @@ fn validate_input(input: &VoiceTurnInput) -> Result<(), String> {
         );
     }
     if input.mime_type != "audio/webm" && input.mime_type != "audio/webm;codecs=opus" {
-        return Err("La toma debe usar WebM/Opus desde el micrófono visible de Nyxia".into());
+        return Err("La toma debe usar WebM/Opus desde el micrófono visible de CEQIA".into());
     }
     if !(128..=MAX_AUDIO_BASE64_CHARACTERS).contains(&input.audio_base64.len())
         || !input
@@ -335,11 +335,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere fixture sintética ALICE_VOICE_TEST_WEBM, motor instalado y Ollama inactivo"]
+    #[ignore = "requiere fixture sintética CEQIA_VOICE_TEST_WEBM, motor instalado y Ollama inactivo"]
     fn live_synthetic_voice_transcription() {
         // Exercises the same decoder and request builder used by the IPC command,
         // without an AppHandle, audit writes, personal audio or conversation data.
-        let fixture = std::env::var_os("ALICE_VOICE_TEST_WEBM").expect("fixture requerida");
+        let fixture = std::env::var_os("CEQIA_VOICE_TEST_WEBM").expect("fixture requerida");
         let webm = std::fs::read(fixture).expect("fixture WebM local");
         let wav = decode_webm_to_wav(base64::engine::general_purpose::STANDARD.encode(webm))
             .expect("conversión FFmpeg");

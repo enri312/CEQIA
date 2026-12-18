@@ -1,4 +1,4 @@
-# Frontend de Nyxia
+# Frontend de CEQIA
 
 Workspace de la interfaz. `src/main.ts` arranca la raíz Dioxus desde
 `crates/dioxus-ui/src/app.rs`. Los adaptadores TypeScript conectan sus
@@ -47,7 +47,7 @@ consolidación sobre datos aislados.
 Si el arranque avisa que el WASM no corresponde a las fuentes, ejecutá
 `npm run dioxus:build` con el target Rust `wasm32-unknown-unknown` y
 `wasm-bindgen` 0.2.130 disponibles. El script permite apuntar a instalaciones
-locales con `--rust-root` y `--bindgen`. `Iniciar Nyxia.cmd --check` comprueba
+locales con `--rust-root` y `--bindgen`. `Iniciar Ceqia.cmd --check` comprueba
 el entorno y los artefactos sin abrir la aplicación.
 
 Los datos, Obsidian, modelos, credenciales, configuración privada y ensayos no
@@ -71,9 +71,9 @@ La compilación usa el objetivo `wasm32-unknown-unknown` de Rust y
 `wasm-bindgen` 0.2.130. Si la caché local de Cargo todavía está vacía,
 `npm run dioxus:build -- --online` descarga las dependencias al preparar el entorno.
 
-Si cambia `icons/app-alice.svg`, actualizá su copia en `public/favicon.svg` y
+El favicon y el Dashboard usan directamente `icons/app-ceqia.svg`. Si cambia,
 generá los formatos nativos desde la raíz con
-`npm run tauri -- icon Frontend/icons/app-alice.svg --ios-color "#090E17" --output runtime/artifacts/iconos-tauri`.
+`npm run tauri -- icon Frontend/icons/app-ceqia.svg --ios-color "#090E17" --output runtime/artifacts/iconos-tauri`.
 Revisá el resultado y copiá los recursos de escritorio, iOS y Android desde el
 directorio de salida a `Backend/src-tauri/icons/`. Comprobá que los iconos de
 lanzador en `mipmap-hdpi` midan 72 × 72 píxeles. Si el generador da otro tamaño,

@@ -1,4 +1,4 @@
-# Plan: Alice multiplataforma y migración gradual a Dioxus
+# Plan: CEQIA multiplataforma y migración gradual a Dioxus
 
 Fecha: 14 de noviembre de 2026. Estado: **planificación; los trabajos y criterios
 pendientes de este documento no se consideran implementados**.
@@ -10,7 +10,7 @@ como objetivo, sin exigir cambios en Ubuntu durante este tramo.
 
 ## Objetivo y alcance
 
-Alice será una asistente personal de escritorio que acompaña, conversa, conserva
+CEQIA será una asistente personal de escritorio que acompaña, conversa, conserva
 memoria bajo control del usuario y realiza acciones solicitadas dentro de permisos
 definidos. Se busca que otras personas puedan instalarla en Windows, Linux y
 macOS. El funcionamiento básico se explicará sin asumir conocimientos de Rust o
@@ -23,11 +23,11 @@ todos los iconos y la identidad actual. Después eligió la Propuesta 04, incorp
 primero a Conversación mediante estilos acotados y fuentes locales. Las otras
 pantallas conservan su presentación. El cambio visual no sustituye su migración
 de lógica y componentes a Dioxus ni añade dependencias React.
-Ver [dirección y criterios de incorporación](DIRECCION_VISUAL_ALICE.md).
+Ver [dirección y criterios de incorporación](DIRECCION_VISUAL_CEQIA.md).
 
-El 17 de noviembre el propietario eligió los iconos de Alice como referencia
+El 17 de noviembre el propietario eligió los iconos de CEQIA como referencia
 para el diseño de conjunto. El Dashboard en Dioxus abre el programa con el
-estado de Alice, la telemetría y las herramientas. El marco de consola se
+estado de CEQIA, la telemetría y las herramientas. El marco de consola se
 aplica a las demás pantallas y sus funciones mantienen el estado anterior.
 
 El propietario informó que otras personas ya intentaron ejecutarla en Windows y
@@ -42,7 +42,7 @@ no un diagnóstico definitivo de esos casos.
   la navegación React, que le pasan datos y validan acciones. Existe respaldo
   React para esa pantalla. No es una migración completa de la aplicación.
 - `Backend/src-tauri/src/runtime_paths.rs` conserva en Windows la ruta por
-  defecto `D:/Alice-model-evaluation`; un equipo que no tenga esos recursos debe
+  defecto `D:/CEQIA-model-evaluation`; un equipo que no tenga esos recursos debe
   configurarlos. El propio README indica que los modelos no van en Git y que un
   clon requiere configurar rutas. Hay variables de entorno alternativas.
 - El empaquetado está desactivado (`bundle.active: false` en la configuración
@@ -57,7 +57,7 @@ no un diagnóstico definitivo de esos casos.
 - La copia consultada de OpenAmika (`D:\OpenAmika`, commit `9e38a51`) presenta
   requisitos, pasos, errores frecuentes y pruebas sin modelos ni claves. Su guía
   local está centrada en Windows y considera Linux sin probar; sirve para estudiar
-  instalación y diagnóstico, no para declarar resuelta la compatibilidad de Alice.
+  instalación y diagnóstico, no para declarar resuelta la compatibilidad de CEQIA.
   Si se incorpora código de terceros, revisar licencia MIT, avisos y licencias de
   cada dependencia o modelo; el presente plan no copia su implementación.
 
@@ -74,7 +74,7 @@ errores y navegación y disponer de reversión probada.
 ## Fase 0 — Reproducir lo que falló
 
 1. Pedir a las personas afectadas la versión del sistema y arquitectura, cómo
-   obtuvieron Alice, el paso en que falló y el mensaje exacto. Solicitar registros
+   obtuvieron CEQIA, el paso en que falló y el mensaje exacto. Solicitar registros
    sólo después de quitar claves, rutas personales y contenidos de conversación.
 2. Repetir desde un clon o paquete limpio en Windows x86_64 y Ubuntu x86_64,
    sin los modelos, variables o datos privados de esta máquina. El primer

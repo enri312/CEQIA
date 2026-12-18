@@ -243,11 +243,11 @@ fn file_hashes(root: &Path) -> BTreeMap<PathBuf, String> {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_r6_preview_is_read_only() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let before = file_hashes(&root);
     let snapshot = layered_memory_status_at(&root);
     let after = file_hashes(&root);
@@ -2037,11 +2037,11 @@ fn reconsolidation_rejects_noop_stale_and_unconfirmed_and_rolls_back_audit_failu
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_lifecycle_preview_is_read_only() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let before = file_hashes(&root);
     let snapshot = memory_lifecycle_preview_at(&root);
     let after = file_hashes(&root);
@@ -2402,10 +2402,10 @@ fn r6_3_preview_detects_exact_and_review_pairs_without_writing() {
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "alice-a",
             "kind": "Enseñanza",
-            "intention": "Arquitectura de Alice",
+            "intention": "Arquitectura de CEQIA",
             "startedAt": "2026-08-14T10:00:00Z",
             "finishedAt": "2026-08-14T10:01:00Z",
-            "summary": "Alice usa memoria local.",
+            "summary": "CEQIA usa memoria local.",
             "nextStep": "Revisar",
             "memoryType": "semantic"
         }))
@@ -2413,10 +2413,10 @@ fn r6_3_preview_detects_exact_and_review_pairs_without_writing() {
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "alice-b",
             "kind": "Enseñanza",
-            "intention": "  ARQUITECTURA, de Alice! ",
+            "intention": "  ARQUITECTURA, de CEQIA! ",
             "startedAt": "2026-08-14T11:00:00Z",
             "finishedAt": "2026-08-14T11:01:00Z",
-            "summary": "Alice usa memoria local",
+            "summary": "CEQIA usa memoria local",
             "nextStep": "revisar",
             "memoryType": "semantic"
         }))
@@ -2424,20 +2424,20 @@ fn r6_3_preview_detects_exact_and_review_pairs_without_writing() {
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "alice-c",
             "kind": "Enseñanza",
-            "intention": "Arquitectura de Alice",
+            "intention": "Arquitectura de CEQIA",
             "startedAt": "2026-08-14T12:00:00Z",
             "finishedAt": "2026-08-14T12:01:00Z",
-            "summary": "Alice usa únicamente memoria remota.",
+            "summary": "CEQIA usa únicamente memoria remota.",
             "memoryType": "semantic"
         }))
         .unwrap(),
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "alice-archived",
             "kind": "Enseñanza",
-            "intention": "Arquitectura de Alice",
+            "intention": "Arquitectura de CEQIA",
             "startedAt": "2026-08-14T13:00:00Z",
             "finishedAt": "2026-08-14T13:01:00Z",
-            "summary": "Alice usa memoria local.",
+            "summary": "CEQIA usa memoria local.",
             "memoryType": "semantic",
             "memoryStatus": "archived"
         }))
@@ -2480,10 +2480,10 @@ fn r6_3_c_merge_preview_requires_exact_pair_and_never_writes() {
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "memory-a",
             "kind": "Enseñanza",
-            "intention": "Arquitectura de Alice",
+            "intention": "Arquitectura de CEQIA",
             "startedAt": "2026-08-20T10:00:00Z",
             "finishedAt": "2026-08-20T10:01:00Z",
-            "summary": "Alice usa memoria local.",
+            "summary": "CEQIA usa memoria local.",
             "nextStep": "Revisar",
             "memoryType": "semantic",
             "source": "Carlos",
@@ -2493,10 +2493,10 @@ fn r6_3_c_merge_preview_requires_exact_pair_and_never_writes() {
         serde_json::from_value::<MemorySession>(serde_json::json!({
             "id": "memory-b",
             "kind": "Enseñanza",
-            "intention": "  ARQUITECTURA, DE ALICE! ",
+            "intention": "  ARQUITECTURA, DE CEQIA! ",
             "startedAt": "2026-08-20T11:00:00Z",
             "finishedAt": "2026-08-20T11:01:00Z",
-            "summary": "Alice usa memoria local",
+            "summary": "CEQIA usa memoria local",
             "nextStep": "revisar",
             "memoryType": "semantic",
             "source": "Enseñanza directa",
@@ -3127,7 +3127,7 @@ fn r6_3_keep_separate_preserves_records_and_writes_verified_decision() {
             "intention": "Forma de saludar",
             "startedAt": "2026-08-15T10:00:00Z",
             "finishedAt": "2026-08-15T10:01:00Z",
-            "summary": "Alice saluda al entrar.",
+            "summary": "CEQIA saluda al entrar.",
             "memoryType": "semantic"
         }))
         .unwrap(),
@@ -3137,7 +3137,7 @@ fn r6_3_keep_separate_preserves_records_and_writes_verified_decision() {
             "intention": "Forma de saludar",
             "startedAt": "2026-08-15T11:00:00Z",
             "finishedAt": "2026-08-15T11:01:00Z",
-            "summary": "Alice saluda sólo si hay alguien presente.",
+            "summary": "CEQIA saluda sólo si hay alguien presente.",
             "memoryType": "semantic"
         }))
         .unwrap(),
@@ -3173,7 +3173,7 @@ fn r6_3_keep_separate_preserves_records_and_writes_verified_decision() {
         source
     );
     let ledger = fs::read_to_string(&result.ledger_path).unwrap();
-    assert!(!ledger.contains("Alice saluda al entrar"));
+    assert!(!ledger.contains("CEQIA saluda al entrar"));
     assert!(ledger.contains("keepSeparate"));
     let audit = fs::read_to_string(
         root.join("memory")
@@ -3182,7 +3182,7 @@ fn r6_3_keep_separate_preserves_records_and_writes_verified_decision() {
     )
     .unwrap();
     assert!(audit.contains("consolidation-keep-separate"));
-    assert!(!audit.contains("Alice saluda"));
+    assert!(!audit.contains("CEQIA saluda"));
 
     let before_repeat = file_hashes(&root);
     let repeated = resolve_consolidation_candidate_at(
@@ -3328,7 +3328,7 @@ fn confirmed_learning_fixture() -> ConfirmedLearningAppendInput {
         source_record_id: "legacy-1".into(),
         model: "qwen3.5:4b".into(),
         intention: "Tecnología confirmada".into(),
-        summary: "Alice usa una arquitectura local-first.".into(),
+        summary: "CEQIA usa una arquitectura local-first.".into(),
         memory_type: "semantic".into(),
         importance: 4,
         confirmed_at: "2026-08-20T23:30:00Z".into(),
@@ -3500,11 +3500,11 @@ fn r6_4_c_restores_source_when_memory_audit_fails() {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_r6_3_preview_is_read_only() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let before = file_hashes(&root);
     let snapshot = consolidation_preview_at(&root);
     let after = file_hashes(&root);
@@ -3525,11 +3525,11 @@ fn live_canonical_r6_3_preview_is_read_only() {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_r6_3_f_recovery_status_is_read_only() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let before = file_hashes(&root);
     let status = consolidation_recovery_status_at(&root);
     let after = file_hashes(&root);
@@ -3550,11 +3550,11 @@ fn live_canonical_r6_3_f_recovery_status_is_read_only() {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_r6_3_resolution_rejects_unknown_candidate_without_writing() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let preview = consolidation_preview_at(&root);
     let source_sha256 = preview
         .source_sha256
@@ -3583,11 +3583,11 @@ fn live_canonical_r6_3_resolution_rejects_unknown_candidate_without_writing() {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
 fn live_canonical_r6_4_c_rejects_stale_confirmation_without_writing() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let source = read_validated_source_at(&root)
         .expect("leer memoria canónica")
         .expect("records.json canónico disponible");
@@ -3617,11 +3617,11 @@ fn live_canonical_r6_4_c_rejects_stale_confirmation_without_writing() {
 }
 
 #[test]
-#[ignore = "requiere ALICE_LIVE_DATA_DIR; sólo lee records.json y el catálogo Markdown"]
+#[ignore = "requiere CEQIA_LIVE_DATA_DIR; sólo lee records.json y el catálogo Markdown"]
 fn live_modular_memory_reads_preserve_canonical_files() {
-    let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+    let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
         .map(PathBuf::from)
-        .expect("ALICE_LIVE_DATA_DIR requerido");
+        .expect("CEQIA_LIVE_DATA_DIR requerido");
     let before = file_hashes(&root);
     let snapshot = super::queries::load_memory_at(&root.join("memory/records.json")).unwrap();
     assert!(snapshot.existed);

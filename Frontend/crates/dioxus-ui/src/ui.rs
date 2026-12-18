@@ -120,7 +120,7 @@ pub fn page(props: PageProps) -> Element {
                         span { "[03]" } strong { "REPLY + AFFECT + DRIVE STATE" } small { "SEÑALES DE LECTURA · AJUSTES DE SESIÓN" }
                     }
                     header { class: "state-header",
-                        div { span { class: "state-monogram", "ALI" } strong { "ALICE" } small { "MODELO INTERNO · SEÑALES Y AJUSTES DE SESIÓN" } }
+                        div { span { class: "state-monogram", "CEQ" } strong { "CEQIA" } small { "MODELO INTERNO · SEÑALES Y AJUSTES DE SESIÓN" } }
                         span { class: "state-records", "{snap.local_records}" }
                     }
                     section { class: "state-section", "aria-label": "SEÑALES INTERNAS",

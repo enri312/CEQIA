@@ -23,18 +23,14 @@ static CITATION_ENTRY: LazyLock<Regex> = LazyLock::new(|| {
 });
 static CITATION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r" *\[(F[0-9]+(?:, *F[0-9]+)*)\]").expect("memory citation"));
+
 static TIMELINE_CITATION: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"^- \[F([1-9][0-9]*)\] ("(?:[^"\\]|\\.)*") "#)
         .expect("numbered timeline entry")
 });
 
 fn citation_index(token: &str) -> Option<usize> {
-    let index = token
-        .trim()
-        .strip_prefix('F')?
-        .parse::<usize>()
-        .ok()?
-        .checked_sub(1)?;
+    let index = token.trim().strip_prefix('F')?.parse::<usize>().ok()?.checked_sub(1)?;
     (index < CITATION_LIMIT).then_some(index)
 }
 
@@ -521,12 +517,7 @@ fn render_historical_comparison(
     Some(format!("{first_line}\n\n{second_line}\n\n{conclusion}"))
 }
 
-pub(crate) fn render_memory_citations(
-    question: &str,
-    payload: &str,
-    answer: &str,
-    full_context: bool,
-) -> String {
+pub(crate) fn render_memory_citations(question: &str, payload: &str, answer: &str, full_context: bool) -> String {
     let mut titles: [Option<String>; CITATION_LIMIT] = Default::default();
     let mut provisional = [false; CITATION_LIMIT];
     let mut comparable = Vec::new();
@@ -546,15 +537,9 @@ pub(crate) fn render_memory_citations(
             }
         }
     }
-    let citation = |index: usize| {
-        titles[index].as_ref().map(|title| {
-            format!(
-                "(ficha {} «{}»)",
-                index + 1,
-                title.replace(['\r', '\n'], " ")
-            )
-        })
-    };
+    let citation = |index: usize| titles[index].as_ref().map(|title| {
+        format!("(ficha {} «{}»)", index + 1, title.replace(['\r', '\n'], " "))
+    });
     if let Some(evidence) = memory.strip_prefix(COMPARISON_HEADER) {
         if full_context {
             if let Some(response) = render_historical_comparison(evidence, citation) {
@@ -576,62 +561,34 @@ pub(crate) fn render_memory_citations(
             return format!("No consta qué dato estaba vigente en la fecha consultada{suffix}.");
         }
     }
-    if full_context
-        && comparable.len() >= 2
-        && question.trim_end().ends_with('?')
+    if full_context && comparable.len() >= 2 && question.trim_end().ends_with('?')
         && question.matches('?').count() == 1
     {
-        let references = comparable
-            .into_iter()
-            .filter_map(citation)
-            .collect::<Vec<_>>();
+        let references = comparable.into_iter().filter_map(citation).collect::<Vec<_>>();
         if references.len() >= 2 {
-            return format!(
-                "Hay versiones distintas y ninguna está confirmada {}.",
-                references.join(" ")
-            );
+            return format!("Hay versiones distintas y ninguna está confirmada {}.", references.join(" "));
         }
     }
     let mentions_other = CITATION.captures_iter(answer).any(|group| {
-        group[1]
-            .split(',')
-            .filter_map(citation_index)
-            .any(|index| index > 1)
+        group[1].split(',').filter_map(citation_index).any(|index| index > 1)
     });
     // El recuperador ya ordenó las fichas. Una pareja provisional en primer lugar
     // permite explicar el desacuerdo sin que el modelo elija entre sus versiones.
-    if full_context
-        && question.trim_end().ends_with('?')
-        && question.matches('?').count() == 1
-        && provisional[0]
-        && provisional[1]
-        && titles[0].is_some()
-        && titles[0] == titles[1]
-        && (provisional[2] || titles[2] != titles[0])
-        && !mentions_other
+    if full_context && question.trim_end().ends_with('?') && question.matches('?').count() == 1
+        && provisional[0] && provisional[1] && titles[0].is_some() && titles[0] == titles[1]
+        && (provisional[2] || titles[2] != titles[0]) && !mentions_other
     {
-        return format!(
-            "Hay versiones distintas y ninguna está confirmada {} {}.",
-            citation(0).unwrap(),
-            citation(1).unwrap()
-        );
+        return format!("Hay versiones distintas y ninguna está confirmada {} {}.",
+            citation(0).unwrap(), citation(1).unwrap());
     }
-    CITATION
-        .replace_all(answer, |matched: &regex::Captures<'_>| {
-            if !full_context {
-                return String::new();
-            }
-            let mut refs = matched[1]
-                .split(',')
-                .filter_map(citation_index)
-                .filter_map(citation)
-                .peekable();
-            if refs.peek().is_none() {
-                return String::new();
-            }
-            format!(" {}", refs.collect::<Vec<_>>().join(" "))
-        })
-        .into_owned()
+    CITATION.replace_all(answer, |matched: &regex::Captures<'_>| {
+        if !full_context {
+            return String::new();
+        }
+        let mut refs = matched[1].split(',').filter_map(citation_index).filter_map(citation).peekable();
+        if refs.peek().is_none() { return String::new(); }
+        format!(" {}", refs.collect::<Vec<_>>().join(" "))
+    }).into_owned()
 }
 
 pub(crate) fn unsupported_owner_name(question: &str, payload: &str, answer: &str) -> bool {
@@ -645,12 +602,7 @@ fn memory_text_mentions_owner(line: &str) -> bool {
     let ordinary;
     let line = if let Some(prefix) = CITATION_ENTRY.find(line) {
         let content = &line[prefix.end()..];
-        ordinary = format!(
-            "- {}",
-            content
-                .strip_prefix("[CONFLICTO DEL DATO PEDIDO] ")
-                .unwrap_or(content)
-        );
+        ordinary = format!("- {}", content.strip_prefix("[CONFLICTO DEL DATO PEDIDO] ").unwrap_or(content));
         &ordinary
     } else {
         line
@@ -720,7 +672,7 @@ mod tests {
     }
 
     fn payload(note: &str) -> String {
-        format!("{MEMORY_HEADER}{note}\n\nMENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\n{QUESTION}")
+        format!("{MEMORY_HEADER}{note}\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n{QUESTION}")
     }
 
     #[test]
@@ -729,19 +681,10 @@ mod tests {
             "- [F1] \"Acta de la reunión\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Fue en junio.\"\n",
             "- [F2] \"Ficha de Carlos\" [RECUERDO LOCAL] \"Nota\": \"No consta quién lo hizo.\""
         ));
-        assert_eq!(
-            render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1]. [F9]", true),
-            "Junio (ficha 1 «Acta de la reunión»)."
-        );
-        assert_eq!(
-            render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1].", false),
-            "Junio."
-        );
-        assert!(unsupported_owner_name(
-            QUESTION,
-            &reviewed,
-            "Lo hizo Carlos [F2]."
-        ));
+        assert_eq!(render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1]. [F9]", true),
+            "Junio (ficha 1 «Acta de la reunión»).");
+        assert_eq!(render_memory_citations("¿En qué mes?", &reviewed, "Junio [F1].", false), "Junio.");
+        assert!(unsupported_owner_name(QUESTION, &reviewed, "Lo hizo Carlos [F2]."));
     }
 
     #[test]
@@ -767,15 +710,11 @@ mod tests {
             "- [F2] \"Otro asunto\" [HECHO] \"No tiene relación\"\n",
             "- [F3] \"Registro de despacho\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN] \"Registro\""
         ));
-        let answer =
-            render_memory_citations("¿Quién autorizó la entrega?", &reviewed, "Ana [F3].", true);
+        let answer = render_memory_citations("¿Quién autorizó la entrega?", &reviewed, "Ana [F3].", true);
         assert!(answer.contains("versiones distintas"));
         assert!(answer.contains("Acta de logística") && answer.contains("Registro de despacho"));
         assert!(!answer.contains("Ana") && !answer.contains("Otro asunto"));
-        assert_eq!(
-            render_memory_citations("¿Quién autorizó?", &reviewed, "No consta [F1].", false),
-            "No consta."
-        );
+        assert_eq!(render_memory_citations("¿Quién autorizó?", &reviewed, "No consta [F1].", false), "No consta.");
     }
 
     #[test]

@@ -38,7 +38,7 @@ fn execute(
             include_str!("../../../adapters/linux_media_bridge.py"),
         ])
         .env_remove("FISH_API_KEY")
-        .env_remove("ALICE_FISH_REFERENCE_ID")
+        .env_remove("CEQIA_FISH_REFERENCE_ID")
         .env_remove("OPENAI_API_KEY")
         .env_remove("XAI_API_KEY")
         .env_remove("ANTHROPIC_API_KEY")

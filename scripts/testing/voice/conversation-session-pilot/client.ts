@@ -46,7 +46,7 @@ async function checkCancellation() {
   try {
     const before = await invoke<{ revisionId: string; messageCount: number }>("conversation_history_status");
     sessionId = (await invoke<{ sessionId: string }>("start_voice_session")).sessionId;
-    const message = "Nyxia, explica con varios ejemplos cómo mantener una conversación natural.";
+    const message = "CEQIA, explica con varios ejemplos cómo mantener una conversación natural.";
     const payload = buildCloudPayload({
       draft: message, includeHistory: false, includeAssistantDialogue: false, recentHistory: [],
       includeMemory: false, memories: [], includeWindow: false, observationEnabled: false, foregroundContext: null,

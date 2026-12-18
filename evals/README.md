@@ -1,4 +1,4 @@
-# Evaluaciones de Nyxia
+# Evaluaciones de CEQIA
 
 La primera herramienta de [tools](../Backend/src-tauri/src/tools/) es aritmética local. Conserva fracciones exactas y pide aclaración cuando la consulta de varianza no indica el tipo.
 
@@ -30,9 +30,9 @@ Los scripts se ejecutan desde la raíz del repositorio. Los resultados generados
 
 ## Comparación léxica de recuperación
 
-La [comparación](memory/compare-retrieval.mjs) pasa las mismas [fichas ficticias y preguntas en español](fixtures/retrieval-comparison.json) al recuperador de NYXIA, a SQLite FTS5 de OpenJarvis y a CandidateF BM25 de OpenAmika. Cada ruta devuelve hasta tres fichas. OpenAmika usa solo paquetes de hechos, sin vectores ni eventos candidatos. La medición registra la posición de la ficha esperada y si se adjunta contexto cuando falta el dato. No llama al modelo de lenguaje.
+La [comparación](memory/compare-retrieval.mjs) pasa las mismas [fichas ficticias y preguntas en español](fixtures/retrieval-comparison.json) al recuperador de CEQIA, a SQLite FTS5 de OpenJarvis y a CandidateF BM25 de OpenAmika. Cada ruta devuelve hasta tres fichas. OpenAmika usa solo paquetes de hechos, sin vectores ni eventos candidatos. La medición registra la posición de la ficha esperada y si se adjunta contexto cuando falta el dato. No llama al modelo de lenguaje.
 
-El parámetro `--nyxia-baseline` admite otro checkout de NYXIA con la ruta original al recuperador. Para incluir OpenAmika, indicá la ruta de su checkout y, si hace falta, el ejecutable de Python.
+El parámetro `--nyxia-baseline` admite otro checkout de CEQIA con la ruta original al recuperador. Para incluir OpenAmika, indicá la ruta de su checkout y, si hace falta, el ejecutable de Python.
 
     node --experimental-specifier-resolution=node evals/memory/compare-retrieval.mjs --openamika-root D:\OpenAmika
 
@@ -44,7 +44,7 @@ La [evaluación de abstención](memory/compare-abstention.mjs) usa un [corpus nu
 
     node --experimental-specifier-resolution=node evals/memory/compare-abstention.mjs --rankings <rankings.jsonl> --port 18089 --seed 42
 
-La evaluación mantiene fijos Gemma y el formato de contexto de NYXIA. Compara el turno sin recuerdos con los recuerdos que selecciona cada recuperador. Si dos recuperadores eligen las mismas fichas en el mismo orden, reutiliza la misma respuesta. Los resultados separan respuestas estrictas de «No consta» y aciertos en los controles. Revisá las respuestas que se apartan del formato para distinguir una abstención válida de una afirmación sin respaldo.
+La evaluación mantiene fijos Gemma y el formato de contexto de CEQIA. Compara el turno sin recuerdos con los recuerdos que selecciona cada recuperador. Si dos recuperadores eligen las mismas fichas en el mismo orden, reutiliza la misma respuesta. Los resultados separan respuestas estrictas de «No consta» y aciertos en los controles. Revisá las respuestas que se apartan del formato para distinguir una abstención válida de una afirmación sin respaldo.
 
 ## Recuerdos corregidos y contradictorios
 

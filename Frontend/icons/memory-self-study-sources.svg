@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Autoestudio con fuentes" data-icon="memory-self-study-sources" data-semantic="study curriculum source exercise-result" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
+  <title>Autoestudio con fuentes</title>
+  <desc>Libro abierto con fichas de lectura y un sello que representa la comprobación por ejercicios.</desc>
+  <defs>
+    <linearGradient id="ceqia-memory-self-study-sources-glass" x2=".78" y2="1">
+      <stop stop-color="#3e5b80"/><stop offset=".46" stop-color="#202e50"/>
+      <stop offset=".8" stop-color="#111931"/><stop offset="1" stop-color="#283359"/>
+    </linearGradient>
+    <linearGradient id="ceqia-memory-self-study-sources-edge" x2=".85" y2="1">
+      <stop stop-color="#e2f6ff"/><stop offset=".29" stop-color="#82d4f3"/>
+      <stop offset=".65" stop-color="#6579a4"/><stop offset="1" stop-color="#b8c1ff"/>
+    </linearGradient>
+    <linearGradient id="ceqia-memory-self-study-sources-mark" x2=".68" y2="1">
+      <stop stop-color="#fbfeff"/><stop offset=".58" stop-color="#dbf1ff"/><stop offset="1" stop-color="#b8c1ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-memory-self-study-sources-glass)" stroke="url(#ceqia-memory-self-study-sources-edge)" stroke-width="5"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".44" stroke="#d2edff" stroke-opacity=".25" stroke-width="2.2"/>
+  <path d="M31 49q0-21 21-21h37m30 140h28q21 0 21-21v-12" fill="none" stroke="url(#ceqia-memory-self-study-sources-edge)" stroke-width="3.1" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 70q27-12 57 5 27-16 54-7v68q-27-7-54 11-28-20-57-9Z" fill="#0a1329" stroke="#80b5d9" stroke-width="4"/>
+    <g data-part="open-curriculum" stroke="url(#ceqia-memory-self-study-sources-mark)" stroke-width="6.6">
+      <path d="M47 60q25-12 50 5v68q-25-17-50-9Z" fill="#2b4568"/>
+      <path d="M97 65q25-17 49-9v65q-25-7-49 12Z" fill="#203c5e"/>
+    </g>
+    <g data-part="source-and-exercise-lines" fill="none">
+      <path d="M59 76q12-2 25 4m-25 11q12-2 25 3m-25 11q8-1 17 2M110 76q10-6 23-6m-23 18q9-5 18-5" stroke="#a5dffa" stroke-width="4.4"/>
+      <path d="M117 54V46l10 1v13l-5-2-5 6" fill="#a7c8ff" stroke="#e4e8ff" stroke-width="2.2"/>
+    </g>
+    <g data-part="exercise-verification-seal">
+      <path d="m137 100 24 12v24l-24 14-24-14v-24Z" fill="#101f3a" stroke="#9ddfcf" stroke-width="5.4"/>
+      <path d="m126 124 8 8 14-16" fill="none" stroke="#e1fff6" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { workspaceForScreen, workspaceScreens } from "./workspaces";
 
-describe("separación de espacios de Alice", () => {
+describe("separación de espacios de CEQIA", () => {
   it("mantiene siete accesos cognitivos y no duplica Conversación", () => {
     expect(workspaceScreens.cognitive).toEqual([
       "identificacion",

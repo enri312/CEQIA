@@ -70,7 +70,7 @@ def matches_reference(url, reference):
 def youtube_playlist_request(query, previous, configured):
     target = media_reference(configured, 'youtube', True)
     if not target:
-        raise ValueError('Primero configura el enlace de tu playlist de YouTube en ALICE_YOUTUBE_PLAYLIST_URL.')
+        raise ValueError('Primero configura el enlace de tu playlist de YouTube en CEQIA_YOUTUBE_PLAYLIST_URL.')
     aliases = ('mi playlist', 'mi lista', 'mi musica', 'musica', 'la musica', 'mi lista de reproduccion')
     if query and folded(query).strip() not in aliases and media_reference(query, 'youtube', True) != target:
         raise ValueError('YouTube está limitado a tu playlist configurada. No reproduciré otra lista ni buscaré música fuera de ella.')
@@ -274,8 +274,8 @@ class Bridge:
             path = shutil.which('spotify')
             if not path:
                 raise RuntimeError('Spotify no está instalado en Ubuntu.')
-            # A separate transient app unit prevents closing Spotify with Alice.
-            subprocess.run(['systemd-run', '--user', '--collect', '--unit=alice-spotify-player', path, '--force-renderer-accessibility', *([uri] if uri else [])], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+            # A separate transient app unit prevents closing Spotify with CEQIA.
+            subprocess.run(['systemd-run', '--user', '--collect', '--unit=ceqia-spotify-player', path, '--force-renderer-accessibility', *([uri] if uri else [])], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
             self.wait_for(lambda: name in self.names())
         if uri:
             self.player_call(name, 'OpenUri', uri)
@@ -333,7 +333,7 @@ class Bridge:
         if browser_pids():
             subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
-            subprocess.run(['systemd-run', '--user', '--collect', '--unit=alice-youtube-player', *args[:1], '--new-window', *args[1:]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+            subprocess.run(['systemd-run', '--user', '--collect', '--unit=ceqia-youtube-player', *args[:1], '--new-window', *args[1:]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
 
     def pressed(self, node):
         if self.state_contains(node, self.A.StateType.PRESSED) or self.state_contains(node, self.A.StateType.CHECKED):
@@ -361,7 +361,7 @@ class Bridge:
             if self.state_contains(tab, self.A.StateType.SELECTED):
                 return True
         if len(tabs) > 1:
-            raise RuntimeError('Hay varias pestañas de YouTube en el Chrome de Alice. Selecciona la de tu playlist para controlarla.')
+            raise RuntimeError('Hay varias pestañas de YouTube en el Chrome de CEQIA. Selecciona la de tu playlist para controlarla.')
         if tabs:
             self.click(tabs[0])
             def selected():
@@ -386,7 +386,7 @@ class Bridge:
         return playing, paused
 
     def youtube(self, operation, query, previous):
-        target, landing = youtube_playlist_request(query, previous, os.environ.get('ALICE_YOUTUBE_PLAYLIST_URL', ''))
+        target, landing = youtube_playlist_request(query, previous, os.environ.get('CEQIA_YOUTUBE_PLAYLIST_URL', ''))
         if operation == 'open':
             self.chrome(landing)
             return {'text': 'Abrí tu playlist de YouTube en Chrome.', 'target': target}
@@ -409,7 +409,7 @@ class Bridge:
                 nodes = list(self.walk(document))
                 ad_showing = any({'html5-video-player', 'ad-showing'} <= set(node.get_attributes().get('class', '').split()) for node in nodes)
                 if any(folded(node.get_name() or '').strip() in ('la playlist no existe.', 'la playlist no existe', 'this playlist does not exist.', 'this playlist does not exist', 'this playlist is private.', 'esta playlist es privada.') for node in nodes):
-                    raise RuntimeError('Tu playlist es privada o no está disponible. Inicia sesión en la ventana de YouTube de Alice con la cuenta que tiene acceso; no seleccionaré otra lista.')
+                    raise RuntimeError('Tu playlist es privada o no está disponible. Inicia sesión en la ventana de YouTube de CEQIA con la cuenta que tiene acceso; no seleccionaré otra lista.')
                 if urlparse(uri).path == '/playlist':
                     if wanted == 'Paused':
                         continue

@@ -12,17 +12,27 @@ export async function getMicrophone(options: MicrophoneOptions = {}) {
     ...(options.deviceId ? { deviceId: { exact: options.deviceId } } : {}),
     ...(!options.directSignal && supported?.voiceIsolation ? { voiceIsolation: true } : {}),
   };
-  const stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+  // Prefer cancellation of local playback (including music) from the first
+  // capture frame. Browsers skip an unsupported advanced set and keep the
+  // basic echoCancellation request. That does not prove speaker isolation.
+  const allPlayback = { echoCancellation: "all" } as unknown as MediaTrackConstraintSet;
+  const acquisition = supported?.echoCancellation ? { ...audio, advanced: [allPlayback] } : audio;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: acquisition, video: false });
+  const track = stream.getAudioTracks()[0];
+  if (!track) {
+    stream.getTracks().forEach(track => track.stop());
+    throw Error("El dispositivo no entregó una pista de audio.");
+  }
   try {
-    const track = stream.getAudioTracks()[0];
-    // Use system-wide echo cancellation only when the actual device advertises it.
-    const modes = track.getCapabilities?.().echoCancellation as unknown;
-    if (Array.isArray(modes) && modes.includes("all")) {
-      try { await track.applyConstraints({ ...audio, echoCancellation: { exact: "all" } } as unknown as MediaTrackConstraints); }
-      catch { /* The requested standard cancellation remains in place. */ }
+    // Some WebViews expose the mode only after opening the actual device.
+    if ((track.getSettings?.().echoCancellation as unknown) !== "all") {
+      const modes = track.getCapabilities?.().echoCancellation as unknown;
+      if (Array.isArray(modes) && modes.includes("all")) {
+        await track.applyConstraints({ ...audio, echoCancellation: { exact: "all" } } as unknown as MediaTrackConstraints);
+      }
     }
-    return stream;
-  } catch (error) { stream.getTracks().forEach(track => track.stop()); throw error; }
+  } catch { /* Optional probing/reconfiguration must not discard a usable stream. */ }
+  return stream;
 }
 
 export async function processMicrophone(raw: MediaStream, onError: (message: string, reason?: NoiseFailureReason) => void, signal?: AbortSignal, options: MicrophoneOptions = {}): Promise<ProcessedMicrophone> {
@@ -35,6 +45,7 @@ export async function processMicrophone(raw: MediaStream, onError: (message: str
   let silentMonitor: GainNode | undefined;
   let node: AudioWorkletNode | undefined;
   let destination: MediaStreamAudioDestinationNode | undefined;
+  let recordingDelay: DelayNode | undefined;
   let closed = false;
   let rejectInitialization: (() => void) | undefined;
   const close = () => {
@@ -42,7 +53,7 @@ export async function processMicrophone(raw: MediaStream, onError: (message: str
     closed = true;
     signal?.removeEventListener("abort", close);
     rejectInitialization?.();
-    source?.disconnect(); filter?.disconnect(); gain?.disconnect(); node?.disconnect(); silentMonitor?.disconnect();
+    source?.disconnect(); filter?.disconnect(); gain?.disconnect(); node?.disconnect(); silentMonitor?.disconnect(); recordingDelay?.disconnect();
     node?.port.postMessage({ type: "close" });
     worker?.terminate();
     destination?.stream.getTracks().forEach(track => track.stop());
@@ -57,7 +68,7 @@ export async function processMicrophone(raw: MediaStream, onError: (message: str
     if (closed) throw Error("La preparación del micrófono se canceló.");
     await context.audioWorklet.addModule(workletUrl);
     if (closed) throw Error("La preparación del micrófono se canceló.");
-    node = new AudioWorkletNode(context, "alice-noise-bridge", {
+    node = new AudioWorkletNode(context, "ceqia-noise-bridge", {
       numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
       // Mix stereo capture before the worklet reads its single input channel.
       channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
@@ -111,15 +122,22 @@ export async function processMicrophone(raw: MediaStream, onError: (message: str
     gain = context.createGain(); gain.gain.value = profile.gain;
     destination = context.createMediaStreamDestination();
     source.connect(filter); filter.connect(gain); gain.connect(node);
+    const delayMs = Math.max(0, Math.min(500, options.recordingDelayMs ?? 0));
+    const record = (input: AudioNode) => {
+      if (!delayMs) { input.connect(destination!); return; }
+      recordingDelay = context.createDelay(0.5);
+      recordingDelay.delayTime.value = delayMs / 1000;
+      input.connect(recordingDelay).connect(destination!);
+    };
     if (options.directSignal) {
       // Keep the filtered branch for endpoint detection, with zero contribution to the recording.
       silentMonitor = context.createGain();
       silentMonitor.gain.value = 0;
       node.connect(silentMonitor);
       silentMonitor.connect(destination);
-      source.connect(destination);
+      record(source);
     } else {
-      node.connect(destination);
+      record(node);
     }
     // WASM/worklet preparation can take longer than the signal deadline. Only
     // start that deadline when this graph can actually deliver audio metrics.

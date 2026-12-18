@@ -28,6 +28,11 @@ import {
 } from "./manual-avatar-control";
 import { applyAvatarClothingSurfaceDetail, avatarClothingFinish } from "./avatar-appearance";
 import { createAvatarClothingDetail } from "./avatar-clothing-detail";
+import { buildZephirIdle, createZephirPresence, type ZephirAssets } from "./avatar-zephir";
+import { createZephirSeat } from "./avatar-zephir-seat";
+import { requestedAvatarPosture } from "./avatar-brain";
+import { mountAvatarChat } from "./avatar-chat";
+import { createZephirFace } from "./avatar-zephir-face";
 import {
   AVATAR_HEIGHT_METRES,
   createAvatarScale,
@@ -35,7 +40,6 @@ import {
 } from "./avatar-scale";
 import { footIKTargetNeedsReanchor, solveTwoBoneFootIK } from "./avatar-foot-ik";
 import { catalogAvatarExpressions } from "./avatar-expression-catalog";
-import { mountAvatarChat } from "./avatar-chat";
 import { mountAvatarConversation } from "./avatar-conversation";
 import {
   advanceAvatarBodyState,
@@ -139,7 +143,7 @@ function readTelemetry(vrm: VRM): AvatarTelemetry {
   const meta = vrm.meta;
   const isVrm1 = "authors" in meta;
   return {
-    name: isVrm1 ? meta.name || "Nyxia" : meta.title || "Nyxia",
+    name: isVrm1 ? meta.name || "CEQIA" : meta.title || "CEQIA",
     authors: isVrm1 ? meta.authors : meta.author ? [meta.author] : [],
     copyright: isVrm1 ? meta.copyrightInformation ?? "No indicado" : "No indicado",
     metaVersion: meta.metaVersion,
@@ -229,15 +233,16 @@ const restingMotion: BodyMotionTelemetry = { animation: "idle", speed: 0, locked
 export function mountAvatarScene(host: HTMLDivElement, options: {
   sourceUrl: string;
   animationUrls: AvatarAnimationUrls;
+  zephirAssets?: ZephirAssets;
   publish: (patch: Partial<AvatarSceneState>) => void;
   onTelemetry: (telemetry: AvatarTelemetry | null) => void;
   onMotorTransition: (transition: AvatarMotorTransition) => void;
 }) {
-  const { sourceUrl, animationUrls, publish, onTelemetry, onMotorTransition } = options;
+  const { sourceUrl, animationUrls, zephirAssets = {}, publish, onTelemetry, onMotorTransition } = options;
   let resetView = () => {};
   let applyViewerPose = (_mode: PoseMode) => {};
   let resetManual = () => {};
-  let manualMode: ManualMode = import.meta.env.VITE_ALICE_AVATAR_DIAGNOSTIC === "1" ? "diagnostic" : "off";
+  let manualMode: ManualMode = import.meta.env.VITE_CEQIA_AVATAR_DIAGNOSTIC === "1" ? "diagnostic" : "off";
   let pose: PoseMode = "idle";
   let postureRequested = false;
   publish({ mode: manualMode, pose, bodyState: "standing-idle", control: { state: "off", device: "", input: idleManualInput }, motion: restingMotion });
@@ -378,31 +383,65 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   onTelemetry(null);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050b16);
-  scene.fog = new THREE.FogExp2(0x050b16, 0.045);
+  // El fondo del visor queda en CSS, sin añadir geometría a la escena.
+  scene.background = null;
+  scene.fog = new THREE.FogExp2(0x090e20, 0.045);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   camera.position.set(0, 1, 5);
 
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (cause) {
     publish({ state: "error" });
     publish({ error: `WebGL no está disponible: ${String(cause)}` });
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setClearColor(0x090e20, 0);
+  renderer.domElement.style.background = "radial-gradient(ellipse at 50% 39%, #234856 0%, #142a3a 43%, #0b1422 82%)";
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.domElement.setAttribute("aria-label", "Visor tridimensional local del avatar Nyxia");
+  renderer.domElement.setAttribute("aria-label", "Visor tridimensional local del avatar CEQIA");
   renderer.domElement.tabIndex = 0;
   host.appendChild(renderer.domElement);
   const avatarConversation = mountAvatarConversation(host);
-  const avatarChat = mountAvatarChat(host.closest<HTMLElement>(".avatar-stage") ?? host);
+  const interactionDock = document.createElement("section");
+  interactionDock.className = "avatar-interaction-dock";
+  interactionDock.setAttribute("aria-label", "Interacción con CEQIA");
+  host.closest(".avatar-viewer-shell")?.append(interactionDock);
+  const zephirControls = document.createElement("div");
+  zephirControls.className = "avatar-zephir-controls";
+  zephirControls.setAttribute("role", "group");
+  zephirControls.setAttribute("aria-label", "Posturas del avatar");
+  const postureTitle = document.createElement("span");
+  postureTitle.className = "avatar-interaction-label";
+  postureTitle.textContent = "Posturas";
+  zephirControls.append(postureTitle);
+  interactionDock.append(zephirControls);
+  const zephirPresence = createZephirPresence(zephirAssets);
+  const zephirFace = createZephirFace(zephirAssets.expressions,host);
+  const floorSeat = createZephirSeat(host, zephirAssets.floorSit, zephirAssets.floorRise, "floor", zephirControls);
+  const chairSeat = createZephirSeat(host, zephirAssets.chairSit, zephirAssets.chairRise, "chair", zephirControls);
+  const avatarChat = mountAvatarChat(interactionDock, {
+    onResponse(answer) {
+      zephirFace.respond(answer.memoryContextMode === "full" ? "concentracion" : "neutral");
+    },
+    localAction(message) {
+      const posture = requestedAvatarPosture(message);
+      if (!posture) return null;
+      const applied = posture === "stand" ? floorSeat.request("stand") || chairSeat.request("stand")
+        : posture === "floor" ? !chairSeat.active && floorSeat.request("sit")
+        : !floorSeat.active && chairSeat.request("sit");
+      if (!applied) return "No puedo cambiar a esa postura desde la posición actual.";
+      if (posture === "stand") return "Me levanto.";
+      return posture === "floor" ? "Me siento en el piso." : "Me siento en la silla.";
+    },
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -411,9 +450,9 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   controls.enablePan = true;
   controls.target.set(0, 1, 0);
 
-  const ambient = new THREE.HemisphereLight(0xdff6ff, 0x111827, 2.1);
-  const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
-  keyLight.position.set(2.2, 3.8, 3.2);
+  const ambient = new THREE.HemisphereLight(0xe4f1ff, 0x25243c, 2.1);
+  const keyLight = new THREE.DirectionalLight(0xfff4ed, 2.65);
+  keyLight.position.set(1.7, 5.4, 3.4);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = .1;
@@ -424,35 +463,43 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   keyLight.shadow.camera.bottom = -1;
   keyLight.shadow.bias = -.00025;
   keyLight.shadow.normalBias = .012;
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 2.4);
+  const rimLight = new THREE.DirectionalLight(0x7bd7ff, 2.1);
   rimLight.position.set(-3, 2.2, -2.8);
-  const fabricFill = new THREE.DirectionalLight(0xf8b48a, .62);
+  const fabricFill = new THREE.DirectionalLight(0xe1ddff, .9);
   fabricFill.position.set(-2.4, 1.8, 2.6);
-  scene.add(ambient, keyLight, rimLight, fabricFill);
+  const violetRim = new THREE.DirectionalLight(0xb59af1, .7);
+  violetRim.position.set(2.8, 1.9, -2.5);
+  scene.add(ambient, keyLight, rimLight, fabricFill, violetRim);
 
-  const grid = new THREE.GridHelper(8, 32, 0x0ea5e9, 0x12324a);
-  const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
-  gridMaterials.forEach((material) => { material.transparent = true; material.opacity = .3; });
-  scene.add(grid);
   const shadowGround = new THREE.Mesh(
     new THREE.PlaneGeometry(8, 8),
-    new THREE.ShadowMaterial({ color: 0x020617, opacity: .34 }),
+    new THREE.ShadowMaterial({ color: 0x020617, opacity: .19 }),
   );
   shadowGround.rotation.x = -Math.PI / 2;
   shadowGround.receiveShadow = true;
   scene.add(shadowGround);
 
-  const resize = () => {
-    const bounds = host.getBoundingClientRect();
-    const width = Math.max(1, bounds.width);
-    const height = Math.max(1, bounds.height);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+  let resizeFrame = 0;
+  let viewportWidth = 0;
+  let viewportHeight = 0;
+  const scheduleResize = () => {
+    if (disposed || resizeFrame) return;
+    resizeFrame = window.requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (disposed) return;
+      const width = host.clientWidth;
+      const height = host.clientHeight;
+      if (!width || !height || (width === viewportWidth && height === viewportHeight)) return;
+      viewportWidth = width;
+      viewportHeight = height;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    });
   };
-  const resizeObserver = new ResizeObserver(resize);
+  const resizeObserver = new ResizeObserver(scheduleResize);
   resizeObserver.observe(host);
-  resize();
+  scheduleResize();
 
   const clock = new THREE.Clock();
   const render = () => {
@@ -664,9 +711,26 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
         currentVrm.scene.position.z += footLockOffset.z - previousOffset.z;
       }
     }
-    currentVrm?.update(delta);
-    controls.update();
-    renderer.render(scene, camera);
+    const vrm = currentVrm;
+    const settled = !!vrm && pose === "idle" && bodyState === "standing-idle" && activeMode === "off";
+    const resolveBone = (bone: VRMHumanBoneName) => vrm?.humanoid.getNormalizedBoneNode(bone) ?? null;
+    floorSeat.apply(delta, settled && !chairSeat.active, resolveBone);
+    chairSeat.apply(delta, settled && !floorSeat.active, resolveBone);
+    const thinkingPose = zephirPresence.apply(delta, settled && !floorSeat.active && !chairSeat.active, resolveBone, avatarConversation.processing);
+    const thinkingState = thinkingPose ? "active" : "rest";
+    if (host.dataset.thinkingPose !== thinkingState) host.dataset.thinkingPose = thinkingState;
+    try {
+      zephirFace.apply(vrm,delta);
+      vrm?.update(delta);
+      zephirFace.afterVrmUpdate();
+      controls.update();
+      renderer.render(scene, camera);
+    } finally {
+      zephirFace.restore();
+      zephirPresence.restore();
+      floorSeat.restore();
+      chairSeat.restore();
+    }
     frame = window.requestAnimationFrame(render);
   };
   render();
@@ -712,6 +776,10 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
           console.error("No se pudo cargar una animación corporal", result.reason);
         }
       }
+      const zephirIdle = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? buildZephirIdle(zephirAssets.fullIdle, bone => vrm.humanoid.getNormalizedBoneNode(bone)) : null;
+      if (zephirIdle) animationActions.idle = animationMixer.clipAction(zephirIdle);
+      renderer.domElement.dataset.avatarIdle = zephirIdle ? "zephir" : "original";
       animationCapabilities = new Set(Object.keys(animationActions) as AvatarAnimationId[]);
       normalizedHips = vrm.humanoid.getNormalizedBoneNode(VRMHumanBoneName.Hips);
       normalizedLeftUpperLeg = vrm.humanoid.getNormalizedBoneNode(VRMHumanBoneName.LeftUpperLeg);
@@ -761,11 +829,11 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const verticalDistance = size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)));
-      const distance = Math.max(1.3, verticalDistance * 1.08);
-      grid.position.y = avatarScale.floorY;
-      shadowGround.position.y = avatarScale.floorY - .003;
+            shadowGround.position.y = avatarScale.floorY - .003;
 
       const resetCamera = () => {
+        const horizontalDistance = size.x / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * camera.aspect);
+        const distance = Math.max(1.3, verticalDistance * 1.13, horizontalDistance * 1.16);
         controls.target.copy(center);
         camera.position.set(center.x, center.y + size.y * .015, center.z + distance);
         camera.near = Math.max(.01, distance / 100);
@@ -792,12 +860,14 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     abortController.abort();
     window.cancelAnimationFrame(frame);
     resizeObserver.disconnect();
+    window.cancelAnimationFrame(resizeFrame);
     controls.dispose();
     resetView = () => undefined;
     applyViewerPose = () => undefined;
     resetManual = () => undefined;
     manualMode = "off";
     clothingDetail?.dispose();
+    zephirFace.dispose();
     if (currentVrm) {
       scene.remove(currentVrm.scene);
       VRMUtils.deepDispose(currentVrm.scene);
@@ -806,29 +876,34 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     animationMixer = null;
     animationActions = {};
     animationCapabilities.clear();
-    grid.geometry.dispose();
-    gridMaterials.forEach((material) => material.dispose());
     shadowGround.geometry.dispose();
     (shadowGround.material as THREE.Material).dispose();
     renderer.dispose();
     renderer.forceContextLoss();
-    renderer.domElement.remove();
+    zephirPresence.dispose();
+    floorSeat.dispose();
+    chairSeat.dispose();
     avatarChat.dispose();
+    interactionDock.remove();
+    renderer.domElement.remove();
     avatarConversation.dispose();
   }
   return {
     dispose,
     resetCamera: () => resetView(),
     togglePosture() {
+      if (floorSeat.active || chairSeat.active) return;
       if (currentVrm && pose !== "reference" && !isBodyTransition(bodyState) && animationUrls["standing-up"] && animationUrls["sitting-idle"]) postureRequested = true;
     },
     togglePose() {
+      if (floorSeat.active || chairSeat.active) return;
       if (!currentVrm || manualMode !== "off" || bodyState !== "standing-idle") return;
       pose = pose === "idle" ? "reference" : "idle";
       applyViewerPose(pose);
       publish({ pose });
     },
     toggleManual(mode: "gamepad" | "diagnostic") {
+      if (floorSeat.active || chairSeat.active) return;
       if (!currentVrm) return;
       if (pose === "reference") applyViewerPose("idle");
       pose = "idle";

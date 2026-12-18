@@ -6,7 +6,9 @@ import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage } fr
 import { PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
 import { messagesFromConversationHistory, parseConversationHistorySnapshot } from "./conversation-history";
 
-const cloudSelectionKey = "alice-cognitive-core-cloud-selection-v1";
+import { compatibleStorageKeys, readCompatibleStorage } from "../shared/storage-migration";
+
+const cloudSelectionKey = compatibleStorageKeys.cloud.current;
 const initialCloudStatus: CloudStatus = { providers: [
     { id: "llamacpp", label: "Gemma local · llama.cpp", configured: false, defaultModel: "gemma-4-E2B-it-Q4_K_M", protocol: "Local · inicio por autoestudio o desde Configuración", retentionMode: "Sin nube" },
     { id: "ollama", label: "Ollama local", configured: false, defaultModel: "qwen3.5:4b", protocol: "Chat local · loopback", retentionMode: "inferencia local; sin salida a Internet" },
@@ -20,7 +22,10 @@ type Selection = { provider: string; model: string };
 
 function loadCloudSelection(): Selection {
   try {
-    const parsed: { provider?: unknown; model?: unknown } | null = JSON.parse(localStorage.getItem(cloudSelectionKey) ?? "null");
+    const parsed = readCompatibleStorage<{ provider?: unknown; model?: unknown }>(localStorage, compatibleStorageKeys.cloud, raw => {
+      const value: unknown = JSON.parse(raw);
+      return value && typeof value === "object" && !Array.isArray(value) ? value : undefined;
+    });
     return {
       provider: typeof parsed?.provider === "string" ? parsed.provider : "",
       model: typeof parsed?.model === "string" ? parsed.model : "",

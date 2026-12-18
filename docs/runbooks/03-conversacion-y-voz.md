@@ -18,7 +18,7 @@ aceptación con la voz del propietario todavía en validación.
 ## Voz privada y personalidad
 
 La voz se selecciona en `voice-profile.json`, dentro de la carpeta efectiva de
-`ALICE_DATA_DIR`; en la instalación principal es `data/voice-profile.json`.
+`CEQIA_DATA_DIR`; en la instalación principal es `data/voice-profile.json`.
 Ejemplo ficticio, que debe sustituirse localmente por una voz de Fish disponible:
 
 ```json
@@ -28,16 +28,18 @@ Ejemplo ficticio, que debe sustituirse localmente por una voz de Fish disponible
 }
 ```
 
-El archivo local válido tiene prioridad sobre `ALICE_FISH_REFERENCE_ID`.
+El archivo local válido tiene prioridad sobre `CEQIA_FISH_REFERENCE_ID`.
 La variable de entorno sólo se utiliza si el archivo no existe. Si está presente
 pero es inválido, ilegible o usa otro esquema, se informa el error y no se elige
 otra voz silenciosamente. El JSON admite sólo esos dos campos; el identificador
 debe tener entre 8 y 128 caracteres ASCII alfanuméricos, guion o guion bajo.
 El perfil queda fuera de Git y se incluye al respaldar los datos privados.
 `FISH_API_KEY` permanece en el entorno, nunca en este JSON ni en Memoria.
-La síntesis mantiene el modelo `s2.1-pro-free`.
+La síntesis usa `s3-pro-free` con el perfil de voz existente. El campo `latency` se omite según la [guía oficial de Fish Audio](https://fish.audio/es/blog/fish-audio-s3-pro/); el tiempo máximo de espera local no cambia.
 
-Alice conserva su nombre y su contexto real. El estilo inspirado en Akali es
+Solo «Te escucho.», «No entendí la orden.» y «¿Podés repetirlo?» pueden conservar su audio. La primera síntesis ocurre por el flujo autorizado de siempre, sin precargas. Las repeticiones idénticas con el mismo perfil, modelo y estilo usan la copia local, sin enviar texto a Fish. No se guarda audio del micrófono ni de otras respuestas. La caché independiente de Memoria permite como máximo una copia por cada combinación de frase y estilo (15, de hasta 256 KiB cada una); un perfil o modelo distinto no reutiliza la grabación anterior. La carpeta local es `data/voice-fixed-clips-v1` y se puede borrar con CEQIA cerrada. La reproducción de la copia manual no necesita red ni clave, pero sí el mismo perfil configurado.
+
+CEQIA conserva su nombre y su contexto real. El estilo inspirado en Akali es
 seguro, directo, informal y resolutivo, con criterio propio y humor seco
 ocasional. Mantiene empatía, solidaridad y humildad; reconoce límites y corrige
 errores sin rodeos. Ante angustia acompaña sin presionar para actuar ni burlarse
@@ -59,17 +61,19 @@ En **Configuración → Historial visible**, activar o desactivar **Mostrar todo
 historial en el chat**. Desactivado muestra los últimos 12 mensajes. La selección
 se mantiene al cambiar de pantalla, pero se reinicia al cerrar la aplicación.
 No borra conversaciones, no cambia recuerdos y no amplía el contexto autorizado.
-El modo escrito/manual conserva la revisión por envío; la sesión de voz se
+En una respuesta escrita, **Escuchar con Fish Audio** reproduce la copia local si existe o autoriza el envío únicamente del texto de esa respuesta para sintetizarlo. No se abre una segunda solicitud para confirmar la reproducción. Durante la escucha, la respuesta a cada turno hablado se reproduce automáticamente. La grabación del micrófono y las imágenes no se envían a Fish Audio en este flujo. La aprobación de mensajes y acciones externas no cambia.
+
+El modo escrito conserva la revisión antes del envío de un mensaje a su modelo; la sesión de voz se
 autoriza al iniciar.
 
 ## Conversación automática por voz (recomendada)
 
-1. Abrir Alice con el lanzador actualizado (Node 26 LTS).
-2. En Conversación, pulsar **Iniciar escucha de Alice**. El aviso visible
+1. Abrir CEQIA con el lanzador actualizado (Node 26 LTS).
+2. En Conversación, pulsar **Iniciar escucha de CEQIA**. El aviso visible
    explica el procesamiento local y las respuestas enviadas a Fish. Si Windows
    solicita permiso de micrófono, concederlo para poder conversar.
-3. Esperar **Escuchando · di Alice y tu frase**. Incluir «Alice» en cada frase
-   dirigida a ella: «Alice, abre Spotify» o «¿Me escuchas, Alice?». Pronunciar el
+3. Esperar **Escuchando · di CEQIA y tu frase**. Incluir «CEQIA» en cada frase
+   dirigida a ella: «CEQIA, abre Spotify» o «¿Me escuchas, CEQIA?». Pronunciar el
    nombre y la petición en una sola frase, sin esperar una respuesta tras el nombre.
    El silencio cierra la toma después de 2 segundos en Voz baja y pausada o
    1 en Normal. Para hablar sin decir el nombre, pulsá **Enviar esta toma**
@@ -77,30 +81,30 @@ autoriza al iniciar.
    envía la transcripción de esa toma. Las tomas automáticas siguen
    requiriendo una llamada directa. Las respuestas se guardan en el historial
    habitual; no se crean recuerdos confirmados automáticamente.
-4. Alice responde con Fish y vuelve a escuchar después de reproducir. El micrófono
+4. CEQIA responde con Fish y vuelve a escuchar después de reproducir. El micrófono
    está apagado durante procesamiento y reproducción.
 5. Pulsar **Apagar micrófono** para terminar. Salir de la pantalla o cerrar
-   Alice también detiene la sesión. Duración máxima: dos horas.
+   CEQIA también detiene la sesión. Duración máxima: dos horas.
 
-También se puede decir **«Detén la conversación, Alice»** mientras esté en espera.
+También se puede decir **«Detén la conversación, CEQIA»** mientras esté en espera.
 Al transcribir la orden vuelve a esperar otra llamada, manteniendo la sesión;
 reconoce la grafía «Detend» observada en la prueba del propietario. Para cerrar
-la captura y revocar la sesión, decir **«Apaga el micrófono, Alice»** o
-**«Deja de escuchar, Alice»**. No se generan respuestas ni envíos a Fish para
+la captura y revocar la sesión, decir **«Apaga el micrófono, CEQIA»** o
+**«Deja de escuchar, CEQIA»**. No se generan respuestas ni envíos a Fish para
 esas órdenes y no se guardan como mensajes del chat. Una cita como
-«¿qué pasa si digo detén la conversación Alice?» no es una orden de parada.
-Mientras Alice procesa o habla, usar el botón: todavía no escucha interrupciones.
+«¿qué pasa si digo detén la conversación CEQIA?» no es una orden de parada.
+Mientras CEQIA procesa o habla, usar el botón: todavía no escucha interrupciones.
 
 No se confirma cada turno. El diálogo de la sesión mantiene el hilo; las opciones
 de historial anterior y recuerdos se eligen antes de iniciar. Las respuestas de
-Alice vuelven como diálogo no factual; la recuperación de recuerdos sigue
+CEQIA vuelven como diálogo no factual; la recuperación de recuerdos sigue
 separada. Las vistas y acciones delegadas tienen los controles descritos más
 abajo. El silencio se rearma sin llamar al modelo. Las frases se limitan a veinte
 segundos. La detección combina energía y probabilidad de voz de RNNoise; no usa
 sólo volumen. Otras voces o música cantada todavía pueden activar una toma.
 
 La demora de transcripción, generación y Fish sigue existiendo. Esta versión no
-implementa streaming de voz ni interrupción hablando mientras Alice reproduce.
+implementa streaming de voz ni interrupción hablando mientras CEQIA reproduce.
 Si falla la transcripción o la respuesta, la sesión se detiene. Si falla Fish o
 la reproducción, aparece un aviso, se conserva la respuesta en texto y vuelve a
 escuchar. No hay reintentos externos automáticos.
@@ -112,18 +116,18 @@ reenvía la toma parcial a Whisper, Gemma o Fish. Un segundo fallo, un formato
 incompatible u otra causa detienen la sesión. Apagar el micrófono cancela también
 ese rearme y el límite de dos horas no se renueva.
 
-Abrir **Último mensaje atendido** para comprobar lo que Alice entendió y cuánto
+Abrir **Último mensaje atendido** para comprobar lo que CEQIA entendió y cuánto
 tardó cada etapa. Los tiempos empiezan al terminar la grabación: excluyen tu voz
 y la pausa de cierre. El detalle sólo permanece en esta pantalla; las frases
-ignoradas por no dirigirse a Alice no se muestran ahí. Este filtro opera sobre
+ignoradas por no dirigirse a CEQIA no se muestran ahí. Este filtro opera sobre
 la transcripción; no es un detector acústico dedicado ni verifica quién habla.
 
 Whisper small se evalúa en este equipo junto a base. Para reproducir la instalación,
 ejecutar `scripts/bootstrap/install/install-whisper-local.ps1 -Model small` desde PowerShell. Descarga
 únicamente fuentes oficiales y verifica los hashes; no cambia Gemma, Fish, PATH
 ni servicios. Si Whisper instalado falla, revisar el error y volver a iniciar;
-Alice no cambia silenciosamente de reconocedor. Small instalado tiene prioridad
-por defecto; `ALICE_WHISPER_MODEL` selecciona una ruta absoluta explícita y permite
+CEQIA no cambia silenciosamente de reconocedor. Small instalado tiene prioridad
+por defecto; `CEQIA_WHISPER_MODEL` selecciona una ruta absoluta explícita y permite
 volver a base. El detalle del turno muestra el modelo elegido antes de decodificar
 esa toma y la duración de la grabación. Si el habla muy pausada se interpreta
 de forma incompleta, usar **Dictar con botón → Empezar a grabar** y pulsar
@@ -136,7 +140,7 @@ Ver [evaluación de small](https://github.com/enri312/nyxia/blob/99e67bf0b261369
 
 ## Tomas no atendidas y peticiones ambiguas
 
-**Escuchando · di Alice y tu frase** indica captura activa lista para recibir
+**Escuchando · di CEQIA y tu frase** indica captura activa lista para recibir
 la frase. Durante transcripción, respuesta y reproducción el micrófono sigue
 apagado; esos estados no son escucha simultánea.
 
@@ -149,7 +153,7 @@ aviso de lectura en vivo. El detalle distingue tres situaciones:
 - El detector no reconoció suficiente voz durante la captura; esa toma se
   descarta antes de llamar al transcriptor.
 - El transcriptor terminó sin devolver palabras.
-- El texto reconocido no se aceptó como una frase dirigida a Alice.
+- El texto reconocido no se aceptó como una frase dirigida a CEQIA.
 
 El detalle usa sólo los datos disponibles de esa toma. Un motivo no equivale a
 un diagnóstico del micrófono ni afirma lo que realmente se pronunció. Estas
@@ -159,13 +163,13 @@ atender un turno. Un silencio posterior no sustituye el resultado ASR que se
 está inspeccionando; un nuevo ASR puede actualizarlo. **Último mensaje atendido**
 sigue separado y conserva su recorrido anterior.
 
-Para un fragmento musical ambiguo cubierto por la validación local, Alice pide
+Para un fragmento musical ambiguo cubierto por la validación local, CEQIA pide
 aclarar la acción. No cambia una palabra desconocida por «pausa», «reanuda» o
 «reproduce», ni solicita a Gemma que invente una intención. Una pregunta
 informativa, una cita o una mención de otra persona conserva su tratamiento
-conversacional. La regla nueva se limita a un fragmento corto con «Alice», un
+conversacional. La regla nueva se limita a un fragmento corto con «CEQIA», un
 candidato imperativo desconocido y Spotify o YouTube; excluye verbos válidos y
-consultas conocidas. «Alice reproduce Spotify» conserva su ruta normal.
+consultas conocidas. «CEQIA reproduce Spotify» conserva su ruta normal.
 Repetir la petición completa después de revisar qué texto llegó, sin interpretar
 la aclaración como un recibo de ejecución.
 
@@ -196,14 +200,14 @@ correcta. Ver [pruebas y límites](https://github.com/enri312/nyxia/blob/99e67bf
 
 1. Abrir **Audio de entrada**, actualizar la lista y elegir el micrófono cercano
    a la boca. No cambiar dispositivos mientras la captura está activa.
-2. Iniciar la escucha y esperar **Escuchando · di Alice y tu frase**. El filtro se aplica antes de
+2. Iniciar la escucha y esperar **Escuchando · di CEQIA y tu frase**. El filtro se aplica antes de
    grabar tanto aquí como en el dictado manual. Su estado confirma la preparación
    de la última toma, sin afirmar que el micrófono siga encendido.
 3. Probar primero sin música; después con Spotify/YouTube en la notebook y luego
    con música externa al mismo volumen habitual. Probar una frase corta, una
    larga, una pausa breve y la orden de detener. Comprobar palabras y latencia.
 4. La dirección explícita se exige por defecto, también en las frases siguientes.
-   No verifica identidad: otra voz que se dirija a Alice puede activarla.
+   No verifica identidad: otra voz que se dirija a CEQIA puede activarla.
 5. Si falla el filtro, detener, revisar dispositivo y volver a iniciar. No se
    conmuta a audio crudo de forma silenciosa.
 
@@ -217,13 +221,13 @@ de laboratorio no sustituye estos pasos con Carlos. Ver
 Con Gemma, el backend evalúa nuevos mensajes después de responder y puede guardar
 hasta dos citas útiles por turno. La lectura de recuerdos comienza activada. En
 Memoria se distinguen las selecciones automáticas de los datos confirmados.
-No se usa la respuesta de Alice como evidencia ni se entrenan pesos.
+No se usa la respuesta de CEQIA como evidencia ni se entrenan pesos.
 
 Para excluir un turno puede decirse **no guardes esto**. Para pausar nuevas
 selecciones, desmarcar **Aprendizaje automático** en Memoria. Corregir preserva la
 cita original; Retirar del contexto impide recuperarla sin borrar el registro.
 El indicador de conversación muestra evaluación o fallo y acceso a Memoria.
-Cerrar Alice antes de terminar puede impedir guardar ese turno; el historial
+Cerrar CEQIA antes de terminar puede impedir guardar ese turno; el historial
 respondido permanece separado. No se procesa el historial anterior en masa.
 
 ## Dictado con revisión manual
@@ -251,7 +255,7 @@ otra toma, descartar o cerrar el dictado. El sonido no se guarda como archivo.
 
 Antes de cambiar instrucciones, inspeccionar `Backend/src-tauri/src/cloud.rs` (prompt y
 muestreo) y `Frontend/src/core/conversation/cloud-payload.ts` (fuentes y orden). No asumir
-que el historial visible equivale al contexto recibido: el modo manual excluye las respuestas anteriores de Alice; el automático las
+que el historial visible equivale al contexto recibido: el modo manual excluye las respuestas anteriores de CEQIA; el automático las
 conserva como diálogo no factual autorizado por la sesión. No reconstruir un envío histórico como si
 fuera exacto cuando no se dispone de su payload autorizado.
 
@@ -271,7 +275,7 @@ Probar, sin convertir ejemplos ficticios en recuerdos:
 - Un cambio de tema: sigue el tema nuevo sin arrastrar recuerdos irrelevantes.
 - Una negación, cita o emoción mezclada: evita conclusiones basadas en una palabra.
 - Una corrección del usuario: ajusta la respuesta sin afirmar que guardó memoria.
-- Referencias a participantes: «tu mejora» dirigida a Alice, «mi mejora» de
+- Referencias a participantes: «tu mejora» dirigida a CEQIA, «mi mejora» de
   Carlos, terceros nombrados, pronombres con antecedente, citas y correcciones.
 
 La evaluación aislada de referentes se ejecuta con
@@ -303,17 +307,17 @@ Ocultar mensajes no equivale a eliminarlos.
 
 Sólo con solicitud explícita de limpieza del historial completo:
 
-1. Cerrar Alice y verificar que su proceso terminó, para no conservar mensajes en RAM.
+1. Cerrar CEQIA y verificar que su proceso terminó, para no conservar mensajes en RAM.
 2. Resolver la raíz de datos activa y localizar `conversation/history-v1.json`.
 3. Mover únicamente ese archivo a `conversation/backups/` con un nombre único,
    sin sobrescribir respaldos previos. Verificar SHA-256 antes y después.
 4. Comprobar que `memory/records.json` conserva su huella y que el historial activo
    ya no existe. El backend interpreta su ausencia como cero intercambios; no es
    necesario fabricar un JSON vacío.
-5. Reabrir Alice y comprobar el chat vacío. El próximo intercambio crea el historial.
+5. Reabrir CEQIA y comprobar el chat vacío. El próximo intercambio crea el historial.
 
 El respaldo contiene datos privados y debe permanecer fuera de Git. Para restaurar,
-cerrar Alice, preservar cualquier historial nuevo y recuperar el archivo respaldado
+cerrar CEQIA, preservar cualquier historial nuevo y recuperar el archivo respaldado
 en su ubicación original, únicamente con autorización. No restaurar sobre mensajes
 nuevos sin conservarlos primero.
 
@@ -338,18 +342,18 @@ VRM fuera de esta etapa, según [ADR-P-096](https://github.com/enri312/nyxia/blo
 
 ## Vista durante la conversación
 
-La sesión de voz admite ahora las fuentes activadas en Vista de Alice. Escoge la
+La sesión de voz admite ahora las fuentes activadas en Vista de CEQIA. Escoge la
 cámara por nombre o comparte el escritorio y pregunta normalmente. El backend
 toma imágenes por turno con Gemma local. Detener vistas es independiente de
 Detener conversación; salir de la pantalla detiene ambos canales. Revisa los
-límites y el procedimiento en [el manual](../MANUAL_DE_USO.md#ver-con-alice-cámara-y-escritorio)
+límites y el procedimiento en [el manual](../MANUAL_DE_USO.md#ver-con-ceqia-cámara-y-escritorio)
 y [ADR-P-102](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-102-vision-conversacional-local.md).
 
 ## Música durante la sesión
 
 Con la sesión de voz iniciada puedes pedir «reproduce mis me gusta», «pausa
 Spotify» o «continúa Spotify». Para YouTube, indica canción y artista:
-«reproduce [canción] de [artista] en YouTube». Alice usa Google Chrome.
+«reproduce [canción] de [artista] en YouTube». CEQIA usa Google Chrome.
 Estos controles comparten la delegación autorizada y no piden permiso por turno.
 El estado del reproductor se comprueba antes de confirmar la acción. Un fallo de
 reproducción se devuelve como respuesta para poder seguir hablando.

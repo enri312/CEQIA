@@ -22,7 +22,7 @@ use crate::audit::AuditStage;
 use crate::capabilities::current_unix_seconds;
 use crate::capabilities::current_utc_timestamp;
 use crate::capabilities::format_utc_timestamp;
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 use assessment::{
     assess_memory_accessibility_at, assess_memory_suppression_at, assess_memory_validity_at,
 };
@@ -53,7 +53,7 @@ pub(crate) use model::{
     PreviewMemoryReconsolidationInput, ResolveConsolidationCandidateInput,
     RestoreConsolidationTransactionInput, RollbackLayeredMemoryInput, RollbackMemoryLifecycleInput,
 };
-pub(crate) use queries::{graph_references_from_source, memory_capability_probe};
+pub(crate) use queries::{bridge_relevant_facts, graph_references_from_source, memory_capability_probe};
 use reconsolidation::{confirm_memory_reconsolidation_at, prepare_memory_reconsolidation_at};
 use retention::{
     confirm_memory_archive_at, confirm_memory_deletion_at, confirm_memory_deletion_schedule_at,
@@ -209,19 +209,19 @@ pub(crate) fn load_memory(app: AppHandle) -> Result<MemorySnapshot, String> {
 
 #[tauri::command]
 pub(crate) fn markdown_note_catalog(app: AppHandle) -> Result<MarkdownNoteCatalogSnapshot, String> {
-    queries::markdown_note_catalog_at(&alice_data_root_path(&app)?.join("memory"))
+    queries::markdown_note_catalog_at(&ceqia_data_root_path(&app)?.join("memory"))
 }
 
 #[tauri::command]
 pub(crate) fn layered_memory_status(app: AppHandle) -> Result<LayeredMemorySnapshot, String> {
-    Ok(layered_memory_status_at(&alice_data_root_path(&app)?))
+    Ok(layered_memory_status_at(&ceqia_data_root_path(&app)?))
 }
 
 #[tauri::command]
 pub(crate) fn memory_lifecycle_preview(
     app: AppHandle,
 ) -> Result<MemoryLifecyclePreviewSnapshot, String> {
-    Ok(memory_lifecycle_preview_at(&alice_data_root_path(&app)?))
+    Ok(memory_lifecycle_preview_at(&ceqia_data_root_path(&app)?))
 }
 
 #[tauri::command]
@@ -230,7 +230,7 @@ pub(crate) fn activate_memory_lifecycle(
     input: ActivateMemoryLifecycleInput,
 ) -> Result<MemoryLifecyclePreviewSnapshot, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let source_digest = input.expected_source_sha256.clone();
     audited_memory_operation(
         &app,
@@ -248,7 +248,7 @@ pub(crate) fn rollback_memory_lifecycle(
     input: RollbackMemoryLifecycleInput,
 ) -> Result<MemoryLifecyclePreviewSnapshot, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let revision_digest = input.expected_revision_id.clone();
     audited_memory_operation(
         &app,
@@ -266,7 +266,7 @@ pub(crate) fn assess_memory_validity(
     input: AssessMemoryValidityInput,
 ) -> Result<MemoryValidityAssessmentResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let record_digest = input.expected_record_sha256.clone();
     audited_memory_operation(
         &app,
@@ -284,7 +284,7 @@ pub(crate) fn assess_memory_accessibility(
     input: AssessMemoryAccessibilityInput,
 ) -> Result<MemoryAccessibilityAssessmentResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let record_digest = input.expected_record_sha256.clone();
     audited_memory_operation(
         &app,
@@ -302,7 +302,7 @@ pub(crate) fn assess_memory_suppression(
     input: AssessMemorySuppressionInput,
 ) -> Result<MemorySuppressionAssessmentResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let record_digest = input.expected_record_sha256.clone();
     audited_memory_operation(
         &app,
@@ -319,7 +319,7 @@ pub(crate) fn preview_memory_archive(
     app: AppHandle,
     input: PreviewMemoryArchiveInput,
 ) -> Result<MemoryArchivePreview, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (preview, _, _) = prepare_memory_archive_at(&data_root, input, current_utc_timestamp()?)?;
     Ok(preview)
 }
@@ -330,7 +330,7 @@ pub(crate) fn confirm_memory_archive(
     input: ConfirmMemoryArchiveInput,
 ) -> Result<MemoryArchiveResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let plan_digest = input.expected_plan_id.clone();
     audited_memory_operation(
         &app,
@@ -347,7 +347,7 @@ pub(crate) fn preview_memory_deletion_schedule(
     app: AppHandle,
     input: PreviewMemoryDeletionScheduleInput,
 ) -> Result<MemoryDeletionSchedulePreview, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let planned_seconds = current_unix_seconds()?;
     let (preview, _, _) = prepare_memory_deletion_schedule_at(
         &data_root,
@@ -364,7 +364,7 @@ pub(crate) fn confirm_memory_deletion_schedule(
     input: ConfirmMemoryDeletionScheduleInput,
 ) -> Result<MemoryDeletionScheduleResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let plan_digest = input.expected_plan_id.clone();
     audited_memory_operation(
         &app,
@@ -381,7 +381,7 @@ pub(crate) fn preview_memory_deletion(
     app: AppHandle,
     input: PreviewMemoryDeletionInput,
 ) -> Result<MemoryDeletionPreview, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (preview, _, _, _) =
         prepare_memory_deletion_at(&data_root, input, current_utc_timestamp()?)?;
     Ok(preview)
@@ -393,7 +393,7 @@ pub(crate) fn confirm_memory_deletion(
     input: ConfirmMemoryDeletionInput,
 ) -> Result<MemoryDeletionResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let plan_digest = input.expected_plan_id.clone();
     audited_memory_operation(
         &app,
@@ -410,7 +410,7 @@ pub(crate) fn preview_memory_reconsolidation(
     app: AppHandle,
     input: PreviewMemoryReconsolidationInput,
 ) -> Result<MemoryReconsolidationPreview, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (preview, _, _, _) =
         prepare_memory_reconsolidation_at(&data_root, input, current_utc_timestamp()?)?;
     Ok(preview)
@@ -422,7 +422,7 @@ pub(crate) fn confirm_memory_reconsolidation(
     input: ConfirmMemoryReconsolidationInput,
 ) -> Result<MemoryReconsolidationResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let plan_digest = input.expected_plan_id.clone();
     audited_memory_operation(
         &app,
@@ -438,14 +438,14 @@ pub(crate) fn confirm_memory_reconsolidation(
 pub(crate) fn consolidation_preview(
     app: AppHandle,
 ) -> Result<ConsolidationPreviewSnapshot, String> {
-    Ok(consolidation_preview_at(&alice_data_root_path(&app)?))
+    Ok(consolidation_preview_at(&ceqia_data_root_path(&app)?))
 }
 
 #[tauri::command]
 pub(crate) fn consolidation_recovery_status(
     app: AppHandle,
 ) -> Result<ConsolidationRecoveryStatusSnapshot, String> {
-    Ok(consolidation_recovery_status_at(&alice_data_root_path(
+    Ok(consolidation_recovery_status_at(&ceqia_data_root_path(
         &app,
     )?))
 }
@@ -456,7 +456,7 @@ pub(crate) fn restore_consolidation_transaction(
     input: RestoreConsolidationTransactionInput,
 ) -> Result<ConsolidationRestorationResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let operation_id = new_operation_id();
     let subject_digest = input.transaction_id.clone();
     restore_consolidation_transaction_at(
@@ -485,7 +485,7 @@ pub(crate) fn preview_consolidation_merge(
     app: AppHandle,
     input: PreviewConsolidationMergeInput,
 ) -> Result<ConsolidationMergePreview, String> {
-    preview_consolidation_merge_at(&alice_data_root_path(&app)?, input)
+    preview_consolidation_merge_at(&ceqia_data_root_path(&app)?, input)
 }
 
 #[tauri::command]
@@ -493,7 +493,7 @@ pub(crate) fn resolve_consolidation_candidate(
     app: AppHandle,
     input: ResolveConsolidationCandidateInput,
 ) -> Result<ConsolidationResolutionResult, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let subject_digest = input.candidate_id.clone();
     audited_memory_operation(
         &app,
@@ -510,7 +510,7 @@ pub(crate) fn activate_layered_memory(
     app: AppHandle,
     input: ActivateLayeredMemoryInput,
 ) -> Result<LayeredMemorySnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let source_digest = input.expected_source_sha256.clone();
     audited_memory_operation(
         &app,
@@ -527,7 +527,7 @@ pub(crate) fn rollback_layered_memory(
     app: AppHandle,
     input: RollbackLayeredMemoryInput,
 ) -> Result<LayeredMemorySnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let revision_digest = input.expected_revision_id.clone();
     audited_memory_operation(
         &app,

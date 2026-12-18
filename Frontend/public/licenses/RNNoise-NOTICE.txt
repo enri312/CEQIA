@@ -1,4 +1,4 @@
-Alice Continuum includes @shiguredo/rnnoise-wasm 2025.1.5, unmodified.
+CEQIA includes @shiguredo/rnnoise-wasm 2025.1.5, unmodified.
 Copyright 2021-2025, Takeru Ohta (Original Author)
 Copyright 2021-2025, Shiguredo Inc.
 Licensed under Apache License 2.0: rnnoise-wasm-Apache-2.0.txt

@@ -31,12 +31,12 @@ fn resource(name: &str, fallback: PathBuf) -> Result<PathBuf, String> {
 
 fn inference_home() -> Result<PathBuf, String> {
     let windows_roots: &[&str] = if cfg!(windows) {
-        &["D:/Nyxia-model-evaluation", "D:/Alice-model-evaluation"]
+        &["D:/CEQIA-model-evaluation"]
     } else {
         &[]
     };
     resolve_inference_home(
-        std::env::var_os("ALICE_INFERENCE_HOME"),
+        std::env::var_os("CEQIA_INFERENCE_HOME"),
         local_dir().join("inference"),
         windows_roots.iter().map(Path::new),
     )
@@ -48,7 +48,7 @@ fn resolve_inference_home<'a>(
     windows_roots: impl IntoIterator<Item = &'a Path>,
 ) -> Result<PathBuf, String> {
     if explicit.as_ref().is_some_and(|value| !value.is_empty()) {
-        return configured(explicit, "ALICE_INFERENCE_HOME", portable);
+        return configured(explicit, "CEQIA_INFERENCE_HOME", portable);
     }
     // Prefer the renamed Windows installation and still recognize the old one.
     if let Some(root) = windows_roots.into_iter().find(|root| root.is_dir()) {
@@ -65,7 +65,7 @@ fn resolve_inference_home<'a>(
 
 pub(crate) fn llama_server() -> Result<PathBuf, String> {
     resource(
-        "ALICE_LLAMA_SERVER",
+        "CEQIA_LLAMA_SERVER",
         inference_home()?.join(if cfg!(windows) {
             "runtimes/llama-b10809/bin/llama-server.exe"
         } else {
@@ -75,31 +75,31 @@ pub(crate) fn llama_server() -> Result<PathBuf, String> {
 }
 
 pub(crate) fn gemma_model() -> Result<PathBuf, String> {
-    resolve_gemma_model(std::env::var_os("ALICE_GEMMA_MODEL"), &inference_home()?)
+    resolve_gemma_model(std::env::var_os("CEQIA_GEMMA_MODEL"), &inference_home()?)
 }
 
 fn resolve_gemma_model(value: Option<std::ffi::OsString>, home: &Path) -> Result<PathBuf, String> {
     configured(
         value,
-        "ALICE_GEMMA_MODEL",
+        "CEQIA_GEMMA_MODEL",
         home.join("models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf"),
     )
 }
 
 pub(crate) fn gemma_projector() -> Result<PathBuf, String> {
     resource(
-        "ALICE_GEMMA_PROJECTOR",
+        "CEQIA_GEMMA_PROJECTOR",
         inference_home()?.join("models/gemma4-e2b/mmproj-F16.gguf"),
     )
 }
 
 pub(crate) fn whisper_bin() -> Result<PathBuf, String> {
-    if let Some(value) = std::env::var_os("ALICE_WHISPER_BIN").filter(|value| !value.is_empty()) {
-        return configured(Some(value), "ALICE_WHISPER_BIN", PathBuf::new());
+    if let Some(value) = std::env::var_os("CEQIA_WHISPER_BIN").filter(|value| !value.is_empty()) {
+        return configured(Some(value), "CEQIA_WHISPER_BIN", PathBuf::new());
     }
     configured(
         None,
-        "ALICE_WHISPER_BIN",
+        "CEQIA_WHISPER_BIN",
         inference_home()?.join(if cfg!(windows) {
             "runtimes/whisper-v1.9.2/bin/Release/whisper-cli.exe"
         } else {
@@ -109,7 +109,7 @@ pub(crate) fn whisper_bin() -> Result<PathBuf, String> {
 }
 
 pub(crate) fn whisper_model() -> Result<PathBuf, String> {
-    resolve_whisper_model(std::env::var_os("ALICE_WHISPER_MODEL"), inference_home)
+    resolve_whisper_model(std::env::var_os("CEQIA_WHISPER_MODEL"), inference_home)
 }
 
 fn resolve_whisper_model(
@@ -118,7 +118,7 @@ fn resolve_whisper_model(
 ) -> Result<PathBuf, String> {
     if let Some(value) = value.filter(|value| !value.is_empty()) {
         // An explicit model must not depend on the default installation root.
-        return configured(Some(value), "ALICE_WHISPER_MODEL", PathBuf::new());
+        return configured(Some(value), "CEQIA_WHISPER_MODEL", PathBuf::new());
     }
     let directory = home()?.join("models/whisper");
     let small = directory.join("ggml-small.bin");
@@ -130,12 +130,12 @@ fn resolve_whisper_model(
         }
         Err(_) => return Err("No se pudo consultar el modelo Whisper small instalado".into()),
     };
-    configured(None, "ALICE_WHISPER_MODEL", fallback)
+    configured(None, "CEQIA_WHISPER_MODEL", fallback)
 }
 
 pub(crate) fn python() -> Result<PathBuf, String> {
     resource(
-        "ALICE_PYTHON_BIN",
+        "CEQIA_PYTHON_BIN",
         local_dir().join(if cfg!(windows) {
             "venv/Scripts/python.exe"
         } else {
@@ -145,11 +145,11 @@ pub(crate) fn python() -> Result<PathBuf, String> {
 }
 
 pub(crate) fn gpu_layers() -> Result<String, String> {
-    let value = std::env::var("ALICE_GPU_LAYERS")
+    let value = std::env::var("CEQIA_GPU_LAYERS")
         .unwrap_or_else(|_| if cfg!(windows) { "24" } else { "0" }.into());
     value
         .parse::<u32>()
-        .map_err(|_| "ALICE_GPU_LAYERS debe ser un entero positivo o cero")?;
+        .map_err(|_| "CEQIA_GPU_LAYERS debe ser un entero positivo o cero")?;
     Ok(value)
 }
 

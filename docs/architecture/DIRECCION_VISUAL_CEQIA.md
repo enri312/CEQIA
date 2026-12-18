@@ -1,13 +1,13 @@
-# Dirección visual de Alice Continuum
+# Dirección visual de CEQIA
 
 Actualización del 17 de noviembre de 2026. Los iconos de `Frontend/icons`
-son la referencia visual de Alice. El Dashboard y las 15 pantallas existentes
+son la referencia visual de CEQIA. El Dashboard y las 15 pantallas existentes
 comparten el marco de consola, las superficies oscuras y los SVG del proyecto.
 Los acentos cian, ámbar y violeta identifican los tres núcleos.
 
 ## Dashboard
 
-El inicio presenta el estado de Alice, los accesos a sus herramientas y la
+El inicio presenta el estado de CEQIA, los accesos a sus herramientas y la
 telemetría. Conversación reúne el texto, la voz y la revisión del mensaje.
 El borrador queda en Conversación al pasar por el Dashboard.
 La telemetría es local y de sólo lectura. Usa recursos del sistema operativo
@@ -35,20 +35,17 @@ es el puente con el contenedor actual y el comando Tauri de telemetría.
   anchos pequeños y respeto de `prefers-reduced-motion`.
 
 La marca, el lema y el indicador Local-first permanecen en una línea compacta.
-Los 21 iconos funcionales se dibujan como instrumentos de metal con óptica,
-cableado y piezas específicas. El relleno y la sombra dan profundidad al metal.
-Los biseles y las pistas tienen trazo fino para distinguirlos en las pestañas
-de 66 píxeles. Conversación combina dos turnos con una señal
-de audio y una consola dúplex. El Volumen muestra los hemisferios en un escáner,
-Memoria presenta un cartucho extraíble y Actividad tiene un alimentador de papel.
-Las lupas de cámara llevan hojas de diafragma alrededor del signo de aumento o
-reducción. El emblema `app-alice.svg` conserva su
-trazado. Los SVG de `Frontend/icons/` son las fuentes editables.
-[Actualizar los iconos](../../Frontend/README.md#iconos).
+El emblema de CEQIA tiene una N de metal facetado, rodeada por un chasis
+biselado con retenes, ranuras y pistas de luz. Los 21 iconos funcionales trasladan las facetas del emblema a piezas nuevas.
+Los metales tienen caras, aristas y cavidades diferenciadas. Cognición usa
+prismas y placas expuestas en cian, presencia muestra mecanismos y ópticas
+en violeta, y gobernanza usa componentes ámbar. El cardán, las guías
+cruzadas, el retorno y las lentes de cámara tienen sus propias siluetas.
 
-Tras la revisión del propietario se quitaron el aro decorativo y las dos flechas
-añadidas. El encabezado técnico vuelve al tratamiento compacto previo, sin
-repetirse visualmente sobre Conversación. No se añaden emblemas a los originales.
+Los SVG de `Frontend/icons/` se editan directamente. `app-alice.svg` es
+la fuente del emblema. Su copia en `Frontend/public/favicon.svg` y los
+formatos de Tauri se actualizan desde la misma fuente.
+[Actualizar los iconos](../../Frontend/README.md#iconos).
 
 ## Contenido de Conversación
 
@@ -61,7 +58,7 @@ Conversación se conservan.
 | Texto e historial | Mensajes reales; borrador e historial de la sesión se conservan al navegar. |
 | Revisión del mensaje | Texto exacto, presupuesto, fuentes incluidas, cancelar y autorización explícita. Editar invalida la revisión anterior. |
 | Voz | Escucha y dictado existentes, perfiles y diagnóstico de entrada plegado; el diseño no certifica precisión ASR. |
-| Vista de Alice | Cámara y escritorio con sus permisos, disponibilidad, errores y ciclo de vida actuales. |
+| Vista de CEQIA | Cámara y escritorio con sus permisos, disponibilidad, errores y ciclo de vida actuales. |
 | Recuerdos | Recuperación y propuesta manual existentes; sin insertar el recuerdo EPISODIC de ejemplo. |
 | Contexto | Historial, recuerdos y ventana seleccionables; información real del motor y límites actuales. |
 | Herramientas secundarias | Diagnóstico de entrada y documentos locales conservados, cerrados inicialmente. |

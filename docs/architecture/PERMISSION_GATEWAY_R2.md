@@ -20,7 +20,7 @@ R2 gobierna permisos. No convierte al modelo en ejecutor, no instala herramienta
 | Rust / Tauri | Fuente de verdad para solicitudes, decisiones, vencimiento, revocación e idempotencia |
 | Adaptador de capacidad | Valida parámetros y prepara una descripción segura antes de solicitar permiso |
 | Modelo de IA | Contenido no confiable; puede sugerir un propósito, pero no aprobar ni poseer un grant |
-| Windows | Puede imponer permisos adicionales de cámara, micrófono, archivos o procesos; un permiso de Alice no lo sustituye |
+| Windows | Puede imponer permisos adicionales de cámara, micrófono, archivos o procesos; un permiso de CEQIA no lo sustituye |
 
 ## Principios obligatorios
 
@@ -31,7 +31,7 @@ R2 gobierna permisos. No convierte al modelo en ejecutor, no instala herramienta
 5. **Duración limitada:** no existen permisos permanentes ni la opción “recordar para siempre”.
 6. **Revocación efectiva:** detener o revocar invalida el grant y cualquier lease de sesión.
 7. **Idempotencia:** repetir la misma solicitud no crea múltiples permisos ni ejecuciones.
-8. **Preservar límites del sistema operativo:** Alice nunca elude controles de Windows.
+8. **Preservar límites del sistema operativo:** CEQIA nunca elude controles de Windows.
 9. **Sin métricas inventadas:** la interfaz solo muestra solicitudes y grants que existan en el almacén nativo.
 
 ## Separación de objetos
@@ -65,7 +65,7 @@ Representa un plan validado todavía no autorizado. El backend conserva de forma
   "executionPlanDigest": "sha256:...",
   "previewDigest": "sha256:...",
   "state": "awaitingDecision",
-  "summary": "Alice solicita observar la cámara durante un máximo de 2 minutos.",
+  "summary": "CEQIA solicita observar la cámara durante un máximo de 2 minutos.",
   "warnings": ["La luz de la cámara puede encenderse."]
 }
 ```
@@ -106,7 +106,7 @@ Un grant es una autorización nativa opaca. No contiene parámetros modificables
 }
 ```
 
-`remainingUses` vale `1` para `oneShot` y `null` para una sesión limitada por tiempo. Reiniciar o cerrar Alice elimina todos los grants.
+`remainingUses` vale `1` para `oneShot` y `null` para una sesión limitada por tiempo. Reiniciar o cerrar CEQIA elimina todos los grants.
 
 ## Modos admitidos
 
@@ -148,7 +148,7 @@ Una transición no listada se rechaza. `denied`, `cancelled`, `completed`, `stop
 | Sesión inicial de cámara o micrófono | máximo 60 segundos en el incremento actual |
 | Cantidad de cámara activa | una |
 | Cantidad de micrófono activo | uno |
-| Persistencia después de cerrar Alice | ninguna |
+| Persistencia después de cerrar CEQIA | ninguna |
 
 El usuario puede solicitar menos tiempo, nunca ampliar el máximo desde React.
 
@@ -158,7 +158,7 @@ El usuario puede solicitar menos tiempo, nunca ampliar el máximo desde React.
 - La fuente exacta debe figurar en la previsualización.
 - Cámara y micrófono requieren `session`, riesgo `high` e indicador persistente mientras estén activos.
 - Debe existir un control visible **Detener** que funcione sin depender del modelo.
-- Cerrar Alice, revocar, vencer o perder el dispositivo detiene la sesión y descarta el búfer.
+- Cerrar CEQIA, revocar, vencer o perder el dispositivo detiene la sesión y descarta el búfer.
 - Los fotogramas y muestras crudas son efímeros; persistirlos requiere otra capacidad y otra aprobación futura.
 - El permiso de cámara no concede micrófono, y viceversa.
 - Fish Audio es una salida de voz futura independiente; no forma parte del permiso de entrada del micrófono.
@@ -205,7 +205,7 @@ R2 mantiene solicitudes y grants solamente en memoria. Un reinicio los revoca po
 - Cerrar, rechazar o dejar vencer nunca ejecuta.
 - Revocar una sesión detiene el lease antes de responder éxito.
 - Reloj, expiración y duplicados se validan en Rust.
-- Las pruebas de integración usan los comandos y archivos reales de Alice; la interfaz no fabrica solicitudes o actividad.
+- Las pruebas de integración usan los comandos y archivos reales de CEQIA; la interfaz no fabrica solicitudes o actividad.
 - Las pruebas con cámara y micrófono usan el hardware real autorizado, no archivos pregrabados presentados como señal viva.
 
 ## Fuera de alcance

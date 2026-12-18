@@ -455,7 +455,7 @@ function formatMemory(memory: PayloadMemory, provisional: boolean, quote: (value
     return `- [AUTOESTUDIO · FUENTE CURADA · COMPRENSIÓN COMPROBADA EN UN EJERCICIO · NO DECLARACIÓN DEL PROPIETARIO] ${quote(memory.intention)}: ${quote(memory.summary || "sin resumen")}. Fuente: ${quote(memory.source || "fuente no disponible")}. El ejercicio aprobado no garantiza dominio general ni verifica todos los hechos de la fuente.`;
   }
   if (memory.automaticLearning) {
-    return `- [${memory.ownerReviewed ? "CORRECCIÓN DEL PROPIETARIO" : "DECLARACIÓN DE CARLOS · SELECCIÓN AUTOMÁTICA · SIN REVISIÓN MANUAL"}] Carlos declaró: ${quote(memory.summary || memory.intention)}. Fuente: ${quote(memory.source || "conversación local")}`;
+    return `- [${memory.ownerReviewed ? "CORRECCIÓN DEL PROPIETARIO" : "DECLARACIÓN DE CARLOS · SELECCIÓN AUTOMÁTICA · SIN REVISIÓN MANUAL"}] Carlos declaró (el «yo» de la cita es de Carlos, no de CEQIA): ${quote(memory.summary || memory.intention)}. Fuente: ${quote(memory.source || "conversación local")}`;
   }
   const source = memory.source ? ` · Fuente: ${quote(memory.source)}` : "";
   if (provisional) {
@@ -479,11 +479,11 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const history = !input.includeHistory ? [] : input.includeAssistantDialogue ? input.recentHistory
     : input.recentHistory.filter(item => item.role === "user");
   const historyHeader = input.includeAssistantDialogue
-    ? "DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE NYXIA NO SON EVIDENCIA FACTUAL"
+    ? "DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE CEQIA NO SON EVIDENCIA FACTUAL"
     : "HISTORIAL LOCAL AUTORIZADO · SOLO MENSAJES DEL PROPIETARIO";
   const quoteHistory = quote("history");
   const historyLines = history.map(item => {
-    const author = item.role === "assistant" ? "Nyxia (respuesta anterior no verificada)"
+    const author = item.role === "assistant" ? "CEQIA (respuesta anterior no verificada)"
       : input.includeAssistantDialogue ? "Carlos" : "Carlos Nuñez";
     return `${author}: ${quoteHistory(item.text)}`;
   });
@@ -578,15 +578,18 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
     const marker = conflict ? "[CONFLICTO DEL DATO PEDIDO] " : "";
     return input.citeMemories ? `- [F${index + 1}] ${quoteMemory(memory.intention)} ${marker}${formatted.slice(2)}` : formatted;
   });
+  const memoryGuidance = input.includeMemory && input.memories.some(memory => memory.automaticLearning && !memory.studyLearning)
+    ? "Una declaración de Carlos es evidencia de lo que te contó, no de un hecho externo. Si contiene el dato pedido, responde con ese dato y atribúyelo: «según me dijiste».\n"
+    : "";
   const fragments = [
     fragment("history", "Historial reciente", true, historyLines.length ? [historyHeader, ...historyLines].join("\n") : null),
     fragment("memory", "Recuerdos relevantes", true, memories.length || comparisonLine
-      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${comparisonLine}${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memories.join("\n")}`
+      ? `RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n${comparisonLine}${historicalGuidance}${citationGuidance}${correctionGuidance}${provisionalGuidance}${memoryGuidance}${memories.join("\n")}`
       : null),
     fragment("window", "Ventana actual", true, input.includeWindow && input.observationEnabled && input.foregroundContext
       ? `VENTANA AUTORIZADA\nPrograma: ${quoteWindow(input.foregroundContext.processName)}\nTítulo: ${quoteWindow(input.foregroundContext.windowTitle)}`
       : null),
-    fragment("message", "Mensaje actual", false, `MENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\n${input.draft.trim()}`),
+    fragment("message", "Mensaje actual", false, `MENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n${input.draft.trim()}`),
   ];
   const included = fragments.filter((item) => item.content !== null);
   const payload = included.map((item) => item.content).join("\n\n");

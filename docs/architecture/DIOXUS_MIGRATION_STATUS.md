@@ -1,4 +1,4 @@
-# Migración Dioxus de Alice Continuum
+# Migración Dioxus de CEQIA
 
 El arranque, las pantallas y la recuperación de la interfaz funcionan sin
 React. La primera entrada es `Frontend/src/main.ts` y la raíz Rust está en
@@ -9,7 +9,7 @@ IPC, almacenamiento, audio, vídeo, Canvas y WebGL.
 | Área | Dioxus operativo | Integración con Tauri y el WebView |
 |---|---|---|
 | Navegación general | Ruta activa, encabezado, acceso al Dashboard, selector de núcleos, pestañas, iconos y contadores. `app.rs` coordina solicitudes de navegación y selección del filtro de Auditoría. | Los adaptadores montan y desmontan la vista activa en el destino de la raíz Dioxus. |
-| Dashboard | Pantalla de inicio, estado de Alice, accesos y panel del equipo renderizados en Dioxus. | Sondeo del equipo al abrir el Dashboard y cuando la ventana está visible. |
+| Dashboard | Pantalla de inicio, estado de CEQIA, accesos y panel del equipo renderizados en Dioxus. | Sondeo del equipo al abrir el Dashboard y cuando la ventana está visible. |
 | Actividad | Página, filtros, línea temporal y sesión compartida con un máximo de 200 eventos secuenciales. | Proyección de la sesión WASM y recuperación de filtros al reintentar. |
 | Auditoría y diagnóstico | Pestañas, consultas, estado de carga y errores, filtro por capacidad y diagnóstico pasivo. | Puente hacia las lecturas Tauri validadas. |
 | Conversación | Compositor, historial, contexto, revisión del envío, recuerdos, dictado, escucha y reproducción, cámara y escritorio, documentos y diagnóstico de entrada. La sesión Rust comparte proveedor, modelo, borrador, historial visible, comportamiento y evidencia de recuperación del turno. | El controlador enlaza Tauri y las API de archivos, audio y vídeo del WebView. |

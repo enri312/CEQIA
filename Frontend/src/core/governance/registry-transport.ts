@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import registryIcon from "../../../icons/governance-capability-registry.svg?url";
-import permissionsIcon from "../../../icons/governance-permissions-gateway.svg?url";
+import permissionsIcon from "../../../icons/governance-permission-controls.svg?url";
 import { startSerializedPolling } from "../shared/polling";
 import { effectLabel, grantStateLabel, permissionModeLabel, resourceKindLabel, riskLabel } from "./display-labels";
 import { createWebDevelopmentCapabilityRegistry, parseCapabilityRegistrySnapshot, summarizeCapabilityRegistry, type CapabilityDescriptor, type CapabilityDomain, type CapabilityLastExecution } from "./capabilities";
@@ -198,7 +198,7 @@ export function createRegistryTransport(openAudit: (capability?: string) => void
 
   async function prepare(enabled: boolean) {
     const purpose = enabled
-      ? "Observar temporalmente los metadatos de la aplicación activa para aportar contexto local a Nyxia."
+      ? "Observar temporalmente los metadatos de la aplicación activa para aportar contexto local a CEQIA."
       : "Detener la observación de los metadatos de la aplicación activa.";
     pending = parsePreparedPermissionRequest(await invoke("prepare_permission_request", {
       input: createForegroundControlPreparation(`permission-${crypto.randomUUID()}`, purpose, enabled),

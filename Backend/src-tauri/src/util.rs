@@ -28,15 +28,16 @@ pub(crate) fn timestamp_ms() -> Result<u128, String> {
         .map_err(|error| error.to_string())
 }
 
-pub(crate) fn alice_data_root(app: &AppHandle) -> Result<PathBuf, String> {
-    let directory = alice_data_root_path(app)?;
+pub(crate) fn ceqia_data_root(app: &AppHandle) -> Result<PathBuf, String> {
+    let directory = ceqia_data_root_path(app)?;
     fs::create_dir_all(&directory)
-        .map_err(|error| format!("No se pudo crear la carpeta de datos de Alice: {error}"))?;
+        .map_err(|error| format!("No se pudo crear la carpeta de datos de CEQIA: {error}"))?;
     Ok(directory)
 }
 
-pub(crate) fn alice_data_root_path(app: &AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn ceqia_data_root_path(app: &AppHandle) -> Result<PathBuf, String> {
     match configured_data_root(
+        std::env::var_os("CEQIA_DATA_DIR"),
         std::env::var_os("NYXIA_DATA_DIR"),
         std::env::var_os("ALICE_DATA_DIR"),
     )? {
@@ -46,13 +47,17 @@ pub(crate) fn alice_data_root_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 fn configured_data_root(
+    ceqia: Option<OsString>,
     nyxia: Option<OsString>,
     alice: Option<OsString>,
 ) -> Result<Option<PathBuf>, String> {
-    let Some((name, value)) = [("NYXIA_DATA_DIR", nyxia), ("ALICE_DATA_DIR", alice)]
-        .into_iter()
-        .find_map(|(name, value)| value.filter(|v| !v.is_empty()).map(|v| (name, v)))
-    else {
+    let Some((name, value)) = [
+        ("CEQIA_DATA_DIR", ceqia),
+        ("NYXIA_DATA_DIR", nyxia),
+        ("ALICE_DATA_DIR", alice),
+    ]
+    .into_iter()
+    .find_map(|(name, value)| value.filter(|v| !v.is_empty()).map(|v| (name, v))) else {
         return Ok(None);
     };
     let root = PathBuf::from(value);
@@ -75,21 +80,32 @@ mod tests {
     }
 
     #[test]
-    fn data_root_uses_nyxia_first_and_preserves_the_alice_alias() {
+    fn data_root_uses_ceqia_first_and_preserves_both_legacy_aliases() {
         let base = std::env::temp_dir();
-        let nyxia = base.join("nyxia data");
-        let alice = base.join("alice data");
-        let legacy = || Some(alice.clone().into_os_string());
+        let current = base.join("current data");
+        let legacy = base.join("legacy data");
+        let older = base.join("older data");
+        let nyxia = || Some(legacy.clone().into_os_string());
+        let alice = || Some(older.clone().into_os_string());
         assert_eq!(
-            configured_data_root(Some(nyxia.clone().into_os_string()), legacy()).unwrap(),
-            Some(nyxia)
+            configured_data_root(Some(current.clone().into_os_string()), nyxia(), alice()).unwrap(),
+            Some(current)
         );
         assert_eq!(
-            configured_data_root(Some("".into()), legacy()).unwrap(),
-            Some(alice.clone())
+            configured_data_root(Some("".into()), nyxia(), alice()).unwrap(),
+            Some(legacy.clone())
         );
-        assert_eq!(configured_data_root(None, None).unwrap(), None);
-        assert!(configured_data_root(Some("relative".into()), legacy())
+        assert_eq!(
+            configured_data_root(None, Some("".into()), alice()).unwrap(),
+            Some(older.clone())
+        );
+        assert_eq!(configured_data_root(None, None, None).unwrap(), None);
+        assert!(
+            configured_data_root(Some("relative".into()), nyxia(), alice())
+                .unwrap_err()
+                .contains("CEQIA_DATA_DIR")
+        );
+        assert!(configured_data_root(None, Some("relative".into()), alice())
             .unwrap_err()
             .contains("NYXIA_DATA_DIR"));
     }

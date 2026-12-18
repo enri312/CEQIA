@@ -745,7 +745,7 @@ mod tests {
     #[ignore = "Piloto explícito de transición en una sesión real de Spotify"]
     fn live_r9_spotify_transition() {
         let run = || -> Result<serde_json::Value, String> {
-            let requested = std::env::var("NYXIA_R9_SPOTIFY_OPERATION")
+            let requested = std::env::var("CEQIA_R9_SPOTIFY_OPERATION")
                 .map_err(|_| "Indicá la operación del piloto.".to_string())?;
             let before = platform::spotify_test_state()?;
             if requested == "status" {
@@ -775,7 +775,7 @@ mod tests {
             Ok(serde_json::json!({ "before": before, "after": after, "receipt": receipt }))
         };
         let report = run().unwrap_or_else(|error| serde_json::json!({ "error": error }));
-        println!("NYXIA_R9_SPOTIFY={report}");
+        println!("CEQIA_R9_SPOTIFY={report}");
     }
 
     #[test]

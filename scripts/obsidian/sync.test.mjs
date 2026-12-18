@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { promises as fs, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,8 +11,8 @@ import { startObsidianSync, syncObsidianVault } from './sync.mjs';
 const stamp = '2026-11-10T12:00:00.000Z';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const managedName = 'Memoria sincronizada';
-const legacyManagedName = 'Alice (sincronizado)';
-const testPython = process.env.ALICE_TEST_PYTHON ?? fileURLToPath(new URL(process.platform === 'win32'
+const legacyManagedName = 'CEQIA (sincronizado)';
+const testPython = process.env.CEQIA_TEST_PYTHON ?? fileURLToPath(new URL(process.platform === 'win32'
   ? '../../runtime/venv/Scripts/python.exe' : '../../runtime/venv-linux/bin/python', import.meta.url));
 
 async function write(file, content) {
@@ -92,6 +93,21 @@ function studyDocument(records) {
   return { schemaVersion: 1, enabled: true, biblicalTradition: 'catholic', phase: 'partial', lastStartedAt: stamp, lastCompletedAt: null, lastError: null, records };
 }
 
+test('CLI gives CEQIA_DATA_DIR precedence and accepts both legacy aliases', async t => {
+  const { projectRoot, dataRoot } = await fixture(t, { empty: true });
+  const candidates = [dataRoot, path.join(projectRoot, 'legacy-data'), path.join(projectRoot, 'older-data')];
+  const [CEQIA_DATA_DIR, NYXIA_DATA_DIR, ALICE_DATA_DIR] = candidates;
+  const env = { ...process.env, CEQIA_DATA_DIR, NYXIA_DATA_DIR, ALICE_DATA_DIR };
+  const script = fileURLToPath(new URL('./sync.mjs', import.meta.url));
+  for (const [index, key] of ['CEQIA_DATA_DIR', 'NYXIA_DATA_DIR', 'ALICE_DATA_DIR'].entries()) {
+    execFileSync(process.execPath, [script, '--project-root', projectRoot], { env });
+    for (let candidate = 0; candidate < candidates.length; candidate += 1) {
+      assert.equal(existsSync(path.join(candidates[candidate], 'obsidian')), candidate <= index);
+    }
+    delete env[key];
+  }
+});
+
 test('Python batch produces byte-identical vault output and preserves canonical sources and edits', { skip: !existsSync(testPython) }, async t => {
   const f = await fixture(t);
   const records = [confirmed('unicode', 'Unicode ñ 😀 e\u0301;\r\n\0\ud800'),
@@ -148,6 +164,27 @@ test('projects separately sourced self-study, failed exercises and curriculum pr
   assert.match(progress, /\| Pensamiento crítico \| 1 \| 1 \| 1 \| 1 \|/);
   assert.match(progress, /\| Ética \| 1 \| 1 \| 1 \| 1 \|/);
   assert.deepEqual(await snapshot(f.memoryRoot), before);
+});
+
+test('projects the complete supported backend curriculum without losing track/domain distinctions', async (t) => {
+  const f = await fixture(t);
+  const catalog = JSON.parse(await fs.readFile(new URL('../../Backend/src-tauri/resources/self-study-curriculum.json', import.meta.url), 'utf8'));
+  const lessons = catalog.lessons.map(({ id, track, domain }) => ({ ...study(id), track, domain }));
+  const source = path.join(f.memoryRoot, 'self-study-v1.json');
+  await json(source, studyDocument(lessons));
+  const before = await snapshot(f.memoryRoot);
+
+  const result = await syncObsidianVault(f);
+  assert.equal(result.studyCount, lessons.length);
+  assert.deepEqual(await snapshot(f.memoryRoot), before);
+  const progress = await fs.readFile(path.join(f.managed, 'Autoestudio', 'Progreso del curriculo.md'), 'utf8');
+  assert.match(progress, /\| Especializaciones en ética \| 3 \|/);
+
+  const validVault = await snapshot(f.vault);
+  const specialization = lessons.find((lesson) => lesson.track === 'ethics-specializations');
+  await json(source, studyDocument([{ ...specialization, domain: 'ethics-specializations' }]));
+  await assert.rejects(syncObsidianVault(f), /materia fuera del alcance/);
+  assert.deepEqual(await snapshot(f.vault), validVault);
 });
 
 test('rejects forbidden self-study subjects, forged counters and unknown fields before changing output', async (t) => {

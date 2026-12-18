@@ -65,7 +65,7 @@ function makeClothingNormal(map: THREE.Texture, role: AvatarClothingRole, maximu
   context.drawImage(image, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height).data;
   const normal = new THREE.DataTexture(clothingNormalPixels(pixels, width, height, role), width, height);
-  normal.name = `Alice clothing relief: ${role}`;
+  normal.name = `CEQIA clothing relief: ${role}`;
   normal.colorSpace = THREE.NoColorSpace;
   normal.flipY = map.flipY;
   normal.wrapS = map.wrapS;
@@ -95,7 +95,7 @@ export function createAvatarClothingDetail(root: THREE.Object3D, maximumAnisotro
       const finish = avatarClothingFinish(material.name);
       if (!material.isMToonMaterial || !finish || originals.has(material)) continue;
       let detail: THREE.Texture | null = null;
-      // Preserve authored normal maps. Alice currently uses VRoid's flat placeholder.
+      // Preserve authored normal maps. CEQIA currently uses VRoid's flat placeholder.
       const placeholder = !material.normalMap || material.normalMap.name === "Shader_NoneNormal";
       if (placeholder && material.map) {
         const key = `${material.map.uuid}:${finish.role}`;

@@ -358,7 +358,7 @@ fn change_at(
 
 #[tauri::command]
 pub(crate) fn knowledge_graph_associations(app: AppHandle) -> Result<AssociationStatus, String> {
-    status_at(&alice_data_root_path(&app)?)
+    status_at(&ceqia_data_root_path(&app)?)
 }
 #[tauri::command]
 pub(crate) fn confirm_knowledge_graph_association(
@@ -368,7 +368,7 @@ pub(crate) fn confirm_knowledge_graph_association(
     confirmed: bool,
 ) -> Result<AssociationStatus, String> {
     change_at(
-        &alice_data_root_path(&app)?,
+        &ceqia_data_root_path(&app)?,
         Some(evidence),
         None,
         expected_revision,
@@ -384,7 +384,7 @@ pub(crate) fn set_knowledge_graph_association_withdrawn(
     confirmed: bool,
 ) -> Result<AssociationStatus, String> {
     change_at(
-        &alice_data_root_path(&app)?,
+        &ceqia_data_root_path(&app)?,
         None,
         Some((id, withdrawn)),
         expected_revision,

@@ -67,6 +67,7 @@ pub struct Metric {
     pub symbol: &'static str,
     pub value: String,
     pub detail: Option<String>,
+    pub ratio: Option<f64>,
 }
 
 fn decimal(value: f64) -> String {
@@ -125,6 +126,7 @@ fn capacity_metric(
         symbol,
         value: percentage(ratio),
         detail,
+        ratio,
     }
 }
 
@@ -135,13 +137,22 @@ impl Payload {
 
     pub fn reading_status(&self) -> &'static str {
         match &self.snapshot {
-            _ if !self.desktop_app => "Disponible en Nyxia Desktop",
+            _ if !self.desktop_app => "Disponible en CEQIA Desktop",
             _ if self.failed => "Lectura no disponible. Se reintentará.",
             None => "Leyendo el equipo…",
             Some(reading) if reading.cpu_percent.is_none() || reading.network.is_none() => {
                 "Esperando muestras de CPU y red"
             }
             Some(_) => "Lecturas locales",
+        }
+    }
+
+    pub fn reading_tone(&self) -> &'static str {
+        match &self.snapshot {
+            _ if !self.desktop_app => "idle",
+            _ if self.failed => "error",
+            Some(reading) if reading.cpu_percent.is_some() && reading.network.is_some() => "ready",
+            _ => "waiting",
         }
     }
 
@@ -155,6 +166,8 @@ impl Payload {
 
     pub fn metrics(&self) -> [Metric; 6] {
         let snapshot = self.snapshot.as_ref();
+        let cpu = snapshot.and_then(|reading| reading.cpu_percent)
+            .filter(|value| (0.0..=100.0).contains(value));
         let network = snapshot.and_then(|reading| reading.network.as_ref());
         let power = snapshot.and_then(|reading| reading.power.as_ref());
         let supply = match power.and_then(|power| power.plugged_in) {
@@ -166,8 +179,9 @@ impl Payload {
             Metric {
                 label: "Procesador",
                 symbol: "CPU",
-                value: percentage(snapshot.and_then(|reading| reading.cpu_percent)),
+                value: percentage(cpu),
                 detail: None,
+                ratio: cpu,
             },
             capacity_metric(
                 "Memoria RAM",
@@ -175,7 +189,7 @@ impl Payload {
                 snapshot.and_then(|reading| reading.memory.as_ref()),
             ),
             capacity_metric(
-                "Disco de Nyxia",
+                "Disco de CEQIA",
                 "VOL",
                 snapshot.and_then(|reading| reading.disk.as_ref()),
             ),
@@ -188,6 +202,7 @@ impl Payload {
                 ),
                 detail: network
                     .map(|rate_data| format!("↑ {}", rate(rate_data.transmitted_bytes_per_second))),
+                ratio: None,
             },
             Metric {
                 label: "Energía",
@@ -196,6 +211,7 @@ impl Payload {
                 detail: power
                     .and_then(|power| power.battery_percent)
                     .map(|battery| format!("Batería al {battery} %")),
+                ratio: None,
             },
             Metric {
                 label: "Tiempo encendido",
@@ -203,6 +219,7 @@ impl Payload {
                 value: snapshot
                     .map_or_else(|| "—".into(), |reading| uptime(reading.uptime_seconds)),
                 detail: None,
+                ratio: None,
             },
         ]
     }

@@ -13,7 +13,7 @@ import { isScreen, type Screen } from "./workspaces";
 export function startApp(root: HTMLElement) {
   const query = new URLSearchParams(window.location.search);
   const frame = document.createElement("div");
-  frame.id = "alice-app-frame";
+  frame.id = "ceqia-app-frame";
   const loading = document.createElement("p");
   loading.className = "neuro-footnote";
   loading.setAttribute("role", "status");
@@ -62,7 +62,7 @@ export function startApp(root: HTMLElement) {
 
   function showScreen(value: unknown, clearAudit: boolean) {
     if (!isScreen(value)) return;
-    const outlet = frame.querySelector<HTMLElement>("#alice-page-outlet");
+    const outlet = frame.querySelector<HTMLElement>("#ceqia-page-outlet");
     if (outlet?.dataset.route !== value) return;
     acceptRoute(value, clearAudit);
     mountScreen(value, outlet);
@@ -86,7 +86,7 @@ export function startApp(root: HTMLElement) {
         frame.hidden = status !== "ready";
         fallback.hidden = status !== "error";
         loading.hidden = status !== "loading";
-        if (status === "ready") showScreen(frame.querySelector<HTMLElement>("#alice-page-outlet")?.dataset.route, false);
+        if (status === "ready") showScreen(frame.querySelector<HTMLElement>("#ceqia-page-outlet")?.dataset.route, false);
         if (status === "error") showFallback();
       },
       onAction(raw) {

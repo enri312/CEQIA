@@ -253,11 +253,11 @@ fn permission_panel(view: &Permissions, visible: bool, action: Action) -> Elemen
                 {
                     let cancel = json!({"type":"cancel","id":request.id});
                     rsx! {
-                        dialog { id: "alice-permission-dialog", key: "{request.id}", class: "permission-dialog",
+                        dialog { id: "ceqia-permission-dialog", key: "{request.id}", class: "permission-dialog",
                             "aria-labelledby": "permission-dialog-title", "aria-describedby": "permission-dialog-description",
                             onmounted: move |_| {
                                 if let Some(dialog) = web_sys::window().and_then(|w| w.document())
-                                    .and_then(|doc| doc.get_element_by_id("alice-permission-dialog"))
+                                    .and_then(|doc| doc.get_element_by_id("ceqia-permission-dialog"))
                                     .and_then(|element| element.dyn_into::<web_sys::HtmlDialogElement>().ok()) {
                                     let _ = dialog.show_modal();
                                 }

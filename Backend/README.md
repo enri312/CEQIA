@@ -1,4 +1,4 @@
-# Backend de Nyxia
+# Backend de CEQIA
 
 - `src-tauri/`: aplicación Rust/Tauri, comandos nativos, memoria, permisos,
   configuración, recursos y manifiestos Cargo. Tauri sigue descubriendo este proyecto

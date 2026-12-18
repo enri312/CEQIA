@@ -1,15 +1,15 @@
-# Roadmap de Nyxia
+# Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
 Última actualización: **2026-11-29**.  
 Producto: **0.1.0** · documento maestro: **0.65**.  
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**Identidad vigente.** Nyxia (Ník-sia) adopta el nombre visible y conversacional.
-La instalación usa los identificadores y las rutas existentes de Alice Continuum
+**Identidad vigente.** CEQIA (Ník-sia) adopta el nombre visible y conversacional.
+La instalación usa los identificadores y las rutas existentes de CEQIA
 para abrir el mismo historial, preferencias y recuerdos.
 
-**Dirección acordada:** Nyxia será una asistente y compañía capaz de realizar
+**Dirección acordada:** CEQIA será una asistente y compañía capaz de realizar
 acciones autorizadas, con objetivo Windows, Linux y macOS. Se prioriza reproducir
 los fallos comunicados en instalaciones limpias de Windows y Linux; aún no se
 conoce el error exacto. La migración progresiva a Dioxus conservará diseño,
@@ -132,7 +132,7 @@ React anteriores quedan desactivadas hasta la revisión para eliminarlas.
 El crate `Frontend/crates/dioxus-ui` reúne las pantallas ya migradas.
 
 **Dashboard de inicio en Dioxus y tema de consola (2026-11-17).** El inicio
-reúne estado de Alice, accesos a herramientas y lecturas del equipo. Texto, voz
+reúne estado de CEQIA, accesos a herramientas y lecturas del equipo. Texto, voz
 y revisión de mensajes se concentran en Conversación. El tema inspirado en
 `Frontend/icons` se aplica al Dashboard y a las 15 pantallas existentes, con
 marcos comunes y acentos por núcleo. Se conservan sus rutas, iconos y contenido.
@@ -140,7 +140,7 @@ El Dashboard muestra CPU, RAM, volumen de datos, red, energía y tiempo
 encendido. El indicador circular representa RAM en uso. Se comprobó en
 navegador la navegación y alineación de las 15 pantallas y en Tauri el arranque,
 las lecturas reales, el borrador de Conversación y la persistencia de relaciones.
-[Dirección visual](docs/architecture/DIRECCION_VISUAL_ALICE.md).
+[Dirección visual](docs/architecture/DIRECCION_VISUAL_CEQIA.md).
 
 **Iconografía y Núcleo de gobernanza (2026-11-17).** Los 21 SVG funcionales
 tienen ilustraciones propias, con materiales y piezas comunes. El inventario y
@@ -154,7 +154,7 @@ historial filtrado y Permisos consulta la vigencia mientras su panel está abier
 En Tauri para Windows se comprobó con dos episodios de prueba que una asociación
 confirmada en Flujo sigue visible en Volumen cognitivo tras recargar la ventana.
 El próximo paso del cerebro es seguir un aprendizaje desde su registro hasta su
-aparición en Volumen cognitivo y comprobar qué persiste al reiniciar Alice.
+aparición en Volumen cognitivo y comprobar qué persiste al reiniciar CEQIA.
 
 **Cierre del arranque Dioxus.** La aplicación abre desde `main.ts` y
 `app.rs` en Windows. Las pantallas montan Dioxus y los respaldos interactivos
@@ -177,7 +177,7 @@ cancelación, edición, confirmación y error con IPC sintético, teclado, carru
 y anchos 320–1280 px. La aceptación Tauri usa IPC real y datos aislados, sin
 enviar una consulta a un modelo ni abrir dispositivos. Esa primera versión de
 Conversación todavía usaba React.
-Ver [dirección visual](docs/architecture/DIRECCION_VISUAL_ALICE.md) e
+Ver [dirección visual](docs/architecture/DIRECCION_VISUAL_CEQIA.md) e
 [informe y límites](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/CONVERSATION_PROPOSAL04_REPORT_2026-11-15.md).
 
 **Limpieza de elementos añadidos:** por observación del propietario se retiraron
@@ -304,7 +304,7 @@ al recargar. Esa prueba detectó y permitió corregir el formato de hashes de
 evidencia (`sha256:`); los fixtures y una regresión cubren ahora el contrato
 nativo. Ver [informe y límites](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/FLOW_PAGE_DIOXUS_REPORT_2026-11-15.md).
 
-**Cierre obligatorio de cada migración:** abrir Alice en Windows desde el código
+**Cierre obligatorio de cada migración:** abrir CEQIA en Windows desde el código
 actual, comprobar la pantalla afectada y la navegación, y distinguir la prueba
 nativa de la simulada. No dar por comprobado el arranque sólo por compilar.
 El ensayo nativo usa una carpeta temporal privada y el backend real; voz,
@@ -392,7 +392,7 @@ El lanzador aclara que `--check` no valida modelos, micrófono, voz ni proveedor
 **Primer ajuste de rutas:** las instalaciones Windows sin la carpeta histórica
 `D:/Alice-model-evaluation` usan `runtime/inference/` como raíz predeterminada.
 La carpeta histórica existente conserva prioridad en Windows, para no seleccionar
-por accidente los motores Linux compartidos. `ALICE_INFERENCE_HOME` prevalece
+por accidente los motores Linux compartidos. `CEQIA_INFERENCE_HOME` prevalece
 cuando está configurada. Sigue pendiente instalar los recursos en equipos nuevos,
 validar los ejecutables por plataforma y preparar los instaladores.
 Verificación de este incremento en Windows: 421 pruebas Rust aprobadas, 32
@@ -419,7 +419,7 @@ acciones de PC ya delegadas de R9. Gemma local mantiene el diálogo; Whisper loc
 CPU transcribe español y Fish da voz. Small se evalúa junto a base. Las pruebas sintéticas no cierran la
 aceptación con Carlos y música real. **Domótica queda fuera de este tramo y el
 avatar va al final**. Atlas y Nerumi son referencias, no capacidades incorporadas.
-La actualización de voz y personalidad mantiene a Alice con un estilo inspirado
+La actualización de voz y personalidad mantiene a CEQIA con un estilo inspirado
 en Akali: directo, seguro, informal y con humor seco ocasional, conservando
 empatía, humildad, veracidad y autorización. Su aceptación queda separada del
 reconocimiento por micrófono, que sigue sin resolverse.
@@ -459,15 +459,15 @@ contrato Rust, compilación WASM y Clippy. Ver [evidencia y límites](https://gi
 
 ## Propósito
 
-Esta hoja de ruta ordena la evolución de Alice desde el prototipo actual hacia una asistente personal con memoria, habilidades y capacidades locales gobernadas. Cada fase debe terminar con evidencia verificable antes de comenzar la siguiente.
+Esta hoja de ruta ordena la evolución de CEQIA desde el prototipo actual hacia una asistente personal con memoria, habilidades y capacidades locales gobernadas. Cada fase debe terminar con evidencia verificable antes de comenzar la siguiente.
 
-Alice no se integrará al kernel de Windows. La integración con el equipo se realizará en el nivel de aplicación mediante comandos Tauri, APIs documentadas, adaptadores locales y permisos explícitos.
+CEQIA no se integrará al kernel de Windows. La integración con el equipo se realizará en el nivel de aplicación mediante comandos Tauri, APIs documentadas, adaptadores locales y permisos explícitos.
 
 ## Principios que no se negocian
 
 - **Local-first:** memoria, configuración, permisos y auditorías pertenecen a Carlos Nuñez y permanecen en el equipo salvo autorización visible.
 - **Denegación predeterminada:** una capacidad nueva comienza desactivada y sin acceso implícito a archivos, pantalla, red o procesos.
-- **Datos reales:** el tablero muestra estados y eventos comprobables; no inventa actividad para que Alice parezca autónoma.
+- **Datos reales:** el tablero muestra estados y eventos comprobables; no inventa actividad para que CEQIA parezca autónoma.
 - **Autorización con alcance visible:** las operaciones con efecto externo usan una previsualización y confirmación o una delegación limitada ya concedida por el propietario. El modelo no amplía recursos, permisos ni duración por su cuenta.
 - **Aprendizaje gobernado:** selección de citas conversacionales, autoestudio con currículo cerrado y propuestas de habilidades tienen políticas distintas. Una salida del modelo no se convierte por sí sola en un hecho confirmado del propietario ni en un permiso de ejecución.
 - **Trazabilidad:** una decisión, recuerdo, asociación o habilidad debe indicar su origen y poder inspeccionarse.
@@ -486,7 +486,7 @@ Alice no se integrará al kernel de Windows. La integración con el equipo se re
 | Memoria y recuperación | Funcionales | Registros confirmados, perfil, selección automática de citas y autoestudio en almacenes separados; recuperación con procedencia y controles propios. |
 | Ciclo y consolidación | Funcionales en sus alcances | Vigencia, accesibilidad, revisión, edición versionada y respaldo. La fusión canónica sigue bloqueada. |
 | Autoestudio al arrancar | Implementado; aceptación personal en curso | 48 lecciones en 16 áreas, ejercicios, avance y repaso; sólo se recuperan lecciones activas con el último ejercicio aprobado. |
-| Obsidian | Proyección implementada | Sincronización Alice → Obsidian de datos guardados; editar notas generadas no enseña contenido a Alice. |
+| Obsidian | Proyección implementada | Sincronización CEQIA → Obsidian de datos guardados; editar notas generadas no enseña contenido a CEQIA. |
 | Respaldo integral | Implementado | Inicio, cada 15 minutos y cierre normal; copia verificada y restauración en otra carpeta. Copia en otra unidad física pendiente. |
 | Avatar VRM | Visor funcional | Carga privada, DualSense, 12 clips retargeteados, IK y máquina de siete estados; voz, aprendizaje, decisiones corporales y Ragdoll siguen desconectados. |
 | Acciones de PC delegadas | Alcance cerrado implementado | Spotify, YouTube y apertura de D:/E: según plataforma y delegación vigente; no hay shell libre ni control general del PC. |
@@ -507,7 +507,7 @@ Alice no se integrará al kernel de Windows. La integración con el equipo se re
   [Uso de Memoria](docs/MANUAL_DE_USO.md#5-memoria-qué-significa-cada-pestaña).
 - **Respaldo y arranque:** copias integrales verificadas; el lanzador Windows
   coordina las comprobaciones en una sesión PowerShell, evita arranques simultáneos
-  y conserva `--check` sin abrir Alice ni iniciar modelos o respaldos.
+  y conserva `--check` sin abrir CEQIA ni iniciar modelos o respaldos.
   [Arranque](docs/runbooks/01-arranque-local.md) ·
   [Respaldo y restauración](docs/runbooks/07-respaldo-integral.md).
 - **Documentación y publicación:** README con tecnologías y versiones verificadas;
@@ -565,7 +565,7 @@ La aplicación actualizada abrió normalmente, con micrófono apagado y lectura
 de Conversación, Volumen, Memoria y Gobierno. Frontend, Obsidian y respaldo
 conservan los resultados del día 12 y no se repitieron. No hubo error forzado
 en la UI ni una nueva prueba de voz real.
-La playlist privada de Spotify se comprobó mediante una orden escrita en Alice,
+La playlist privada de Spotify se comprobó mediante una orden escrita en CEQIA,
 con control de pausa de cabecera, ID de contexto y recibo coincidentes. La orden
 hablada también produjo el recibo y el propietario confirmó música y voz. El
 filtro falló después; se añadió descarte y único rearme de captura por sesión.
@@ -593,7 +593,7 @@ El acceso detrás de dos controles se sustituye por **Dictar con botón**,
 visible desde el inicio. Abrirlo no activa el micrófono y la escucha automática
 bloquea la captura manual con una indicación visible. Tras ese cambio se observó
 una toma manual terminada en revisión; el propietario confirmó que dijo
-«Alice pausa Spotify» y la transcripción volvió a sustituir palabras. La revisión
+«CEQIA pausa Spotify» y la transcripción volvió a sustituir palabras. La revisión
 continúa sobre la entrada de audio y el reconocimiento; el cierre automático
 por silencio no explica por sí solo esta toma manual.
 Se retira sólo en Voz baja y pausada la atenuación adicional posterior a RNNoise,
@@ -620,7 +620,7 @@ y la aceptación cotidiana del estilo quedan pendientes del propietario; no
 cierran el fallo de reconocimiento ni R9.
 [ADR-P-127](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-127-voz-privada-y-personalidad-alice.md) ·
 [Verificación del incremento](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/ALICE_VOICE_PERSONALITY_REPORT_2026-11-12.md).
-El propietario confirmó que dijo «Alice reproduce Spotify»; el reconocedor
+El propietario confirmó que dijo «CEQIA reproduce Spotify»; el reconocedor
 cambió el verbo y el modelo respondió con una formulación que no correspondía
 a una ejecución real. Se añade un único resultado efímero de entrada no atendida
 dentro del desplegable existente **Audio de entrada**, cerrado inicialmente.
@@ -689,7 +689,7 @@ pipeline y 80 de captura/bucle, y TypeScript/Vite con el aviso habitual de chunk
 La sonda Chrome con Worker/WASM/Worklet y MediaRecorder reales aprobó con
 silencio generado y preparación demorada, sin micrófono, altavoces, ASR o
 archivos de audio. El primer criterio de cadencia del arnés se corrigió y su
-resultado queda documentado. La ventana Alice se revisó con micrófono inactivo
+resultado queda documentado. La ventana CEQIA se revisó con micrófono inactivo
 y sin el aviso anterior. Después, el propietario confirmó que recibió respuesta,
 con demora. El último turno R3 registró 6998 ms de transcripción, 1721 ms de
 respuesta y 2361 ms de síntesis; no incluye captura, pausa de cierre o reproducción.
@@ -714,7 +714,7 @@ la aceptación de R9 ni la distribución de R10.
 ### Fase R1 — Registro de capacidades
 
 **Estado:** completada el 2026-08-09 · evidencia real y checkpoint Git aprobados  
-**Objetivo:** crear una fuente de verdad sobre lo que Nyxia realmente puede observar o hacer.
+**Objetivo:** crear una fuente de verdad sobre lo que CEQIA realmente puede observar o hacer.
 
 Cada capacidad tendrá como mínimo:
 
@@ -781,7 +781,7 @@ incorporar un adaptador dedicado con indicador, parada y auditoría operacional.
 
 **Estado:** completada · cinco incrementos implementados y validados  
 **Dependencia:** Fase R2  
-**Objetivo:** demostrar qué solicitó Nyxia, qué política se aplicó y cuál fue el resultado.
+**Objetivo:** demostrar qué solicitó CEQIA, qué política se aplicó y cuál fue el resultado.
 
 Se unificará un sobre de eventos para memoria, nube, capacidades y permisos. Registrará metadatos mínimos: identificador, fecha, origen, capacidad, decisión, resultado, duración y huellas cuando sean necesarias. No guardará claves ni copiará automáticamente contenido privado.
 
@@ -804,7 +804,7 @@ La pestaña Actividad será una lectura comprensible de eventos reales; los arch
 **Estado:** asociación afectiva de recuerdos implementada; motor temporal pendiente  
 **Dependencia:** R3 para evidencia; R6 para memoria por capas; R9 para expresión
 
-Alice tiene diez canales definidos: Alegría, Tristeza, Ira, Temor, Desagrado, Ansiedad, Envidia, Aburrimiento, Vergüenza y Nostalgia. Un recuerdo conversacional nuevo puede conservar hasta tres emociones explícitas, cada una con intensidad y cita literal revisada por Carlos. El volumen mezcla esos colores; tamaño e intensidad siguen siendo magnitudes separadas. El estado afectivo efímero de Alice permanece apagado, sin emoción dominante.
+CEQIA tiene diez canales definidos: Alegría, Tristeza, Ira, Temor, Desagrado, Ansiedad, Envidia, Aburrimiento, Vergüenza y Nostalgia. Un recuerdo conversacional nuevo puede conservar hasta tres emociones explícitas, cada una con intensidad y cita literal revisada por Carlos. El volumen mezcla esos colores; tamaño e intensidad siguen siendo magnitudes separadas. El estado afectivo efímero de CEQIA permanece apagado, sin emoción dominante.
 
 El futuro motor deberá explicar qué señal modificó cada canal, aplicar decaimiento, separar estado efímero de memoria y permitir desactivar su influencia sobre comportamiento y avatar. No se presentará como conciencia, sentimiento biológico ni diagnóstico del usuario. El diseño completo está en [AFFECTIVE_SIMULATION_DESIGN.md](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/AFFECTIVE_SIMULATION_DESIGN.md).
 
@@ -840,9 +840,9 @@ La primera versión permitirá crear, editar, validar y simular habilidades. Tod
 
 **Estado:** completada el 2026-08-13 · cinco incrementos implementados y validados  
 **Dependencia:** Fase R4  
-**Objetivo:** permitir que Alice detecte procedimientos repetidos y proponga convertirlos en habilidades.
+**Objetivo:** permitir que CEQIA detecte procedimientos repetidos y proponga convertirlos en habilidades.
 
-Alice podrá generar un candidato únicamente a partir de ejecuciones exitosas y auditadas. La propuesta mostrará los pasos observados, repeticiones, diferencias, capacidades necesarias y evidencia de origen. Carlos decidirá si la corrige, prueba, aprueba o descarta.
+CEQIA podrá generar un candidato únicamente a partir de ejecuciones exitosas y auditadas. La propuesta mostrará los pasos observados, repeticiones, diferencias, capacidades necesarias y evidencia de origen. Carlos decidirá si la corrige, prueba, aprueba o descarta.
 
 **No incluye:** autoactivación, reescritura silenciosa de habilidades aprobadas ni considerar una respuesta del proveedor como instrucción confiable.
 
@@ -868,7 +868,7 @@ Alice podrá generar un candidato únicamente a partir de ejecuciones exitosas y
 
 **Estado:** completada el 2026-09-01 · ciclo canónico activado y verificado  
 **Dependencia:** Fase R3; se integra con Fase R5  
-**Objetivo:** separar lo que Alice está usando ahora de lo que recuerda de manera duradera.
+**Objetivo:** separar lo que CEQIA está usando ahora de lo que recuerda de manera duradera.
 
 Capas previstas:
 
@@ -883,7 +883,7 @@ La consolidación detectará duplicados, contradicciones, datos posiblemente obs
 
 **Incremento R6.1:** `records.json` continúa como fuente histórica y una proyección separada `layer-index-v2.json` conserva sólo IDs, clasificación, revisiones y SHA-256. La vista previa no escribe; activar exige coincidencia de huella confirmada y releída por Rust; revertir desactiva sin borrar. La clasificación explícita envía conversaciones a episodios, enseñanzas semánticas a hechos enseñados y conserva procedimientos o preferencias como no clasificados. La sonda canónica leyó 10 recuerdos: 9 episodios, 0 hechos enseñados, 1 procedimiento pendiente y 0 memoria de trabajo; los 10 archivos mantuvieron sus SHA-256.
 
-**Incremento R6.2-A (histórico):** introdujo memoria de trabajo nativa dentro del proceso con tres intercambios, seis mensajes, 48.000 caracteres y TTL de 30 minutos. Sólo una respuesta recibida del proveedor entra en RAM; vencer, vaciar o cerrar Alice elimina el contenido sin tocar memoria duradera. R3 recibe digests, no texto. El vaciado visible se incorporó en R6.2-B.
+**Incremento R6.2-A (histórico):** introdujo memoria de trabajo nativa dentro del proceso con tres intercambios, seis mensajes, 48.000 caracteres y TTL de 30 minutos. Sólo una respuesta recibida del proveedor entra en RAM; vencer, vaciar o cerrar CEQIA elimina el contenido sin tocar memoria duradera. R3 recibe digests, no texto. El vaciado visible se incorporó en R6.2-B.
 
 **Límites vigentes de RAM:** seis intercambios completos, doce mensajes,
 72.000 caracteres y TTL de dos horas, definidos en `Backend/src-tauri/src/working_memory.rs`.
@@ -980,7 +980,7 @@ las materias en profundidad ni modifica los pesos del modelo.
 
 El progreso vive en `data/memory/self-study-v1.json`, separado de recuerdos
 personales y perfil. Obsidian lo proyecta junto con las otras fuentes mediante
-sincronización **Alice → Obsidian**; las notas generadas no amplían el currículo.
+sincronización **CEQIA → Obsidian**; las notas generadas no amplían el currículo.
 [Fuentes](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/research/SELF_STUDY_SOURCES_2026-11-10.md) ·
 [Prueba de arranque y límites](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/SELF_STUDY_STARTUP_REPORT_2026-11-10.md) ·
 [Proyección en Obsidian](docs/runbooks/05-memoria-obsidian.md).
@@ -996,7 +996,7 @@ La primera versión permitirá recordatorios locales y comprobaciones de solo le
 **Criterios de aceptación:**
 
 - [x] Cada tarea muestra próxima ejecución, alcance, estado y opción de cancelación.
-- [x] Reiniciar Alice no duplica ejecuciones.
+- [x] Reiniciar CEQIA no duplica ejecuciones.
 - [x] Una tarea cancelada o terminal no puede volver a actuar.
 - [x] El historial diferencia programación, intento, omisión y resultado.
 - [x] El modo en segundo plano puede desactivarse completamente.
@@ -1053,7 +1053,7 @@ Plan: [R8-knowledge-graph.md](https://github.com/enri312/nyxia/blob/99e67bf0b261
 
 **Pausa acordada el 29 de noviembre de 2026.** El desarrollo vuelve cuando se retome R9. Las funciones implementadas siguen disponibles y sus resultados y pendientes quedan documentados aquí.
 
-**Alcance activo confirmado:** hacer fiable a Alice como asistente antes de
+**Alcance activo confirmado:** hacer fiable a CEQIA como asistente antes de
 conectar un cuerpo. El avatar expresará mediante gestos y movimiento las salidas
 del sistema en una etapa posterior. Su integración queda fuera del cálculo de
 avance y del cierre de la entrega actual. Los criterios de conversación, escucha,
@@ -1095,8 +1095,8 @@ visible y sin inferencia adicional. Los casos sin cobertura continúan en Gemma.
 Persisten errores con pronombres ambiguos y continuidad; no se da por aceptada
 la conversación real. [ADR-P-110](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-110-referencias-explicitas-en-citas.md).
 
-Incremento 2026-11-06: espera de frases dirigidas a Alice después de transcribir;
-«Detén la conversación, Alice» vuelve a espera y «Apaga el micrófono, Alice»
+Incremento 2026-11-06: espera de frases dirigidas a CEQIA después de transcribir;
+«Detén la conversación, CEQIA» vuelve a espera y «Apaga el micrófono, CEQIA»
 cierra la sesión. Es un filtro por frase, no activación acústica dedicada ni
 interrupción durante la reproducción.
 [ADR-P-112](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-112-espera-por-nombre-y-apagado.md).
@@ -1114,7 +1114,7 @@ debe cumplir sus condiciones de licencia, privacidad y coste.
 
 El contrato inicial R9.1 separó la transcripción manual local, la salida TTS
 entonces planificada, las expresiones VRM y los sensores en puentes unidireccionales
-separados. Ninguno escribe recuerdos, decide por Alice o se activa al iniciar. La
+separados. Ninguno escribe recuerdos, decide por CEQIA o se activa al iniciar. La
 voz externa recibe una respuesta ya persistida. En la sesión automática, iniciar
 autoriza sus turnos hasta detener, salir o vencer; en modo manual se mantiene la
 vista previa por intento. Se conservan límites y descarte. Consulta el
@@ -1133,7 +1133,7 @@ retarget deberá partir de este catálogo y conservar la frontera R2/R3/R9.
 
 #### Subfase futura — Sala de observación y maduración
 
-Después de conectar de forma segura el cuerpo, Alice podrá entrar en una sala virtual delimitada para observar cómo responde a objetos, estímulos, memoria y consecuencias. La sala será un entorno separado de `COGNITIVE CORE`, `BODY SOLVER` y `GOVERNANCE`; no equivaldrá a acceso libre al escritorio o a Internet.
+Después de conectar de forma segura el cuerpo, CEQIA podrá entrar en una sala virtual delimitada para observar cómo responde a objetos, estímulos, memoria y consecuencias. La sala será un entorno separado de `COGNITIVE CORE`, `BODY SOLVER` y `GOVERNANCE`; no equivaldrá a acceso libre al escritorio o a Internet.
 
 Cada sesión tendrá línea base, objetivos observables, inicio y fin explícitos, parada inmediata, telemetría real y posibilidad de reinicio. La maduración deberá poder atribuirse a recuerdos, habilidades, parámetros o experiencias concretas y reversibles. No se presentará mayor actividad visual como prueba de conciencia o desarrollo si no existe evidencia persistente que la explique.
 
@@ -1202,7 +1202,7 @@ conservan su política y procedencia; el avatar continúa al final.
 
 ## Próximo paso autorizado
 
-**Prioridad actual: cerebro de Nyxia.** La prueba de recuperación vive en `evals/memory/study-retrieval-baseline.mjs` y lee el progreso real del autoestudio. Mide preguntas directas, paráfrasis y exclusión de lecciones sin aprobación vigente. Comprueba que el registro conserve los mismos bytes durante la prueba.
+**Prioridad actual: cerebro de CEQIA.** La prueba de recuperación vive en `evals/memory/study-retrieval-baseline.mjs` y lee el progreso real del autoestudio. Mide preguntas directas, paráfrasis y exclusión de lecciones sin aprobación vigente. Comprueba que el registro conserve los mismos bytes durante la prueba.
 
 Con las **42 lecciones disponibles** en el registro local, la búsqueda recuperó las lecciones esperadas de geometría, álgebra y estadística en **3/3 preguntas directas** y **0/3 paráfrasis**. También se comprobó la exclusión de los **5 registros no disponibles**. Es una referencia para evaluar cambios en la recuperación con preguntas nuevas.
 
@@ -1216,9 +1216,9 @@ Gemma resolvió **4/9 en cada una de dos pasadas** con el contexto recuperado, c
 
 La prueba nativa de Windows confirmó **9/9** respuestas del recorrido mediante el comando de Conversación. Cada cálculo tuvo su propio registro R3 y se ejecutó con datos aislados. Las **47 notas** de autoestudio de Obsidian se comprobaron aparte en solo lectura.
 
-**Evaluación de las siete materias no matemáticas.** En la medición inicial con el registro real, la lección esperada quedó primera en **7/7 preguntas directas** y **4/7 casos de aplicación**. Al reconocer formulaciones indirectas de humildad, pensamiento crítico y ética, quedó primera en **17/17 consultas**: siete directas, siete de aplicación y tres variantes. Se ejecuta con `node evals/memory/study-retrieval-baseline.mjs --humanidades`. Gemma local distinguió el sentido teológico del Génesis de una fecha científica y propuso apoyo sostenido en el caso de solidaridad. Aún atribuyó a Nyxia una acción que el usuario había descrito en primera persona y, en el caso del aula compartida, explicó la necesidad de un criterio ético sin proponerlo. El siguiente incremento debe medir la atribución al usuario y la concreción de las respuestas con la fuente presente.
+**Evaluación de las siete materias no matemáticas.** En la medición inicial con el registro real, la lección esperada quedó primera en **7/7 preguntas directas** y **4/7 casos de aplicación**. Al reconocer formulaciones indirectas de humildad, pensamiento crítico y ética, quedó primera en **17/17 consultas**: siete directas, siete de aplicación y tres variantes. Se ejecuta con `node evals/memory/study-retrieval-baseline.mjs --humanidades`. Gemma local distinguió el sentido teológico del Génesis de una fecha científica y propuso apoyo sostenido en el caso de solidaridad. Aún atribuyó a CEQIA una acción que el usuario había descrito en primera persona y, en el caso del aula compartida, explicó la necesidad de un criterio ético sin proponerlo. El siguiente incremento debe medir la atribución al usuario y la concreción de las respuestas con la fuente presente.
 
-**Orden del autoestudio.** Había cinco lecciones para repaso y una sin registro. Derivada de una potencia acumulaba 63 intentos sin aprobar y Varianza muestral, 53. La selección ahora da un turno primero a las lecciones sin intento y después a los ejercicios pendientes más antiguos. La lectura nativa del registro real seleccionó **Integral definida** primero, con el archivo intacto. Los resultados se registrarán cuando Nyxia ejecute el siguiente ciclo real y evalúe los ejercicios.
+**Orden del autoestudio.** Había cinco lecciones para repaso y una sin registro. Derivada de una potencia acumulaba 63 intentos sin aprobar y Varianza muestral, 53. La selección ahora da un turno primero a las lecciones sin intento y después a los ejercicios pendientes más antiguos. La lectura nativa del registro real seleccionó **Integral definida** primero, con el archivo intacto. Los resultados se registrarán cuando CEQIA ejecute el siguiente ciclo real y evalúe los ejercicios.
 
 **Aplicación de las lecciones en Conversación.** El ensayo local `node evals/memory/study-retrieval-baseline.mjs --aplicacion --gemma` usó el prompt de texto del backend y el registro real. Gemma atribuyó correctamente al usuario las habilidades emocionales antes y después del ajuste. En los dos casos éticos, pasó de proponer una prioridad sin explicar cómo aplicarla a indicar criterios de necesidad, urgencia o impacto y una alternativa si faltaban datos. Para verificar avisos, indicó consultar la fuente oficial y contrastar la información, aunque la variante sobre la suspensión no mencionó comprobar su vigencia.
 
@@ -1228,11 +1228,11 @@ Cuando una guía del mensaje actual identifica una lección aprobada, la recuper
 
 **Resolución de ejercicios de autoestudio.** El registro real seguía en 42 lecciones vigentes y seis pendientes. Se compararon los seis ejercicios pendientes con Gemma local en las tres posiciones posibles de cada respuesta. Pedir una operación o razón breve antes del índice elevó los aciertos de **5/18 a 12/18**. Orden de operaciones, Área de un triángulo y Derivada de una potencia acertaron las tres posiciones. Varianza muestral siguió sin aprobar en ese ensayo. La aplicación continúa calificando con la clave interna del currículo y conserva el avance previo cuando la respuesta está incompleta.
 
-**Ciclo aislado con avance real.** El ensayo nativo `live_self_study_checks_all_tracks_with_real_gemma` leyó `ALICE_LIVE_DATA_DIR` y reanudó el avance en una copia temporal. Gemma aprobó **14 de 16 ejercicios** y la copia incorporó o reactivó Integral definida, Orden de operaciones y Área de un triángulo. El avance canónico conservó sus 42 lecciones disponibles. Las 47 notas de Obsidian coincidieron con el registro y las huellas del avance, del manifiesto y de la auditoría se mantuvieron intactas.
+**Ciclo aislado con avance real.** El ensayo nativo `live_self_study_checks_all_tracks_with_real_gemma` leyó `CEQIA_LIVE_DATA_DIR` y reanudó el avance en una copia temporal. Gemma aprobó **14 de 16 ejercicios** y la copia incorporó o reactivó Integral definida, Orden de operaciones y Área de un triángulo. El avance canónico conservó sus 42 lecciones disponibles. Las 47 notas de Obsidian coincidieron con el registro y las huellas del avance, del manifiesto y de la auditoría se mantuvieron intactas.
 
 **Alcance de la evidencia en R3.** La auditoría persistente conserva el resultado de `cloud.send` y las huellas de la solicitud y la respuesta. El recibo temporal de Conversación indica qué contexto se incluyó en el turno. Para evaluar si Gemma aplicó una lección hay que revisar la respuesta, como en el ensayo `--aplicacion --gemma`.
 
-R9 queda en pausa mientras se completa la validación del cerebro de Nyxia. La revisión vigente cubre el progreso del autoestudio, la calidad de la recuperación y las dependencias entre R1 y R8. Para cada fase se comprueba qué entradas acepta, qué registra o modifica y qué depende de ella.
+R9 queda en pausa mientras se completa la validación del cerebro de CEQIA. La revisión vigente cubre el progreso del autoestudio, la calidad de la recuperación y las dependencias entre R1 y R8. Para cada fase se comprueba qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 La prueba de recuperación en solo lectura del 30 de noviembre incluyó la lección aprobada esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. El registro aportó 42 lecciones disponibles y quedaron 6 del currículo sin aprobación vigente. La prueba midió la selección de contexto para Conversación.
 
@@ -1257,7 +1257,7 @@ Gemma interviene en respuestas, ejercicios de autoestudio y propuestas de aprend
 
 **Recortes de seguridad en Conversación.** La preparación del contexto identifica qué recuerdos recortó y excluye esas referencias del recibo de recuperación y de la evaluación de utilidad. Una prueba de dos recuerdos conservó el prefijo recortado en la solicitud simulada y la proyección del grafo atribuyó únicamente el recuerdo intacto.
 
-**Verificación del 2 de diciembre.** El registro conserva 42 lecciones vigentes. La recuperación incluyó la lección esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. Se cotejaron las 47 notas de autoestudio de Obsidian con el registro y el manifiesto. R5 encontró cero patrones en los 200 eventos revisados, R7 seguía sin tareas y R8 reconstruyó tres referencias de la memoria canónica sin relaciones confirmadas. Nyxia abrió en Tauri y pasó la revisión de Memoria con datos aislados.
+**Verificación del 2 de diciembre.** El registro conserva 42 lecciones vigentes. La recuperación incluyó la lección esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. Se cotejaron las 47 notas de autoestudio de Obsidian con el registro y el manifiesto. R5 encontró cero patrones en los 200 eventos revisados, R7 seguía sin tareas y R8 reconstruyó tres referencias de la memoria canónica sin relaciones confirmadas. CEQIA abrió en Tauri y pasó la revisión de Memoria con datos aislados.
 
 Gemma aprobó 14 de 16 ejercicios en un ciclo sobre una copia del avance. Cuatro lecciones quedaron aprobadas o reactivadas en esa copia. R3 registró el inicio y el cierre parcial del ciclo y el archivo de avance principal conservó sus bytes.
 
@@ -1291,7 +1291,7 @@ ventana principal y su respuesta IPC. El ensayo nativo comprueba también los
 nombres y la estructura de sus campos. [Módulo piloto](Backend/src-tauri/src/system_overview/).
 
 La migración de la interfaz a Dioxus ya llegó al arranque general. El siguiente
-tramo vuelve a la aceptación de Alice en Windows con la voz, el proveedor y
+tramo vuelve a la aceptación de CEQIA en Windows con la voz, el proveedor y
 los usos cotidianos del propietario. La prueba con recuerdos personales y una
 respuesta real también forma parte de esta aceptación.
 
@@ -1324,13 +1324,13 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    como recuperación de la toma, no como acierto de la escucha automática.
    El propietario confirmó una pausa al segundo intento y la respuesta «4»
    a la pregunta sobre dos más dos. La serie de aceptación sigue pendiente.
-   En seis frases sintéticas dirigidas a Nyxia, Parakeet conservó dos
+   En seis frases sintéticas dirigidas a CEQIA, Parakeet conservó dos
    intenciones, pero ninguna frase completa pasó la validación de nombre e
    intención. Cargar el modelo una sola vez bajó la mediana de 3,30 a 0,41 s
    con las mismas transcripciones. Whisper Turbo Q5 con contexto 512 pasó
    una de seis frases, con mediana de 8,46 s en CPU. Ambos descartaron
    los seis controles sintéticos. Se mide la activación y la intención
-   por separado antes de probar cambios de reconocedor en Nyxia.
+   por separado antes de probar cambios de reconocedor en CEQIA.
    Mantener sólo lo indispensable en Conversación, con el diagnóstico plegado y los
    ejemplos en Contexto y permisos. La orden hablada para reproducir Spotify
    llegó con palabras distintas y no activó la acción. El diagnóstico permite
@@ -1338,12 +1338,12 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    En una segunda toma Whisper conservó la orden y transcribió el nombre como
    «A list». La escucha automática recupera esa variante para la orden completa
    de reproducir Spotify y conserva lo transcrito en el diagnóstico.
-   Una prueba posterior por voz alteró el nombre de Alice y el de Spotify.
+   Una prueba posterior por voz alteró el nombre de CEQIA y el de Spotify.
    En seis muestras sintéticas (tres frases limpias y las mismas con atenuación
    y ruido), Whisper Small coincidió en cuatro y Large V3 Turbo Q5 en cinco.
    En CPU, las tomas limpias tardaron cerca de 5 s con Small y de 24 s con
    Turbo. Los ensayos con un contexto de audio reducido aceleraron Turbo y
-   volvieron a alterar el nombre de Alice en la orden corta. Con una misma
+   volvieron a alterar el nombre de CEQIA en la orden corta. Con una misma
    toma real, ambos conservaron «pausa Spotify» y transcribieron el nombre de
    modo distinto. Small devolvió «Alista» en 5,1 s y Turbo «Analis» en 23,7 s.
    Small sigue como reconocedor y la escucha acepta «Alista» cuando se lee la
@@ -1358,7 +1358,7 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    después de varios intentos. La repetibilidad sigue pendiente.
    Se compararon Whisper Small y Parakeet TDT 0.6B v3 INT8 con tres frases
    sintéticas en tres condiciones (limpia, señal baja con ruido y voz de
-   fondo simulada), con y sin el filtrado de Alice. Acertaron 12/18 y 14/18,
+   fondo simulada), con y sin el filtrado de CEQIA. Acertaron 12/18 y 14/18,
    respectivamente. Whisper tardó 4,83 s por toma de mediana, con la carga
    incluida. Parakeet cargó en 2,59 s y obtuvo 0,33 s de mediana con el modelo
    cargado. En el piloto de una toma con carga incluida, Parakeet tardó 4,08 s
@@ -1368,12 +1368,12 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    En una toma real con música, Small y Parakeet conservaron la orden de
    pausar Spotify. Small tardó 5,8 s y Parakeet tardó 3,1 s, con la carga
    incluida en ambos casos. Parakeet se puede seleccionar al arrancar con
-   `ALICE_PARAKEET_HOME` para probarlo con el filtro y la escucha de Alice.
+   `CEQIA_PARAKEET_HOME` para probarlo con el filtro y la escucha de CEQIA.
    En la captura automática, Parakeet completó varias transcripciones de
    aproximadamente 3 s, pero algunas tomas perdieron la acción o el servicio.
    Audio de entrada incorpora una prueba de señal directa para el reconocedor.
    El filtro local sigue midiendo la voz y la pausa que cierra el turno.
-   Con el nombre Nyxia, la prueba real con Parakeet y señal directa registró
+   Con el nombre CEQIA, la prueba real con Parakeet y señal directa registró
    «Nixia, pausa Spotify» y pausó el reproductor en el segundo intento. La
    transcripción tardó 3,19 s y la acción del reproductor tardó 0,32 s.
    En la siguiente prueba de pausa, reanudación y pausa, ninguna orden llegó
@@ -1408,7 +1408,7 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    verbo y el destino, y si el reproductor confirmó la acción. Usar frases de
    control con negación y música sin voz para comprobar que no activen órdenes.
    Si la diferencia aparece con parlantes, medir primero la cancelación de eco.
-   Nyxia ya la solicita al WebView, y Windows necesita el audio reproducido
+   CEQIA ya la solicita al WebView, y Windows necesita el audio reproducido
    como referencia para cancelar su eco. [Captura y referencia de Windows](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/windows-11-apis-for-audio-processing-objects#acoustic-echo-cancellation-aec).
    Si ambas condiciones conservan las palabras pero domina la carga inicial,
    comparar el proceso actual con Parakeet cargado en RAM mientras dure la
@@ -1416,7 +1416,7 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    2,47 s de mediana por toma con proceso nuevo y 0,16 s con el modelo cargado.
    Las 12 transcripciones fueron idénticas entre modos y el pico de memoria
    física del proceso cargado fue de 783 MiB. Queda por medir la convivencia
-   con Gemma y la captura real antes de decidir si se integra en Nyxia. Si lo
+   con Gemma y la captura real antes de decidir si se integra en CEQIA. Si lo
    que se pierde es el nombre, evaluar por separado un detector local de la
    frase de activación y sus falsos positivos en español.
    [Detección de palabras clave en sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/kws/index.html).
@@ -1429,9 +1429,9 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    el micrófono JBL Tune 520BT, Parakeet conservó «Reanuda Spotify» y escribió
    «Nizia». El filtro de destinatario descartó las dos. El piloto compara esa
    variante solo para la frase completa de reanudación. Falta comprobar que
-   la voz real conserve la diferencia entre «Nyxia» y «Alicia», además de las
+   la voz real conserve la diferencia entre «CEQIA» y «Alicia», además de las
    frases negadas, antes de considerar un cambio en la aplicación.
-   En la siguiente toma dirigida a Nyxia se deformaron tanto el nombre como
+   En la siguiente toma dirigida a CEQIA se deformaron tanto el nombre como
    el verbo con ambos reconocedores. El ensayo «Nizia» no recuperó la orden y
    descartó el control dirigido a Alicia en ambos modelos. Una sola toma de
    control no establece una tasa de falsos positivos. El piloto ofrece ahora
@@ -1439,15 +1439,15 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    acción sin depender del nombre. En el piloto, Parakeet y Whisper Small
    devolvieron la frase completa y simularon la reanudación en una toma real
    con el micrófono JBL en silencio. En una segunda toma con el mismo
-   micrófono y «Hola, Nyxia. Continúa la música», ambos conservaron la orden.
+   micrófono y «Hola, CEQIA. Continúa la música», ambos conservaron la orden.
    Whisper Small escribió «Nixia» y pasó la validación. Parakeet escribió
    «Nizia» y quedó descartado por el destinatario. Los tiempos de transcripción
    fueron 4,0 s para Whisper y 2,6 s para Parakeet. En la repetición con música
    por auriculares, ambos reconocieron la orden antes y después de RNNoise,
    pero transcribieron el nombre como «Anicia» y quedaron descartados. El
-   piloto permite medir «Hola, Nyxia» por separado y deja la activación
+   piloto permite medir «Hola, CEQIA» por separado y deja la activación
    automática pendiente de validación con voz real.
-   El procedimiento de [diagnóstico R9](.agents/skills/nyxia-r9-voice/SKILL.md)
+   El procedimiento de [diagnóstico R9](.agents/skills/ceqia-r9-voice/SKILL.md)
    registra por separado captura, transcripción, destinatario, orden y ejecución.
    **Candidato ASR local:** Nemotron Labs Unified ASR 0.6B admite español y opera
    por toma o en streaming. NVIDIA publica una comparación favorable frente a
@@ -1459,9 +1459,9 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    La [primera comparación en español](#ensayos-de-activación-y-transcripción-en-español)
    registra los resultados del candidato y de un detector de activación aparte.
    La [comparación local de modelos de conversación](#comparación-local-de-modelos-de-conversación)
-   evalúa si Nemotron Bolt puede reemplazar a Gemma en las respuestas de Nyxia.
+   evalúa si Nemotron Bolt puede reemplazar a Gemma en las respuestas de CEQIA.
    Tras el reinicio, el propietario volvió a ver los registros en Memoria.
-2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar Alice, revisar
+2. **Aceptar el ciclo personal de autoestudio y Obsidian.** Arrancar CEQIA, revisar
    ejercicios y fuentes, reiniciar y comprobar que conserva el progreso, continúa
    pendientes/repasos, recupera una lección aprobada con su fuente y actualiza la
    bóveda. Comprobar pausa, errores y prioridad de conversación. La sonda aislada
@@ -1490,7 +1490,7 @@ implementación parcial. El trabajo inmediato queda ordenado así:
    y de otro equipo; medir la demora completa y la naturalidad; aceptar acciones,
    cámara y escritorio con parada e indicadores coherentes. Después completar y
    comprobar activación dedicada por nombre e interrupción con control de eco.
-   Valorar la nueva voz Fish y el estilo de Alice en texto, voz y visión,
+   Valorar la nueva voz Fish y el estilo de CEQIA en texto, voz y visión,
    conservando empatía, humildad y procedencia. Retomar el diagnóstico de entrada
    con la misma toma filtrada; una preferencia de voz no acredita precisión ASR.
 
@@ -1510,7 +1510,7 @@ verificaron por SHA-256. El piloto usa el mismo audio local para los tres
 motores y procesa Nemotron en CPU con español explícito. [Conversión GGUF](https://huggingface.co/mudler/parakeet-cpp-gguf) ·
 [Binarios de parakeet.cpp](https://github.com/mudler/parakeet.cpp/releases/tag/v0.6.1).
 
-Con las mismas 12 tomas sintéticas en español, seis dirigidas a Nyxia y seis
+Con las mismas 12 tomas sintéticas en español, seis dirigidas a CEQIA y seis
 de control, se obtuvieron estos resultados. La mediana incluye la carga del
 modelo por toma.
 
@@ -1525,7 +1525,7 @@ Los tres motores descartaron los seis controles y ninguna de las cuatro
 disponible con `--nemotron-preview` para contrastar la voz real en el puerto
 local 18097. Las acciones se simulan y el audio permanece en memoria.
 
-En una toma real sin música, «Hola, Nyxia. Continúa la música», los tres
+En una toma real sin música, «Hola, CEQIA. Continúa la música», los tres
 motores quedaron descartados. Nemotron tardó 1,1 s por pista frente a 3,3–3,9 s
 de Parakeet y 4,6–4,7 s de Whisper. Antes de RNNoise escribió «Hola Nicia,
 continúa la música»: conservó la orden y falló la validación del nombre.
@@ -1536,8 +1536,8 @@ música y el efecto del filtro en cada modelo.
 Para separar la activación de la transcripción se probó el modelo comunitario
 Zipformer KWS INT8 en español con dos voces sintéticas. Detectó «Asistente,
 escucha mi voz» en 2/2 tomas y descartó sus 18 controles, entre ellos «Hola,
-Alicia» y «Asistente, escucha la música». Detectó 0/2 para «Hola, Nyxia» y
-0/2 para «Nyxia, estoy hablando contigo». Las cifras no cambiaron al bajar
+Alicia» y «Asistente, escucha la música». Detectó 0/2 para «Hola, CEQIA» y
+0/2 para «CEQIA, estoy hablando contigo». Las cifras no cambiaron al bajar
 el umbral de 0,20 a 0,15 y duplicar el refuerzo. El control de referencia
 «Necesito ayuda» dio 2/2 detecciones y una activación falsa. Las muestras son
 exploratorias. El modo privado `--zipformer-preview` en el puerto 18098 mide
@@ -1604,7 +1604,7 @@ aunque la orden se transcribió. La aceptación de R9 requiere ejecutar órdenes
 reales por voz y confirmar sus resultados en Spotify.
 
 El modo privado `--spotify-live-preview` en el puerto 18103 ejecuta la serie
-de cinco órdenes mediante el control multimedia de Windows que usa Nyxia.
+de cinco órdenes mediante el control multimedia de Windows que usa CEQIA.
 El piloto exige una transición entre reproducción y pausa, y registra el
 estado confirmado por Windows antes y después de cada orden. Se detiene si
 una toma no confirma la transición esperada. Con audio sintético, Spotify
@@ -1634,19 +1634,19 @@ independiente indicó que Spotify quedó en pausa. Esta serie incluyó solo
 y el modo real descartó un control sintético sin enviar una orden. Queda
 validar este flujo desde la aplicación de escritorio y su confirmación oral.
 
-Nyxia ya puede seleccionar Nemotron en Windows con `ALICE_NEMOTRON_BIN` y
-`ALICE_NEMOTRON_MODEL`. Las frases completas de pausa y reanudación probadas
+CEQIA ya puede seleccionar Nemotron en Windows con `CEQIA_NEMOTRON_BIN` y
+`CEQIA_NEMOTRON_MODEL`. Las frases completas de pausa y reanudación probadas
 se convierten en órdenes explícitas y pasan por el control multimedia y la
 salida de voz existentes. Una prueba automatizada en Tauri con una toma
 sintética pasó por Conversación, transcribió con Nemotron, reanudó Spotify,
 mostró la confirmación e inició la reproducción de voz de Fish Audio. Con el
-micrófono real, el propietario confirmó que Nyxia pausó y reanudó Spotify.
+micrófono real, el propietario confirmó que CEQIA pausó y reanudó Spotify.
 La auditoría registró ambas acciones y ambas síntesis. En esos turnos, la
 transcripción tomó 2,40 s y 1,60 s y la síntesis tomó 1,23 s y 1,44 s. El
-propietario percibió algunas trabas. En una toma aparte, «Nyxia, pausa
+propietario percibió algunas trabas. En una toma aparte, «CEQIA, pausa
 Spotify» pausó la reproducción al primer intento. En la serie siguiente con
 el nombre se ejecutaron 2/4 órdenes al primer intento. Se habilitaron las
-frases «Nyxia, continúa la música» y «Nyxia, poné la música en pausa» con
+frases «CEQIA, continúa la música» y «CEQIA, poné la música en pausa» con
 las variantes de conjugación ya probadas. No se ampliaron los alias del
 nombre. Queda por medir la repetibilidad con esas frases. Se abrió una
 instancia con datos separados para esta prueba. El arranque normal detectó
@@ -1657,7 +1657,7 @@ manifiesto.
 En un intento posterior, la última transcripción descartada fue «Nictia
 continúa la música». No llegó al control de Spotify. También se observó que
 la ventana aislada había vuelto a Voz baja y pausada y señal filtrada tras
-recargar. Nyxia ahora conserva la sensibilidad y la selección de señal directa
+recargar. CEQIA ahora conserva la sensibilidad y la selección de señal directa
 en el perfil local. Se restauraron Normal y señal directa en la ventana de
 prueba y se verificó que ambas opciones sobrevivieran a otra recarga.
 
@@ -1665,13 +1665,13 @@ prueba y se verificó que ambas opciones sobrevivieran a otra recarga.
 
 La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
 3.5 4B Q4_K_M y Nemotron 3.5 Bolt E4B Q4_K_M. NVIDIA posentrenó Bolt partiendo
-de Gemma 4 E4B Instruct, una variante distinta de la instalada en Nyxia. Los
+de Gemma 4 E4B Instruct, una variante distinta de la instalada en CEQIA. Los
 pesos Q4_K_M de Bolt ocupan 6,18 GB en disco. NVIDIA también publicó un proyector
 GGUF propio con codificadores de imagen y audio. [Ficha de Bolt](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) ·
 [Archivos oficiales](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/tree/main).
 
 El [evaluador de conversación](evals/inference/conversation-reference-eval.mjs)
-usa el mismo prompt de Nyxia y las mismas diez entradas ficticias en español
+usa el mismo prompt de CEQIA y las mismas diez entradas ficticias en español
 con `--live --holdout --assistant-cases`. Incluye referencias ambiguas,
 órdenes citadas o negadas y acciones pendientes de confirmación. Arranca un
 servidor aislado para cada modelo y mide el tiempo hasta recibir cada respuesta
@@ -1689,7 +1689,7 @@ cada modelo. La columna de RAM mide el pico de memoria residente del proceso.
 | Nemotron 3.5 Bolt E4B | 1,72 s | 3832 MiB |
 | Qwen 3.5 4B | 2,77 s | 3320 MiB |
 
-Gemma y Bolt atribuyeron a Nyxia un comentario dirigido al usuario y
+Gemma y Bolt atribuyeron a CEQIA un comentario dirigido al usuario y
 aventuraron un antecedente en una frase ambigua. Qwen resolvió esos dos casos,
 pero atribuyó a Carlos la explicación de Ana e inventó un efecto sobre YouTube
 al describir una pausa. En una prueba separada con los proyectores, Gemma y Bolt
@@ -1708,20 +1708,20 @@ de investigación el 10 de noviembre de 2026 bajo licencia Apache 2.0.
 
 Nod admite servidores compatibles con OpenAI como Ollama y `llama.cpp`. Su guía
 pide llamadas a herramientas y al menos 64.000 tokens de contexto. El servidor
-Gemma de Alice inicia con 4.096, así que la compatibilidad para ejecutar tareas
+Gemma de CEQIA inicia con 4.096, así que la compatibilidad para ejecutar tareas
 queda pendiente de una prueba con otro perfil de inferencia.
 [Requisitos del modelo](https://nod.n8n.io/docs/connect/local-models/).
 
 Tras validar R9, el primer ensayo sería ejecutar Nod por separado con un modelo
 local y una tarea sobre datos ficticios. Medir la demora y el uso de recursos,
 comprobar el resultado y verificar que la cancelación funcione. Si el ensayo es
-satisfactorio, evaluar cómo Alice podría delegar tareas aprobadas y registrar su
+satisfactorio, evaluar cómo CEQIA podría delegar tareas aprobadas y registrar su
 resultado. La prueba usaría un espacio de trabajo separado de la memoria,
-las credenciales y el control de escritorio de Alice. Las conexiones gestionadas
+las credenciales y el control de escritorio de CEQIA. Las conexiones gestionadas
 de Nod pasan por un servicio de n8n y Composio por defecto.
 [Flujo de datos](https://nod.n8n.io/docs/trust/security-review/).
 
-El puente de Nyxia nació al tomar como referencia las herramientas de archivos
+El puente de CEQIA nació al tomar como referencia las herramientas de archivos
 y comandos del repositorio de Nod de n8n. La adaptación local implementa seis
 herramientas sobre documentos y una de terminal con dos tareas fijas en
 Python. [Espacio de trabajo y herramientas de Nod](https://nod.n8n.io/docs/use/workspace/).
@@ -1759,7 +1759,7 @@ La lectura web sigue el alcance de `fetch_content` de Nod. En Conversación,
 `/leer-web https://ejemplo.org/pagina` abre la revisión del destino. Al
 autorizar, Rust lee el texto o HTML UTF-8 de un dominio público HTTPS con
 IPv4, hasta 256 KiB y con diez segundos de tiempo para la solicitud tras
-resolver el dominio. Las redirecciones piden usar la dirección final. Nyxia
+resolver el dominio. Las redirecciones piden usar la dirección final. CEQIA
 muestra título, URL y un extracto de hasta 3000 caracteres.
 
 El turno usa únicamente el enlace indicado. El extracto queda en la sesión de
@@ -1769,9 +1769,9 @@ lectura exitosa al Espacio de trabajo.
 [Herramientas web de Nod](https://nod.n8n.io/docs/how-it-works/agent-runtime/#tools).
 
 Una prueba de conectividad desde Windows recibió HTTP 200 al consultar la
-documentación pública de Nod. El ensayo de red se ejecutó fuera de Nyxia.
+documentación pública de Nod. El ensayo de red se ejecutó fuera de CEQIA.
 
-El ensayo nativo de Nyxia en Windows leyó `https://example.org/` desde la
+El ensayo nativo de CEQIA en Windows leyó `https://example.org/` desde la
 ventana de Conversación, después de la autorización visible. Verificó título,
 fuente, ausencia del turno web en el historial persistente, rechazo de una
 dirección privada y metadatos de R3 sin la URL. Una ejecución previa mostró
@@ -1784,16 +1784,16 @@ pendientes. [Privacidad de la búsqueda de Nod](https://nod.n8n.io/docs/trust/pr
 
 #### Protección del contexto del modelo
 
-Conversación cita el historial, los recuerdos y los datos de la ventana al preparar el turno. La recuperación ampliada y la selección de evidencia para Memoria aplican la misma regla. Al detectar un encabezado o marcador de rol reservado dentro de una referencia, Nyxia corta ahí la copia que envía al modelo. El registro original conserva todo su contenido.
+Conversación cita el historial, los recuerdos y los datos de la ventana al preparar el turno. La recuperación ampliada y la selección de evidencia para Memoria aplican la misma regla. Al detectar un encabezado o marcador de rol reservado dentro de una referencia, CEQIA corta ahí la copia que envía al modelo. El registro original conserva todo su contenido.
 
 Conversación muestra un aviso al detectar un recorte. El aviso aparece en la revisión antes de autorizar un mensaje escrito y queda visible al volver al compositor. En voz aparece al preparar el turno. La búsqueda ampliada también avisa cuando Rust recorta un candidato. El aviso usa los nombres de las fuentes y evita incluir el fragmento retirado.
 
 Esta defensa cubre los marcadores reconocidos. Sigue siendo posible que el modelo interprete como orden una frase manipuladora escrita sin esos marcadores. La lectura web mantiene sus extractos fuera del modelo.
 
-## Identidad previa — Alice Continuum
+## Identidad previa — CEQIA
 
-El proyecto se recuperó con el nombre técnico **Alice Continuum** y la marca
-visible **Alice**. Desde el 20 de noviembre de 2026 se presenta como **Nyxia**.
+El proyecto se recuperó con el nombre técnico **CEQIA** y la marca
+visible **CEQIA**. Desde el 20 de noviembre de 2026 se presenta como **CEQIA**.
 
 La raíz vigente es **`D:\NYXIA`**, con rama principal `master`. El
 lanzador resuelve su propia carpeta, usa `data/` por defecto, consulta
@@ -1808,9 +1808,9 @@ privados; las copias Git y los respaldos integrales tienen alcances diferentes.
 [Recuperación y límites](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/WINDOWS_RECOVERY_READINESS_REPORT_2026-11-09.md) ·
 [Respaldo integral](docs/runbooks/07-respaldo-integral.md).
 
-## Identidad histórica: Alice Continuum
+## Identidad histórica: CEQIA
 
-Desde el 2026-09-16 la plataforma se denomina **Alice Continuum**; Alice mantiene
+Desde el 2026-09-16 la plataforma se denomina **CEQIA**; CEQIA mantiene
 su nombre como personaje. Esta adopción no modifica el alcance ni el estado de
 las fases. Consulta [ADR-P-095](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-095-identidad-alice-continuum.md)
 y la [matriz de compatibilidad](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/CONTINUUM_IDENTITY.md).
@@ -1822,7 +1822,7 @@ orden de trabajo se encuentran en sus apartados anteriores.
 
 Incremento R9 del 2026-11-03: [música delegada](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-104-musica-spotify-youtube-chrome.md)
 con Tus me gusta en Spotify y canciones pedidas en YouTube mediante Chrome.
-Spotify pasó la prueba de reproducir, pausar, continuar y pausar desde Alice con
+Spotify pasó la prueba de reproducir, pausar, continuar y pausar desde CEQIA con
 datos separados. La reproducción real de YouTube espera la canción del
 propietario. El avatar sigue pospuesto; este incremento no cierra R9.
 
@@ -1830,4 +1830,4 @@ Seguimiento del mismo día: se corrigen las órdenes habladas compuestas que
 recibían promesas sin reproducción, y se amplía la espera de Spotify al arrancar
 sin ventana. [Regresión y pruebas](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/MEDIA_VOICE_REGRESSION_REPORT_2026-11-03.md).
 
-Incremento R9 del 2026-11-04: [reducción local de ruido](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-105-supresion-local-ruido-vite.md) antes de grabar, detector de voz y micrófono seleccionable. Dirección Alice opcional para otras voces. Vite 8.3.5 y Vitest 4.1.12; falta aceptación acústica con la voz del propietario y música de ambos orígenes. El avatar permanece al final.
+Incremento R9 del 2026-11-04: [reducción local de ruido](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-105-supresion-local-ruido-vite.md) antes de grabar, detector de voz y micrófono seleccionable. Dirección CEQIA opcional para otras voces. Vite 8.3.5 y Vitest 4.1.12; falta aceptación acústica con la voz del propietario y música de ambos orígenes. El avatar permanece al final.

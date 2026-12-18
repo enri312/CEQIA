@@ -1,4 +1,4 @@
-// Offline, one-shot analysis. Never starts a model or opens an Alice data store.
+// Offline, one-shot analysis. Never starts a model or opens an CEQIA data store.
 import { spawnSync } from 'node:child_process';
 import { closeSync, fstatSync, openSync, readSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -11,11 +11,11 @@ const reportKeys = ['realConfirmedProfileRecords', 'lexicalTop1', 'lexicalTop3',
   'gemmaRerankTop3', 'totalRerankLatencyMs', 'meanRerankLatencyMs', 'sourcePreserved', 'indexPersisted'];
 
 export function resolveRerankPython(options = {}) {
-  const executable = options.pythonExecutable ?? process.env.ALICE_PYTHON_BIN ?? path.join(root,
+  const executable = options.pythonExecutable ?? process.env.CEQIA_PYTHON_BIN ?? path.join(root,
     process.platform === 'win32' ? 'runtime/venv/Scripts/python.exe' : 'runtime/venv-linux/bin/python');
   if (typeof executable !== 'string' || !path.isAbsolute(executable)) throw Error('Python requiere una ruta absoluta.');
   try { if (!statSync(executable).isFile()) throw Error(); }
-  catch { throw Error('Falta Python para el informe R8; configura runtime/venv o ALICE_PYTHON_BIN.'); }
+  catch { throw Error('Falta Python para el informe R8; configura runtime/venv o CEQIA_PYTHON_BIN.'); }
   return executable;
 }
 

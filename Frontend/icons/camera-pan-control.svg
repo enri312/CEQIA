@@ -1,25 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Desplazar vista" data-icon="pan" data-semantic="camera pan tactile-control" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
   <title>Desplazar vista</title>
-  <desc>Cuatro flechas sobre guías ortogonales desplazan todo el encuadre.</desc>
   <defs>
-    <radialGradient id="alice-pan-ambient" cx=".47" cy=".42" r=".58"><stop stop-color="#86e8ff" stop-opacity=".28"/><stop offset=".63" stop-color="#589aff" stop-opacity=".17"/><stop offset="1" stop-color="#589aff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="alice-pan-glass" x2=".85" y2="1"><stop stop-color="#344863"/><stop offset=".38" stop-color="#182740"/><stop offset=".68" stop-color="#101a2d"/><stop offset="1" stop-color="#091120"/></linearGradient>
-    <linearGradient id="alice-pan-rim" x2="1" y2="1"><stop stop-color="#eff8ff" stop-opacity=".91"/><stop offset=".27" stop-color="#86e8ff"/><stop offset=".53" stop-color="#617e9d"/><stop offset=".81" stop-color="#589aff"/><stop offset="1" stop-color="#b3d8fa" stop-opacity=".58"/></linearGradient>
-    <linearGradient id="alice-pan-sheen" x2=".32" y2="1"><stop stop-color="#d9f9ff" stop-opacity=".22"/><stop offset=".45" stop-color="#9abdff" stop-opacity=".045"/><stop offset="1" stop-color="#9abdff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="alice-pan-steel" x1=".08" y1="0" x2=".58" y2="1"><stop stop-color="#edf8ff"/><stop offset=".18" stop-color="#91aecb"/><stop offset=".42" stop-color="#455c7b"/><stop offset=".53" stop-color="#273a53"/><stop offset=".8" stop-color="#102036"/><stop offset="1" stop-color="#526882"/></linearGradient>
-    <linearGradient id="alice-pan-signal" x1=".06" y1="0" x2=".82" y2="1"><stop stop-color="#effdff"/><stop offset=".28" stop-color="#86e8ff"/><stop offset=".67" stop-color="#589aff"/><stop offset="1" stop-color="#142345"/></linearGradient>
-    <radialGradient id="alice-pan-well" cx=".36" cy=".3" r=".76"><stop stop-color="#20314f"/><stop offset=".6" stop-color="#0c172a"/><stop offset="1" stop-color="#040818"/></radialGradient>
+    <linearGradient id="ceqia-pan-camera-glass" x2=".76" y2="1">
+      <stop stop-color="#3c557e"/><stop offset=".43" stop-color="#212c4e"/><stop offset=".83" stop-color="#111831"/><stop offset="1" stop-color="#332454"/>
+    </linearGradient>
+    <linearGradient id="ceqia-pan-camera-edge" x2=".8" y2="1">
+      <stop stop-color="#d1efff"/><stop offset=".33" stop-color="#79bde8"/><stop offset=".65" stop-color="#6866a0"/><stop offset="1" stop-color="#cb90de"/>
+    </linearGradient>
+    <linearGradient id="ceqia-pan-camera-mark" x2=".55" y2="1">
+      <stop stop-color="#f7fcff"/><stop offset=".57" stop-color="#e0f5ff"/><stop offset="1" stop-color="#9cefdc"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="50" cy="50" rx="48" ry="47" fill="url(#alice-pan-ambient)"/>
-    <g data-part="four-directions">
-      <rect x="20" y="20" width="60" height="60" rx="14" fill="url(#alice-pan-glass)" stroke="url(#alice-pan-rim)" stroke-width="1.15" transform="rotate(45 50 50)"/>
-      <rect x="25.7" y="25.7" width="48.6" height="48.6" rx="11" fill="url(#alice-pan-sheen)" stroke="#589aff" stroke-width="0.9" transform="rotate(45 50 50)" opacity=".69"/>
-      <path d="M50 8l13 17H55.5V44.5H75V37l17 13l-17 13V55.5H55.5V75H63L50 92L37 75h7.5V55.5H25V63L8 50L25 37v7.5h19.5V25H37Z" fill="#071022" stroke="#071022" stroke-width="5.6" transform="translate(0 2.1)" opacity=".9"/>
-      <path d="M50 8l13 17H55.5V44.5H75V37l17 13l-17 13V55.5H55.5V75H63L50 92L37 75h7.5V55.5H25V63L8 50L25 37v7.5h19.5V25H37Z" fill="#86e8ff" stroke="#bfefff" stroke-width="1.3"/>
-      <path d="M50 13l8 10h-6v25h25v-6l10 8l-10 8v-6H52v25h6l-8 10l-8-10h6V52H23v6l-10-8l10-8v6h25V23h-6Z" fill="#dff9ff" stroke="none" stroke-width="1"/>
-      <circle cx="50" cy="50" r="2.65" fill="#589aff" stroke="#fff" stroke-width="0.65"/>
-      <path d="M26 32l2.4-2.4m44 0l2.4 2.4M26 68l2.4 2.4m44 0l2.4-2.4" fill="none" stroke="#589aff" stroke-width="0.75"/>
-    </g>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-pan-camera-glass)" stroke="url(#ceqia-pan-camera-edge)" stroke-width="5.1"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".48" stroke="#9cefdc" stroke-opacity=".24" stroke-width="2.1"/>
+  <path d="M31 49q0-21 21-21h40M116 168h31q21 0 21-21v-12" fill="none" stroke="url(#ceqia-pan-camera-edge)" stroke-width="3.2" stroke-linecap="round"/>
+  <g data-part="four-directions" fill="none" stroke="url(#ceqia-pan-camera-mark)" stroke-width="7.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 49v102m-51-51h102M85 64l15-15 15 15m-30 72 15 15 15-15M64 85l-15 15 15 15m72-30 15 15-15 15"/>
   </g>
 </svg>

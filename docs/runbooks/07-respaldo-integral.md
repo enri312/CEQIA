@@ -16,7 +16,7 @@ original. Falta una copia en otra unidad física o fuera del equipo.
 
 | Contenido | Recuperación |
 |---|---|
-| `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, por orden de prioridad | Memoria confirmada y automática, perfil, conversaciones, autoestudio, auditorías, índices, respaldos previos y bóveda Obsidian completa con notas manuales |
+| `CEQIA_DATA_DIR`, `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, por orden de prioridad | Memoria confirmada y automática, perfil, conversaciones, autoestudio, auditorías, índices, respaldos previos y bóveda Obsidian completa con notas manuales |
 | Archivos versionados y nuevos no ignorados por Git | Código y documentos tal como estaban, incluidos cambios sin commit y eliminaciones locales |
 | `project.bundle` | Historial Git completo alcanzable desde sus referencias y HEAD; ramas y etiquetas |
 | Todo `runtime/assets/` | Avatar, animaciones y recursos privados existentes en esa carpeta |
@@ -27,7 +27,7 @@ original. Falta una copia en otra unidad física o fuera del equipo.
 
 Las claves se copian sólo desde los archivos indicados y el entorno del proceso
 que respalda. No se recorren el registro, llaveros, otros perfiles ni credenciales
-ajenas a Alice. Las variables seleccionadas están enumeradas en
+ajenas a CEQIA. Las variables seleccionadas están enumeradas en
 `scripts/backups/snapshot.mjs`. Los archivos privados permanecen fuera de Git.
 
 No se incluyen los modelos o motores **externos** a `runtime/assets/`,
@@ -45,7 +45,7 @@ de limpiar archivos que no sean regenerables.
 
 ## Operación manual
 
-Desde la raíz de Alice:
+Desde la raíz de CEQIA:
 
 ```powershell
 npm run backup -- create
@@ -71,7 +71,7 @@ El archivo privado `runtime/backup.json` permite configurar cada sistema:
 ```
 
 En Ubuntu puede agregarse una ruta **absoluta** bajo la clave `linux`.
-`ALICE_BACKUP_DIR` tiene precedencia sobre el archivo; `--destination` permite
+`CEQIA_BACKUP_DIR` tiene precedencia sobre el archivo; `--destination` permite
 una operación manual en otro destino. No se puede usar el interior del proyecto
 o de sus datos, ni una carpeta que los contenga. Se rechazan enlaces simbólicos,
 junctions y rutas no portables.
@@ -82,7 +82,7 @@ cifradas**. No subirlas a un repositorio ni compartirlas con colaboradores.
 
 ## Recuperar sin sobrescribir el proyecto
 
-Cerrar Alice antes de escoger qué versión se utilizará. La herramienta puede
+Cerrar CEQIA antes de escoger qué versión se utilizará. La herramienta puede
 ejecutarse desde un checkout nuevo que tenga Node y Git instalados, sin instalar
 las dependencias de la interfaz:
 
@@ -100,7 +100,7 @@ El remoto `backup` apunta al bundle; no se configura un push a GitHub.
 Después de recuperar:
 
 1. Revisar código y datos antes de abrir la copia.
-2. Comprobar `NYXIA_DATA_DIR` y `ALICE_DATA_DIR`. El entorno anterior podría apuntar al original.
+2. Comprobar `CEQIA_DATA_DIR` y sus variables de compatibilidad. El entorno anterior podría apuntar al original.
 3. Revisar los valores de `runtime/recovered-settings/`; restaurar sólo los que
    correspondan al equipo. El archivo Fish externo se conserva allí para revisión.
 4. Reinstalar dependencias, revisar rutas de modelos y ejecutar el lanzador con
@@ -129,7 +129,7 @@ intervalo o cierre. Un fallo de copia no impide iniciar la conversación. Un
 archivo de configuración inválido sí requiere corregirlo antes del arranque.
 
 Esto comprueba estabilidad de archivos, **no una transacción global** entre
-almacenes. Los checkpoints con Alice cerrada ofrecen una base más sencilla de
+almacenes. Los checkpoints con CEQIA cerrada ofrecen una base más sencilla de
 recuperar. Un corte de energía o cierre forzado puede perder cambios posteriores
 a la última copia completa; el cierre final no está garantizado en ese caso.
 

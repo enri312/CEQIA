@@ -140,7 +140,7 @@ pub(crate) struct AvatarCapabilityProbe {
 
 fn validate_avatar_path(path: PathBuf) -> Result<PathBuf, String> {
     if !path.is_absolute() {
-        return Err("ALICE_AVATAR_PATH debe contener una ruta absoluta".into());
+        return Err("CEQIA_AVATAR_PATH debe contener una ruta absoluta".into());
     }
     if !path
         .extension()
@@ -172,30 +172,32 @@ pub(crate) fn configure_asset_scope(app: &tauri::AppHandle) -> Result<(), String
 }
 
 fn local_avatar_path() -> Result<PathBuf, String> {
-    let path = std::env::var_os("ALICE_AVATAR_PATH")
+    let path = std::env::var_os("CEQIA_AVATAR_PATH")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             crate::runtime_paths::local_dir()
                 .join("assets")
-                .join("Alice.vrm")
+                .join("Ceqia.vrm")
         });
     validate_avatar_path(path)
 }
 
 fn local_animation_directory() -> Result<PathBuf, String> {
-    let path = std::env::var_os("ALICE_ANIMATION_DIR")
+    let path = std::env::var_os("CEQIA_ANIMATION_DIR")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            crate::runtime_paths::local_dir()
-                .join("assets")
-                .join("Animations")
-                .join("private")
-                .join("mixamo")
+            let flat = crate::runtime_paths::local_dir().join("assets").join("Animations");
+            let legacy = flat.join("private").join("mixamo");
+            if !flat.join("Idle.fbx").is_file() && legacy.join("Idle.fbx").is_file() {
+                legacy
+            } else {
+                flat
+            }
         });
     if !path.is_absolute() {
-        return Err("ALICE_ANIMATION_DIR debe contener una ruta absoluta".into());
+        return Err("CEQIA_ANIMATION_DIR debe contener una ruta absoluta".into());
     }
     Ok(path)
 }
@@ -222,7 +224,7 @@ pub(crate) fn avatar_status() -> Result<AvatarStatus, String> {
         file_name: path
             .file_name()
             .and_then(|value| value.to_str())
-            .unwrap_or("Alice.vrm")
+            .unwrap_or("Ceqia.vrm")
             .to_string(),
         size_bytes: metadata.map(|value| value.len()).unwrap_or(0),
         path: path.display().to_string(),
@@ -247,6 +249,43 @@ pub(crate) fn avatar_animation_status() -> Result<AvatarAnimationStatus, String>
         .collect();
     Ok(AvatarAnimationStatus { clips })
 }
+
+/// Devuelve sólo los clips locales conocidos; el frontend no envía rutas.
+#[tauri::command]
+pub(crate) fn avatar_zephir_clips() -> serde_json::Value {
+    use std::io::Read;
+    let configured = crate::runtime_paths::local_dir().join("assets").join("Animations");
+    let Some(directory) = configured.canonicalize().ok().filter(|path| path.is_dir()) else {
+        return serde_json::json!({});
+    };
+    let files = [
+        ("fullIdle", "reposo.json"),
+        ("think", "pensar.json"),
+        ("floorSit", "sentarse-piso.json"),
+        ("floorRise", "levantarse-piso.json"),
+        ("chairSit", "sentarse-silla.json"),
+        ("chairRise", "levantarse-silla.json"),
+        ("expressions", "expresiones-zephir.json"),
+    ];
+    let mut result = serde_json::Map::new();
+    for (id, name) in files {
+        // No seguir enlaces al exterior ni leer archivos arbitrariamente grandes.
+        let Some(path) = directory.join(name).canonicalize().ok()
+            .filter(|path| path.parent() == Some(directory.as_path()) && path.is_file()) else {
+            continue;
+        };
+        let Ok(file) = fs::File::open(path) else { continue; };
+        let mut body = Vec::new();
+        const LIMIT: usize = 512 * 1024;
+        if file.take((LIMIT + 1) as u64).read_to_end(&mut body).is_ok() && body.len() <= LIMIT {
+            if let Ok(value) = serde_json::from_slice(&body) {
+                result.insert(id.to_owned(), value);
+            }
+        }
+    }
+    serde_json::Value::Object(result)
+}
+
 
 fn build_avatar_motor_event(input: AvatarMotorTransitionInput) -> Result<AuditEvent, String> {
     if !input.state.accepts(input.animation) {
@@ -287,8 +326,8 @@ mod tests {
     #[test]
     fn avatar_path_requires_an_absolute_vrm_file() {
         assert_eq!(
-            validate_avatar_path(PathBuf::from("Alice.vrm")),
-            Err("ALICE_AVATAR_PATH debe contener una ruta absoluta".into())
+            validate_avatar_path(PathBuf::from("Ceqia.vrm")),
+            Err("CEQIA_AVATAR_PATH debe contener una ruta absoluta".into())
         );
         let invalid = std::env::temp_dir().join("Alice.png");
         assert_eq!(
@@ -299,7 +338,7 @@ mod tests {
 
     #[test]
     fn avatar_path_accepts_vrm_extension_case_insensitively() {
-        let path = std::env::temp_dir().join("Alice.VRM");
+        let path = std::env::temp_dir().join("Ceqia.VRM");
         assert_eq!(validate_avatar_path(path.clone()), Ok(path));
     }
 
@@ -407,7 +446,7 @@ mod tests {
         assert_eq!(events[0].source, AuditSource::Avatar);
         let bytes = fs::read(root.join("audit").join("events-v1.jsonl")).expect("read audit bytes");
         let text = String::from_utf8(bytes).expect("utf8 audit");
-        assert!(!text.contains("Alice.vrm"));
+        assert!(!text.contains("Ceqia.vrm"));
         assert!(!text.contains("Sitting Idle.fbx"));
 
         fs::remove_dir_all(root).expect("remove controlled motor audit");

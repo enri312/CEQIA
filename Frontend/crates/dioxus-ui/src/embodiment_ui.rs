@@ -228,7 +228,7 @@ fn face_page(view: &FaceView, desktop: bool, run: EventHandler<Value>) -> Elemen
         .and_then(|item| item.sha256.as_deref())
         .and_then(|item| item.get(..12));
     rsx! {
-        section { class: "bridge-page", "aria-label": "Control facial de Nyxia",
+        section { class: "bridge-page", "aria-label": "Control facial de CEQIA",
             div { class: "face-diagnostic",
                 header { class: "face-diagnostic-header",
                     div { span { "[05/FACE]" } strong { "FACE + BODY OUTPUT BRIDGE // FACIAL CHANNEL" } }
@@ -237,7 +237,7 @@ fn face_page(view: &FaceView, desktop: bool, run: EventHandler<Value>) -> Elemen
                 div { class: "face-diagnostic-layout",
                     section { class: "face-device-tree", "aria-labelledby": "face-devices-title",
                         div { class: "face-panel-title", span { id: "face-devices-title", "PREPARACIÓN LOCAL" } small { if prepared { "2 / 2" } else { "0 / 2" } } }
-                        div { class: "face-tree-root", span { "ALICE_FACE_INPUT" } small { if prepared { "DIAGNÓSTICO PASIVO LISTO" } else { "PIPELINE CERRADO" } } }
+                        div { class: "face-tree-root", span { "CEQIA_FACE_INPUT" } small { if prepared { "DIAGNÓSTICO PASIVO LISTO" } else { "PIPELINE CERRADO" } } }
                         div { class: "face-tree-list", for (code,label,detail) in devices {
                             div { key: "{code}", i { "{code}" } span { strong { "{label}" } small { "{detail}" } } em {} }
                         } }
@@ -280,7 +280,7 @@ fn face_page(view: &FaceView, desktop: bool, run: EventHandler<Value>) -> Elemen
                         }
                     }
                 }
-                div { class: "console-prompt", strong { "ALICE_FACE@LOCAL_PROCESS:~$" }
+                div { class: "console-prompt", strong { "CEQIA_FACE@LOCAL_PROCESS:~$" }
                     span { if let Some(sha) = sha.filter(|_| verified) { "modelo {sha}… verificado · sensor cerrado" } else { "sin lectura facial · sin almacenamiento de video" } } }
             }
         }
@@ -305,8 +305,8 @@ fn avatar_page(
     rsx! {
         section { class: "avatar-page", "aria-labelledby": "avatar-title",
             div { class: "avatar-heading",
-                div { p { class: "eyebrow", "AVATAR LOCAL · VRM 1.0" } h2 { id: "avatar-title", "Cuerpo visible de Nyxia" }
-                    p { "Esta pantalla inspecciona tu archivo local. Incluye control reversible con gamepad y un ensayo técnico local de diez segundos; todavía no recibe voz, cámara, emociones, Mocap ni órdenes cognitivas." } }
+                div { p { class: "eyebrow", "AVATAR LOCAL · VRM 1.0" } h2 { id: "avatar-title", "Cuerpo visible de CEQIA" }
+                    p { "El avatar responde y cambia de expresión con Gemma local por texto. Podés pedirle que se siente o se levante; la voz, la cámara y la captura de movimiento no están activadas." } }
                 div { class: if ready { "avatar-file-state ready" } else { "avatar-file-state" }, i {}
                     if ready { "MODELO CARGADO" } else if model.is_some_and(|item| item.available) { "ARCHIVO ENCONTRADO" } else { "SIN MODELO" } }
             }
@@ -322,17 +322,17 @@ fn avatar_page(
                         {avatar_inspector(model, telemetry, state.clips)}
                     }
                 } else {
-                    div { class: "avatar-unavailable", span { "VRM 000" } strong { "No se encontró Nyxia.vrm" }
+                    div { class: "avatar-unavailable", span { "VRM 000" } strong { "No se encontró el archivo VRM del avatar" }
                         p { "Colocá el archivo en " code { "{model.path}" } " y reiniciá la aplicación." } }
                 }
             }
             div { class: "avatar-boundaries",
                 article { span { "01" } strong { "Render local" } small { if ready { "Activo y comprobado" } else { "Esperando carga" } } }
-                article { span { "02" } strong { "Expresión dirigida" } small { "Desconectada" } }
+                article { span { "02" } strong { "Expresión dirigida" } small { "Ligada al turno de texto" } }
                 article { span { "03" } strong { "Voz y labios" } small { "Desconectados" } }
                 article { span { "04" } strong { "Cuerpo y Ragdoll" } small { "{motor}" } }
             }
-            p { class: "avatar-footnote", "La entrada PS5 y el ensayo técnico controlan directamente el visor sólo después de activarlos. Cada cambio de estado guarda únicamente metadatos mínimos R3 con procedencia humana o diagnóstica. Terreno irregular, locomoción física, Active Ragdoll y el puente cognitivo continúan desconectados." }
+            p { class: "avatar-footnote", "La entrada PS5 es manual. Las expresiones se aplican al recibir respuestas de Gemma. La postura cambia ante una orden textual explícita o si usás sus botones." }
         }
     }
 }
@@ -417,7 +417,6 @@ fn AvatarViewer(
         view.pose == "idle",
     );
     let gamepad_class = if gamepad { "active" } else { "" };
-    let diagnostic_class = if diagnostic { "active" } else { "" };
     let transition = matches!(
         view.body_state.as_str(),
         "starting-walk" | "jumping" | "sitting-down" | "standing-up"
@@ -462,13 +461,11 @@ fn AvatarViewer(
             div { class: "avatar-control-dock",
                 div { class: "avatar-viewer-state state-{view.state}", "aria-live": "polite", i {} "{label}" }
                 if ready {
-                    div { class: "avatar-viewer-actions", role: "group", "aria-label": "Controles corporales de Nyxia",
+                    div { class: "avatar-viewer-actions", role: "group", "aria-label": "Controles corporales de CEQIA",
                         button { class: "avatar-gamepad {gamepad_class}", r#type: "button", "aria-pressed": "{gamepad}", onclick: move |_| run.call(json!({"type":"gamepad"})),
                             if gamepad { "Detener control PS5" } else { "Probar control PS5" } }
-                        button { class: "avatar-gait-test {diagnostic_class}", r#type: "button", "aria-pressed": "{diagnostic}", onclick: move |_| run.call(json!({"type":"diagnostic"})),
-                            if diagnostic { "Detener ensayo" } else { "Ensayar marcha" } }
                         button { class: "avatar-posture", r#type: "button", disabled: !rest || transition || !posture, onclick: move |_| run.call(json!({"type":"posture"})),
-                            if view.body_state == "sitting-idle" { "Levantar a Nyxia" } else { "Sentar a Nyxia" } }
+                            if view.body_state == "sitting-idle" { "Levantar a CEQIA" } else { "Sentar a CEQIA" } }
                         button { class: "avatar-pose", r#type: "button", disabled: view.mode != "off" || view.body_state != "standing-idle",
                             onclick: move |_| run.call(json!({"type":"pose"})), if rest { "Ver pose de referencia" } else { "Volver a postura de reposo" } }
                     }
@@ -488,7 +485,7 @@ fn AvatarViewer(
                         code { class: "avatar-body-motion", "IK APOYO · {ik} · ERROR {motion.ik_residual * 100.0:.1} CM" }
                     }
                 }
-                if view.state == "error" { div { class: "avatar-viewer-error", strong { "No se pudo mostrar Nyxia" } span { "{view.error}" } } }
+                if view.state == "error" { div { class: "avatar-viewer-error", strong { "No se pudo mostrar CEQIA" } span { "{view.error}" } } }
                 p { class: "avatar-viewer-help", "FSM · {body}   {help}" }
             }
         }

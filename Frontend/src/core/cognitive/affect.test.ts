@@ -20,7 +20,7 @@ describe("affectPalette", () => {
 
   it("acepta sólo emociones con intensidad y evidencia literal", () => {
     expect(parseMemoryAffects([{ emotion: "joy", intensity: .8, evidence: "estoy feliz" }], "Hoy estoy feliz")).toEqual([{ emotion: "joy", intensity: .8, evidence: "estoy feliz" }]);
-    expect(parseMemoryAffects([{ emotion: "joy", intensity: 1, evidence: "Me alegra mucho ver que Alice está cobrando vida con cada avance" }], "Me alegra mucho ver que Alice está cobrando vida con cada avance")).toHaveLength(1);
+    expect(parseMemoryAffects([{ emotion: "joy", intensity: 1, evidence: "Me alegra mucho ver que CEQIA está cobrando vida con cada avance" }], "Me alegra mucho ver que CEQIA está cobrando vida con cada avance")).toHaveLength(1);
     expect(() => parseMemoryAffects([{ emotion: "joy", intensity: .8, evidence: "estoy feliz" }], "Hoy compré un SSD")).toThrow("evidencia");
     expect(() => parseMemoryAffects([{ emotion: "joy", intensity: .8, evidence: "Compré un SSD" }], "Compré un SSD")).toThrow("evidencia");
     expect(() => parseMemoryAffects([{ emotion: "sadness", intensity: .6, evidence: "No estoy triste" }], "No estoy triste")).toThrow("evidencia");

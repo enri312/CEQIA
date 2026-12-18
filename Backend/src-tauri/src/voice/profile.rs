@@ -30,7 +30,7 @@ pub(crate) fn resolve_at(root: &Path, inherited_reference: Option<&str>) -> Resu
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             return inherited_reference.map(str::trim).filter(|value| valid_reference_id(value))
                 .map(str::to_string)
-                .ok_or_else(|| "No hay una voz válida configurada. Revisa voice-profile.json en la carpeta de datos o ALICE_FISH_REFERENCE_ID.".into());
+                .ok_or_else(|| "No hay una voz válida configurada. Revisa voice-profile.json en la carpeta de datos o CEQIA_FISH_REFERENCE_ID.".into());
         }
         Err(_) => return Err("No se pudo consultar el perfil privado de voz; revisa voice-profile.json en la carpeta de datos.".into()),
     };

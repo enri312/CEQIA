@@ -1,4 +1,4 @@
-use crate::memory_page_model::{Automatic, Layers, Profile, Study, Working};
+use crate::memory_page_model::{Automatic, AutomaticRecord, Layers, Profile, Study, Working};
 use crate::memory_page_ui::{notice, AutomaticEdit, Notice};
 use dioxus::prelude::*;
 use serde_json::{json, Value};
@@ -7,6 +7,7 @@ pub fn learning_panel(
     study: &Study,
     automatic: &Automatic,
     mut editor: Signal<Option<AutomaticEdit>>,
+    mut from_conversation: Signal<bool>,
     running: Option<Notice>,
     auto_error: &str,
     run: EventHandler<(Notice, Value)>,
@@ -24,25 +25,67 @@ pub fn learning_panel(
     } else {
         &study.phase
     };
+    let conversations = from_conversation();
+    let lessons = if study.available == 1 {
+        "1 lección disponible".into()
+    } else {
+        format!("{} lecciones disponibles", study.available)
+    };
+    let studied = if study.studied == 1 {
+        "1 estudiada".into()
+    } else {
+        format!("{} estudiadas", study.studied)
+    };
+    let memories = if automatic.count == 1 {
+        "1 recuerdo activo".into()
+    } else {
+        format!("{} recuerdos activos", automatic.count)
+    };
     rsx! {
-        section { class: "memory-learning-view", "aria-label": "Aprendizaje de Nyxia",
-            section { class: "automatic-memory-panel", "aria-labelledby": "self-study-title",
+        section { class: "memory-learning-view learn-new", "aria-label": "Aprendizaje de CEQIA",
+            div { class: "learn-picker", role: "group", "aria-label": "Formas de aprendizaje",
+                button { class: "learn-choice", r#type: "button", disabled: busy,
+                    "aria-controls": "memory-self-study", "aria-pressed": if conversations { "false" } else { "true" },
+                    onclick: move |_| from_conversation.set(false),
+                    span { class: "learn-emblem learn-emblem-study", "aria-hidden": "true" }
+                    strong { "Autoestudio" } small { "{lessons} · {studied}" }
+                }
+                button { class: "learn-choice", r#type: "button", disabled: busy,
+                    "aria-controls": "memory-from-conversations", "aria-pressed": if conversations { "true" } else { "false" },
+                    onclick: move |_| from_conversation.set(true),
+                    span { class: "learn-emblem learn-emblem-conversation", "aria-hidden": "true" }
+                    strong { "De conversaciones" } small { "{memories}" }
+                }
+            }
+            section { class: "automatic-memory-panel", id: "memory-self-study", hidden: conversations, "aria-labelledby": "self-study-title",
                 header {
-                    div { span { class: "eyebrow", "AUTOESTUDIO CON FUENTES" } h3 { id: "self-study-title", "Lo que Nyxia está estudiando" }
+                    div { span { class: "eyebrow", "AUTOESTUDIO CON FUENTES" } h3 { id: "self-study-title", "Lo que CEQIA está estudiando" }
                         p { "Matemáticas, historia bíblica de tradición católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Cada lección conserva su fuente y una comprobación mediante ejercicios." } }
                     button { r#type: "button", disabled: busy, onclick: move |_| open_settings.call(()), "Ajustes de aprendizaje" }
                 }
-                div { class: "automatic-memory-summary",
-                    strong { "{study.available} lecciones disponibles · {study.studied} estudiadas" }
+                div { class: "learn-layout",
+                  div { class: "learn-column",
+                    section { class: "learn-cell",
+                    p { class: "eyebrow", "ESTADO" } h4 { "Estado del autoestudio" }
+                    div { class: "automatic-memory-summary",
+                    strong { "{lessons} · {studied}" }
                     span { role: "status",
                         if study.ready { if study.enabled { "Autoestudio activado · " } else { "Autoestudio pausado · " } }
                         "{phase}"
                     }
                 }
-                p { "Se recuperan en conversación las lecciones activas cuyo último ejercicio fue aprobado. El resultado comprueba ese ejercicio; no equivale a dominio general ni a una declaración tuya." }
-                if !study.error.is_empty() { p { role: "alert", "{study.error}" } }
-                details { summary { "Materias permitidas" } p { "{study.tracks}" } }
-                div { class: "automatic-memory-list",
+                    }
+                    section { class: "learn-cell",
+                        p { class: "eyebrow", "MATERIAS Y RECUPERACIÓN" } h4 { "Currículo y uso en conversación" }
+                        p { "Se recuperan en conversación las lecciones activas cuyo último ejercicio fue aprobado. El resultado comprueba ese ejercicio; no equivale a dominio general ni a una declaración tuya." }
+                        details { summary { "Materias permitidas" } p { "{study.tracks}" } }
+                    }
+                    if !study.error.is_empty() { p { class: "learn-cell", role: "alert", "{study.error}" } }
+                  }
+                  div { class: "learn-column",
+                  section { class: "learn-cell",
+                  p { class: "eyebrow", "REVISAR LECCIONES" } h4 { "Lecciones y comprobaciones" }
+                  div { class: "automatic-memory-list",
                     if study.records.is_empty() {
                         p { class: "automatic-memory-empty", "Todavía no hay lecciones estudiadas. El ciclo de inicio utilizará únicamente el currículo de las materias permitidas." }
                     } else {
@@ -59,61 +102,104 @@ pub fn learning_panel(
                         }
                     }
                 }
-            }
-            section { class: "automatic-memory-panel", "aria-labelledby": "automatic-memory-title",
-                header {
-                    div { span { class: "eyebrow", "APRENDER CONVERSANDO" } h3 { id: "automatic-memory-title", "Lo que Nyxia decide conservar" }
-                        p { "Recuerdos seleccionados de tus palabras. Puedes corregirlos o retirarlos del contexto sin borrar su procedencia." } }
+                  }
+                  }
                 }
-                div { class: "automatic-memory-summary", strong { "{automatic.count} recuerdos activos" } span { role: "status", "{automatic.phase}" } }
-                if !auto_error.is_empty() { p { role: "alert", "{auto_error}" } }
-                div { class: "automatic-memory-list",
-                    if automatic.records.is_empty() {
-                        p { class: "automatic-memory-empty", "Todavía no seleccionó recuerdos. Las próximas conversaciones pueden aportar preferencias, datos o experiencias útiles; no necesita guardar cada mensaje." }
-                    } else {
-                        for record in &automatic.records {
-                            {
-                                let row = AutomaticEdit { id: record.id.clone(), content: record.content.clone() };
-                                let id = record.id.clone();
-                                let decision = if record.active { "withdraw" } else { "restore" };
-                                rsx! {
-                                    article { key: "{record.id}", class: if record.active { "" } else { "is-withdrawn" },
-                                        header { span { "{record.type_label}" }
-                                            small {
-                                                if record.corrected { "Corregido por ti" } else { "Elegido por Nyxia · sin revisión manual" }
-                                                if !record.active { " · retirado del RAG" }
-                                            }
-                                        }
-                                        if let Some(draft) = edit.as_ref().filter(|draft| draft.id == record.id) {
-                                            {
-                                                let valid = !draft.content.trim().is_empty();
-                                                let action = json!({ "type": "reviewAutomatic", "id": draft.id, "decision": "correct", "content": draft.content });
-                                                rsx! {
-                                                    form { onsubmit: move |event| { event.prevent_default(); if !busy && valid { run.call((Notice::Automatic, action.clone())); } },
-                                                        label { "Corregir este recuerdo"
-                                                            textarea { autofocus: true, maxlength: 1000, disabled: busy, value: "{draft.content}",
-                                                                oninput: move |event| if let Some(value) = editor.write().as_mut() { value.content = event.value(); } }
-                                                        }
-                                                        div { button { r#type: "submit", disabled: busy || !valid, "Guardar corrección" }
-                                                            button { r#type: "button", disabled: busy, onclick: move |_| editor.set(None), "Cancelar" } }
-                                                    }
-                                                }
-                                            }
-                                        } else { p { "{record.content}" } }
-                                        details { summary { "Origen del recuerdo" } blockquote { "{record.evidence}" }
-                                            small { "Importancia elegida: {record.importance}/5 · {record.date}" } code { "Intercambio {record.source}" } }
-                                        footer {
-                                            button { r#type: "button", disabled: busy, onclick: move |_| editor.set(Some(row.clone())), "Corregir" }
-                                            button { r#type: "button", disabled: busy,
-                                                onclick: move |_| run.call((Notice::Automatic, json!({ "type": "reviewAutomatic", "id": id, "decision": decision }))),
-                                                if record.active { "Retirar del contexto" } else { "Volver a usar" } }
-                                        }
-                                    }
-                                }
+            }
+            section { class: "automatic-memory-panel", id: "memory-from-conversations", hidden: !conversations, "aria-labelledby": "automatic-memory-title",
+                header {
+                    div { span { class: "eyebrow", "APRENDER CONVERSANDO" } h3 { id: "automatic-memory-title", "Lo que CEQIA decide conservar" }
+                    }
+                }
+                div { class: "learn-layout",
+                  div { class: "learn-column",
+                    section { class: "learn-cell",
+                        p { class: "eyebrow", "ESTADO" } h4 { "Estado del aprendizaje" }
+                        div { class: "automatic-memory-summary", strong { "{memories}" } span { role: "status", "{automatic.phase}" } }
+                    }
+                    section { class: "learn-cell",
+                        p { class: "eyebrow", "ALCANCE DE LAS ACCIONES" } h4 { "Qué pasa al retirar o borrar" }
+                        p { "Solo los recuerdos activos se muestran aquí. Retirar del contexto permite recuperarlos después; Borrar definitivamente elimina la ficha." }
+                    }
+                    if !auto_error.is_empty() { p { class: "learn-cell", role: "alert", "{auto_error}" } }
+                  }
+                  div { class: "learn-column",
+                    section { class: "learn-cell",
+                      p { class: "eyebrow", "REVISAR RECUERDOS" } h4 { "Recuerdos activos" }
+                      div { class: "automatic-memory-list", "aria-label": "Recuerdos activos",
+                    if !automatic.records.iter().any(|record| record.active) {
+                        p { class: "automatic-memory-empty", "No hay recuerdos activos." }
+                    }
+                    for record in automatic.records.iter().filter(|record| record.active) {
+                        {automatic_card(record, edit.as_ref(), editor, busy, run)}
+                    }
+                }
+                    }
+                if automatic.records.iter().any(|record| !record.active) {
+                    details { class: "automatic-memory-withdrawn",
+                        summary { "Recuerdos retirados ({automatic.records.iter().filter(|record| !record.active).count()})" }
+                        p { "No se usan en conversación. Podés volver a usarlos o borrarlos definitivamente." }
+                        div { class: "automatic-memory-list", "aria-label": "Recuerdos retirados",
+                            for record in automatic.records.iter().filter(|record| !record.active) {
+                                {automatic_card(record, edit.as_ref(), editor, busy, run)}
                             }
                         }
                     }
                 }
+                  }
+                }
+            }
+        }
+    }
+}
+
+fn automatic_card(
+    record: &AutomaticRecord,
+    edit: Option<&AutomaticEdit>,
+    mut editor: Signal<Option<AutomaticEdit>>,
+    busy: bool,
+    run: EventHandler<(Notice, Value)>,
+) -> Element {
+    let row = AutomaticEdit {
+        id: record.id.clone(),
+        content: record.content.clone(),
+    };
+    let id = record.id.clone();
+    let deletion = json!({ "type": "reviewAutomatic", "id": record.id, "decision": "delete", "updatedAt": record.updated_at });
+    let decision = if record.active { "withdraw" } else { "restore" };
+    rsx! {
+        article { key: "{record.id}", class: if record.active { "" } else { "is-withdrawn" },
+            header { span { "{record.type_label}" }
+                small {
+                    if record.corrected { "Corregido por ti" } else { "Elegido por CEQIA · sin revisión manual" }
+                    if !record.active { " · retirado del RAG" }
+                }
+            }
+            if let Some(draft) = edit.filter(|draft| draft.id == record.id) {
+                {
+                    let valid = !draft.content.trim().is_empty();
+                    let action = json!({ "type": "reviewAutomatic", "id": draft.id, "decision": "correct", "content": draft.content });
+                    rsx! {
+                        form { onsubmit: move |event| { event.prevent_default(); if !busy && valid { run.call((Notice::Automatic, action.clone())); } },
+                            label { "Corregir este recuerdo"
+                                textarea { autofocus: true, maxlength: 1000, disabled: busy, value: "{draft.content}",
+                                    oninput: move |event| if let Some(value) = editor.write().as_mut() { value.content = event.value(); } }
+                            }
+                            div { button { r#type: "submit", disabled: busy || !valid, "Guardar corrección" }
+                                button { r#type: "button", disabled: busy, onclick: move |_| editor.set(None), "Cancelar" } }
+                        }
+                    }
+                }
+            } else { p { "{record.content}" } }
+            details { summary { "Origen del recuerdo" } blockquote { "{record.evidence}" }
+                small { "Importancia elegida: {record.importance}/5 · {record.date}" } code { "Intercambio {record.source}" } }
+            footer {
+                button { r#type: "button", disabled: busy, onclick: move |_| editor.set(Some(row.clone())), "Corregir" }
+                button { r#type: "button", disabled: busy,
+                    onclick: move |_| run.call((Notice::Automatic, json!({ "type": "reviewAutomatic", "id": id, "decision": decision }))),
+                    if record.active { "Retirar del contexto" } else { "Volver a usar" } }
+                button { r#type: "button", class: "danger", disabled: busy,
+                    onclick: move |_| run.call((Notice::Automatic, deletion.clone())), "Borrar definitivamente" }
             }
         }
     }
@@ -125,7 +211,7 @@ pub fn profile_panel(profile: Option<&Profile>, error: &str) -> Element {
         .and_then(|profile| profile.owner_name.as_ref())
         .map_or_else(
             || "Perfil del propietario".into(),
-            |owner| format!("Lo que Nyxia conoce de {owner}"),
+            |owner| format!("Lo que CEQIA conoce de {owner}"),
         );
     rsx! {
         section { class: "memory-view-panel owner-profile-panel", "aria-labelledby": "owner-profile-title",
@@ -151,7 +237,7 @@ pub fn profile_panel(profile: Option<&Profile>, error: &str) -> Element {
                 }
                 footer { code { "{profile.storage_path}" } span { "Solo se adjunta a una conversación cuando autorizás “Recuerdos relevantes”." } }
             } else {
-                div { class: "memory-empty", h3 { "Perfil privado no cargado" } p { "Abre Nyxia como aplicación de escritorio para validar el archivo local." } }
+                div { class: "memory-empty", h3 { "Perfil privado no cargado" } p { "Abre CEQIA como aplicación de escritorio para validar el archivo local." } }
             }
         }
     }
@@ -206,14 +292,14 @@ pub fn working_panel(
                                 }
                             }
                         }
-                        footer { div { strong { "SOLO RAM · NO PERSISTENTE" } span { "Al cerrar Nyxia se descarta · R3 conserva únicamente SHA-256" } }
+                        footer { div { strong { "SOLO RAM · NO PERSISTENTE" } span { "Al cerrar CEQIA se descarta · R3 conserva únicamente SHA-256" } }
                             button { class: "danger", r#type: "button", disabled: busy || data.message_count == 0,
                                 onclick: move |_| run.call((Notice::Main, json!({ "type": "clear", "generation": generation }))), "Vaciar memoria de trabajo" }
                         }
                     }
                 }
             } else {
-                div { class: "working-memory-empty", strong { "SNAPSHOT NATIVO NO DISPONIBLE" } span { "Abre Nyxia como aplicación de escritorio para consultar el estado real." } }
+                div { class: "working-memory-empty", strong { "SNAPSHOT NATIVO NO DISPONIBLE" } span { "Abre CEQIA como aplicación de escritorio para consultar el estado real." } }
             }
             {notice(message)}
         }

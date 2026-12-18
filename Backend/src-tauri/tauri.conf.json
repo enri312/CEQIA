@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nyxia",
+  "productName": "CEQIA",
   "version": "0.1.0",
-  "identifier": "com.carlosnunez.alicecognitivecore",
+  "identifier": "com.carlosnunez.ceqia",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",
@@ -20,7 +20,7 @@
     },
     "windows": [
       {
-        "title": "Nyxia — Memoria, cognición y presencia",
+        "title": "CEQIA — Memoria, cognición y presencia",
         "width": 1000,
         "height": 800,
         "resizable": true

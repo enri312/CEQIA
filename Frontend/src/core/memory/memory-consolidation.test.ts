@@ -3,7 +3,7 @@ import { applyMemoryRetrievalOutcome, applyMemoryReview, buildReviewQueue, revie
 
 const baseMemory = {
   id: "memory-1",
-  intention: "Arquitectura de Alice",
+  intention: "Arquitectura de CEQIA",
   kind: "Enseñanza",
   finishedAt: "2026-08-01T12:00:00.000Z",
   importance: 3,

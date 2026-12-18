@@ -1,5 +1,5 @@
 use crate::memory::{graph_references_from_source, MemoryGraphReference};
-use crate::util::{alice_data_root_path, encode_hex_lower};
+use crate::util::{ceqia_data_root_path, encode_hex_lower};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::File;
@@ -93,7 +93,7 @@ pub(crate) fn preview_knowledge_graph_association(
     app: AppHandle,
     evidence: Vec<EpisodeEvidence>,
 ) -> Result<AssociationPreview, String> {
-    let file = File::open(alice_data_root_path(&app)?.join(SOURCE_FILE))
+    let file = File::open(ceqia_data_root_path(&app)?.join(SOURCE_FILE))
         .map_err(|_| "No se pudo abrir la fuente del grafo")?;
     let mut bytes = Vec::new();
     file.take(MAX_SOURCE_BYTES + 1)
@@ -195,7 +195,7 @@ fn snapshot_at(data_root: &Path) -> Result<KnowledgeGraphSnapshot, String> {
 
 #[tauri::command]
 pub(crate) fn knowledge_graph_snapshot(app: AppHandle) -> Result<KnowledgeGraphSnapshot, String> {
-    snapshot_at(&alice_data_root_path(&app)?)
+    snapshot_at(&ceqia_data_root_path(&app)?)
 }
 
 #[cfg(test)]
@@ -458,10 +458,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR; sólo lectura y salida sin contenido privado"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR; sólo lectura y salida sin contenido privado"]
     fn live_canonical_graph_is_read_only_and_reproducible() {
         let root =
-            PathBuf::from(std::env::var_os("ALICE_LIVE_DATA_DIR").expect("authorized data root"));
+            PathBuf::from(std::env::var_os("CEQIA_LIVE_DATA_DIR").expect("authorized data root"));
         assert!(root.is_absolute() && root.join(SOURCE_FILE).is_file());
         let before = hashes(&root);
         let first = snapshot_at(&root).unwrap();

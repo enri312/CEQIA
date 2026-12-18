@@ -1,87 +1,86 @@
 @import "./proposal04-fonts.css";
 
-/* Shared design language for the React shell and the Dioxus workspaces. */
+/* Cristal Nocturno: superficies compartidas de los espacios Dioxus. */
 :root {
   color-scheme: dark;
-  --alice-darkest: #06111c;
-  --alice-bg: #07111d;
-  --alice-panel: #13273a;
-  --alice-panel-soft: #0c1929;
-  --alice-border: #2b536b;
-  --alice-border-strong: #42687e;
-  --alice-text: #eff8ff;
-  --alice-muted: #a9c1d3;
-  --alice-primary: #77e1ff;
-  --alice-primary-deep: #49b6e1;
-  --alice-signal: var(--alice-primary);
-  --alice-font: "Sora", "Segoe UI", sans-serif;
-  --alice-mono: "JetBrains Mono", Consolas, monospace;
-  --alice-metal: linear-gradient(145deg, #193044 0%, #0c1929 43%, #0a1724 100%);
-  --alice-metal-soft: linear-gradient(155deg, #172b3e, #0a1725 72%);
-  --alice-bevel: inset 0 1px #c8ecff35, inset 0 -3px #02061085, 0 10px 30px #03071270;
-  --alice-action: linear-gradient(115deg, #9beaff, #49b6e1);
-  --alice-radius: 14px;
-  background: #040b14;
+  --ceqia-darkest: #090e20;
+  --ceqia-bg: #0b1022;
+  --ceqia-panel: #1a2444;
+  --ceqia-panel-soft: #111a33;
+  --ceqia-border: #3a4a70;
+  --ceqia-border-strong: #61729a;
+  --ceqia-text: #ecf4ff;
+  --ceqia-muted: #a8b8d6;
+  --ceqia-primary: #89ddff;
+  --ceqia-primary-deep: #67bce7;
+  --ceqia-signal: var(--ceqia-primary);
+  --ceqia-font: "Sora", "Segoe UI", sans-serif;
+  --ceqia-mono: "JetBrains Mono", Consolas, monospace;
+  --ceqia-metal: linear-gradient(145deg, #233454 0%, #151e38 47%, #1b1732 100%);
+  --ceqia-metal-soft: linear-gradient(155deg, #1a2543, #121930 65%, #19142b);
+  --ceqia-bevel: inset 0 1px #cae8ff32, inset 0 -1px #9779dc22, 0 12px 28px #05071360;
+  --ceqia-action: linear-gradient(115deg, #a2e9ff, #bbaafa);
+  --ceqia-radius: 14px;
+  background: var(--ceqia-bg);
 }
 
 body {
   min-width: 0;
   background:
-    radial-gradient(ellipse at 50% 1%, #173b53 0%, transparent 48%),
-    linear-gradient(#7dd3fc0a 1px, transparent 1px),
-    linear-gradient(90deg, #7dd3fc0a 1px, transparent 1px),
-    var(--alice-bg);
-  background-size: auto, 36px 36px, 36px 36px, auto;
+    radial-gradient(ellipse at 12% 0%, #28457480, transparent 48%),
+    radial-gradient(ellipse at 96% 20%, #38296070, transparent 52%),
+    var(--ceqia-bg);
+  background-repeat: no-repeat;
 }
 
 main.shell {
   width: min(1440px, calc(100% - 36px));
   padding: 16px 0 44px;
-  color: var(--alice-text);
-  font-family: var(--alice-font);
+  color: var(--ceqia-text);
+  font-family: var(--ceqia-font);
 }
 
 main.shell::before { display: none; }
 
 .shell .hero {
   padding: 12px 14px;
-  border: 1px solid var(--alice-border);
-  border-radius: var(--alice-radius);
-  background: var(--alice-metal);
-  box-shadow: var(--alice-bevel);
+  border: 1px solid var(--ceqia-border);
+  border-radius: var(--ceqia-radius);
+  background: var(--ceqia-metal);
+  box-shadow: var(--ceqia-bevel);
 }
 
 .shell .hero .monogram { border-radius: 7px; }
-.shell .hero .eyebrow { color: var(--alice-muted); font-family: var(--alice-mono); }
-.shell .hero h1 { color: var(--alice-muted); font-family: var(--alice-font); }
-.shell .hero > .privacy-badge { border-radius: 99px; font-family: var(--alice-mono); }
+.shell .hero .eyebrow { color: var(--ceqia-muted); font-family: var(--ceqia-mono); }
+.shell .hero h1 { color: var(--ceqia-muted); font-family: var(--ceqia-font); }
+.shell .hero > .privacy-badge { border-radius: 99px; font-family: var(--ceqia-mono); }
 
 .shell .dashboard-entry { margin: 8px 0 12px; }
-.shell .system-body { --alice-signal: #f6be76; }
-.shell .system-governance { --alice-signal: #b8a6fb; }
+.shell .system-body { --ceqia-signal: #f6be76; }
+.shell .system-governance { --ceqia-signal: #b8a6fb; }
 
 .shell .core-system-frame > .screen-tabs.grouped button.selected {
-  border-color: color-mix(in srgb, var(--alice-signal) 70%, var(--alice-border));
+  border-color: color-mix(in srgb, var(--ceqia-signal) 70%, var(--ceqia-border));
   background: linear-gradient(145deg,
-    color-mix(in srgb, var(--alice-signal) 17%, #182635), #0b1928 76%);
-  box-shadow: inset 0 1px #ffffff2b, 0 0 14px color-mix(in srgb, var(--alice-signal) 20%, transparent);
+    color-mix(in srgb, var(--ceqia-signal) 22%, #252b49), #171a36 76%);
+  box-shadow: inset 0 1px #ffffff2b, 0 0 14px color-mix(in srgb, var(--ceqia-signal) 20%, transparent);
 }
 
 .shell section.core-system-frame {
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--alice-signal) 32%, var(--alice-border));
-  border-radius: var(--alice-radius);
-  background: var(--alice-metal-soft);
-  box-shadow: var(--alice-bevel);
+  border: 1px solid color-mix(in srgb, var(--ceqia-signal) 32%, var(--ceqia-border));
+  border-radius: var(--ceqia-radius);
+  background: var(--ceqia-metal-soft);
+  box-shadow: var(--ceqia-bevel);
 }
 
 .shell .core-system-heading {
-  background: linear-gradient(110deg, color-mix(in srgb, var(--alice-signal) 9%, #13283a), #081724);
-  border-color: var(--alice-border);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ceqia-signal) 14%, #1c2745), #131933);
+  border-color: var(--ceqia-border);
 }
-.shell .core-system-heading h2, .shell .core-system-heading > p { font-family: var(--alice-mono); }
-.shell .core-system-heading > div > span { color: var(--alice-muted); font: 500 .59rem/1.4 var(--alice-mono); }
-.shell .core-system-heading h2 em { color: var(--alice-signal); }
+.shell .core-system-heading h2, .shell .core-system-heading > p { font-family: var(--ceqia-mono); }
+.shell .core-system-heading > div > span { color: var(--ceqia-muted); font: 500 .59rem/1.4 var(--ceqia-mono); }
+.shell .core-system-heading h2 em { color: var(--ceqia-signal); }
 .shell .core-system-heading > p { border-radius: 6px; }
 .shell.is-conversation .core-system-content { padding: 4px 16px 16px; }
 
@@ -89,8 +88,8 @@ main.shell::before { display: none; }
   padding: 10px 12px;
   gap: 8px;
   margin: 0;
-  border-bottom: 1px solid var(--alice-border);
-  scrollbar-color: #42687e transparent;
+  border-bottom: 1px solid var(--ceqia-border);
+  scrollbar-color: var(--ceqia-border-strong) transparent;
 }
 
 .shell .core-system-frame > .screen-tabs.grouped button {
@@ -105,19 +104,19 @@ main.shell::before { display: none; }
   min-height: 124px;
   padding: 7px 5px;
   gap: 7px;
-  border: 1px solid var(--alice-border);
+  border: 1px solid var(--ceqia-border);
   border-radius: 10px;
-  background: var(--alice-metal);
+  background: var(--ceqia-metal);
   box-shadow: inset 0 1px #c8ecff24, inset 0 -2px #02061085;
 }
 
-.shell .core-system-frame > .screen-tabs.grouped button:hover { border-color: var(--alice-signal); }
+.shell .core-system-frame > .screen-tabs.grouped button:hover { border-color: var(--ceqia-signal); }
 .shell .core-system-frame > .screen-tabs.grouped button.selected::after {
   inset: auto 26px 0;
   height: 2px;
   border-radius: 2px;
-  background: var(--alice-signal);
-  box-shadow: 0 0 9px var(--alice-signal);
+  background: var(--ceqia-signal);
+  box-shadow: 0 0 9px var(--ceqia-signal);
 }
 
 .shell .core-system-frame > .screen-tabs.grouped .screen-tab-icon {
@@ -144,34 +143,34 @@ main.shell::before { display: none; }
   clip: auto;
   text-align: center;
   white-space: normal;
-  color: var(--alice-muted);
-  font: 590 .69rem/1.25 var(--alice-font);
+  color: var(--ceqia-muted);
+  font: 590 .69rem/1.25 var(--ceqia-font);
 }
-.shell .core-system-frame > .screen-tabs.grouped button.selected .screen-tab-label { color: var(--alice-text); }
+.shell .core-system-frame > .screen-tabs.grouped button.selected .screen-tab-label { color: var(--ceqia-text); }
 .shell .core-system-frame > .screen-tabs.grouped .screen-count {
   position: absolute;
   inset: 6px 6px auto auto;
-  border: 1px solid var(--alice-border);
+  border: 1px solid var(--ceqia-border);
   border-radius: 5px;
-  background: #06111c;
-  color: var(--alice-signal);
-  font: 500 .58rem/1 var(--alice-mono);
+  background: var(--ceqia-darkest);
+  color: var(--ceqia-signal);
+  font: 500 .58rem/1 var(--ceqia-mono);
 }
 
 /* Page surfaces only. Keep semantic colors, graphics and individual controls. */
 .shell .core-system-content :is(.neuro-panel.nucleus-page,.memory-page,.activity-page,.bridge-page,.settings-page,.skills-page,.avatar-page) {
-  border-color: var(--alice-border);
+  border-color: var(--ceqia-border);
   border-radius: 11px;
-  background: var(--alice-metal);
+  background: var(--ceqia-metal);
   box-shadow: inset 0 1px #c8ecff1c;
 }
 .shell .core-system-content :is(.nucleus-page-header,.memory-heading,.activity-heading,.bridge-heading,.settings-heading,.skills-heading,.avatar-heading) h2 {
-  color: var(--alice-text);
-  font-family: var(--alice-font);
+  color: var(--ceqia-text);
+  font-family: var(--ceqia-font);
   font-weight: 650;
 }
-.shell .core-system-content :is(.eyebrow,.nucleus-page-code) { font-family: var(--alice-mono); }
-.shell :is(button,summary,input,select,textarea):focus-visible { outline-color: var(--alice-signal); }
+.shell .core-system-content :is(.eyebrow,.nucleus-page-code) { font-family: var(--ceqia-mono); }
+.shell :is(button,summary,input,select,textarea):focus-visible { outline-color: var(--ceqia-signal); }
 
 @media (max-width: 720px) {
   main.shell { width: calc(100% - 24px); padding-top: 12px; }
@@ -194,16 +193,16 @@ main.shell::before { display: none; }
   align-items: center;
   gap: 8px;
   padding: 4px 12px 4px 6px;
-  border: 1px solid #485b71;
+  border: 1px solid var(--ceqia-border);
   border-radius: 8px;
-  background: #142230;
+  background: var(--ceqia-metal-soft);
   color: #dae6ef;
   font: inherit;
   cursor: pointer;
 }
 .governance-sections button[aria-pressed="true"] {
   border-color: #b9a2f7;
-  background: #292b42;
+  background: linear-gradient(145deg, #342951, #24223e);
   color: #fff;
 }
 .governance-sections button:focus-visible {
@@ -211,3 +210,37 @@ main.shell::before { display: none; }
   outline-offset: 2px;
 }
 .governance-audit-link { margin-top: 12px; }
+
+/* Fondos de lectura. La posición de los paneles y los estados funcionales no cambian. */
+.shell .core-system-content :is(.cognitive-flow, .internal-state, .bridge-route, .action-planner, .timeline-stage, .identification-page, .sensory-learning) {
+  background: linear-gradient(145deg, var(--ceqia-panel-soft), var(--ceqia-darkest));
+}
+.shell .core-system-content :is(.face-canvas, .body-canvas) {
+  background: radial-gradient(ellipse at 50% 45%, #25426566, transparent 62%), var(--ceqia-darkest);
+}
+.shell .volume-page-stage .volume-workbench.volume-observatory .neural-volume {
+  background: radial-gradient(ellipse at 28% 48%, #213e656b, transparent 55%),
+    radial-gradient(ellipse at 74% 48%, #42306560, transparent 54%), var(--ceqia-darkest);
+}
+.shell .volume-workbench.volume-observatory { background: var(--ceqia-darkest); }
+.shell .volume-observatory .observatory-header { background: var(--ceqia-metal); border-color: var(--ceqia-border); }
+.shell .volume-observatory .volume-control-dock { background: var(--ceqia-metal-soft); border-color: var(--ceqia-border); }
+
+/* Esquinas compartidas: el tamaño y los colores de estado siguen siendo propios de cada acción. */
+#root {
+  --ceqia-button-radius: 12px;
+  --ceqia-button-radius-compact: 9px;
+  --ceqia-button-radius-card: 15px;
+}
+
+#root :is(button:not(.timeline-node, .focus-core), input:is([type="button"], [type="submit"], [type="reset"]), a[role="button"]) {
+  border-radius: var(--ceqia-button-radius);
+}
+
+#root :is(.screen-tabs.grouped button, .dashboard-shortcut) {
+  border-radius: var(--ceqia-button-radius-card);
+}
+
+#root .volume-camera-controls button {
+  border-radius: var(--ceqia-button-radius-compact);
+}

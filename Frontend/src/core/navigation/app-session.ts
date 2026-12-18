@@ -7,7 +7,7 @@ type Action =
   | { type: "openAudit"; capability: string | null }
   | { type: "clearAudit" };
 
-const entry = initialScreen(new URLSearchParams(window.location.search), import.meta.env.VITE_ALICE_AVATAR_DIAGNOSTIC === "1");
+const entry = initialScreen(new URLSearchParams(window.location.search), import.meta.env.VITE_CEQIA_AVATAR_DIAGNOSTIC === "1");
 let snapshot: AppSnapshot = { screen: entry, request: null, auditCapability: null, sequence: 0 };
 let runtime: ((raw: string) => string) | undefined;
 const queued: Action[] = [];

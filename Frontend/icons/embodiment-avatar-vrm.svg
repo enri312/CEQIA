@@ -1,469 +1,278 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Avatar" data-icon="avatar" data-semantic="local-vrm-inspection rig manual-motor read-only-boundaries" data-visual-style="cristal-nocturno" data-motion="indicator">
-  <title>Avatar</title>
-  <desc>Visor del avatar local en reposo, con cabello largo, flequillo recto y chaqueta abierta sobre el traje claro. La consola incluye la pose humanoide de referencia, el catálogo de expresiones y el mando manual.</desc>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="avatar"] .nx-instrument {
-        animation: alice-avatar-turntable-cursor 8.3s ease-in-out infinite;
-      }
-      [data-icon="avatar"] .nx-portrait-motion {
-        transform-box: fill-box;
-        transform-origin: 58% 100%;
-        animation: alice-avatar-crest-sway 7.9s ease-in-out infinite;
-      }
-      [data-icon="avatar"] .nx-signal { animation: alice-avatar-glint 3.1s ease-in-out infinite; }
-      [data-icon="avatar"] .nx-detail-flow { animation: alice-avatar-trace 6.4s linear infinite; }
-      [data-icon="avatar"] .nx-detail-pulse { animation: alice-avatar-phase 6.4s ease-in-out infinite; }
-      [data-icon="avatar"] .nx-detail-delay-1 { animation-delay: 1.22s; }
-      [data-icon="avatar"] .nx-detail-delay-2 { animation-delay: 2.43s; }
-    }
-    @keyframes alice-avatar-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
-    @keyframes alice-avatar-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
-    @keyframes alice-avatar-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
-    @keyframes alice-avatar-turntable-cursor {
-      0%, 100% { transform: translate(-8px, -1px); opacity: .5; }
-      25% { transform: translate(0, 0); opacity: .88; }
-      50% { transform: translate(8px, -1px); opacity: .68; }
-      75% { transform: translate(0, -.35px); opacity: .83; }
-    }
-    @keyframes alice-avatar-crest-sway {
-      0%, 100% { transform: rotate(-4deg); }
-      55% { transform: rotate(5deg); }
-    }
-  </style>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="avatar"] .nx-component-accent { animation: alice-avatar-component-detail 9.6s ease-in-out infinite; }
-    }
-    @keyframes alice-avatar-component-detail {
-      0%, 100% { transform: translateX(0); opacity: .54; }
-      47%, 57% { transform: translateX(4.7px); opacity: .94; }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="avatar"] .nx-module-drift {
-        transform-box: fill-box;
-        transform-origin: 50% 93%;
-        animation: alice-avatar-module-drift 9.2s cubic-bezier(.38,.01,.31,1) infinite;
-      }
-    }
-    @keyframes alice-avatar-module-drift {
-      0%, 100% { transform: none; }
-      28% { transform: translate(-.35px,-.8px) rotate(-1.35deg); }
-      56% { transform: translate(.35px,-.48px) rotate(1.15deg); }
-      79% { transform: translateY(.16px) rotate(-.25deg); }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="avatar"] .nx-secondary-motion {
-        transform-box: fill-box;
-        transform-origin: 50% 56%;
-        animation: alice-avatar-secondary-motion 8.1s cubic-bezier(.37,.05,.28,1) infinite;
-      }
-    }
-    @keyframes alice-avatar-secondary-motion {
-      0%, 100% { transform: none; }
-      47.8%, 52.1%, 80%, 83% { transform: scaleY(1); }
-      49.4%, 50.25%, 81.2% { transform: scaleY(.12); }
-      51.3%, 82.15% { transform: scaleY(.83); }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="avatar"] [data-part="vrm-closed-lids"] { animation: alice-avatar-lids 8.1s ease-in-out infinite; }
-    }
-    @keyframes alice-avatar-lids {
-      0%, 48.8%, 51.2%, 80.8%, 82%, 100% { opacity: 0; }
-      49.4%, 50.25%, 81.2% { opacity: .9; }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="avatar"] .nx-working-part {
-        transform-box: fill-box;
-        transform-origin: 50% 0%;
-        animation: alice-avatar-rest-sway 7.7s ease-in-out infinite;
-      }
-      [data-icon="avatar"] [data-part="right-temple-lock"] { animation-delay: -1.05s; animation-direction: reverse; }
-      [data-icon="avatar"] [data-part="hanging-webbing"] { animation-duration: 6.4s; animation-delay: -1.7s; }
-    }
-    @keyframes alice-avatar-rest-sway {
-      0%, 100% { transform: rotate(0); }
-      29% { transform: rotate(4.8deg); }
-      59% { transform: rotate(-3.7deg); }
-      79% { transform: rotate(1.35deg); }
-    }
-  </style>
-  <defs>
-<radialGradient id="alice-avatar-ambient" cx=".43" cy=".41" r=".58">
-<stop offset="0" stop-color="#81d7ff" stop-opacity="0.31"/>
-<stop offset="0.53" stop-color="#c58afb" stop-opacity="0.17"/>
-<stop offset="1" stop-color="#c58afb" stop-opacity="0"/>
+<svg aria-label="Avatar" data-icon="avatar" data-motion="indicator" data-semantic="local-vrm-inspection rig manual-motor read-only-boundaries" data-visual-style="cristal-nocturno" height="200" role="img" shape-rendering="geometricPrecision" viewBox="0 0 200 200" width="200" xmlns="http://www.w3.org/2000/svg">
+<title>Avatar</title>
+<desc>Visor de retrato animado con acabado de cristal nocturno, panel humanoide, catálogo de expresiones y mando manual.</desc>
+<style>@media(prefers-reduced-motion:no-preference) {
+  [data-icon="avatar"] .ceqia-avatar-reference-eyes { transform-box:fill-box;transform-origin:center;animation:ceqia-avatar-reference-blink 5.6s linear infinite; }
+  [data-icon="avatar"] .ceqia-avatar-reference-portrait { animation:ceqia-avatar-reference-breath 4.8s ease-in-out infinite; }
+
+  [data-icon="avatar"] .ceqia-avatar-reference-pulse { animation:ceqia-avatar-reference-beacon 2.1s ease-in-out infinite; }
+}
+@keyframes ceqia-avatar-reference-blink {0%,41%,47%,100%{transform:scaleY(1)}44%{transform:scaleY(.07)}}
+@keyframes ceqia-avatar-reference-breath {50%{transform:translateY(-.65px)}}
+
+@keyframes ceqia-avatar-reference-beacon {50%{opacity:.48}}</style>
+<defs>
+<linearGradient id="ceqia-avatar-portrait-hair" x1="0" y1="0" x2="1" y2=".8">
+<stop stop-color="#665e59" />
+<stop offset=".28" stop-color="#b3a594" />
+<stop offset=".48" stop-color="#d8c7b2" />
+<stop offset=".65" stop-color="#9c9185" />
+<stop offset="1" stop-color="#635e59" />
+</linearGradient>
+<radialGradient id="ceqia-avatar-portrait-skin" cx=".48" cy=".36" r=".75">
+<stop stop-color="#fff0e4" />
+<stop offset=".65" stop-color="#f2dbce" />
+<stop offset="1" stop-color="#c89f96" />
 </radialGradient>
-<linearGradient id="alice-avatar-glass" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#384963"/>
-<stop offset="0.37" stop-color="#1a2740"/>
-<stop offset="0.73" stop-color="#101a31"/>
-<stop offset="1" stop-color="#080f22"/>
+<linearGradient id="ceqia-avatar-portrait-cloth" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#48505a" />
+<stop offset=".3" stop-color="#24282e" />
+<stop offset=".7" stop-color="#101419" />
+<stop offset="1" stop-color="#3b424c" />
 </linearGradient>
-<linearGradient id="alice-avatar-rim" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#edf8ff"/>
-<stop offset="0.23" stop-color="#81d7ff"/>
-<stop offset="0.51" stop-color="#4f648a"/>
-<stop offset="0.77" stop-color="#c58afb"/>
-<stop offset="1" stop-color="#f6b489"/>
+<linearGradient id="ceqia-avatar-portrait-buckle" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#64748b" />
+<stop offset=".04" stop-color="#a8b5c7" />
+<stop offset=".07" stop-color="#475569" />
+<stop offset=".15" stop-color="#1e293b" />
+<stop offset=".31" stop-color="#0b1424" />
+<stop offset=".47" stop-color="#050b16" />
+<stop offset=".59" stop-color="#111827" />
+<stop offset=".7" stop-color="#253248" />
+<stop offset=".79" stop-color="#475569" />
+<stop offset=".815" stop-color="#718198" />
+<stop offset=".84" stop-color="#334155" />
+<stop offset=".92" stop-color="#111827" />
+<stop offset="1" stop-color="#020617" />
 </linearGradient>
-<linearGradient id="alice-avatar-beam" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#edf8ff"/>
-<stop offset="0.22" stop-color="#81d7ff"/>
-<stop offset="0.6" stop-color="#c58afb"/>
-<stop offset="1" stop-color="#172f4c"/>
+<linearGradient id="ceqia-avatar-portrait-iris" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="#5e5c80" />
+<stop offset=".48" stop-color="#929cb1" />
+<stop offset="1" stop-color="#c0d8d0" />
 </linearGradient>
-<radialGradient id="alice-avatar-well" cx=".43" cy=".41" r=".58">
-<stop offset="0" stop-color="#182843"/>
-<stop offset="0.65" stop-color="#0e1730"/>
-<stop offset="1" stop-color="#080f23"/>
+<linearGradient id="ceqia-avatar-portrait-fringe" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="#918579" />
+<stop offset=".38" stop-color="#baab98" />
+<stop offset=".54" stop-color="#e0ceb8" />
+<stop offset=".65" stop-color="#bdad99" />
+<stop offset="1" stop-color="#958b80" />
+</linearGradient>
+<linearGradient id="ceqia-avatar-workspace-ridge" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#effbff"/><stop offset=".2" stop-color="#84ddfa"/><stop offset=".46" stop-color="#455e87"/><stop offset=".68" stop-color="#a084e7"/><stop offset=".88" stop-color="#ceacff"/><stop offset="1" stop-color="#e8ac77"/>
+</linearGradient>
+<linearGradient id="ceqia-avatar-workspace-plate" x1="0" y1="0" x2=".86" y2="1">
+<stop stop-color="#4b6486"/><stop offset=".28" stop-color="#263955"/><stop offset=".65" stop-color="#14213b"/><stop offset="1" stop-color="#0b142b"/>
+</linearGradient>
+<linearGradient id="ceqia-avatar-workspace-cut" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#c5e9ff"/><stop offset=".24" stop-color="#6fc7eb"/><stop offset=".51" stop-color="#344870"/><stop offset=".78" stop-color="#454170"/><stop offset="1" stop-color="#c098fe"/>
+</linearGradient>
+<radialGradient id="ceqia-avatar-workspace-pocket" cx=".39" cy=".23" r=".89">
+<stop stop-color="#24365d"/><stop offset=".46" stop-color="#142740"/><stop offset=".74" stop-color="#131d35"/><stop offset="1" stop-color="#080f22"/>
 </radialGradient>
-<linearGradient id="alice-avatar-sheen" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#edf8ff" stop-opacity="0.32"/>
-<stop offset="0.41" stop-color="#edf8ff" stop-opacity="0.07"/>
-<stop offset="0.63" stop-color="#c58afb" stop-opacity="0.08"/>
-<stop offset="1" stop-color="#edf8ff" stop-opacity="0"/>
-</linearGradient>
-<linearGradient id="alice-avatar-hair" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#b4a497"/>
-<stop offset=".23" stop-color="#e3d6c0"/>
-<stop offset=".46" stop-color="#cdbcaa"/>
-<stop offset=".72" stop-color="#a18f82"/>
-<stop offset="1" stop-color="#786b6e"/>
-</linearGradient>
-<linearGradient id="alice-avatar-skin" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#fff4e8"/>
-<stop offset=".62" stop-color="#f3dacf"/>
-<stop offset="1" stop-color="#d6aeb0"/>
-</linearGradient>
-<linearGradient id="alice-avatar-coat" x1="0" y1="0" x2=".85" y2="1">
-  <stop stop-color="#526274"/>
-  <stop offset=".3" stop-color="#272e39"/>
-  <stop offset=".74" stop-color="#0e131c"/>
-  <stop offset="1" stop-color="#262635"/>
-</linearGradient>
-<linearGradient id="alice-avatar-fabric" x1="0" y1="0" x2=".78" y2="1">
-  <stop stop-color="#fcf9f1"/>
-  <stop offset=".58" stop-color="#c8c9ce"/>
-  <stop offset="1" stop-color="#778291"/>
-</linearGradient>
-<linearGradient id="alice-avatar-iris" x1="0" y1="0" x2="0" y2="1">
-  <stop stop-color="#53637d"/>
-  <stop offset=".52" stop-color="#9bbcca"/>
-  <stop offset="1" stop-color="#c8e7e6"/>
-</linearGradient>
-  </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-<ellipse cx="50" cy="49" rx="48" ry="48" fill="url(#alice-avatar-ambient)" stroke="none" stroke-width="0.65"/>
-<g data-part="vrm-turntable">
-<path d="M20 16v7l8 4m48-11v10M57 44h12l6-8m-24 29h14l9 8M30 75v8" fill="none" stroke="#080f23" stroke-width="3.4"/>
-<path d="M20 16v7l8 4m48-11v10M57 44h12l6-8m-24 29h14l9 8M30 75v8" fill="none" stroke="#c58afb" stroke-width="2.9" opacity=".22"/>
-<path d="M20 16v7l8 4m48-11v10M57 44h12l6-8m-24 29h14l9 8M30 75v8" fill="none" stroke="#c58afb" stroke-width="0.9"/>
-<path d="M20 16v7l8 4m48-11v10M57 44h12l6-8m-24 29h14l9 8M30 75v8" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
-<rect x="8" y="9.8" width="32" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="8" y="8" width="32" height="8" rx="3.7" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="8.95" y="8.95" width="30.1" height="6.1" rx="3.2" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="9.7" y="9.7" width="28.6" height="4.6" rx="2.4" fill="url(#alice-avatar-sheen)" stroke="#81d7ff" stroke-width="0.53" opacity=".65"/>
-<path d="M12.7 9.25h13.12" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M37 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#81d7ff" stroke-width="0.66" opacity=".9"/>
-<ellipse cx="12" cy="12" rx="2.1" ry="2.1" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="12" cy="12" rx="1.05" ry="1.05" fill="#81d7ff" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="11.85" cy="11.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<rect x="15" y="10.23" width="22" height="3.5" rx="1.6" fill="#080f23" stroke="#81d7ff" stroke-width="0.53"/>
-<rect x="15.7" y="10.95" width="14.42" height="1.96" rx="0.8" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".87"/>
-<path d="M16.2 11.23h13.279999999999998" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
-<rect x="44" y="9.8" width="26" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="44" y="8" width="26" height="8" rx="3.7" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="44.95" y="8.95" width="24.1" height="6.1" rx="3.2" fill="#c58afb" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="45.7" y="9.7" width="22.6" height="4.6" rx="2.4" fill="url(#alice-avatar-sheen)" stroke="#c58afb" stroke-width="0.53" opacity=".65"/>
-<path d="M48.7 9.25h10.66" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M67 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#c58afb" stroke-width="0.66" opacity=".9"/>
-<ellipse cx="48" cy="12" rx="2.1" ry="2.1" fill="#c58afb" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="48" cy="12" rx="1.05" ry="1.05" fill="#c58afb" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="47.85" cy="11.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<rect x="51" y="10.23" width="16" height="3.5" rx="1.6" fill="#080f23" stroke="#c58afb" stroke-width="0.53"/>
-<rect x="51.7" y="10.95" width="8.47" height="1.96" rx="0.8" fill="#c58afb" stroke="none" stroke-width="0" opacity=".87"/>
-<path d="M52.2 11.23h7.352" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
-<rect x="73" y="9.8" width="18" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="73" y="8" width="18" height="8" rx="3.7" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="73.95" y="8.95" width="16.1" height="6.1" rx="3.2" fill="#f6b489" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="74.7" y="9.7" width="14.6" height="4.6" rx="2.4" fill="url(#alice-avatar-sheen)" stroke="#f6b489" stroke-width="0.53" opacity=".65"/>
-<path d="M77.7 9.25h7.38" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M88 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#f6b489" stroke-width="0.66" opacity=".9"/>
-<ellipse cx="77" cy="12" rx="2.1" ry="2.1" fill="#f6b489" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="77" cy="12" rx="1.05" ry="1.05" fill="#f6b489" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="76.85" cy="11.77" rx="0.3" ry="0.3" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<rect x="80" y="10.23" width="8" height="3.5" rx="1.6" fill="#080f23" stroke="#f6b489" stroke-width="0.53"/>
-<rect x="80.7" y="10.95" width="2.84" height="1.96" rx="0.8" fill="#f6b489" stroke="none" stroke-width="0" opacity=".87"/>
-<path d="M81.2 11.23h1.7520000000000002" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+<radialGradient id="ceqia-avatar-workspace-halo"><stop stop-color="#70cfff" stop-opacity=".22"/><stop offset=".64" stop-color="#9375e1" stop-opacity=".12"/><stop offset="1" stop-color="#846ad3" stop-opacity="0"/></radialGradient>
+<linearGradient id="ceqia-avatar-workspace-amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffedb5"/><stop offset=".4" stop-color="#efa873"/><stop offset="1" stop-color="#644958"/></linearGradient>
+<clipPath id="ceqia-avatar-workspace-aperture"><rect x="9.3" y="20.9" width="60.1" height="58.6" rx="6.2"/><rect x="29.8" y="15.4" width="17.2" height="10.2"/></clipPath>
+<linearGradient id="ceqia-avatar-environment-glancing-light" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edfbff"/><stop offset=".23" stop-color="#86d8f5"/><stop offset=".58" stop-color="#5b7baa" stop-opacity=".64"/><stop offset=".81" stop-color="#8066c8" stop-opacity=".62"/><stop offset="1" stop-color="#c09af7"/></linearGradient>
+<linearGradient id="ceqia-avatar-bevel-prism" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#effaff"/><stop offset=".16" stop-color="#b7e9ff"/><stop offset=".38" stop-color="#719bc4"/><stop offset=".57" stop-color="#4d5685"/><stop offset=".78" stop-color="#8a71c9"/><stop offset="1" stop-color="#d3acf4"/></linearGradient>
+</defs>
+<g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="48" rx="49" ry="47" fill="url(#ceqia-avatar-workspace-halo)"/>
+<g data-part="avatar-signal-header">
+  <path d="M23 14.4v6.1m26.5-6.1v6.1m21.5-6.2 8.1 6.8m-17 57.5 6 8m-38.4-6.4v7.2" fill="none" stroke="#100d22" stroke-width="3.2"/>
+  <path d="M23 14.4v6.1m26.5-6.1v6.1m21.5-6.2 8.1 6.8m-17 57.5 6 8m-38.4-6.4v7.2" fill="none" stroke="#9a80df" stroke-width="1.04" opacity=".8"/>
+  <g fill="url(#ceqia-avatar-workspace-plate)" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width=".85">
+    <rect x="8" y="7" width="29.5" height="8.3" rx="3.7"/>
+    <rect x="41" y="7" width="26" height="8.3" rx="3.7"/>
+    <rect x="70.5" y="7" width="22" height="8.3" rx="3.7"/>
+  </g>
+  <g fill="#0b1429" stroke-width=".48">
+    <rect x="15.4" y="9.4" width="18.2" height="3.6" rx="1.55" stroke="#88e4ff"/>
+    <rect x="48.3" y="9.4" width="14.9" height="3.6" rx="1.55" stroke="#b89cf7"/>
+    <rect x="77.6" y="9.4" width="10.9" height="3.6" rx="1.55" stroke="#ebb18a"/>
+  </g>
+  <path d="M17.4 11.2h12.95m19.4 0h9m19.9 0h5.8" stroke-width="1.14" fill="none" stroke="url(#ceqia-avatar-workspace-ridge)"/>
+  <circle cx="12.4" cy="11.2" r="1.34" fill="#a0eaff" class="ceqia-avatar-reference-pulse"/>
+  <circle cx="45.4" cy="11.2" r="1.22" fill="#caafff"/>
+  <circle cx="74.8" cy="11.2" r="1.18" fill="#f6c08c"/>
+<g data-detail="layered-indicator-cassettes" aria-hidden="true">
+  <path d="M10.2 9.05q.8-1.05 2.55-1.1h11.4m19.1 1.1q.9-1.05 2.6-1.1h8.2m18.6 1.1q.8-1.05 2.55-1.1h6.7" fill="none" stroke="#d8f4ff" stroke-width=".62" opacity=".87"/>
+  <path d="M16.9 11.22h7.05l1.5-1.01 1.4 1.01h4.95" fill="none" stroke="#7cdef7" stroke-width=".88"/>
+  <path d="M50.2 11.2h2.1m1.5 0h1.7m1.5 0h3.9" fill="none" stroke="#b9a0ed" stroke-width=".83"/>
+  <path d="M79 11.2h2.2m1.1 0h1.8m1.05 0h1.7" fill="none" stroke="#f2c494" stroke-width=".75"/>
+  <path d="M10.65 14.1h17.9m14.5 0h15.2m14.6 0h13.7" fill="none" stroke="#070d21" stroke-width=".76" opacity=".8"/>
+</g>
+<g data-detail="independent-instrument-cartridge-bevels" aria-hidden="true">
+<path d="M9.4 10.19c.35-1.17 1.46-1.76 2.85-1.85l2.36-.05-1.58.81-1.07 1.09Zm33 0c.35-1.17 1.46-1.76 2.85-1.85l2.36-.05-1.58.81-1.07 1.09Zm29.6 0c.35-1.17 1.46-1.76 2.85-1.85l2.34-.05-1.58.81-1.07 1.09Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".77"/>
+<path d="M14.9 12.98h17.1m15.85 0h14.1m15.1 0h10.3" stroke="#070d1e" stroke-width=".66" opacity=".87"/>
+<path d="M30.7 9.51h2.15m27.75 0h1.75m23.6 0h1.8" stroke="#e2dbff" stroke-width=".46" opacity=".65"/>
+</g>
+</g>
 <g data-part="vrm-viewport">
-<rect x="7" y="22.8" width="63" height="55" rx="7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="7" y="21" width="63" height="55" rx="7" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="7.95" y="21.95" width="61.1" height="53.1" rx="6.5" fill="#c58afb" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="8.7" y="22.7" width="59.6" height="51.6" rx="5.7" fill="url(#alice-avatar-sheen)" stroke="#c58afb" stroke-width="0.53" opacity=".65"/>
-<path d="M15 22.25h25.83" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M67 67q-1 4.55 -8 4.55" fill="none" stroke="#c58afb" stroke-width="0.66" opacity=".9"/>
-<rect x="11" y="25" width="55" height="46" rx="5" fill="url(#alice-avatar-well)" stroke="#81d7ff" stroke-width="0.45"/>
-<path d="M14 32v-4h5m38 0h5v4M14 63v5h5m39 0h4v-5" fill="none" stroke="#81d7ff" stroke-width="0.65"/>
-  <g data-part="viewer-ground-grid" fill="none" stroke="#6f96c3" stroke-width=".4" opacity=".55">
-    <path d="M15.5 62.4h46m-46.8 2.7h47.6m-47.8 3.15h47.8"/>
-    <path d="M29.4 60.75l-10.7 8.1m15.6-8.1-4.4 8.1m11.5-8.1 4.5 8.1m.8-8.1 10.4 8.1"/>
-    <g data-part="viewer-orbital-projection">
-      <path d="M18.6 60.9q-3.3 1.17-2.1 3.1m42.9-3.1q3.3 1.17 2.1 3.1" fill="none" stroke="#81d7ff" stroke-width="0.72"/>
-      <g class="nx-component-accent">
-        <path d="M16.1 63.9l.6.55-.14-.92" fill="none" stroke="#edf8ff" stroke-width="0.61"/>
-        <circle cx="16.86" cy="64.5" r="0.65" fill="#f6b489" stroke="none" stroke-width="0.5"/>
-      </g>
-      <path d="M19.2 65.55l-.94.7m40.4-.65.94.7" fill="none" stroke="#f6b489" stroke-width="0.55"/>
+  <rect x="5.9" y="21.4" width="67.3" height="63.3" rx="9" fill="#070e20"/>
+  <rect x="5.9" y="18.3" width="67.3" height="63.3" rx="9" fill="url(#ceqia-avatar-workspace-plate)" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width="1.38"/>
+  <rect x="8" y="20.3" width="63.1" height="59.8" rx="7.1" fill="url(#ceqia-avatar-workspace-pocket)" stroke="#5d7caa" stroke-width=".72"/>
+  <path d="M7.5 29v-2.3q0-6.9 7.15-7.2h17.4l-8.9 2.12h-7.8l-4.48 2.7Z" fill="url(#ceqia-avatar-workspace-cut)" opacity=".77"/>
+  <path d="M63.1 20.2q6.25.7 6.8 6.2L67 24.3l-4.05-2.8Z" fill="#cbb0ff" opacity=".48"/>
+  <path d="M14 19.35h17.8M9.4 49.6v17.3m57.9 8.5q-1.65 3.7-7.9 3.7H52" fill="none" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width=".9"/>
+  <g data-part="portrait-reference-field">
+    <ellipse cx="39.3" cy="48.8" rx="29" ry="29.5" fill="url(#ceqia-avatar-workspace-halo)" opacity=".9"/>
+    <path d="M13 36v-7l4.4-4.35h8.1m28.2 0h7.1l4.8 4.8v6.5M13 65.5v6.9l4.5 4.4h6.3m32.1 0h5.1l4.5-4.4v-7" fill="none" stroke="#8caddc" stroke-width=".78" opacity=".7"/>
+    <path d="M14.7 42.2v13m49.15-13v13M20.8 24.7h6m29.1 0h5" fill="none" stroke="#93dcff" stroke-width=".57" stroke-dasharray="1.1 1.45" opacity=".7"/>
+    <path d="M13.15 60h5.2m42 0h5.1M39.2 24v4" fill="none" stroke="#7773ac" stroke-width=".64"/>
+  </g>
+  <g clip-path="url(#ceqia-avatar-workspace-aperture)">
+    <g transform="translate(-11.9 5.2) scale(.55)">
+<g class="ceqia-avatar-reference-portrait" data-part="local-vrm-portrait">
+<g data-detail="ash-brown-twin-tails" fill="url(#ceqia-avatar-portrait-hair)" stroke="#554b48" stroke-width=".6">
+<path d="M63 47Q47 45 46 69l-3 59-4 13q10 2 20-5l9-61Z" />
+<path d="M123 47q15-2 17 21l3 62 4 11q-12 3-23-5l-7-61Z" />
+<path d="M58 66q-4 37-8 68m10-54-5 51m72-65q7 34 8 68m-10-52 5 49" fill="none" stroke="#ddc8b0" stroke-width=".4" opacity=".7" />
+<path d="M52 62q-3 46-7 67m89-64q2 39 5 65" fill="none" stroke="#72665b" stroke-width=".5" />
+<path d="M55 56q-3 6-3 12m80-12q3 6 3 12" stroke="#181c23" stroke-width="1.69" />
+</g>
+<path d="M58 78Q48 49 71 40q22-13 43 1 21 7 19 38l-6 41H60Z" fill="url(#ceqia-avatar-portrait-hair)" stroke="#554b48" stroke-width=".65" />
+<g data-detail="dark-techwear-bust">
+<path d="M82 107v14l-22 6-12 13 5 4h81l5-4-14-13-21-6v-14Z" fill="url(#ceqia-avatar-portrait-skin)" stroke="#806965" stroke-width=".55" />
+<path d="m68 118 12 6 13 15 14-15 12-6 12 11 9 12-5 4H51l-5-4 10-13Z" fill="url(#ceqia-avatar-portrait-cloth)" stroke="#808993" stroke-width=".65" />
+<path d="m63 122 13 8-8 5 16 9M123 122l-13 8 8 5-16 9" fill="#161b22" stroke="#646c76" stroke-width=".5" />
+<path d="M79 116q14 7 28 0l-1 10-13 11-13-11Z" fill="url(#ceqia-avatar-portrait-cloth)" stroke="#555861" stroke-width=".55" />
+<path d="M80 119q13 7 26 0M57 133l8 7m65-7-8 7" fill="none" stroke="#818691" stroke-width=".4" />
+<path d="m86 133 7-3 7 3 2 10H84Z" fill="url(#ceqia-avatar-portrait-buckle)" stroke="#919ba8" stroke-width=".6" />
+<path d="m89 136 4-2 4 2v5h-8Z" fill="#10141c" stroke="#555e6c" stroke-width=".45" />
+<path d="m60 130 13 9m53-9-13 9" stroke="#99a6b7" stroke-width="1.1" />
+<path d="m62 130 2 4 3-2 2 4 3-2m52-4-2 4-3-2-2 4-3-2" fill="none" stroke="#151a21" stroke-width=".55" />
+</g>
+<g data-part="portrait-face">
+<path d="M62 71q0-23 31-24 31 1 31 24l-2 22q-3 18-29 30-26-12-29-30Z" fill="url(#ceqia-avatar-portrait-skin)" stroke="#9b7e76" stroke-width=".6" />
+<path d="M68 82q8-5 17-1m17 0q10-4 17 1" fill="none" stroke="#a9958e" stroke-width=".55" />
+<g class="ceqia-avatar-reference-eyes" data-part="vrm-eyes">
+<g transform="translate(0 0)">
+<path d="M67 88q8-7 19 1-2 11-10 10-7-1-9-11Z" fill="#fff3ed" stroke="#b79b96" stroke-width=".45" />
+<ellipse cx="77.5" cy="91.3" rx="5.1" ry="7" fill="url(#ceqia-avatar-portrait-iris)" stroke="#68647b" stroke-width=".55" />
+<ellipse cx="77.5" cy="89" rx="1.05" ry="2.35" fill="#41455c" />
+<path d="M74 94q3.5 4 7 0" fill="none" stroke="#d7e5dd" stroke-width=".45" />
+<ellipse cx="75" cy="87" rx="1.3" ry="1.7" fill="#fff" opacity=".94" />
+<circle cx="80" cy="94" r=".7" fill="#e8eff2" />
+<path d="M66 86q9-5 20 3-10-5-18 0Z" fill="#30313b" />
+<path d="m69 87-3-3m6 2-2-3M70 97q6 5 13 0" fill="none" stroke="#63545a" stroke-width=".5" />
+</g>
+<g transform="translate(186 0) scale(-1 1)">
+<path d="M67 88q8-7 19 1-2 11-10 10-7-1-9-11Z" fill="#fff3ed" stroke="#b79b96" stroke-width=".45" />
+<ellipse cx="77.5" cy="91.3" rx="5.1" ry="7" fill="url(#ceqia-avatar-portrait-iris)" stroke="#68647b" stroke-width=".55" />
+<ellipse cx="77.5" cy="89" rx="1.05" ry="2.35" fill="#41455c" />
+<path d="M74 94q3.5 4 7 0" fill="none" stroke="#d7e5dd" stroke-width=".45" />
+<ellipse cx="75" cy="87" rx="1.3" ry="1.7" fill="#fff" opacity=".94" />
+<circle cx="80" cy="94" r=".7" fill="#e8eff2" />
+<path d="M66 86q9-5 20 3-10-5-18 0Z" fill="#30313b" />
+<path d="m69 87-3-3m6 2-2-3M70 97q6 5 13 0" fill="none" stroke="#63545a" stroke-width=".5" />
+</g>
+</g>
+<path d="m93 99-1 5 2 1" fill="none" stroke="#c5a097" stroke-width=".45" />
+<path d="M88 111q5 1.8 10 0" fill="none" stroke="#ad8283" stroke-width=".65" stroke-linecap="round" />
+<path d="M90 112h6" stroke="#fff4ec" stroke-width=".4" />
+</g>
+<g data-detail="layered-fringe-and-ahoge" fill="url(#ceqia-avatar-portrait-fringe)" stroke="#77685e" stroke-width=".5">
+<path d="M58 73q-2-35 34-35 35-1 37 35l-2 34-8-3 1-27-3 6-11-1-2-11-2 10-10-1-3-12-2 12-11 1-2-9-1 11-12 1-1-7 2 28-8 3Z" />
+<path d="M92 39q-17-7-14-20 3 11 17 18-2-11 7-16-6 9-5 17" />
+<path d="M86 42Q65 48 65 73m22-28Q77 58 79 75m13-31-1 17m7-16 4 18m1-21q16 11 17 31M60 84l1 16m65-17-2 17" fill="none" stroke="#e7d2b8" stroke-width=".45" opacity=".72" />
+<path d="M83 43q-12 11-13 32m28-31 8 32m2-30q13 15 15 29" fill="none" stroke="#8e7c6b" stroke-width=".45" />
+<path d="M65 61q13-7 23-5m11 0q13 0 20 8" fill="none" stroke="#f1dfc7" stroke-width="1" opacity=".4" />
+</g>
+</g>
     </g>
   </g>
-<ellipse cx="37" cy="65" rx="21.5" ry="6" fill="url(#alice-avatar-glass)" stroke="#c58afb" stroke-width="0.9"/>
-<ellipse cx="37" cy="64" rx="17.5" ry="3.8" fill="#080f23" stroke="#81d7ff" stroke-width="0.55"/>
-  <g data-part="local-vrm-portrait" class="nx-module-drift">
-    <path d="M23 58q1-6 1-15 0-7 3-12 3.7-5 11.5-4.2Q51 26.4 54 38q2 9 1.7 18l2 7-8.6 2.7-11.4-3.2-11.6 4.2-6-3.3Z" fill="url(#alice-avatar-hair)" stroke="#94817d" stroke-width=".64"/>
-    <path d="M35 27.1q-1.48-3.22.05-4.85 1.95-1.43 4.73 4.62l-1.18-.1q-1.88-3.73-2.69-3.53-.71.27.33 3.52Z" fill="url(#alice-avatar-hair)" stroke="#e3d6c0" stroke-width=".46" class="nx-portrait-motion"/>
-    <path d="M20.5 63q1.7-6.1 6.9-8.85l7.1-2.5h8l7.9 2.5 6.75 6.9 1.05 3.85q-8.4 3.55-19.05 3.6-12.7 0-19.6-3.45Z" fill="url(#alice-avatar-coat)" stroke="#6c7a8b" stroke-width=".7"/>
-    <path d="M33.2 54l5.1 1.85 5.2-1.85 4.2 4.5-.9 9.15-8 .85-8.1-.9-.9-8.85Z" fill="url(#alice-avatar-fabric)" stroke="#929aa8" stroke-width=".55"/>
-    <path d="M34.3 49.6h8.45l.65 3.55-4.95 3.6-4.95-3.6Z" fill="url(#alice-avatar-skin)" stroke="#aa8384" stroke-width=".38"/>
-    <path d="M27.2 38.25q.7-6.6 10.8-7 9.1.1 12.5 6.3l-1.2 8.25q-1.3 6.25-10.9 9.9-9.16-3.76-10.45-9.8Z" fill="url(#alice-avatar-skin)" stroke="#b58184" stroke-width=".48"/>
-    <path d="M26 41.7q-2-11.5 7.1-14 6.7-2.1 12.9.8 5.4 2.7 6 8.85l-.65 4.75-3.85-.5-.6-4.9-.55 4.4-4.6-.05-.63-3.65-.47 3.5-4.38.12-.77-4.8-.5 4.9-4.15.35-.6-2.4-.28 2.47-3.2.22Z" fill="url(#alice-avatar-hair)" stroke="#877771" stroke-width=".56"/>
-    <path d="M33.6 28.7q-4.4 3-4.5 9.7m8.6-10.3q-2 3.2-2.1 7.75m5.05-7.7q2 3.5 2.25 7.6m4.5-5.4q2.8 2.94 2.7 6" fill="none" stroke="#eddfc7" stroke-width=".47" opacity=".76"/>
-    <!-- Los mechones delanteros pasan por encima de las solapas. -->
-    <g data-part="vrm-eyes" class="nx-secondary-motion">
-      <path d="M29.55 44.14q3.75-1.88 7.18.62-1.36 2.95-4.9 2.11-1.6-.41-2.28-2.73Zm11.4.62q3.42-2.45 7.18-.56-.65 2.13-2.31 2.67-3.68.65-4.87-2.11Z" fill="#fff5ef" stroke="#59434c" stroke-width=".38"/>
-      <path d="M29.25 44.12q3.85-2.15 7.63.69m3.9 0q3.76-2.75 7.62-.69" fill="none" stroke="#37323a" stroke-width=".77"/>
-      <ellipse cx="33.4" cy="44.96" rx="1.52" ry="1.62" fill="url(#alice-avatar-iris)" stroke="#53637d" stroke-width=".31"/>
-      <ellipse cx="44.52" cy="44.98" rx="1.52" ry="1.62" fill="url(#alice-avatar-iris)" stroke="#53637d" stroke-width=".31"/>
-      <path d="M33.4 44.05v.85m11.12-.83v.85" fill="none" stroke="#263747" stroke-width=".54"/>
-      <path d="M32.85 44.04h.37m10.75.02h.36" fill="none" stroke="#fff" stroke-width=".56"/>
-    </g>
-    <path data-part="vrm-closed-lids" d="M29.55 44.65q3.34 2.15 7.15.11m4.03 0q3.83 2.05 7.2-.12" fill="none" stroke="#4b3541" stroke-width=".64" opacity="0"/>
-    <path d="M38.25 47.2l-.45 1.55h.8m-1.91 2.82q1.55 .13 3.36-.06" fill="none" stroke="#986675" stroke-width=".44"/>
-    <g data-part="jacket-harness">
-      <path d="M34 53.35q4.4 2.6 9.1 0l-.9 2.1-3.5 1.4-3.7-1.4Z" fill="#17171e" stroke="#73717a" stroke-width=".5"/>
-      <path d="M32.03 56.34l5.43 2.08 1.3-.57 1.15.54 5.26-2.1m-6.41 2.2v8.79m-8.37-.91 17-3.6" fill="none" stroke="#242d37" stroke-width="1.16"/>
-      <path d="M28.2 55.2l-2.1 3.6 2 1.05-2.7 4.96m22.75-9.2 2.98 3.75-2.05 1.22 2.95 3.65m-27.5-4.5-1.3 4m31.1-4.2 1.55 4.2" fill="none" stroke="#657587" stroke-width=".57"/>
-      <rect x="37.8" y="57.15" width="1.95" height="1.87" rx=".35" fill="#a9b7c6" stroke="#3e4857" stroke-width=".44"/>
-      <rect x="36.68" y="64.55" width="3.7" height="1.72" rx=".38" fill="#7e8c9a" stroke="#2e3744" stroke-width=".5"/>
-      <path d="M26.9 63.4l-.85 1.7m25.8-1.55 1 1.85" fill="none" stroke="#b0b6bd" stroke-width=".44" stroke-dasharray=".55 .62"/>
-      <path d="M30.1 58.35l-1.55 5.55m18.56-5.55 1.75 5.55" fill="none" stroke="#8c9ca8" stroke-width=".45" stroke-dasharray=".72 .6"/>
-      <path d="M38.8 60v3.3m-.15.6v.6" fill="none" stroke="#9fadb7" stroke-width=".46" stroke-dasharray=".64 .58"/>
-      <g data-part="coat-fasteners">
-        <path d="M25.1 61.4l.95-1.9m25 .46.97 1.88" fill="none" stroke="#aab9c9" stroke-width="0.54"/>
-        <rect x="25.3" y="61.8" width="1.46" height="1.26" rx="0.34" fill="#222930" stroke="#aab9c9" stroke-width="0.4"/>
-        <rect x="50.3" y="61.75" width="1.43" height="1.26" rx="0.34" fill="#222930" stroke="#aab9c9" stroke-width="0.4"/>
-        <path d="M32.9 66.1l.52 1m9.65-2.77.43.93" fill="none" stroke="#c5cad4" stroke-width="0.48"/>
-      </g>
-      <g data-part="vrm-shoulder-hardware">
-        <path d="M26.65 55.64l2.17-1.23m19.41.08 2.16 1.32" fill="none" stroke="#7395b3" stroke-width=".66"/>
-        <path d="M23.02 61.06l2.1.54-.68 2.51-2.2-.57Zm30.3.5 2.1-.56.78 2.47-2.12.61Z" fill="#182331" stroke="#6d879d" stroke-width=".53"/>
-        <path d="M23.08 62.43l1.12.3m30-.07 1.12-.3" fill="none" stroke="#c8cbd2" stroke-width=".52"/>
-      </g>
-      <g data-part="collar-webbing">
-        <path d="m30.25 60.12 6.62-5.25 1.82-.34 1.79.34 6.9 5.29-1.38.91-6.68-4.59h-1.16l-6.65 4.49Z" fill="#333943" stroke="#929598" stroke-width=".45"/>
-        <path d="m33.18 58.35 1.36-.97m7.67.04 1.26.95" stroke="#b8bdbe" stroke-width=".65"/>
-        <g class="nx-working-part" data-part="hanging-webbing">
-          <path d="M37.62 55.62q1.09-.8 2.2 0l-.18 5.6-.4 2.24-.82.95-.66-.95-.29-2.3Z" fill="#232931" stroke="#7a838a" stroke-width=".54"/>
-          <path d="M37.82 59.58h1.64v1.08h-1.64Zm.33 2.63h1v1.14h-1Z" fill="#49535d" stroke="#c3c9c9" stroke-width=".35"/>
-        </g>
-        <path d="m36.85 54.6 1.8-.9 1.78.9-.29 1.49-1.49 1.05-1.51-1.05Z" fill="#444b53" stroke="#bfc3bf" stroke-width=".48"/>
-      </g>
-    </g>
-    <g data-part="vrm-collar-and-lining">
-      <path d="M23.3 63.74l1.67.63 1.51-1.06m27.24.46-1.62.6-1.49-1.06" fill="none" stroke="#536780" stroke-width=".58"/>
-      <path d="M33.15 54.48l2.6 1.65m7.05-1.96-2.47 1.96m-6.83 5.44.85 1.1 2.35-.51m4.62 2.38 3.85-.72" fill="none" stroke="#e0e5e9" stroke-width=".52" opacity=".9"/>
-      <path d="M36.75 54.55h3.3m-2.77.8h2.17" fill="none" stroke="#8494ab" stroke-width=".48"/>
-    </g>
-    <g data-part="vrm-side-locks">
-      <g data-part="left-temple-lock" class="nx-working-part">
-        <path d="M25.7 37.3l2 .9q-.2 9.15 1.8 15.15l-.88 7.1q-.46 4.3-3.8 6.05l.63-4.5-1.5-7.45Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
-        <path d="M26.18 42.1q-1.25 11.9.66 19.2l-.95 3.5m1.39-16.25.47 7.1" fill="none" stroke="#eadcc2" stroke-width=".57"/>
-        <path d="M26.1 51q-.75 6.4.55 9.27" fill="none" stroke="#9c877b" stroke-width=".45"/>
-      </g>
-      <g data-part="right-temple-lock" class="nx-working-part">
-        <path d="M49.8 36.6l2.33.55 1.75 16.4q.8 6.95-1.8 13.1l-1.3-4.35-1.35-5.45.12-7.8Z" fill="url(#alice-avatar-hair)" stroke="#97847a" stroke-width=".49"/>
-        <path d="M51.58 42.7q1.93 9.58.72 19.34m-.55-12.84q.61 5.25.37 8.75" fill="none" stroke="#e8dac0" stroke-width=".57"/>
-        <path d="M50.87 48.7q-.23 8.25 1.29 14.95" fill="none" stroke="#a89583" stroke-width=".45"/>
-      </g>
-      <path d="M29.2 32.46q1.05-2.11 3.57-3.17m14.07 1.45q2.34 1.04 3.52 3.44" fill="none" stroke="#fbf0d6" stroke-width=".48" opacity=".75"/>
-    </g>
-  </g>
-<path d="M19 65q18 9 37 0" fill="none" stroke="#c58afb" stroke-width="0.68"/>
-  <g data-part="viewer-orientation">
-    <path d="M15 60v-7m0 7 5-2m-5 2 2.7 3.5" fill="none" stroke="#81d7ff" stroke-width="0.62"/>
-    <circle cx="15" cy="53" r="1.06" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".19"/>
-    <circle cx="15" cy="53" r="0.59" fill="#81d7ff" stroke="#080f23" stroke-width="0.52"/>
-    <circle cx="14.83" cy="52.75" r="0.19" fill="#edf8ff" stroke="none" stroke-width="0"/>
-    <circle cx="20" cy="58" r="0.99" fill="#c58afb" stroke="none" stroke-width="0" opacity=".19"/>
-    <circle cx="20" cy="58" r="0.55" fill="#c58afb" stroke="#080f23" stroke-width="0.52"/>
-    <circle cx="19.83" cy="57.75" r="0.18" fill="#edf8ff" stroke="none" stroke-width="0"/>
-    <circle cx="17.7" cy="63.5" r="0.94" fill="#f6b489" stroke="none" stroke-width="0" opacity=".19"/>
-    <circle cx="17.7" cy="63.5" r="0.52" fill="#f6b489" stroke="#080f23" stroke-width="0.52"/>
-    <circle cx="17.53" cy="63.25" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0"/>
-    <path d="M24 67.5q13 6 26 0" fill="none" stroke="#81d7ff" stroke-width="0.75" opacity=".6"/>
-    <g data-part="turntable-index">
-      <path d="M25 67.3l.3 1.2m3.3-.35.2 1.2m3.6-.58.08 1.23m3.8-.83v1.35m4.05-1.47-.12 1.3m3.8-1.57-.21 1.23m3.5-1.94-.33 1.16" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
-      <path d="M26 68.7q11 3.2 22 0" fill="none" stroke="#edf8ff" stroke-width="0.7" class="nx-detail-flow" stroke-dasharray="2.5 7.5" opacity=".58"/>
-      <circle cx="22.2" cy="64.2" r="1.6" fill="none" stroke="#c58afb" stroke-width="0.5"/>
-      <circle cx="22.2" cy="64.2" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-1" opacity=".65"/>
-      <circle cx="52.9" cy="64.3" r="1.6" fill="none" stroke="#c58afb" stroke-width="0.5"/>
-      <circle cx="52.9" cy="64.3" r="0.88" fill="#c58afb" class="nx-detail-pulse nx-detail-delay-2" opacity=".65"/>
-    <path d="M31.1 68.9q5.9 1.4 11.8 0" fill="none" stroke="#81d7ff" stroke-width=".42" opacity=".7"/>
-      <g data-part="turntable-cursor" class="nx-instrument">
-        <path d="M35.2 67.2h3.6l-1.8 2.35Z" fill="#edf8ff" stroke="#81d7ff" stroke-width=".52"/>
-        <path d="M35.1 70.25h3.8" fill="none" stroke="#c58afb" stroke-width=".64" stroke-linecap="round"/>
-      </g>
-    </g>
-  </g>
+  <path d="M19 78.5h15.8m10.5 0h15.1" fill="none" stroke="#a08cdd" stroke-width=".58" opacity=".8"/>
+  <path d="m38.5 77.2 1.4-1.45 1.4 1.45-1.4 1.45Z" fill="#a5eafa" stroke="#415784" stroke-width=".47"/>
+<g data-detail="laminated-portrait-crystal" aria-hidden="true">
+  <path d="M7.2 35.4v-8.52q0-7.1 7.4-7.38h10.9l-5.75 1.29h-4.2l-4.5 2.61-2.08 3.51Z" fill="url(#ceqia-avatar-environment-glancing-light)" opacity=".82"/>
+  <path d="M7.7 51v19.14m1.78 5.53q2.08 3.78 6.15 4.17h16.8m15.1 0h11.85" fill="none" stroke="#060c1f" stroke-width="1.32" opacity=".8"/>
+  <path d="M7.15 32.65v-4.4q0-6.85 6.37-8.13m53.2 5.57 1.7 2.37m-3.02 50.15 2.95-2.58" fill="none" stroke="#c3f5ff" stroke-width=".84" opacity=".75"/>
+  <path d="M9.1 41.4v6.3m0 3.3v10.8m0 2.7v2.3m61.14-24.7v12.3" fill="none" stroke="url(#ceqia-avatar-environment-glancing-light)" stroke-width=".75" opacity=".66"/>
+  <path d="m11.2 73.9 2.05 2.22-1.05.67-2.05-2.3Zm54.95-51.69 1.35.63.82 1.24-1.48-.71Z" fill="#c9b1f8" opacity=".61"/>
+  <path d="M20.25 79.45h6.2m27.3 0h4.05" fill="none" stroke="#86cffe" stroke-width=".61" opacity=".72"/>
+</g>
+<g data-detail="nested-frame-corner-sections" aria-hidden="true">
+<path d="M6.54 28.35c.09-5.23 3.37-8.77 8.08-9.26h7.27l-2.7 1.11h-3.1c-3.56.05-6.21 2.34-7.15 5.27l-.93 2.62Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".92"/>
+<path d="M65.87 20.8q5.51 1.84 6.03 6.92v6.13l-1.3-4.03v-1.69q-.38-4.65-4.96-6.16Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".87"/>
+<path d="M6.59 68.2v5.66q.72 5.72 6.15 6.8h10.5l-3.2-.83h-6.89q-4.05-1.08-5.72-4.35Z" fill="#4b6499" opacity=".63"/>
+<path d="M70.1 66.3v5.15q0 5.68-6 7.21h-4.2m-40.9.02h-3.9q-3.39-.41-5.03-2.95" fill="none" stroke="#080d20" stroke-width="1.31" opacity=".8"/>
+<path d="M7.75 32v8.25m0 21.7v4.4m62.55 1.1v4.2m-7.15 7.7h-7.45m-32.3 0h-3.85" fill="none" stroke="#acd7fd" stroke-width=".6" opacity=".8"/>
+<path d="M12.75 21.94q2.16-.89 4.37-.89m49.1 1.55 1.05.81" fill="none" stroke="#effaff" stroke-width=".66" opacity=".85"/>
+</g>
 </g>
 <g data-part="rig-and-expressions">
-<rect x="73" y="23.8" width="20" height="25" rx="5" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="73" y="22" width="20" height="25" rx="5" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="73.95" y="22.95" width="18.1" height="23.1" rx="4.5" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="74.7" y="23.7" width="16.6" height="21.6" rx="3.7" fill="url(#alice-avatar-sheen)" stroke="#81d7ff" stroke-width="0.53" opacity=".65"/>
-<path d="M79 23.25h8" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M90 40q-1 3.25 -6 3.25" fill="none" stroke="#81d7ff" stroke-width="0.66" opacity=".9"/>
-<ellipse cx="83" cy="33.1" rx="7.3" ry="7.3" fill="#080f23" stroke="none" stroke-width="0.65"/>
-<ellipse cx="83" cy="32" rx="6.3" ry="6.3" fill="url(#alice-avatar-rim)" stroke="#edf8ff" stroke-width="0.75"/>
-<ellipse cx="83" cy="32" rx="4.6" ry="4.6" fill="url(#alice-avatar-glass)" stroke="#c58afb" stroke-width="0.73"/>
-<ellipse cx="83" cy="32" rx="3.1" ry="3.1" fill="url(#alice-avatar-well)" stroke="#c58afb" stroke-width="0.46"/>
-<g transform="rotate(0 83 32)">
-<path d="M83 26.9v2.4" fill="none" stroke="#edf8ff" stroke-width="0.56"/>
+  <path d="M73 33h3.7m-3.7 28h3.7m8.8 19.6V86" fill="none" stroke="#533f81" stroke-width="2.9"/>
+  <path d="M73 33h3.7m-3.7 28h3.7m8.8 19.6V86" fill="none" stroke="#a58bdd" stroke-width=".72"/>
+  <g data-part="humanoid-rig-preview">
+    <rect x="76" y="19.1" width="17.8" height="31.1" rx="5" fill="#080f21"/>
+    <rect x="76" y="17.4" width="17.8" height="31.1" rx="5" fill="url(#ceqia-avatar-workspace-plate)" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width=".95"/>
+    <rect x="78.1" y="19.5" width="13.6" height="26.9" rx="3.35" fill="url(#ceqia-avatar-workspace-pocket)" stroke="#6681b0" stroke-width=".57"/>
+    <path d="M79 24.4V23q0-2.47 2.57-2.48h4.3m4.44 22.4-1.27 1.94h-4.2" fill="none" stroke="#a5eaff" stroke-width=".59"/>
+    <ellipse cx="84.9" cy="33.3" rx="5.45" ry="8.5" fill="none" stroke="#7f6cab" stroke-width=".47" stroke-dasharray="1.1 1.3"/>
+    <path d="m81.5 35.7 .79-3.05 2.61-1.13 2.7 1.13.72 3.05m-3.42-4.18v6.62m-2.52 3.1 2.52-3.1 2.52 3.1" fill="none" stroke="#8fe5ff" stroke-width=".8"/>
+    <circle cx="84.9" cy="28.9" r="1.47" fill="url(#ceqia-avatar-workspace-cut)" stroke="#e2f6ff" stroke-width=".51"/>
+    <circle cx="82.29" cy="32.65" r=".63" fill="#d6e6ff"/><circle cx="87.6" cy="32.65" r=".63" fill="#d6e6ff"/><circle cx="84.9" cy="38.14" r=".67" fill="#d1b5fb"/>
+  <g data-detail="joint-readout-and-recess" aria-hidden="true">
+  <path d="M77.15 27.7v-4.22q0-4.95 4.56-5.08h6.7l-2.65 1.14h-3.93l-2.5 1.68Z" fill="url(#ceqia-avatar-environment-glancing-light)" opacity=".79"/>
+  <path d="M91.9 31v11.1q-.1 4.86-4.76 5.44h-5.02" fill="none" stroke="#090d22" stroke-width="1.05"/>
+  <path d="M79.5 35.3h1.65m-1.65-3h1m6.85-.05 2.62-.02m-1.22 3.15h1.42m-4.95 8.22h4.11" fill="none" stroke="#88bbdf" stroke-width=".52" opacity=".69"/>
+  <circle cx="84.9" cy="38.13" r="1.15" fill="none" stroke="#b8a6ee" stroke-width=".42"/>
+  <path d="M82.7 41.5h-.94m6.03.02h-.9" stroke="#d9c5f7" stroke-width=".54"/>
 </g>
-<g transform="rotate(22.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
+<g data-detail="rig-crystalline-mount" aria-hidden="true">
+<path d="M79.25 26.7v-2.47q.12-3.08 3.12-3.38h4.52l-1.94 1.12h-2.7l-1.53 1.19Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".62"/>
+<path d="M79 34.2v5.06m.68-2.1h1.3m.3 5.85 1.1.62h4.96l1.36-.9" fill="none" stroke="#7b8ec2" stroke-width=".55" opacity=".66"/>
+<path d="M88.15 36.05h2.04m-1.2 1.38h1.05m-.95 2.04h.96" stroke="#b39beb" stroke-width=".56"/>
+<circle cx="84.9" cy="38.14" r=".29" fill="#e7e8ff"/>
 </g>
-<g transform="rotate(45 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
 </g>
-<g transform="rotate(67.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
+  <g data-part="expression-catalog-readonly">
+    <rect x="76" y="51.8" width="17.8" height="29.7" rx="5" fill="#080f21"/>
+    <rect x="76" y="50.3" width="17.8" height="29.7" rx="5" fill="url(#ceqia-avatar-workspace-plate)" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width=".95"/>
+    <rect x="78.1" y="52.25" width="13.6" height="25.7" rx="3.35" fill="url(#ceqia-avatar-workspace-pocket)" stroke="#8f7bc3" stroke-width=".54"/>
+    <path d="M80 54.9h9m-9 6.3h9m-9 7.25h9m-9 6.7h9" fill="none" stroke="#626089" stroke-width=".44" opacity=".75"/>
+    <path d="M81.1 58.4q3.1-2.25 6.8 0-3.55 2.75-6.8 0Zm.2 5.1q3.25 2.4 6.55 0m-6.4 8.6q3.17-2.21 6.5 0" fill="none" stroke="#c5aaff" stroke-width=".8"/>
+    <circle cx="84.5" cy="58.5" r=".79" fill="#b4e9f7"/>
+    <path d="M90.2 55.8v4.35m0 2.6v3.95m0 2.85v4" stroke="#a08cda" stroke-width=".52" opacity=".77"/>
+  <g data-detail="facial-expression-cartridges" aria-hidden="true">
+  <path d="M77.15 58.15v-2.17q0-4.34 4.51-4.58h6.8l-3.14 1.18h-3.6l-2.43 1.61Z" fill="url(#ceqia-avatar-environment-glancing-light)" opacity=".77"/>
+  <path d="M92.1 63.4v9.8q0 4.83-4.42 5.51h-5.95" fill="none" stroke="#0b0d23" stroke-width="1.06"/>
+  <path d="M80.25 55.4h1.38m5.73 0h1.18m-8.33 13.63h1.16m6.35 0h1.1" fill="none" stroke="#d2b1f3" stroke-width=".55"/>
+  <circle cx="80.2" cy="63.5" r=".37" fill="#97cafa"/><circle cx="89.07" cy="63.5" r=".37" fill="#d4b6ff"/>
+  <path d="m82.4 74.7 2.22.06 1.96-.1" fill="none" stroke="#c2a6e7" stroke-width=".49" opacity=".7"/>
 </g>
-<g transform="rotate(90 83 32)">
-<path d="M83 26.9v2.4" fill="none" stroke="#edf8ff" stroke-width="0.56"/>
+<g data-detail="isolated-expression-drawers" aria-hidden="true">
+<path d="M78.95 56.08v-.86q.19-2.25 2.55-2.45h4.77l-2.77.8h-1.47l-1.93 1.37Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".65"/>
+<path d="M80.15 60.61h8.6m-8.6 7.24h8.6m-8.6 7.04h8.6" fill="none" stroke="#070d20" stroke-width=".9" opacity=".83"/>
+<path d="M81.25 60.37h2.88m1.62 7.29h2.18m-6.81 6.98h3.35" fill="none" stroke="#c7a6ee" stroke-width=".44" opacity=".78"/>
+<path d="M90.4 57.6v2.55m0 6.1v1.86m0 3.2v1.64" stroke="#9bc9ec" stroke-width=".39"/>
 </g>
-<g transform="rotate(112.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(135 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(157.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(180 83 32)">
-<path d="M83 26.9v2.4" fill="none" stroke="#edf8ff" stroke-width="0.56"/>
-</g>
-<g transform="rotate(202.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(225 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(247.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(270 83 32)">
-<path d="M83 26.9v2.4" fill="none" stroke="#edf8ff" stroke-width="0.56"/>
-</g>
-<g transform="rotate(292.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(315 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<g transform="rotate(337.5 83 32)">
-<path d="M83 26.9v1.15" fill="none" stroke="#c58afb" stroke-width="0.56"/>
-</g>
-<path d="M78.905 29.606a4.725 4.725 0 0 1 5.418 -2.457" fill="none" stroke="#edf8ff" stroke-width="0.53" opacity=".58"/>
-<g data-part="humanoid-rig-preview">
-  <circle cx="83" cy="29.25" r="1.05" fill="#1b2a44" stroke="#edf8ff" stroke-width=".56"/>
-  <path d="M83 30.45v3.35m-4.3-.9 2.24-1.37h4.12l2.24 1.37M83 33.8l-1.35 2.75m1.35-2.75 1.35 2.75" fill="none" stroke="#81d7ff" stroke-width=".75"/>
-  <path d="M79.3 31.53h7.4" fill="none" stroke="#f6b489" stroke-width=".5" stroke-dasharray=".63 .8" opacity=".7"/>
-  <path d="M80.94 31.53h.05m4.07 0h.05M83 33.8h.05m-1.4 2.75h.05m2.65 0h.05" fill="none" stroke="#f6b489" stroke-width=".93"/>
-</g>
-<rect x="76" y="41" width="14" height="3.5" rx="1.6" fill="#080f23" stroke="#81d7ff" stroke-width="0.53"/>
-<rect x="76.7" y="41.72" width="9.45" height="1.96" rx="0.8" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".87"/>
-<path d="M77.2 42h8.3" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
-<rect x="73" y="51.8" width="20" height="27" rx="5" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="73" y="50" width="20" height="27" rx="5" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="73.95" y="50.95" width="18.1" height="25.1" rx="4.5" fill="#c58afb" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="74.7" y="51.7" width="16.6" height="23.6" rx="3.7" fill="url(#alice-avatar-sheen)" stroke="#c58afb" stroke-width="0.53" opacity=".65"/>
-<path d="M79 51.25h8" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M90 70q-1 3.25 -6 3.25" fill="none" stroke="#c58afb" stroke-width="0.66" opacity=".9"/>
-<g data-part="expression-catalog-readonly">
-  <rect x="76" y="54.4" width="14" height="5.7" rx="1.8" fill="#080f23" stroke="#c58afb" stroke-width=".52"/>
-  <path d="M77.5 57.28q2.65-2.55 5.18 0-2.47 2.22-5.18 0Z" fill="none" stroke="#edf8ff" stroke-width=".65"/>
-  <circle cx="80.15" cy="57.28" r=".67" fill="#81d7ff"/>
-  <path d="M85.1 57.28h3.2" fill="none" stroke="#c58afb" stroke-width=".67"/>
-  <rect x="76" y="61.0" width="14" height="5.25" rx="1.7" fill="#080f23" stroke="#c58afb" stroke-width=".52"/>
-  <path d="M77.5 62.95q2.35 2.3 5.15 0m-4.35.83-.38.85m3.67-.85.39.85" fill="none" stroke="#edf8ff" stroke-width=".61"/>
-  <path d="M85.1 63.6h2.1" fill="none" stroke="#81d7ff" stroke-width=".63"/>
-  <rect x="76" y="67.2" width="14" height="5.47" rx="1.7" fill="#080f23" stroke="#c58afb" stroke-width=".52"/>
-  <path d="M78.1 70q2.1-1.2 4.05 0-1.95 1.58-4.05 0Z" fill="#56637b" stroke="#edf8ff" stroke-width=".58"/>
-  <path d="M85.1 69.92h2.8" fill="none" stroke="#c58afb" stroke-width=".64"/>
 </g>
 </g>
 <g data-part="manual-console">
-<rect x="15" y="81.8" width="70" height="12" rx="5.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="15" y="80" width="70" height="12" rx="5.6" fill="url(#alice-avatar-glass)" stroke="url(#alice-avatar-rim)" stroke-width="1.05"/>
-<rect x="15.95" y="80.95" width="68.1" height="10.1" rx="5.1" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="16.7" y="81.7" width="66.6" height="8.6" rx="4.3" fill="url(#alice-avatar-sheen)" stroke="#81d7ff" stroke-width="0.53" opacity=".65"/>
-<path d="M21.6 81.25h28.7" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
-<path d="M82 84.4q-1 3.6399999999999997 -6.6 3.6399999999999997" fill="none" stroke="#81d7ff" stroke-width="0.66" opacity=".9"/>
-<rect x="19" y="83" width="22" height="6" rx="2.3" fill="#080f23" stroke="#c58afb" stroke-width="0.55"/>
-<path d="M20.5 86.9h2.8600000000000003l2.6399999999999997 -1.7999999999999998l2.2 2.34l3.08 -3.66l3.08 3.18h5.5" fill="none" stroke="#c58afb" stroke-width="0.9"/>
-<rect x="44" y="84" width="16" height="3.5" rx="1.6" fill="#080f23" stroke="#81d7ff" stroke-width="0.53"/>
-<rect x="44.7" y="84.72" width="9.2" height="1.96" rx="0.8" fill="#81d7ff" stroke="none" stroke-width="0" opacity=".87"/>
-<path d="M45.2 85h8.072000000000001" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
-<ellipse cx="65" cy="86" rx="1.8" ry="1.8" fill="#c58afb" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="65" cy="86" rx="0.9" ry="0.9" fill="#c58afb" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="64.85" cy="85.77" rx="0.26" ry="0.26" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="71" cy="86" rx="1.8" ry="1.8" fill="#f6b489" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="71" cy="86" rx="0.9" ry="0.9" fill="#f6b489" stroke="#080f23" stroke-width="0.42" class="nx-signal"/>
-<ellipse cx="70.85" cy="85.77" rx="0.26" ry="0.26" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-<ellipse cx="77" cy="86" rx="1.8" ry="1.8" fill="#c58afb" stroke="none" stroke-width="0" opacity=".17"/>
-<ellipse cx="77" cy="86" rx="0.9" ry="0.9" fill="#c58afb" stroke="#080f23" stroke-width="0.42"/>
-<ellipse cx="76.85" cy="85.77" rx="0.26" ry="0.26" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
-  <g data-part="gamepad-input">
-    <rect x="19" y="82.9" width="22" height="6.4" rx="2" fill="#080f23" stroke="#c58afb" stroke-width="0.49"/>
-    <path d="M23.2 84.2h3.2l1.05.6h4.2l1.15-.6h3.2q1.7 0 2.2 1.6l.55 1.4q.3 1.35-1.1 1.4l-2.9-1.1H25l-2.8 1.1q-1.4 0-1.1-1.4l.55-1.4q.5-1.6 1.6-1.6Z" fill="url(#alice-avatar-glass)" stroke="#81d7ff" stroke-width="0.65"/>
-    <path d="M25 85v2.1m-1.05-1.05h2.1" fill="none" stroke="#edf8ff" stroke-width="0.63"/>
-    <circle cx="34.75" cy="85.5" r="0.49" fill="#f6b489" stroke="none" stroke-width="0"/>
-    <circle cx="36.15" cy="86.15" r="0.45" fill="#c58afb" stroke="none" stroke-width="0"/>
-    <path d="M29 85.65h1.6" fill="none" stroke="#c58afb" stroke-width="0.47"/>
-    <path d="M42 86h3" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
-    <g data-part="controller-joysticks">
-      <circle cx="28.85" cy="87.1" r="0.76" fill="none" stroke="#c58afb" stroke-width="0.38"/>
-      <circle cx="32.3" cy="87.1" r="0.76" fill="none" stroke="#c58afb" stroke-width="0.38"/>
-      <circle cx="28.85" cy="87.1" r="0.32" fill="#edf8ff"/>
-      <circle cx="32.3" cy="87.1" r="0.32" fill="#edf8ff"/>
-      <path d="M23.4 83.7h2.1m8.2 0h2.1" fill="none" stroke="#81d7ff" stroke-width="0.54"/>
-    </g>
-  </g>
+  <rect x="9" y="86.4" width="82.5" height="8.6" rx="4.1" fill="#070d1d"/>
+  <rect x="9" y="84.7" width="82.5" height="8.6" rx="4.1" fill="url(#ceqia-avatar-workspace-plate)" stroke="url(#ceqia-avatar-workspace-ridge)" stroke-width="1.03"/>
+  <path d="M14 86h17.4m25.6 0h27.4m-31.6.2-2.6 4.8m33.2.8h3.4l2-1.3" fill="none" stroke="#9db5dd" stroke-width=".65"/>
+  <path d="M15.7 87.45h9l1.85 1.55-.7 2.34-2-.25-1.5-1.04h-4.4l-1.3 1.12h-2.05l-.65-2.15Z" fill="#0b152c" stroke="#87dafa" stroke-width=".55"/>
+  <path d="M16.8 88.55h2.05m-1-1v2.02m5.35-1.01h.1m1 1.03h.1" stroke="#d2efff" stroke-width=".63"/>
+  <path d="M31 88.65h5l1.9-1.32 2.56 3.14 2.1-1.82h5.1" fill="none" stroke="#8fddfb" stroke-width=".77"/>
+  <rect x="58.2" y="87.16" width="12.2" height="3.65" rx="1.5" fill="#0b152c" stroke="#a487d9" stroke-width=".52"/>
+  <path d="M60 89h2.7m1 0h1.8m1 0h1.9" stroke="#c2a4fc" stroke-width=".61"/>
+  <circle cx="77.25" cy="89" r="1.23" fill="#ab94ef"/><circle cx="82.1" cy="89" r="1.23" fill="url(#ceqia-avatar-workspace-amber)"/>
+<g data-detail="manual-control-beveled-inlays" aria-hidden="true">
+  <path d="M11.35 87.65q1.05-1.95 3.42-2.02h13.85l-3.7 1.05H16l-2.59 1.2Z" fill="url(#ceqia-avatar-environment-glancing-light)" opacity=".76"/>
+  <path d="M12.65 92.05h33.72m7.8 0h28.44q4.27 0 6.39-1.87" fill="none" stroke="#070b20" stroke-width="1.12" opacity=".86"/>
+  <path d="M15.3 87.4h8.6m8.1-1.1h13.3m12.8-.05h12.35" fill="none" stroke="#c4f5ff" stroke-width=".49" opacity=".77"/>
+  <path d="m28.4 87.4-1.15 3.13m26.47-3.21-1.6 3.31m19.6-3.63v3.65" fill="none" stroke="#a595db" stroke-width=".56" opacity=".68"/>
+  <path d="M77.02 88.67h.57m4.22-.04h.55" stroke="#fff0d0" stroke-width=".43"/>
+</g>
+<g data-detail="machined-command-track" aria-hidden="true">
+<path d="M29.4 86.28h18.8l1.33.96H33.9L32.8 88h-1.7Z" fill="url(#ceqia-avatar-bevel-prism)" opacity=".65"/>
+<path d="M56.9 91.2h13.1m-39.25.02h17.4" fill="none" stroke="#090c1f" stroke-width=".99"/>
+<path d="M72.5 87.04h2.65m8.25 3.45h2.9m-69.2.55h3.58" stroke="#bed6f4" stroke-width=".46" opacity=".83"/>
+<path d="m54.48 87.58-1.1 2.49m.2-2.85-1.1 2.53" stroke="#a290d9" stroke-width=".47"/>
+<circle cx="87.23" cy="88.59" r=".64" fill="#10162c" stroke="#a890d0" stroke-width=".43"/>
 </g>
 </g>
-<g data-part="rig-reference-markers">
-<path d="M17 38.35l1.65 1.65l-1.65 1.65l-1.65 -1.65Z" fill="url(#alice-avatar-beam)" stroke="#81d7ff" stroke-width="0.7"/>
-<path d="M15.35 40h3.3m-1.65 -1.65v3.3" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M17 42v3.5" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
-<path d="M61 42.35l1.65 1.65l-1.65 1.65l-1.65 -1.65Z" fill="url(#alice-avatar-beam)" stroke="#f6b489" stroke-width="0.7"/>
-<path d="M59.35 44h3.3m-1.65 -1.65v3.3" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M61 46v3.5" fill="none" stroke="#f6b489" stroke-width="0.53"/>
-<path d="M20 57.35l1.65 1.65l-1.65 1.65l-1.65 -1.65Z" fill="url(#alice-avatar-beam)" stroke="#81d7ff" stroke-width="0.7"/>
-<path d="M18.35 59h3.3m-1.65 -1.65v3.3" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M20 61v3.5" fill="none" stroke="#81d7ff" stroke-width="0.53"/>
-<path d="M56 59.35l1.65 1.65l-1.65 1.65l-1.65 -1.65Z" fill="url(#alice-avatar-beam)" stroke="#f6b489" stroke-width="0.7"/>
-<path d="M54.35 61h3.3m-1.65 -1.65v3.3" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M56 63v3.5" fill="none" stroke="#f6b489" stroke-width="0.53"/>
-<path d="M18 39l5-2m30 6 7 1m-38 14 4-3m25 4 5 1" fill="none" stroke="#81d7ff" stroke-width="0.41" stroke-dasharray="1 1.1"/>
-<ellipse cx="37" cy="64" rx="18" ry="4" fill="none" stroke="#81d7ff" stroke-width="0.49" stroke-dasharray="2 2"/>
 </g>
-  </g>
 </svg>

@@ -6,7 +6,7 @@ import test from 'node:test';
 import { prepareNoteJob, renderNotesWithPython } from './python-renderer.mjs';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
-const pythonExecutable = process.env.ALICE_TEST_PYTHON ?? path.join(projectRoot,
+const pythonExecutable = process.env.CEQIA_TEST_PYTHON ?? path.join(projectRoot,
   process.platform === 'win32' ? 'runtime/venv/Scripts/python.exe' : 'runtime/venv-linux/bin/python');
 const options = { projectRoot, pythonExecutable };
 

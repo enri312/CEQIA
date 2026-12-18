@@ -4,7 +4,7 @@ export async function openDashboardDestination(evaluate, until, destination) {
   await until(() => evaluate(`Boolean(document.querySelector(${selector}))`), `acceso del Dashboard a ${destination}`);
   await evaluate(`document.querySelector(${selector}).click()`);
   await until(
-    () => evaluate(`document.querySelector("#alice-page-outlet")?.dataset.route === ${JSON.stringify(destination)}`),
+    () => evaluate(`document.querySelector("#ceqia-page-outlet")?.dataset.route === ${JSON.stringify(destination)}`),
     `pantalla ${destination}`,
   );
 }

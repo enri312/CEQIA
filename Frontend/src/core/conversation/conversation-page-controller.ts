@@ -72,7 +72,7 @@ const contextSourceLabels = { history: "el historial", memory: "los recuerdos", 
 function contextProtectionNotice(sources: TrimmedContextSource[], inSearch = false) {
   if (!sources.length) return "";
   const scope = inSearch ? " al ampliar la búsqueda" : "";
-  return `Nyxia detectó un posible intento de inyección en ${listSources.format(sources.map(source => contextSourceLabels[source]))}${scope}. Recortó el contexto y conservó el texto original.`;
+  return `CEQIA detectó un posible intento de inyección en ${listSources.format(sources.map(source => contextSourceLabels[source]))}${scope}. Recortó el contexto y conservó el texto original.`;
 }
 
 function protectedRetrievalQuery(draft: string, history: ConversationMessage[]) {
@@ -548,7 +548,7 @@ export function createConversationPage(
     const newestExchangeId = input.messages.at(-1)?.exchangeId;
     const latest = input.showFullHistory ? input.messages : input.messages.slice(-12);
     const auto = input.automaticLearning;
-    const automaticLabel = auto?.phase === "evaluating" ? "Nyxia está evaluando qué recordar…"
+    const automaticLabel = auto?.phase === "evaluating" ? "CEQIA está evaluando qué recordar…"
       : auto?.phase === "error" ? "No pudo evaluar este turno · revisa Memoria"
       : auto?.enabled ? `${input.provider === "llamacpp" ? "Aprendizaje automático activo" : "Aprendizaje preparado · usa Gemma local"} · ${auto.count} recuerdos`
       : auto ? "Aprendizaje automático pausado" : null;
@@ -578,7 +578,7 @@ export function createConversationPage(
       automaticLabel, includeHistory, includeMemory, includeWindow,
       observationEnabled: input.observationEnabled, windowProcess: input.foregroundContext?.processName ?? null,
       voiceBusy: input.voice.active, voicePending: input.voice.pending,
-      statusLabel: input.voice.statusLabel || (sendPending ? "Nyxia está respondiendo"
+      statusLabel: input.voice.statusLabel || (sendPending ? "CEQIA está respondiendo"
         : error ? "Hay un problema que revisar"
         : review ? "Revisa el mensaje antes de enviarlo" : "Micrófono apagado"),
       statusTone: input.voice.statusLabel ? input.voice.statusTone : sendPending ? "busy" : error ? "error" : "idle",

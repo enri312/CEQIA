@@ -18,7 +18,7 @@ pub(crate) fn install(app: tauri::AppHandle) -> std::io::Result<()> {
 pub(crate) fn install_with(shutdown: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
     let mut signals = Signals::new([SIGINT, SIGTERM, SIGHUP])?;
     std::thread::Builder::new()
-        .name("alice-shutdown".into())
+        .name("ceqia-shutdown".into())
         .spawn(move || {
             if signals.forever().next().is_some() {
                 shutdown();

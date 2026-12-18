@@ -13,6 +13,8 @@ const types = { semantic: "Concepto", procedural: "Procedimiento", preference: "
 const validity = { confirmed: "REGISTRADA", conflict: "EN CONFLICTO", archived: "ARCHIVADA" };
 const phases: Record<SelfStudyPhase, string> = {
   idle: "Preparado para el próximo ciclo", studying: "Estudiando lecciones y resolviendo ejercicios…", completed: "Ciclo completado",
+  preparing: "Preparando un ejercicio de autoestudio", waiting: "Esperando un turno libre",
+  consulting: "Consultando a Gemma local", checking: "Comprobando el resultado",
   partial: "Ciclo parcial · quedan lecciones por repasar", deferred: "Estudio pendiente · sin ciclo en curso",
   error: "No se pudo completar el ciclo", disabled: "Autoestudio pausado",
 };
@@ -66,9 +68,9 @@ export function projectMemoryPage() {
     },
     automatic: {
       count: automaticMemory?.activeCount ?? 0, error: automaticError || "",
-      phase: !automaticMemory ? "Esperando el estado local de aprendizaje…" : automaticPhase === "evaluating" ? "Nyxia está evaluando qué merece conservar…" : automaticMemory.enabled ? "Activo · evalúa las nuevas conversaciones con Gemma" : "Pausado",
+      phase: !automaticMemory ? "Esperando el estado local de aprendizaje…" : automaticPhase === "evaluating" ? "CEQIA está evaluando qué merece conservar…" : automaticMemory.enabled ? "Activo · evalúa las nuevas conversaciones con Gemma" : "Pausado",
       records: [...(automaticMemory?.records ?? [])].reverse().map(record => ({
-        id: record.id, active: record.active, corrected: record.ownerCorrected, typeLabel: types[record.memoryType] === "Concepto" ? "Dato declarado" : types[record.memoryType],
+        id: record.id, active: record.active, updatedAt: record.updatedAt, corrected: record.ownerCorrected, typeLabel: types[record.memoryType] === "Concepto" ? "Dato declarado" : types[record.memoryType],
         content: record.content, evidence: record.evidence, importance: record.importance, date: memoryDateLabel(record.createdAt), source: record.sourceExchangeId,
       })),
     },

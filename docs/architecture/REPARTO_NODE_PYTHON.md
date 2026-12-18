@@ -92,7 +92,7 @@ eliminaron. Ver [auditoría, uso y resultados](https://github.com/enri312/nyxia/
    no crear un proceso por nota ni un servidor permanente por defecto.
 5. Integrar sólo después de demostrar equivalencia y un coste aceptable.
    Mantener los permisos, detección de notas editadas, hashes y escritura atómica
-   existentes. `records.json` y los demás almacenes de Alice siguen siendo canónicos.
+   existentes. `records.json` y los demás almacenes de CEQIA siguen siendo canónicos.
 
 El ensayo inicial se realizó en `experiments/node-python-obsidian/`, excluido
 de Git. La versión utilizable está en `Backend/adapters/obsidian_note_formatter.py`
@@ -108,5 +108,5 @@ describe entrada/salida por tuberías y tiempos de espera; estos límites tambi�
 deben aplicarse desde el supervisor que invoque el adaptador.
 
 Después de cada incorporación: pruebas del contrato, prueba de fallo del
-adaptador, arranque y función afectada en Alice, README/Roadmap y commit. El
+adaptador, arranque y función afectada en CEQIA, README/Roadmap y commit. El
 trabajo de persistencia y grafos se revisará por separado, como se acordó.

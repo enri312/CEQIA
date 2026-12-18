@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
-  <title id="title">Diagrama de componentes de Alice</title><desc id="desc">Capas de presentación, núcleo local, frontera Tauri, persistencia privada e integraciones externas.</desc>
+  <title id="title">Diagrama de componentes de CEQIA</title><desc id="desc">Capas de presentación, núcleo local, frontera Tauri, persistencia privada e integraciones externas.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker></defs>
   <rect width="960" height="500" rx="8" fill="#050d19"/><text x="34" y="38" fill="#f59e0b" font-family="Consolas,monospace" font-size="13" font-weight="700">D-02 · ARQUITECTURA DE COMPONENTES</text>
   <g font-family="Inter,Segoe UI,sans-serif"><g fill="#081522" stroke="#25415f"><rect x="38" y="72" width="884" height="92" rx="5"/><rect x="38" y="184" width="884" height="118" rx="5"/><rect x="38" y="322" width="884" height="116" rx="5"/></g>

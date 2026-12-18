@@ -8,7 +8,9 @@ import { buildCognitiveVolumeGraph, currentVolumeAssociations, type ConfirmedMem
 import type { LearningArrival, mountVolumeScene } from "./volume-canvas";
 import { buildVolumeLearningSnapshot, createVolumeLearningCheckpoint } from "./volume-learning";
 import { projectLearningActivity, projectVolumeInspector, volumeActivityFrame, type VolumeLearningActivityState } from "./volume-projection";
+import { canDrawVolumeFiber } from "./bilobed-volume";
 import { buildVolumeSignalSnapshot } from "./volume-signals";
+import { confirmedVolumeRecall, projectVolumeLiveActivity } from "./volume-live-activity";
 
 export type VolumeInputs = {
   snapshot: BrainSnapshot;
@@ -53,6 +55,13 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     return identity;
   }
 
+  function syncStudyHighlight() {
+    const { learningActivity } = readInput();
+    const phase = learningActivity?.selfStudyPhase;
+    canvas?.setStudyStage(learningActivity?.native && learningActivity.selfStudySource.status === "ready"
+      && (phase === "consulting" || phase === "checking") ? phase : null);
+  }
+
   function publishSignals() {
     const nowMs = Date.now();
     const signals = buildVolumeSignalSnapshot(activity, activityStatus === "ready", nowMs);
@@ -71,17 +80,22 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   }
 
   function publishGraph() {
-    const { snapshot, selfStudy, learningReady, learningActivity } = readInput();
+    const { snapshot, desktopApp, selfStudy, learningReady, learningActivity } = readInput();
     validAssociations = currentVolumeAssociations(snapshot.memoryNodes, associations);
     const locallyInvalidated = associations.length - validAssociations.length;
     const graphStatus = locallyInvalidated ? "sourceChanged" : associationStatus;
-    graph = buildCognitiveVolumeGraph(snapshot.memoryNodes, activity, validAssociations, activityStatus === "ready");
+    const confirmed = desktopApp ? confirmedVolumeRecall(snapshot.retrievedMemory) : new Set<string>();
+    const recallFibers = new Set(snapshot.memoryNodes.filter(memory => confirmed.has(memory.id) && canDrawVolumeFiber(memory)).map(memory => memory.id));
+    const volumeMemories = snapshot.memoryNodes.map(memory =>
+      memory.retrieved === recallFibers.has(memory.id) ? memory : { ...memory, retrieved: recallFibers.has(memory.id) });
+    graph = buildCognitiveVolumeGraph(volumeMemories, activity, validAssociations, activityStatus === "ready");
     nodes = new Map(graph.nodes.map(node => [node.id, node]));
     if (view.selected && !nodes.has(view.selected)) {
       view = { ...view, selected: null };
       canvas?.setView(view);
     }
     canvas?.setGraph(graph);
+    syncStudyHighlight();
     const dominant = snapshot.affectChannels.filter(channel => channel.availability === "ready" && channel.value > .001)
       .reduce<(typeof snapshot.affectChannels)[number] | undefined>((highest, channel) => !highest || channel.value > highest.value ? channel : highest, undefined);
     const study = selfStudy?.records;
@@ -91,7 +105,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       type: "projection", projection: {
         frame: volumeActivityFrame(activity, activityStatus), nodes: graph.nodes.map(({ id, label }) => ({ id, label })),
         totals: {
-          records: graph.persistentNodeCount, retrieved: snapshot.retrievedMemoryCount, processes: graph.processNodeCount,
+          records: graph.persistentNodeCount, retrieved: recallFibers.size, processes: graph.processNodeCount,
           associations: graph.persistentAssociationCount, edges: graph.edges.length,
           sharedOrigin: graph.edges.some(edge => edge.kind === "coLearning"),
         },
@@ -102,6 +116,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
           attempts: study.reduce((sum, record) => sum + record.attempts, 0),
         } : null,
         learningActivity: learningActivity ? projectLearningActivity(learningActivity) : null,
+        liveActivity: projectVolumeLiveActivity(desktopApp, learningActivity?.selfStudySource.status ?? "loading", selfStudy ?? null, recallFibers, snapshot.retrievedMemory),
         selected: projectSelected(), learningReady,
         checkpoint: checkpoint ? Object.entries(checkpoint).map(([id, token]) => ({ id, token, label: nodes.get(`memory:${id}`)?.label ?? id })) : null,
         dominant: dominant ? { color: dominant.color, label: `${dominant.label.toUpperCase()} · ${(dominant.value * 100).toFixed(0)}%` } : null,
@@ -149,6 +164,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       canvas = mountVolumeScene(element, graph, id => reply?.({ type: "picked", id }), percent => reply?.({ type: "zoom", percent }));
       if (!canvas) throw new Error("Canvas 2D no disponible");
       canvas.setView(view);
+      syncStudyHighlight();
       canvas.updateArrivals(arrivalBuffer);
       arrivalBuffer = [];
       publishSignals();

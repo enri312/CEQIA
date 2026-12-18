@@ -7,7 +7,7 @@ use crate::audit::{append_audit_event, new_operation_id, AuditEvent, AuditOutcom
 use crate::capabilities::{current_capability_registry, current_utc_timestamp};
 use crate::observation::ObservationStore;
 use crate::sensory::SensorLeaseStore;
-use crate::util::{alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, OpenOptions};
@@ -166,7 +166,7 @@ pub(crate) fn skill_lifecycle_status(
 ) -> Result<SkillLifecycleSnapshot, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = skill_store.lock()?;
-    skill_lifecycle_status_at(&alice_data_root_path(&app)?, &registry)
+    skill_lifecycle_status_at(&ceqia_data_root_path(&app)?, &registry)
 }
 
 #[tauri::command]
@@ -179,7 +179,7 @@ pub(crate) fn read_skill_lifecycle(
 ) -> Result<SkillLifecycleRecord, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = skill_store.lock()?;
-    read_skill_lifecycle_at(&alice_data_root_path(&app)?, &registry, &input.skill_id)
+    read_skill_lifecycle_at(&ceqia_data_root_path(&app)?, &registry, &input.skill_id)
 }
 
 pub(super) fn read_skill_lifecycle_at(
@@ -220,7 +220,7 @@ pub(crate) fn transition_skill_lifecycle(
     input: SkillLifecycleTransitionInput,
 ) -> Result<SkillLifecycleTransitionResult, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let _guard = skill_store.lock()?;
     audited_transition_at(&data_root, &registry, input, |event| {
         append_audit_event(&app, event)
@@ -1139,11 +1139,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_lifecycle_status_is_read_only() {
         let root = PathBuf::from(
-            std::env::var_os("ALICE_LIVE_DATA_DIR")
-                .expect("ALICE_LIVE_DATA_DIR is required for the live R4.4 probe"),
+            std::env::var_os("CEQIA_LIVE_DATA_DIR")
+                .expect("CEQIA_LIVE_DATA_DIR is required for the live R4.4 probe"),
         );
         assert!(root.is_absolute() && root.is_dir());
         let before = directory_digest(&root);

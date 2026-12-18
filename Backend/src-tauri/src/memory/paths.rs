@@ -3,12 +3,12 @@ use super::audited_memory_operation;
 use super::model::MemorySession;
 use super::storage::{append_memory_audit, memory_subject_digest};
 use super::validation::validate_memory_sessions;
-use crate::util::alice_data_root;
+use crate::util::ceqia_data_root;
 use std::{fs, path::PathBuf};
 use tauri::AppHandle;
 
 pub(super) fn memory_directory(app: &AppHandle) -> Result<PathBuf, String> {
-    let directory = alice_data_root(app)?.join("memory");
+    let directory = ceqia_data_root(app)?.join("memory");
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
     for child in [
         "backups",
@@ -29,7 +29,7 @@ pub(super) fn memory_directory(app: &AppHandle) -> Result<PathBuf, String> {
             "recordsFile": "records.json",
             "auditFile": "audit/memory-events.jsonl",
             "private": true,
-            "description": "Memoria local, revisable y exportable de Alice"
+            "description": "Memoria local, revisable y exportable de CEQIA"
         }))
         .map_err(|error| error.to_string())?;
         fs::write(&manifest, content)

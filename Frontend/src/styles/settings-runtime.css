@@ -42,7 +42,7 @@
   box-shadow: none;
 }
 .settings-page .audio-input-toggle > input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--alice-primary, #38bdf8);
+  outline: 2px solid var(--ceqia-primary, #38bdf8);
   outline-offset: 3px;
 }
 .settings-page .settings-runtime > p {

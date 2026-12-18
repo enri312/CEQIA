@@ -107,14 +107,14 @@ pub fn learning_activity(data: &LearningActivity, command: EventHandler<Command>
         _ => "Leyendo los registros iniciales…",
     };
     rsx! {
-        section { class: "volume-learning-activity", "data-state": "{data.status}", "aria-label": "Estado del aprendizaje de Nyxia",
+        section { class: "volume-learning-activity", "data-state": "{data.status}", "aria-label": "Estado del aprendizaje de CEQIA",
             div { class: "volume-learning-source-states",
                 for source in &data.sources {
                     div { key: "{source.id}", "data-state": "{source.status}",
                         strong { "{source.label}" }
                         span { role: "status",
                             if source.status == "error" { "No se pudo actualizar la lectura" }
-                            else if source.status == "loading" { "Conectando con Nyxia…" } else { "{source.detail}" }
+                            else if source.status == "loading" { "Conectando con CEQIA…" } else { "{source.detail}" }
                         }
                         small { if let Some(updated) = &source.updated { "Última lectura correcta · {updated}" } else { "Sin lectura confirmada" } }
                         if source.polling_only { small { "Actualizando mediante consultas periódicas" } }
@@ -129,7 +129,7 @@ pub fn learning_activity(data: &LearningActivity, command: EventHandler<Command>
             }
             div { class: "volume-learning-refresh",
                 span { if data.status == "error" { "Se conserva el último estado conocido; una fuente puede estar desactualizada." }
-                    else { "Los cambios se incorporan al volumen cuando Nyxia los guarda." } }
+                    else { "Los cambios se incorporan al volumen cuando CEQIA los guarda." } }
                 button { r#type: "button", onclick: move |_| command.call(Command::Browser("refresh")), "Actualizar lectura" }
             }
             if let Some(error) = &data.cycle_error { p { class: "volume-learning-cycle-error", role: "status", "Autoestudio: {error}" } }
@@ -157,9 +157,6 @@ pub fn inspector_panel(
             aside { class: "volume-inspector-rail", "aria-label": "Inspector del volumen cognitivo",
                 header { class: "volume-inspector-heading", span { "RECUERDO / PROCESO" }
                     button { r#type: "button", class: "observatory-orbit", onclick: move |_| command.call(Command::Select(None, true)), "Cerrar ficha" } }
-                if let Some(progress) = &node.progress {
-                    p { class: "volume-ring-reading", "{progress}" }
-                }
                 if let Some(memory) = &node.memory {
                     div { class: "volume-learning-meta",
                         strong { "{memory.origin}" } span { "{memory.recorded_at}" }
@@ -170,7 +167,7 @@ pub fn inspector_panel(
                         "data-state": "{memory.marker}", "data-retrieved": "{memory.retrieved}",
                         i { class: "volume-memory-fill-swatch", style: "background-color:rgb({memory.fill_color})", "aria-hidden": "true" }
                         div { strong { "{memory.fill_label}" } small { "{memory.markers}" }
-                            small { if memory.retrieved { "Recuperado en la consulta actual · anillo blanco" } else { "Seleccionado · sin recuperación en la consulta actual" } } }
+                            small { if memory.retrieved { "Incluido como contexto en la última respuesta · fibra iluminada" } else { "Seleccionado · sin inclusión confirmada en la última respuesta" } } }
                     }
                     if let Some(state) = &memory.study_state {
                         p { class: "review-note", strong { "{state}" } br {}
@@ -237,7 +234,7 @@ pub fn color_guide(legends: &Legends) -> Element {
                     div { class: "volume-affect-legend", "aria-label": "Colores de las asociaciones emocionales",
                         for affect in &legends.affects { span { key: "{affect.id}", "data-affect": "{affect.id}", i { style: "background-color:{affect.color}" } "{affect.label}" } }
                     }
-                    small { "Son asociaciones del recuerdo revisadas por el propietario; no sentimientos atribuidos a Nyxia." }
+                    small { "Son asociaciones del recuerdo revisadas por el propietario; no sentimientos atribuidos a CEQIA." }
                 }
                 section { h4 { "Contorno y estado" } p { "El estado cambia el contorno o la atenuación y conserva el relleno. La ficha muestra todos los estados; el contorno usa el primero que corresponda en este orden." }
                     div { class: "volume-state-legend", "aria-label": "Marcas de estado de los recuerdos",
@@ -253,137 +250,6 @@ pub fn color_guide(legends: &Legends) -> Element {
                 }
                 section { h4 { "Recuperación y selección" } p { i { class: "volume-retrieval-key" }
                     " Un anillo blanco señala recuperación actual, selección o el puntero sobre un nodo. El relleno permanece igual; la ficha indica si el recuerdo fue recuperado. Los rombos representan procesos y conservan su propia codificación." }
-                }
-            }
-        }
-    }
-}
-
-const FIELD_REGIONS: [(&str, &str, &str); 7] = [
-    (
-        "perception",
-        "Percepción",
-        "Entrada y observación registradas por Nyxia.",
-    ),
-    (
-        "permission",
-        "Permisos",
-        "Validación de acceso a recursos y observación.",
-    ),
-    (
-        "memory",
-        "Memoria",
-        "Actividad auditada de recuerdo y recuperación.",
-    ),
-    (
-        "language",
-        "Lenguaje",
-        "Intercambios y procesamiento de lenguaje registrados.",
-    ),
-    (
-        "workspace",
-        "Contexto",
-        "Evidencia de preparación del contexto de trabajo.",
-    ),
-    (
-        "output",
-        "Respuesta",
-        "Entrega de una respuesta registrada en auditoría.",
-    ),
-    (
-        "motor",
-        "Acciones",
-        "Actividad auditada del ejecutor local.",
-    ),
-];
-
-#[component]
-pub fn ActivityField(
-    signals: Signal<Signals>,
-    now: Signal<u64>,
-    paused: bool,
-    reduced: bool,
-) -> Element {
-    let mut selection = use_signal(|| None::<&'static str>);
-    let data = signals.read();
-    let (state, state_label) = data.state.display();
-    let selected_id = match selection() {
-        Some(id) => Some(id),
-        None => data
-            .regions
-            .iter()
-            .filter(|region| region.last_event_at_ms.is_some())
-            .max_by_key(|region| region.last_event_at_ms)
-            .map(|region| region.id.as_str()),
-    };
-    let selected = selected_id.and_then(|id| FIELD_REGIONS.iter().find(|(key, _, _)| *key == id));
-    let region = selected_id.and_then(|id| data.regions.iter().find(|region| region.id == id));
-    let active = data.regions.iter().filter(|region| region.active).count();
-    let event_count = data
-        .generated_at
-        .map_or_else(|| "—".into(), |_| data.recent_event_count.to_string());
-    let intensity = region.map_or_else(|| "—".into(), |value| format!("{:.3}", value.signal));
-    let region_events = region.map_or_else(|| "—".into(), |value| value.event_count.to_string());
-    let last_event = region.and_then(|value| value.last_event_at_ms).map_or_else(
-        || "—".into(),
-        |time| {
-            let seconds = now().saturating_sub(time) / 1_000;
-            if seconds < 60 {
-                format!("Hace {seconds} s")
-            } else {
-                format!("Hace {} min", seconds / 60)
-            }
-        },
-    );
-    rsx! {
-        section { class: "volume-activity-field", "data-state": state, "data-paused": "{paused || reduced}", "aria-labelledby": "volume-activity-title",
-            header {
-                div { h3 { id: "volume-activity-title", "Actividad por regiones" }
-                    p { "Vista funcional basada en eventos de la auditoría local." }
-                }
-                span { class: "volume-field-status", role: "status", i { "aria-hidden": "true" } "{state_label}" }
-            }
-            div { class: "volume-field-body",
-                div { class: "volume-field-map", role: "group", "aria-label": "Regiones del núcleo",
-                    div { class: "volume-field-contours", "aria-hidden": "true" }
-                    for (id, label, _) in FIELD_REGIONS {
-                        {
-                            let reading = data.regions.iter().find(|region| region.id == id);
-                            let has_signal = reading.is_some_and(|region| region.active);
-                            let strength = reading.filter(|region| region.active).map_or(0.0, |region| region.signal);
-                            let age_key = reading.and_then(|region| region.last_event_at_ms).unwrap_or_default();
-                            let is_selected = selected_id == Some(id);
-                            rsx! {
-                                button { key: "{id}", r#type: "button", class: "volume-field-region",
-                                    "data-region": id, "data-active": "{has_signal}", "aria-pressed": "{is_selected}",
-                                    style: "--evidence:{strength}", onclick: move |_| selection.set(Some(id)),
-                                    span { class: "volume-field-beacon", "aria-hidden": "true",
-                                        if has_signal { i { key: "{age_key}" } }
-                                    }
-                                    span { class: "volume-field-label", "{label}" }
-                                }
-                            }
-                        }
-                    }
-                }
-                aside { class: "volume-field-readout", "aria-label": "Lectura de la región seleccionada",
-                    div { class: "volume-field-overview",
-                        div { strong { "{event_count}" } span { "Eventos auditados" } }
-                        div { strong { if data.generated_at.is_some() { "{active}/7" } else { "—" } } span { "Regiones con señal vigente" } }
-                    }
-                    if let Some((id, label, description)) = selected {
-                        div { class: "volume-field-detail", "data-region": *id,
-                            h4 { "{label}" }
-                            p { "{description}" }
-                            dl {
-                                div { dt { "Eventos de la región" } dd { "{region_events}" } }
-                                div { dt { "Señal R3" } dd { "{intensity}" } }
-                                div { dt { "Último evento" } dd { "{last_event}" } }
-                            }
-                        }
-                    } else {
-                        p { "Seleccioná una región para consultar su actividad." }
-                    }
                 }
             }
         }
@@ -449,7 +315,7 @@ pub fn signal_console(
             "La evidencia sigue actualizándose; sólo se pausa el movimiento",
         )
     } else {
-        ("Pausar animación", "Pulsos visibles sobre las conexiones")
+        ("Pausar animación", "Movimiento ambiental y pulsos sobre conexiones registradas")
     };
     rsx! {
         section { class: "volume-signal-console", "data-state": state, "data-paused": "{static_view}", "aria-labelledby": "volume-signals-title",
@@ -491,11 +357,11 @@ pub fn signal_console(
                 span { "{pause_note}" }
             }
             p { class: "volume-signal-note",
-                "Las rutas y sus conteos proceden de eventos de la aplicación. La velocidad y cantidad de partículas son ilustrativas; no muestran neuronas ni activaciones internas de Gemma."
+                "Las rutas y sus conteos proceden de eventos de la aplicación. El destello ilustra el recorrido registrado; no muestra neuronas ni activaciones internas de Gemma."
             }
             details { class: "volume-signal-explanation", summary { "¿Qué representa esta actividad?" }
                 p { "Los nodos conservan los recuerdos y procesos que puedes inspeccionar. La evidencia reciente se resume en una ventana temporal; no indica que cada proceso siga ejecutándose ahora. Las asociaciones confirmadas y los recuerdos del mismo intercambio conservan sus significados y colores." }
-                p { "Inspirarse en el cerebro significa modelar mecanismos concretos, como propagación con retardos, activación por umbral, inhibición y reposo. Esta vista representa el flujo funcional de Nyxia; no simula todavía esas neuronas biológicas ni mide conciencia." }
+                p { "Inspirarse en el cerebro significa modelar mecanismos concretos, como propagación con retardos, activación por umbral, inhibición y reposo. Esta vista representa el flujo funcional de CEQIA; no simula todavía esas neuronas biológicas ni mide conciencia." }
             }
         }
     }

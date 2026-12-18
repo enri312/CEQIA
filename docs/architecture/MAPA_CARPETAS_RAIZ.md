@@ -1,6 +1,6 @@
 # Mapa de las carpetas de la raíz
 
-La raíz es `D:\NYXIA` en esta instalación. Las rutas son relativas a
+La raíz es `D:\CEQIA` en esta instalación. Las rutas son relativas a
 ella y los comandos se ejecutan desde allí. Este mapa distingue archivos del
 proyecto, datos privados y resultados regenerables; mover una carpeta exige
 revisar sus consumidores y probarlos antes de cambiarla.
@@ -93,7 +93,7 @@ conserva los puntos de arranque que usan los lanzadores y el acceso directo.
 ## Orden y limpieza del 28 de noviembre
 
 - `data/obsidian/Memoria sincronizada/` reúne la proyección que estaba en
-  `Alice (sincronizado)/`. Se actualizaron el inicio, los enlaces y el espacio de
+  `CEQIA (sincronizado)/`. Se actualizaron el inicio, los enlaces y el espacio de
   trabajo de la bóveda local. Se verificaron 74 notas, 73 destinos de enlaces y
   la integridad de los 38 archivos de `data/memory/`.
 - Las cinco guías de la bóveda local quedaron en `Guías/`, enlazadas desde

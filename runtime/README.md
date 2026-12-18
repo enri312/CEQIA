@@ -15,7 +15,7 @@ rutas anteriores y necesitan revisión antes de reutilizarlos. El contenido de
 | Ruta | Contenido y tratamiento |
 |---|---|
 | `assets/` | Avatar, animaciones y modelos de percepción privados. Se conserva su ubicación activa. |
-| `inference/` | Motores y modelos portables. En Windows, la instalación histórica existente en `D:/Alice-model-evaluation` conserva prioridad, salvo configuración explícita. |
+| `inference/` | Motores y modelos portables. En Windows, la instalación histórica existente en `D:/CEQIA-model-evaluation` conserva prioridad, salvo configuración explícita. |
 | `venv/`, `venv-linux/` | Entornos Python propios de cada sistema; pueden contener rutas absolutas. Se mantienen en su ubicación y se recrean al cambiar de equipo. |
 | `experiments/` | Copias privadas de pilotos anteriores y herramientas instaladas, incluido `toolchains/`. Se mantienen para no romper las compilaciones. Los ensayos nuevos van en `../experiments/`; no se fusionan pilotos homónimos automáticamente. |
 | `dioxus-build/` | Caché, temporales y registros de compilación Dioxus. Su ubicación sigue activa. |
@@ -39,7 +39,7 @@ pruebas conservan sus fechas y apuntan a las evidencias reubicadas.
 
 El [respaldo integral](../docs/runbooks/07-respaldo-integral.md) incluye
 `assets/`, `archives/`, `drafts/`, `maintenance/`, la configuración seleccionada y
-los datos de Alice. Los perfiles y resultados en `artifacts/`, cachés, entornos
+los datos de CEQIA. Los perfiles y resultados en `artifacts/`, cachés, entornos
 Python, herramientas y motores externos a `assets/` quedan fuera. Conservar los
 instaladores o las fuentes necesarios para recrearlos. `recovered-settings/`,
 cuando existe tras una restauración, contiene configuración pendiente de revisión.

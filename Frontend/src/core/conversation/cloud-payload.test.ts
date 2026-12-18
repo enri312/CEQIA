@@ -16,6 +16,17 @@ const context = {
 };
 
 describe("buildCloudPayload", () => {
+  it("atribuye la voz del recuerdo automático sin afirmar quién actuó", () => {
+    const payload = buildCloudPayload({ ...context, includeMemory: true, memories: [{
+      automaticLearning: true, intention: "Reparación", summary: "Julia reparó el equipo y yo lo probé.",
+      source: "Conversación local",
+    }] });
+    expect(payload).toContain('Carlos declaró (el «yo» de la cita es de Carlos, no de CEQIA): "Julia reparó el equipo y yo lo probé."');
+    expect(payload).toContain('Fuente: "Conversación local"');
+    expect(payload).toContain("no de un hecho externo");
+    expect(buildCloudPayload(context)).not.toContain("según me dijiste");
+  });
+
   it("etiqueta autoestudio antes de memoria automática o semántica y conserva el límite de su comprobación", () => {
     const payload = buildCloudPayload({ ...context, includeMemory: true, memories: [{
       studyLearning: true, automaticLearning: true, kind: "Autoestudio", memoryType: "semantic",
@@ -29,16 +40,16 @@ describe("buildCloudPayload", () => {
   });
   it("conserva ambos lados del diálogo de voz como diálogo y respeta excluir historial", () => {
     const payload = buildCloudPayload({ ...context, includeHistory: true, includeAssistantDialogue: true });
-    expect(payload).toContain("LAS RESPUESTAS DE NYXIA NO SON EVIDENCIA FACTUAL");
+    expect(payload).toContain("LAS RESPUESTAS DE CEQIA NO SON EVIDENCIA FACTUAL");
     expect(payload).toContain('Carlos: "mensaje privado anterior"');
-    expect(payload).toContain('Nyxia (respuesta anterior no verificada): "respuesta anterior"');
+    expect(payload).toContain('CEQIA (respuesta anterior no verificada): "respuesta anterior"');
     expect(payload).not.toContain("dato privado");
     expect(buildCloudPayload({ ...context, includeAssistantDialogue: true })).not.toContain("respuesta anterior");
   });
   it("envía únicamente el mensaje cuando no se autoriza contexto adicional", () => {
     const payload = buildCloudPayload(context);
 
-    expect(payload).toBe("MENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\nAyúdame con programación");
+    expect(payload).toBe("MENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\nAyúdame con programación");
     expect(payload).not.toContain("mensaje privado anterior");
     expect(payload).not.toContain("dato privado");
     expect(payload).not.toContain("Proyecto secreto");
@@ -61,7 +72,7 @@ describe("buildCloudPayload", () => {
     });
 
     expect(payload).not.toContain("dato alucinado");
-    expect(payload).toBe("MENSAJE ACTUAL\nCarlos Nuñez → Nyxia:\nAyúdame con programación");
+    expect(payload).toBe("MENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\nAyúdame con programación");
   });
 
   it("numera solo las fichas autorizadas y separa las marcas que vienen del contenido", () => {
@@ -244,7 +255,7 @@ describe("buildCloudPayload", () => {
   it("mide cada fragmento sobre la misma cadena exacta que se enviará", () => {
     const review = buildCloudPayloadReview({
       ...context,
-      draft: "Alice, leé esto 👋",
+      draft: "CEQIA, leé esto 👋",
       includeHistory: true,
       includeMemory: true,
       includeWindow: true,
@@ -253,7 +264,7 @@ describe("buildCloudPayload", () => {
 
     expect(review.payload).toBe(buildCloudPayload({
       ...context,
-      draft: "Alice, leé esto 👋",
+      draft: "CEQIA, leé esto 👋",
       includeHistory: true,
       includeMemory: true,
       includeWindow: true,

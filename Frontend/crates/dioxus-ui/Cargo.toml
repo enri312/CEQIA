@@ -1,9 +1,9 @@
 [package]
-name = "alice-dioxus-ui"
+name = "ceqia-dioxus-ui"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Dioxus UI for Alice Continuum"
+description = "Dioxus UI for CEQIA"
 
 [workspace]
 

@@ -2,7 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { recordCognitiveEvent as recordEvent } from "../cognitive/activity-session";
 import { parseOwnerProfileSnapshot, type OwnerProfileSnapshot } from "../conversation/owner-profile";
 import { startSerializedPolling } from "../shared/polling";
-import { loadCompatibleArray } from "../shared/storage-migration";
+import { compatibleStorageKeys, loadCompatibleArray } from "../shared/storage-migration";
 import { applyMemoryRetrievalOutcome, applyMemoryReview, type RetrievalOutcome, type ReviewOutcome } from "./memory-consolidation";
 import { isLegacyMemoryDiscardable } from "./memory-discard";
 import type { MemoryRecordChanges, MemorySession } from "./memory-record";
@@ -29,9 +29,9 @@ type Action =
   | { type: "profileFailed"; error: string }
   | { type: "workingMemory"; snapshot: WorkingMemorySnapshot };
 
-const storageKey = "alice-cognitive-core-sessions-v1";
+const { current: storageKey, previous: previousStorageKeys } = compatibleStorageKeys.conversations;
 const desktopApp = isTauri();
-const loadBrowserRecords = () => loadCompatibleArray<MemorySession>(localStorage, storageKey, ["proyecto-p-sessions-v1"]);
+const loadBrowserRecords = () => loadCompatibleArray<MemorySession>(localStorage, storageKey, previousStorageKeys);
 const finishedRecordIndices = (records: MemorySession[]) => records.flatMap((record, index) =>
   typeof record?.finishedAt === "string" && record.finishedAt.length ? [index] : []);
 const initialRecords = desktopApp ? [] : loadBrowserRecords();

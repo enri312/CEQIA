@@ -118,7 +118,7 @@ describe("R4 skill manifest", () => {
   it("valida el snapshot cerrado del almacén de borradores", () => {
     const parsed = parseSkillDraftStoreSnapshot({
       schemaVersion: 1,
-      storagePath: "E:\\AliceData\\skills",
+      storagePath: "E:\\CeqiaData\\skills",
       existed: true,
       drafts: [{
         skillId: "local.revisar-memoria",
@@ -153,7 +153,7 @@ describe("R4 skill manifest", () => {
   it("valida snapshots R4.4 sin ejecución y con revisiones inmutables", () => {
     const parsed = parseSkillLifecycleSnapshot({
       schemaVersion: 1,
-      storagePath: "E:\\AliceData\\skills",
+      storagePath: "E:\\CeqiaData\\skills",
       existed: true,
       skills: [{
         skillId: manifest().skillId,
@@ -178,7 +178,7 @@ describe("R4 skill manifest", () => {
       action: "approve",
       manifest: approved,
       sha256: "d".repeat(64),
-      storagePath: "E:\\AliceData\\skills\\revisions\\approved.json",
+      storagePath: "E:\\CeqiaData\\skills\\revisions\\approved.json",
       revisionCount: 3,
       executionEnabled: false,
     }, registry);
@@ -191,7 +191,7 @@ describe("R4 skill manifest", () => {
     const record = {
       manifest: approved,
       sha256: "e".repeat(64),
-      storagePath: "E:\\AliceData\\skills\\revisions\\approved.json",
+      storagePath: "E:\\CeqiaData\\skills\\revisions\\approved.json",
       revisionCount: 3,
       executionEnabled: false,
     };

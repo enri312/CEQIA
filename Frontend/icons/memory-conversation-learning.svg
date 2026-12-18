@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Aprender conversando" data-icon="memory-conversation-learning" data-semantic="dialogue memory-selection stored-record" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
+  <title>Aprender conversando</title>
+  <desc>Dos turnos de chat y una ficha facetada representan un recuerdo seleccionado a partir de la conversación.</desc>
+  <defs>
+    <linearGradient id="ceqia-memory-conversation-learning-glass" x2=".78" y2="1">
+      <stop stop-color="#484f7d"/><stop offset=".46" stop-color="#202e50"/>
+      <stop offset=".8" stop-color="#111931"/><stop offset="1" stop-color="#372955"/>
+    </linearGradient>
+    <linearGradient id="ceqia-memory-conversation-learning-edge" x2=".85" y2="1">
+      <stop stop-color="#e2f6ff"/><stop offset=".29" stop-color="#9ec9f5"/>
+      <stop offset=".65" stop-color="#6579a4"/><stop offset="1" stop-color="#d6aef2"/>
+    </linearGradient>
+    <linearGradient id="ceqia-memory-conversation-learning-mark" x2=".68" y2="1">
+      <stop stop-color="#fbfeff"/><stop offset=".58" stop-color="#dbf1ff"/><stop offset="1" stop-color="#d6aef2"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-memory-conversation-learning-glass)" stroke="url(#ceqia-memory-conversation-learning-edge)" stroke-width="5"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".44" stroke="#d2edff" stroke-opacity=".25" stroke-width="2.2"/>
+  <path d="M31 49q0-21 21-21h37m30 140h28q21 0 21-21v-12" fill="none" stroke="url(#ceqia-memory-conversation-learning-edge)" stroke-width="3.1" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g data-part="dialogue-turns" fill="#233b5a" stroke="url(#ceqia-memory-conversation-learning-mark)" stroke-width="6.4">
+      <path d="M49 53h55l10 10v35l-10 9H74l-17 15v-15h-8l-10-10V63Z"/>
+      <path d="M96 78h53l11 10v28l-10 9h-9v14l-17-14H94l-10-10V89Z" fill="#333959"/>
+    </g>
+    <g data-part="dialogue-fragments" fill="none">
+      <path d="M54 72h41m-41 14h21" stroke="#ace4fb" stroke-width="5"/>
+      <path d="M99 96h42m-42 13h23" stroke="#decaff" stroke-width="4.8"/>
+      <path d="M69 129v13h27" stroke="#8abcec" stroke-width="4.2" stroke-dasharray="5 6"/>
+    </g>
+    <g data-part="retained-memory-card">
+      <path d="m99 145 24 13 28-14m-51-9 23 13 30-15" fill="none" stroke="#95b8ed" stroke-width="4.8"/>
+      <path d="m99 131 24-13 30 14-30 15Z" fill="#253653" stroke="#d4b9fb" stroke-width="4.8"/>
+      <path d="m116 131 7-4 8 4-8 4Z" fill="#f0dbff"/>
+    </g>
+  </g>
+</svg>

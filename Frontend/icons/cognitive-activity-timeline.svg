@@ -1,398 +1,322 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Actividad" data-icon="activity" data-semantic="live-timeline cognitive-events" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
-  <title>Actividad</title>
-  <style>@media(prefers-reduced-motion:no-preference){[data-icon="activity"] .instrument-light{animation:alice-activity-glint 3.6s ease-in-out infinite}[data-icon="activity"] .nx-pulse{animation:alice-activity-pulse 2.8s ease-in-out infinite}[data-icon="activity"] .nx-float{animation:alice-activity-float 3.8s ease-in-out infinite}[data-icon="activity"] .nx-flow{animation:alice-activity-flow 2.8s linear infinite}}@keyframes alice-activity-glint{0%,100%{opacity:1}50%{opacity:.48}}@keyframes alice-activity-pulse{0%,100%{opacity:1}50%{opacity:.44}}@keyframes alice-activity-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.3px)}}@keyframes alice-activity-flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}</style>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="activity"] .nx-component-accent { animation: alice-activity-component-detail 9.8s ease-in-out infinite; }
-    }
-    @keyframes alice-activity-component-detail {
-      0%, 100% { transform: translateX(0); opacity: .58; }
-      28%, 40% { transform: translateX(11px); opacity: .92; }
-      62%, 72% { transform: translateX(22px); opacity: .78; }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="activity"] .nx-module-drift {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: alice-activity-module-drift 7.9s cubic-bezier(.38,.01,.31,1) infinite;
-      }
-    }
-    @keyframes alice-activity-module-drift {
-      0%, 100% { transform: none; }
-      30% { transform: translateY(-1.65px); }
-      57% { transform: translateY(.72px); }
-      82% { transform: translateY(-.28px); }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="activity"] .nx-secondary-motion {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: alice-activity-secondary-motion 9.2s cubic-bezier(.37,.05,.28,1) infinite;
-      }
-    }
-    @keyframes alice-activity-secondary-motion {
-      0%, 100% { transform: none; }
-      23% { transform: translateX(6px); }
-      43% { transform: translateX(10px); }
-      56% { transform: translateX(9.6px); }
-      80% { transform: translateX(3px); }
-    }
-  </style>
-  <style>
-    @media (prefers-reduced-motion: no-preference) {
-      [data-icon="activity"] .nx-working-part {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: alice-activity-event-index 8.3s ease-in-out infinite;
-      }
-    }
-    @keyframes alice-activity-event-index {
-      0%, 12%, 100% { transform: none; }
-      33%, 42%, 80% { transform: translate(10.2px,6.2px); }
-      59%, 66% { transform: translate(20.6px,-6.2px); }
-    }
-  </style>
-  <defs>
-    <radialGradient id="alice-activity-ambient" cx="50%" cy="48%" r="48%">
-      <stop stop-color="#84cc16" stop-opacity=".25"/>
-      <stop offset=".56" stop-color="#22d3ee" stop-opacity=".14"/>
-      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="alice-activity-aurora" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#ffffff" stop-opacity=".95"/>
-      <stop offset=".16" stop-color="#84cc16"/>
-      <stop offset="1" stop-color="#22d3ee"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-aurora-reverse" x1="1" y1="0" x2="0" y2="1">
-      <stop stop-color="#ffffff" stop-opacity=".92"/>
-      <stop offset=".18" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#84cc16"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-frost" x1="0" y1="0" x2=".85" y2="1">
-      <stop stop-color="#26354d" stop-opacity=".74"/>
-      <stop offset=".45" stop-color="#111c33" stop-opacity=".8"/>
-      <stop offset="1" stop-color="#080e1e" stop-opacity=".88"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-frost-tint" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#84cc16" stop-opacity=".38"/>
-      <stop offset=".48" stop-color="#121e36" stop-opacity=".78"/>
-      <stop offset="1" stop-color="#22d3ee" stop-opacity=".32"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-frost-secondary" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#22d3ee" stop-opacity=".42"/>
-      <stop offset=".52" stop-color="#121e36" stop-opacity=".78"/>
-      <stop offset="1" stop-color="#84cc16" stop-opacity=".28"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-glass-sheen" x1="0" y1="0" x2=".75" y2=".92">
-      <stop stop-color="#ffffff" stop-opacity=".3"/>
-      <stop offset=".36" stop-color="#ffffff" stop-opacity=".07"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-caustic-ribbon" x1=".1" y1="0" x2=".9" y2="1">
-      <stop offset=".2" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset=".46" stop-color="#ffffff" stop-opacity=".14"/>
-      <stop offset=".64" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="alice-activity-glass-rim" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#ffffff" stop-opacity=".82"/>
-      <stop offset=".4" stop-color="#84cc16" stop-opacity=".55"/>
-      <stop offset=".78" stop-color="#22d3ee" stop-opacity=".48"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity=".26"/>
-    </linearGradient>
-  </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="50" cy="50" r="46" fill="url(#alice-activity-ambient)"/>
-    <g data-part="event-spool">
-    <!-- Stepped Dual-Plane Aurora Refraction Backdrops -->
-    <g transform="rotate(-2 50 34.1)">
-    <rect x="9.5" y="17.40" width="81" height="39" rx="12" fill="#020617" opacity=".48"/>
-    <rect x="9.5" y="14.6" width="81" height="39" rx="12" fill="url(#alice-activity-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
-    <rect x="11.00" y="16.10" width="78.00" height="36.00" rx="10.6" fill="url(#alice-activity-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
-  </g>
-    <g transform="rotate(-2.4 26.4 74.1)">
-    <rect x="8.8" y="62.20" width="35.2" height="29.4" rx="10.2" fill="#020617" opacity=".48"/>
-    <rect x="8.8" y="59.4" width="35.2" height="29.4" rx="10.2" fill="url(#alice-activity-aurora-reverse)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
-    <rect x="10.30" y="60.90" width="32.20" height="26.40" rx="8.8" fill="url(#alice-activity-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
-  </g>
-    <g transform="rotate(2.2 70.6 74.1)">
-    <rect x="50" y="62.20" width="41.2" height="29.4" rx="10.2" fill="#020617" opacity=".48"/>
-    <rect x="50" y="59.4" width="41.2" height="29.4" rx="10.2" fill="url(#alice-activity-aurora)" stroke="#ffffff" stroke-opacity=".38" stroke-width=".9"/>
-    <rect x="51.50" y="60.90" width="38.20" height="26.40" rx="8.8" fill="url(#alice-activity-caustic-ribbon)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".5"/>
-  </g>
+<title>Actividad</title>
+<desc>Una cronología digital con regla temporal, carriles por módulo y cursor de inspección representa los eventos cognitivos registrados. El monitor inferior separa el flujo de eventos de la ficha consultada.</desc>
+<style>
+@media(prefers-reduced-motion:no-preference){[data-icon="activity"] .signal{animation:ceqia-activity-pulse 4.6s ease-in-out infinite}[data-icon="activity"] .trace{animation:ceqia-activity-scan 6s linear infinite}}
+@keyframes ceqia-activity-pulse{0%,100%{opacity:.95}54%{opacity:.51}}
+@keyframes ceqia-activity-scan{from{stroke-dashoffset:0}to{stroke-dashoffset:-9}}
+</style>
+<defs>
+<radialGradient id="ceqia-activity-ambient">
+<stop offset="0" stop-color="#69dfff" stop-opacity=".36"/>
+<stop offset=".65" stop-color="#ad95ff" stop-opacity=".19"/>
+<stop offset="1" stop-color="#ad95ff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="ceqia-activity-rim" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#f0fbff"/>
+<stop offset="0.23" stop-color="#7ddcff"/>
+<stop offset="0.47" stop-color="#4d779d"/>
+<stop offset="0.7" stop-color="#9884fa"/>
+<stop offset="0.86" stop-color="#e6bbf7"/>
+<stop offset="1" stop-color="#edab5d"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-steel" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#435775"/>
+<stop offset="0.35" stop-color="#253656"/>
+<stop offset="0.7" stop-color="#172740"/>
+<stop offset="1" stop-color="#0a1126"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-well" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#263c5d"/>
+<stop offset="0.35" stop-color="#172744"/>
+<stop offset="0.74" stop-color="#10203b"/>
+<stop offset="1" stop-color="#081227"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-quartz" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#e1f9ff"/>
+<stop offset="0.25" stop-color="#8bdbff"/>
+<stop offset="0.63" stop-color="#567cd0"/>
+<stop offset="1" stop-color="#9e70dc"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-violet" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#ecd8ff"/>
+<stop offset="0.34" stop-color="#bf91f9"/>
+<stop offset="0.65" stop-color="#8071c7"/>
+<stop offset="1" stop-color="#3a2d68"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-jade" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#d9fff6"/>
+<stop offset="0.32" stop-color="#67f6cc"/>
+<stop offset="0.64" stop-color="#4ca9a9"/>
+<stop offset="1" stop-color="#2c426d"/>
+</linearGradient>
+<linearGradient id="ceqia-activity-gold" x1=".025" y1="0" x2=".92" y2="1">
+<stop offset="0" stop-color="#fff5ce"/>
+<stop offset="0.33" stop-color="#ffc675"/>
+<stop offset="0.68" stop-color="#ac6871"/>
+<stop offset="1" stop-color="#583c63"/>
+</linearGradient>
 
-    <!-- CROWN BAR: "[06] COGNITIVE TIMELINE" | "[07] EVENT STREAM" View Switcher + "EVIDENCIA REAL" Status -->
-    <!-- Active Tab [06] -->
-    <rect x="8.5" y="7.6" width="24.6" height="4.8" rx="2.2" fill="#0d2418" stroke="#84cc16" stroke-width=".95"/>
-    <rect x="9.6" y="8.5" width="22.4" height="3" rx="1.4" fill="#84cc16" fill-opacity=".28"/>
-
-    <circle cx="12.2" cy="10" r="2.66" fill="#84cc16" opacity=".28"/>
-    <circle cx="12.2" cy="10" r="0.86" fill="#84cc16"/>
-    <circle cx="11.96" cy="9.76" r="0.33" fill="#ffffff" opacity=".96"/>
-    <path d="M15 10H30" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.95"/>
-    <!-- Secondary Tab [07] -->
-    <rect x="34.6" y="8" width="22.4" height="4.4" rx="2" fill="#061126" stroke="#22d3ee" stroke-opacity=".82" stroke-width=".78"/>
-
-    <circle cx="38" cy="10.2" r="2.56" fill="#22d3ee" opacity=".28"/>
-    <circle cx="38" cy="10.2" r="0.76" fill="#22d3ee"/>
-    <circle cx="37.79" cy="9.99" r="0.29" fill="#ffffff" opacity=".96"/>
-    <path d="M40.6 10.2H53.8" fill="none" stroke="#ffffff" stroke-width="0.95" stroke-opacity="0.78"/>
-    <!-- Right Status Pill ("EVIDENCIA REAL / EN ESPERA") -->
-    <rect x="68.5" y="7.8" width="23" height="4.6" rx="2.3" fill="#061226" stroke="#84cc16" stroke-opacity=".86" stroke-width=".8"/>
-    <g class="nx-pulse">
-    <circle cx="72" cy="10.1" r="2.70" fill="#84cc16" opacity=".28"/>
-    <circle cx="72" cy="10.1" r="0.9" fill="#84cc16"/>
-    <circle cx="71.75" cy="9.85" r="0.34" fill="#ffffff" opacity=".96"/></g>
-    <path d="M75 10.1H88.2" fill="none" stroke="#84cc16" stroke-opacity=".34" stroke-width="3.92"/>
-    <path d="M75 10.1H88.2" fill="none" stroke="#84cc16" stroke-width="1.12"/>
-    <path d="M75 10.1H88.2" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
-    <path d="M20.8 12.4V13.8M45.8 12.4V13.8M80 12.4V13.8" fill="none" stroke="#22d3ee" stroke-width="0.92" stroke-opacity="0.72"/>
-
-    <!-- UPPER PANORAMIC OBSERVATORY: "[06] COGNITIVE TIMELINE" (4-Metric Summary + 3-Lane Event Spool) -->
-    <g>
-    <rect x="7.5" y="17.20" width="85" height="40.6" rx="11.8" fill="#020617" opacity=".56"/>
-    <rect x="7.5" y="13.8" width="85" height="40.6" rx="11.8" fill="url(#alice-activity-frost)" stroke="url(#alice-activity-glass-rim)" stroke-width="1.35"/>
-    <rect x="9.10" y="15.40" width="81.80" height="37.40" rx="10.2" fill="url(#alice-activity-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
-    <path d="M19.30 14.90H60.2" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
-  </g>
-
-    <!-- 4-Column Timeline Summary Strip: VISIBLE EVENTS (24/200) · MODULES (6) · TIME SPAN · RETENTION TEMPORAL -->
-    <!-- Cell 1: VISIBLE EVENTS (Bounded 24-Event Spool Window) -->
-    <rect x="11.2" y="17" width="17.6" height="5.4" rx="2" fill="#050e22" stroke="#ffffff" stroke-opacity=".3" stroke-width=".66"/>
-    <circle cx="14.4" cy="19.7" r="1.42" fill="none" stroke="#22d3ee" stroke-width=".82" stroke-dasharray="6.4 2.4"/>
-    <circle cx="14.4" cy="19.7" r=".52" fill="#ffffff"/>
-    <path d="M17.4 19.7H26.4" fill="none" stroke="#ffffff" stroke-width="0.98" stroke-opacity="0.9"/>
-
-    <!-- Cell 2: MODULES (Active Cognitive Modules Count) -->
-    <rect x="30.2" y="17" width="17.6" height="5.4" rx="2" fill="#050e22" stroke="#ffffff" stroke-opacity=".3" stroke-width=".66"/>
-    <circle cx="33.1" cy="19.7" r=".78" fill="#c084fc"/>
-    <circle cx="35.1" cy="19.7" r=".78" fill="#22d3ee"/>
-    <circle cx="37.1" cy="19.7" r=".78" fill="#84cc16"/>
-    <path d="M39.4 19.7H45.6" fill="none" stroke="#ffffff" stroke-width="0.98" stroke-opacity="0.88"/>
-
-    <!-- Cell 3: TIME SPAN (Elapsed ms / s / min Caliper) -->
-    <rect x="49.2" y="17" width="17.6" height="5.4" rx="2" fill="#050e22" stroke="#ffffff" stroke-opacity=".3" stroke-width=".66"/>
-    <path d="M51.6 18.5V20.9M55.6 18.5V20.9M51.6 19.7H55.6" fill="none" stroke="#84cc16" stroke-width="0.78" stroke-opacity="0.92"/>
-    <path d="M57.6 19.7H64.6" fill="none" stroke="#ffffff" stroke-width="0.98" stroke-opacity="0.88"/>
-
-    <!-- Cell 4: RETENTION: TEMPORAL (Ephemeral Session Clock) -->
-    <rect x="68.2" y="17" width="17.6" height="5.4" rx="2" fill="#050e22" stroke="#22d3ee" stroke-opacity=".46" stroke-width=".66"/>
-    <circle cx="71.4" cy="19.7" r="1.38" fill="none" stroke="#22d3ee" stroke-width=".76" stroke-dasharray="1.3 1.2"/>
-    <path d="M74.4 19.7H83.6" fill="none" stroke="#22d3ee" stroke-opacity="0.86" stroke-width="0.94" stroke-dasharray="1.4 1.4"/>
-
-    <!-- Recessed Timeline Stage: 22px Coordinate Grid, Cyan-Bracketed Time Axis & 3 Staggered Event Lanes -->
-    <rect x="11" y="23.8" width="78" height="27.4" rx="5.4" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
-    <path d="M24 25.2V49.8M37 25.2V49.8M50 25.2V49.8M63 25.2V49.8M76 25.2V49.8" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.11"/>
-
-    <!-- Top Time Axis with Cyan End-Cap Ticks (.timeline-rail::before / ::after) -->
-    <path d="M14.6 25.6V29.2M85.4 25.6V29.2" fill="none" stroke="#22d3ee" stroke-width="1.08" stroke-opacity="0.94"/>
-    <path d="M14.6 27.4H85.4" fill="none" stroke="#22d3ee" stroke-width="0.82" stroke-opacity="0.58"/>
-    <path d="M17.8 26.1V28.7" stroke="#ffffff" stroke-opacity="0.66" stroke-width="0.78"/><path d="M23.16 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M28.52 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M33.88 26.1V28.7" stroke="#ffffff" stroke-opacity="0.66" stroke-width="0.78"/><path d="M39.24 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M44.6 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M49.96 26.1V28.7" stroke="#ffffff" stroke-opacity="0.66" stroke-width="0.78"/><path d="M55.32 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M60.68 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M66.04 26.1V28.7" stroke="#ffffff" stroke-opacity="0.66" stroke-width="0.78"/><path d="M71.4 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M76.76 26.6V28.2" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.54"/><path d="M82.12 26.1V28.7" stroke="#ffffff" stroke-opacity="0.66" stroke-width="0.78"/>
-
-    <!-- 3 Staggered Horizontal Lanes (lane-0, lane-1, lane-2) & Flowing Causal Chronology -->
-    <path d="M14.6 32.8H85.4M14.6 39H85.4M14.6 45.2H85.4" fill="none" stroke="#ffffff" stroke-width="0.52" stroke-opacity="0.16"/>
-    <path d="M18.6 32.8L28.8 39 39 45.2 49.4 32.8 60.2 39 71 45.2 81.4 32.8" fill="none" stroke="#22d3ee" stroke-width="0.88" stroke-opacity="0.32"/>
-    <path class="nx-flow" d="M18.6 32.8L28.8 39 39 45.2 49.4 32.8 60.2 39 71 45.2 81.4 32.8" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.05" stroke-dasharray="1.8 2.2"/>
-
-    <g data-part="event-to-event-index">
-      <path d="M28.8 39l10.2 6.2 10.4-12.4" fill="none" stroke="#627a87" stroke-width=".85"/>
-      <path d="m31.1 37.9-.9 1.5m11.9 3.9 1.6 1.3m3.1-7 .96.8" stroke="#a3d68d" stroke-width=".62"/>
-      <g class="nx-working-part">
-        <path d="m28.8 36.9 2.2 2.1-2.2 2.1-2.2-2.1Z" fill="#172d35" stroke="#bdeb78" stroke-width=".85"/>
-        <circle cx="28.8" cy="39" r=".77" fill="#effbe0"/>
-      </g>
-    </g>
-    <!-- Vertical Stem Tethers to Top Rail, Multi-Module Event Pearls, Selection Cursor & Sequence Numbers -->
-    <g>
-        <path d="M18.6 27.4V30.90" fill="none" stroke="#c084fc" stroke-width="0.72" stroke-opacity="0.46"/>
-
-    <circle cx="18.6" cy="32.8" r="3.12" fill="#c084fc" opacity=".28"/>
-    <circle cx="18.6" cy="32.8" r="1.32" fill="#c084fc"/>
-    <circle cx="18.23" cy="32.43" r="0.50" fill="#ffffff" opacity=".96"/>
-        <path d="M16.70 35.80H20.50" fill="none" stroke="#c084fc" stroke-width="0.82" stroke-opacity="0.74"/>
-      </g><g>
-        <path d="M28.8 27.4V37.10" fill="none" stroke="#38bdf8" stroke-width="0.72" stroke-opacity="0.46"/>
-
-    <circle cx="28.8" cy="39" r="3.12" fill="#38bdf8" opacity=".28"/>
-    <circle cx="28.8" cy="39" r="1.32" fill="#38bdf8"/>
-    <circle cx="28.43" cy="38.63" r="0.50" fill="#ffffff" opacity=".96"/>
-        <path d="M26.90 42.00H30.70" fill="none" stroke="#38bdf8" stroke-width="0.82" stroke-opacity="0.74"/>
-      </g><g>
-        <path d="M39 27.4V43.30" fill="none" stroke="#22d3ee" stroke-width="0.72" stroke-opacity="0.46"/>
-
-    <circle cx="39" cy="45.2" r="3.12" fill="#22d3ee" opacity=".28"/>
-    <circle cx="39" cy="45.2" r="1.32" fill="#22d3ee"/>
-    <circle cx="38.63" cy="44.83" r="0.50" fill="#ffffff" opacity=".96"/>
-        <path d="M37.10 48.20H40.90" fill="none" stroke="#22d3ee" stroke-width="0.82" stroke-opacity="0.74"/>
-      </g><g>
-        <path d="M49.4 27.4V30.90" fill="none" stroke="#fbbf24" stroke-width="0.72" stroke-opacity="0.46"/>
-
-    <circle cx="49.4" cy="32.8" r="3.12" fill="#fbbf24" opacity=".28"/>
-    <circle cx="49.4" cy="32.8" r="1.32" fill="#fbbf24"/>
-    <circle cx="49.03" cy="32.43" r="0.50" fill="#ffffff" opacity=".96"/>
-        <path d="M47.50 35.80H51.30" fill="none" stroke="#fbbf24" stroke-width="0.82" stroke-opacity="0.74"/>
-      </g><g>
-          <g data-part="selected-event-tether" class="nx-module-drift">
-            <path d="M58.90 27.4H61.50L60.2 29.2Z" fill="#84cc16"/>
-            <path d="M60.2 28.8V35.80" fill="none" stroke="#84cc16" stroke-width="0.95" stroke-opacity="0.9"/>
-            <path d="M60.2 42.30V49.6" fill="none" stroke="#84cc16" stroke-opacity="0.55" stroke-width="0.75" stroke-dasharray="1.2 1.3"/>
-            <g class="nx-pulse"><circle cx="60.2" cy="39" r="3.1" fill="#84cc16" fill-opacity=".22" stroke="#ffffff" stroke-opacity=".9" stroke-width=".82"/></g>
-
-      <circle cx="60.2" cy="39" r="3.45" fill="#84cc16" opacity=".28"/>
-      <circle cx="60.2" cy="39" r="1.65" fill="#84cc16"/>
-      <circle cx="59.74" cy="38.54" r="0.63" fill="#ffffff" opacity=".96"/>
-            <path d="M58.10 43.60H62.30" fill="none" stroke="#ffffff" stroke-width="0.96" stroke-opacity="0.96"/>
-            <path d="M56.05 37.9v-1.45h1.4m5.55 0h1.45v1.45m-8.4 2.25v1.45h1.4m5.55 0h1.45v-1.45" fill="none" stroke="#b9ef64" stroke-width=".62"/>
-            <path d="M57.1 39h.77m4.72 0h.77" fill="none" stroke="#edf8ff" stroke-width=".65"/>
-          </g>
-
-        </g><g>
-        <path d="M71 27.4V43.30" fill="none" stroke="#f87171" stroke-width="0.72" stroke-opacity="0.46"/>
-
-    <circle cx="71" cy="45.2" r="3.12" fill="#f87171" opacity=".28"/>
-    <circle cx="71" cy="45.2" r="1.32" fill="#f87171"/>
-    <circle cx="70.63" cy="44.83" r="0.50" fill="#ffffff" opacity=".96"/>
-        <path d="M69.10 48.20H72.90" fill="none" stroke="#f87171" stroke-width="0.82" stroke-opacity="0.74"/>
-      </g><g>
-          <path d="M81.4 27.4V30.10" fill="none" stroke="#22d3ee" stroke-width="0.76" stroke-opacity="0.58"/>
-          <g class="instrument-light">
-            <circle cx="81.4" cy="32.8" r="2.65" fill="none" stroke="#22d3ee" stroke-opacity=".5" stroke-width=".76"/>
-
-    <circle cx="81.4" cy="32.8" r="3.18" fill="#22d3ee" opacity=".28"/>
-    <circle cx="81.4" cy="32.8" r="1.38" fill="#22d3ee"/>
-    <circle cx="81.01" cy="32.41" r="0.52" fill="#ffffff" opacity=".96"/>
-          </g>
-          <path d="M79.50 36.70H83.30" fill="none" stroke="#22d3ee" stroke-width="0.84" stroke-opacity="0.82"/>
-        </g>
-
-    <!-- Flowing Conduits Routing Selected Node & Event Stream Into Lower Dual-Mode Decks -->
-    <path class="nx-flow" d="M22.5 54.4V58.6M60.2 54.4V56.5H35.6V58.6" fill="none" stroke="#84cc16" stroke-opacity="0.88" stroke-width="1.15" stroke-dasharray="1.6 1.7"/>
-    <path class="nx-flow" d="M69.5 54.4V58.6M82.2 54.4V58.6" fill="none" stroke="#22d3ee" stroke-opacity="0.86" stroke-width="1.15" stroke-dasharray="1.6 1.7"/>
-
-    <!-- BOTTOM-LEFT POD: "[06] TIMELINE INSPECTOR" + 6-Module Legend (SYSTEM..SECURITY) -->
-    <g>
-    <rect x="7.5" y="62.00" width="37.7" height="31" rx="10.5" fill="#020617" opacity=".56"/>
-    <rect x="7.5" y="58.6" width="37.7" height="31" rx="10.5" fill="url(#alice-activity-frost-tint)" stroke="url(#alice-activity-glass-rim)" stroke-width="1.35"/>
-    <rect x="9.10" y="60.20" width="34.50" height="27.80" rx="8.9" fill="url(#alice-activity-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
-    <path d="M18.00 59.70H30.87" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
-  </g>
-
-    <!-- Levitating Selected Event Inspector ("TIME · SEQ | MODULE / NODE | literal <payload> | LEVEL") -->
-    <g class="nx-float">
-      <rect x="10.6" y="61.6" width="31.5" height="17.2" rx="4.6" fill="#050e22" fill-opacity=".88" stroke="url(#alice-activity-glass-rim)" stroke-width="1"/>
-      <g class="nx-pulse"><circle cx="14.8" cy="65.2" r="2.27" fill="#050d20" stroke="#ffffff" stroke-opacity=".75" stroke-width=".7"/>
-    <path d="M14.8 62.53V64.63M14.8 65.77V67.87M12.13 65.2H14.23M15.37 65.2H17.47" stroke="#ffffff" stroke-opacity=".68" stroke-width=".65"/>
-
-    <circle cx="14.8" cy="65.2" r="2.62" fill="#84cc16" opacity=".28"/>
-    <circle cx="14.8" cy="65.2" r="0.82" fill="#84cc16"/>
-    <circle cx="14.57" cy="64.97" r="0.31" fill="#ffffff" opacity=".96"/></g>
-      <path d="M18.5 65.2H30.2" fill="none" stroke="#ffffff" stroke-width="0.96" stroke-opacity="0.88"/>
-      <!-- Event Level Chip (INFO / TRACE / WARN) -->
-      <rect x="32" y="63.4" width="7.8" height="3.6" rx="1.3" fill="#07182e" stroke="#22d3ee" stroke-width=".76"/>
-      <path d="M33.8 65.2H38" fill="none" stroke="#22d3ee" stroke-width="0.86" stroke-opacity="0.94"/>
-      <!-- Selected Module / Node Readout -->
-      <path d="M13.4 70.2H30.8" fill="none" stroke="#84cc16" stroke-opacity=".34" stroke-width="4.10"/>
-    <path d="M13.4 70.2H30.8" fill="none" stroke="#84cc16" stroke-width="1.3"/>
-    <path d="M13.4 70.2H30.8" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
-
-    <circle cx="35.9" cy="70.2" r="2.62" fill="#22d3ee" opacity=".28"/>
-    <circle cx="35.9" cy="70.2" r="0.82" fill="#22d3ee"/>
-    <circle cx="35.67" cy="69.97" r="0.31" fill="#ffffff" opacity=".96"/>
-      <!-- Unescaped Literal Payload Readout ("<b>literal</b>" Contract) -->
-      <path d="M15 73.5L13.4 74.8 15 76.1M19 73.5L20.6 74.8 19 76.1M17.5 73.3L16.5 76.3" fill="none" stroke="#22d3ee" stroke-width="0.78" stroke-opacity="0.92"/>
-      <path d="M22.8 74.8H39.4" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.84"/>
-    </g>
-
-    <!-- 6-Module Chromatic Legend Strip (.timeline-legend: SYSTEM · PERCEPTION · MEMORY · WORKSPACE · OUTPUT · SECURITY) -->
-    <rect x="10.6" y="80.6" width="31.5" height="6" rx="3" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
-
-    <circle cx="13.85" cy="83.6" r="2.72" fill="#c084fc" opacity=".28"/>
-    <circle cx="13.85" cy="83.6" r="0.92" fill="#c084fc"/>
-    <circle cx="13.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-    <circle cx="18.85" cy="83.6" r="2.72" fill="#38bdf8" opacity=".28"/>
-    <circle cx="18.85" cy="83.6" r="0.92" fill="#38bdf8"/>
-    <circle cx="18.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-    <circle cx="23.85" cy="83.6" r="2.72" fill="#22d3ee" opacity=".28"/>
-    <circle cx="23.85" cy="83.6" r="0.92" fill="#22d3ee"/>
-    <circle cx="23.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-    <circle cx="28.85" cy="83.6" r="2.72" fill="#fbbf24" opacity=".28"/>
-    <circle cx="28.85" cy="83.6" r="0.92" fill="#fbbf24"/>
-    <circle cx="28.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-    <circle cx="33.85" cy="83.6" r="2.72" fill="#84cc16" opacity=".28"/>
-    <circle cx="33.85" cy="83.6" r="0.92" fill="#84cc16"/>
-    <circle cx="33.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-    <circle cx="38.85" cy="83.6" r="2.72" fill="#f87171" opacity=".28"/>
-    <circle cx="38.85" cy="83.6" r="0.92" fill="#f87171"/>
-    <circle cx="38.59" cy="83.34" r="0.35" fill="#ffffff" opacity=".96"/>
-
-    <!-- BOTTOM-RIGHT CONSOLE: "[07] EVENT STREAM / LOCAL CONSOLE" (Search + Module Filter + Clear + Reverse Stream) -->
-    <g>
-    <rect x="48.8" y="62.00" width="43.7" height="31" rx="10.5" fill="#020617" opacity=".56"/>
-    <rect x="48.8" y="58.6" width="43.7" height="31" rx="10.5" fill="url(#alice-activity-frost-secondary)" stroke="url(#alice-activity-glass-rim)" stroke-width="1.35"/>
-    <rect x="50.40" y="60.20" width="40.50" height="27.80" rx="8.9" fill="url(#alice-activity-glass-sheen)" stroke="#ffffff" stroke-opacity=".18" stroke-width=".55"/>
-    <path d="M59.30 59.70H75.89" fill="none" stroke="#ffffff" stroke-opacity=".68" stroke-width=".95"/>
-  </g>
-
-    <!-- Activity Stream Controls: Search Input + Module Filter Dropdown + Ephemeral "Limpiar vista" -->
-    <rect x="52" y="61.6" width="18.6" height="4.6" rx="2.2" fill="#040b1a" stroke="#ffffff" stroke-opacity=".42" stroke-width=".74"/>
-    <circle cx="54.7" cy="63.7" r="1.08" fill="none" stroke="#22d3ee" stroke-width=".78"/>
-    <path d="M55.5 64.5L56.5 65.4" fill="none" stroke="#22d3ee" stroke-width="0.78" stroke-opacity="0.9"/>
-    <path d="M58 63.9H68.2" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/>
-    <!-- Module Filter Selector ("TODOS LOS MÓDULOS") -->
-    <rect x="71.8" y="61.6" width="10.4" height="4.6" rx="1.9" fill="#061229" stroke="#22d3ee" stroke-opacity=".82" stroke-width=".74"/>
-
-    <circle cx="74.2" cy="63.9" r="2.52" fill="#22d3ee" opacity=".28"/>
-    <circle cx="74.2" cy="63.9" r="0.72" fill="#22d3ee"/>
-    <circle cx="74.00" cy="63.70" r="0.27" fill="#ffffff" opacity=".96"/>
-    <path d="M78.1 63.3L79.4 64.6 80.7 63.3" fill="none" stroke="#ffffff" stroke-width=".78"/>
-    <!-- "Limpiar vista" Ephemeral View Clear Button (Receding Sweep Bars) -->
-    <rect x="83.4" y="61.6" width="5.8" height="4.6" rx="1.9" fill="#08162b" stroke="#84cc16" stroke-opacity=".86" stroke-width=".76"/>
-    <path d="M84.7 62.8H87.9M84.7 63.9H87.1M84.7 65H86.2" fill="none" stroke="#84cc16" stroke-width="0.76" stroke-opacity="0.94"/>
-
-    <!-- Recessed 6-Column Reverse-Chronological Event Stream Table (SEQ | TIME | MODULE | PAYLOAD) -->
-    <rect x="52" y="67.4" width="37.2" height="13.8" rx="4" fill="#050b1a" fill-opacity=".46" stroke="#ffffff" stroke-opacity=".18" stroke-width=".75"/>
-    <path d="M58.2 68.6V80M65.8 68.6V80M73.8 68.6V80" fill="none" stroke="#ffffff" stroke-width="0.48" stroke-opacity="0.18"/>
-    <g>
-      <path d="M53.6 70.4H56.8M59.6 70.4H64.2" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.9"/>
-      <rect x="67" y="69.10" width="5.4" height="2.6" rx="1.1" fill="#84cc16" fill-opacity=".85"/>
-      <path d="M75.4 70.4H87.2" fill="none" stroke="#84cc16" stroke-opacity=".34" stroke-width="3.92"/>
-    <path d="M75.4 70.4H87.2" fill="none" stroke="#84cc16" stroke-width="1.12"/>
-    <path d="M75.4 70.4H87.2" fill="none" stroke="#ffffff" stroke-opacity=".82" stroke-width="0.75"/>
-    </g><g>
-      <path d="M53.6 74.3H56.8M59.6 74.3H64.2" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.78"/>
-      <rect x="67" y="73.00" width="5.4" height="2.6" rx="1.1" fill="#22d3ee" fill-opacity=".85"/>
-      <path d="M75.4 74.3H85.6" fill="none" stroke="#ffffff" stroke-width="0.92" stroke-opacity="0.82"/>
-    </g><g>
-      <path d="M53.6 78.2H56.8M59.6 78.2H64.2" fill="none" stroke="#ffffff" stroke-width="0.88" stroke-opacity="0.78"/>
-      <rect x="67" y="76.90" width="5.4" height="2.6" rx="1.1" fill="#c084fc" fill-opacity=".85"/>
-      <path d="M75.4 78.2H83.8" fill="none" stroke="#ffffff" stroke-width="0.92" stroke-opacity="0.82"/>
-    </g>
-
-    <!-- Local Process Prompt Footer ("ALICE_CORE@LOCAL_PROCESS:~$ · limpiar no modifica la auditoría nativa") -->
-    <path d="M53.2 83.4L55 84.5 53.2 85.6" fill="none" stroke="#84cc16" stroke-width="1.05"/>
-    <g class="nx-pulse"><path d="M56.4 85.5H58.5" fill="none" stroke="#22d3ee" stroke-width="1.05" stroke-opacity="0.95"/></g>
-    <path d="M60.6 84.5H77.8" fill="none" stroke="#ffffff" stroke-width="0.92" stroke-opacity="0.78"/>
-    <path d="M79.6 84.5H82.6" fill="none" stroke="#22d3ee" stroke-opacity="0.72" stroke-width="0.82" stroke-dasharray="1.1 1.2"/>
-    <circle cx="85.8" cy="84.5" r="2.1" fill="#061229" stroke="#22d3ee" stroke-width=".76"/>
-    <path d="M84.8 84.5L85.5 85.2 86.9 83.7" fill="none" stroke="#84cc16" stroke-width=".85"/>
-    <g data-part="timeline-index-carriage">
-      <path d="M48.4 24.5h27.9m-27.9 0v1.2m27.9-1.2v1.2" fill="none" stroke="#22d3ee" stroke-width="0.43"/>
-      <g class="nx-component-accent">
-        <path d="M49.6 24.9h4.7L52 28.1Z" fill="#070e20" stroke="#a3e635" stroke-width="0.72"/>
-        <path d="M52 29v8.1" fill="none" stroke="#edf8ff" stroke-width="0.68" stroke-dasharray="1.15 1.45" opacity=".63"/>
-      </g>
-      <path d="M81.1 25.4h1.3m1.3 0h1.3" fill="none" stroke="#a3e635" stroke-width="0.53"/>
-      <g data-part="event-spool-slider">
-        <path d="M51.8 23.62v-1.16h4.6v1.16m4.25 0v-1.16h4.6v1.16m4.25 0v-1.16h4.6v1.16" fill="none" stroke="#89bed7" stroke-width=".48" opacity=".78"/>
-        <g class="nx-secondary-motion">
-          <path d="M54.25 22.45h2.8l.75 1.1-.75 1.1h-2.8l-.72-1.1Z" fill="#152638" stroke="#a3e635" stroke-width=".66"/>
-          <path d="M54.8 23.56h1.58" stroke="#edf8ff" stroke-width=".54"/>
-        </g>
-      </g>
-    </g>
-  </g>
-  </g>
+<linearGradient id="ceqia-activity-relief-timeline-pocket" x1="6%" y1="2%" x2="82%" y2="92%"><stop offset="0" stop-color="#355285"/><stop offset=".26" stop-color="#1d3560"/><stop offset="0.406" stop-color="#223b68"/><stop offset="0.591" stop-color="#0d172f"/><stop offset=".69" stop-color="#0e1a34"/><stop offset="1" stop-color="#091021"/></linearGradient>
+<linearGradient id="ceqia-activity-relief-ruler-recess" x1="6%" y1="2%" x2="82%" y2="92%"><stop offset="0" stop-color="#533f71"/><stop offset=".26" stop-color="#342c57"/><stop offset=".69" stop-color="#161934"/><stop offset="1" stop-color="#0a0e23"/></linearGradient>
+<linearGradient id="ceqia-activity-relief-cursor-cap" x1="6%" y1="2%" x2="82%" y2="92%"><stop offset="0" stop-color="#fffdf7"/><stop offset=".26" stop-color="#f8c78b"/><stop offset=".69" stop-color="#9c6047"/><stop offset="1" stop-color="#402237"/></linearGradient>
+<linearGradient id="ceqia-activity-relief-cursor-hub" x1="6%" y1="2%" x2="82%" y2="92%"><stop offset="0" stop-color="#fffdf7"/><stop offset=".26" stop-color="#f8c78b"/><stop offset=".69" stop-color="#9c6047"/><stop offset="1" stop-color="#402237"/></linearGradient>
+</defs>
+<g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="50" rx="49" ry="49" fill="url(#ceqia-activity-ambient)"/>
+<g data-part="event-spool">
+<path d="M24 15v6m28-6v6m29-6v7M30 73v9m50-10v10" fill="none" stroke="#071122" stroke-width="3.27" opacity="0.94" />
+<path d="M24 15v6m28-6v6m29-6v7M30 73v9m50-10v10" fill="none" stroke="#ad95ff" stroke-width="2.77" opacity="0.23" />
+<path d="M24 15v6m28-6v6m29-6v7M30 73v9m50-10v10" fill="none" stroke="#ad95ff" stroke-width="0.87" opacity="0.91" />
+<path d="M24 15v6m28-6v6m29-6v7M30 73v9m50-10v10" fill="none" stroke="#edf8ff" stroke-width="0.41" opacity="0.76" stroke-dasharray="1.4 3.1" class="trace"/>
+<rect x="8" y="7.7" width="31" height="8" rx="3.9" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="8" y="6" width="31" height="8" rx="3.9" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="8.88" y="6.88" width="29.24" height="6.24" rx="3.2" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="9.8" y="7.8" width="27.4" height="4.4" rx="2.9" fill="url(#ceqia-activity-well)" stroke="#69dfff" stroke-width="0.58" opacity="0.94"/>
+<path d="M11.9 6.8h12.09" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M10.9 9.36V10.3Q10.9 8.9 12.5 8.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M34.35 13q3.24 0 3.24 -2.92" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<circle cx="12.65" cy="10.1" r="1.86" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="12.65" cy="10.1" r="0.87" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="12.48" cy="9.92" r="0.3" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="16.22" y="8.7" width="19.4" height="2.65" rx="1.12" fill="#071122" stroke="#69dfff" stroke-width="0.57" opacity="0.9"/>
+<rect x="16.9" y="9.32" width="14.61" height="1.38" rx="0.55" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.79"/>
+<path d="M17.27 9.6h14.24" fill="none" stroke="#edf8ff" stroke-width="0.24" opacity="0.7" />
+<rect x="43" y="7.7" width="25" height="8" rx="3.9" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="43" y="6" width="25" height="8" rx="3.9" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="43.88" y="6.88" width="23.24" height="6.24" rx="3.2" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="44.8" y="7.8" width="21.4" height="4.4" rx="2.9" fill="url(#ceqia-activity-well)" stroke="#ad95ff" stroke-width="0.58" opacity="0.94"/>
+<path d="M46.9 6.8h9.75" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M45.9 9.36V10.3Q45.9 8.9 47.5 8.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M63.35 13q3.24 0 3.24 -2.92" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<circle cx="47.65" cy="10.1" r="1.86" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="47.65" cy="10.1" r="0.87" fill="#ad95ff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="47.48" cy="9.92" r="0.3" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="51.22" y="8.7" width="13.4" height="2.65" rx="1.12" fill="#071122" stroke="#ad95ff" stroke-width="0.57" opacity="0.9"/>
+<rect x="51.9" y="9.32" width="8.79" height="1.38" rx="0.55" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.79"/>
+<path d="M52.27 9.6h8.45" fill="none" stroke="#edf8ff" stroke-width="0.24" opacity="0.7" />
+<rect x="74" y="7.7" width="19" height="8" rx="3.9" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="74" y="6" width="19" height="8" rx="3.9" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="74.88" y="6.88" width="17.24" height="6.24" rx="3.2" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="75.8" y="7.8" width="15.4" height="4.4" rx="2.9" fill="url(#ceqia-activity-well)" stroke="#ffca83" stroke-width="0.58" opacity="0.94"/>
+<path d="M77.9 6.8h7.41" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M76.9 9.36V10.3Q76.9 8.9 78.5 8.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M88.35 13q3.24 0 3.24 -2.92" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<circle cx="78.65" cy="10.1" r="1.86" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="78.65" cy="10.1" r="0.87" fill="#ffca83" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="78.48" cy="9.92" r="0.3" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="82.22" y="8.7" width="7.4" height="2.65" rx="1.12" fill="#071122" stroke="#ffca83" stroke-width="0.57" opacity="0.9"/>
+<rect x="82.9" y="9.32" width="3.74" height="1.38" rx="0.55" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.79"/>
+<path d="M83.27 9.6h3.46" fill="none" stroke="#edf8ff" stroke-width="0.24" opacity="0.7" />
+<rect x="5" y="20.7" width="90" height="55" rx="7" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="5" y="19" width="90" height="55" rx="7" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="5.88" y="19.88" width="88.24" height="53.24" rx="6.3" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="6.8" y="20.8" width="86.4" height="51.4" rx="6" fill="url(#ceqia-activity-relief-timeline-pocket)" stroke="#69dfff" stroke-width="0.75" opacity="0.94"/>
+<g data-relief="timeline-well-step" aria-hidden="true"><path d="M8.29 56.37V28q0-5.9 5.6-5.9h51.5m18.45 48.7h3.2q4.94 0 4.94-6.05" fill="none" stroke="#9bb6e8" stroke-width="0.6" opacity="0.48"/></g>
+<path d="M12 19.8h35.1" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M7.9 42.1V26.4Q7.9 21.9 12.6 21.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M87.25 73q5.81 0 5.81 -5.25" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<rect x="10" y="24" width="80" height="45.5" rx="3.5" fill="#101d38" stroke="#8ab2e5" stroke-width="0.53" opacity="0.77"/>
+<path d="M10 59v7l3 2.5h7m62-43h6v5m-3 35h3v-3" fill="none" stroke="#69dfff" stroke-width="0.8" opacity="0.68" />
+</g>
+<g data-part="digital-time-ruler">
+<rect x="13" y="27" width="74" height="9" rx="2.5" fill="url(#ceqia-activity-relief-ruler-recess)" stroke="#b3a3f1" stroke-width="0.68" opacity="1"/>
+<path d="M16 33h67" fill="none" stroke="#ad95ff" stroke-width="0.56" opacity="0.8" />
+<path d="M16 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M19.7 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M23.4 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M27.1 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M30.8 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M34.5 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M38.2 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M41.9 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M45.6 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M49.3 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M53 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M56.7 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M60.4 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M64.1 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M67.8 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M71.5 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M75.2 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M78.9 33v-1.65" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.66" />
+<path d="M82.6 33v-3.3" fill="none" stroke="#edf8ff" stroke-width="0.6" opacity="0.8" />
+<path d="M18 37.5v28" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.38" stroke-dasharray="1 2.1"/>
+<path d="M40 37.5v28" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.38" stroke-dasharray="1 2.1"/>
+<path d="M62 37.5v28" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.38" stroke-dasharray="1 2.1"/>
+<path d="M81 37.5v28" fill="none" stroke="#ad95ff" stroke-width="0.48" opacity="0.38" stroke-dasharray="1 2.1"/>
+<g data-detail="timestamp-index-windows" aria-hidden="true">
+<path d="M18 28.6h3m-2.4 6.4h2.2" stroke="#73e2ff" stroke-width="0.5" opacity="0.72" fill="none"/>
+<path d="M31.7 28.6h3m-2.4 6.4h2.2" stroke="#baa5ff" stroke-width="0.5" opacity="0.72" fill="none"/>
+<path d="M47.5 28.6h3m-2.4 6.4h2.2" stroke="#73e2ff" stroke-width="0.5" opacity="0.72" fill="none"/>
+<path d="M64 28.6h3m-2.4 6.4h2.2" stroke="#baa5ff" stroke-width="0.5" opacity="0.72" fill="none"/>
+<path d="M77 28.6h3m-2.4 6.4h2.2" stroke="#73e2ff" stroke-width="0.5" opacity="0.72" fill="none"/>
+</g>
+</g>
+<g data-part="module-event-lanes">
+<rect x="13" y="38.1" width="74" height="5.8" rx="2" fill="#152640" stroke="#69dfff" stroke-width="0.51" opacity="0.64"/>
+<rect x="14" y="38.5" width="7.2" height="5" rx="1.8" fill="url(#ceqia-activity-steel)" stroke="#69dfff" stroke-width="0.69" opacity="1"/>
+<rect x="14.7" y="39.2" width="5.8" height="3.6" rx="1.25" fill="url(#ceqia-activity-well)" stroke="#edf8ff" stroke-width="0.28" opacity="0.86"/>
+<path d="M16 41h2.8" fill="none" stroke="#edf8ff" stroke-width="0.73" opacity="0.84" />
+<circle cx="19.45" cy="41.96" r="1.03" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="19.45" cy="41.96" r="0.48" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="19.28" cy="41.78" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<path d="M25 41h57" fill="none" stroke="#69dfff" stroke-width="0.67" opacity="0.66" />
+<rect x="29" y="40.26" width="4" height="1.48" rx="0.65" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="29" cy="41" r="1.78" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="29" cy="41" r="0.83" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="28.83" cy="40.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="46" y="40.26" width="8" height="1.48" rx="0.65" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="46" cy="41" r="1.78" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="46" cy="41" r="0.83" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="45.83" cy="40.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="69" y="40.26" width="9" height="1.48" rx="0.65" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="69" cy="41" r="1.78" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="69" cy="41" r="0.83" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="68.83" cy="40.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="13" y="47.1" width="74" height="5.8" rx="2" fill="#152640" stroke="#ad95ff" stroke-width="0.51" opacity="0.64"/>
+<rect x="14" y="47.5" width="7.2" height="5" rx="1.8" fill="url(#ceqia-activity-steel)" stroke="#ad95ff" stroke-width="0.69" opacity="1"/>
+<rect x="14.7" y="48.2" width="5.8" height="3.6" rx="1.25" fill="url(#ceqia-activity-well)" stroke="#edf8ff" stroke-width="0.28" opacity="0.86"/>
+<path d="M16 50h2.8" fill="none" stroke="#edf8ff" stroke-width="0.73" opacity="0.84" />
+<circle cx="19.45" cy="50.96" r="1.03" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="19.45" cy="50.96" r="0.48" fill="#ad95ff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="19.28" cy="50.78" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<path d="M25 50h57" fill="none" stroke="#ad95ff" stroke-width="0.67" opacity="0.66" />
+<rect x="34" y="49.26" width="8" height="1.48" rx="0.65" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="34" cy="50" r="1.78" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g class="signal">
+<circle cx="34" cy="50" r="0.83" fill="#ad95ff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="33.83" cy="49.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="53" y="49.26" width="8" height="1.48" rx="0.65" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="53" cy="50" r="1.78" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g class="signal">
+<circle cx="53" cy="50" r="0.83" fill="#ad95ff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="52.83" cy="49.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="77" y="49.26" width="3" height="1.48" rx="0.65" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="77" cy="50" r="1.78" fill="#ad95ff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g class="signal">
+<circle cx="77" cy="50" r="0.83" fill="#ad95ff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="76.83" cy="49.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="13" y="56.1" width="74" height="5.8" rx="2" fill="#152640" stroke="#70efc9" stroke-width="0.51" opacity="0.64"/>
+<rect x="14" y="56.5" width="7.2" height="5" rx="1.8" fill="url(#ceqia-activity-steel)" stroke="#70efc9" stroke-width="0.69" opacity="1"/>
+<rect x="14.7" y="57.2" width="5.8" height="3.6" rx="1.25" fill="url(#ceqia-activity-well)" stroke="#edf8ff" stroke-width="0.28" opacity="0.86"/>
+<path d="M16 59h2.8" fill="none" stroke="#edf8ff" stroke-width="0.73" opacity="0.84" />
+<circle cx="19.45" cy="59.96" r="1.03" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="19.45" cy="59.96" r="0.48" fill="#70efc9" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="19.28" cy="59.78" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<path d="M25 59h57" fill="none" stroke="#70efc9" stroke-width="0.67" opacity="0.66" />
+<rect x="26" y="58.26" width="10" height="1.48" rx="0.65" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="26" cy="59" r="1.78" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="26" cy="59" r="0.83" fill="#70efc9" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="25.83" cy="58.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="45" y="58.26" width="6" height="1.48" rx="0.65" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="45" cy="59" r="1.78" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="45" cy="59" r="0.83" fill="#70efc9" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="44.83" cy="58.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<rect x="64" y="58.26" width="7" height="1.48" rx="0.65" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.79"/>
+<circle cx="64" cy="59" r="1.78" fill="#70efc9" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="64" cy="59" r="0.83" fill="#70efc9" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="63.83" cy="58.82" r="0.29" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<g data-detail="event-span-brackets" aria-hidden="true">
+<path d="M25 42.1v-2.4h5.6m5.8 2.4h4.8v-2.4" stroke="#73e2ff" stroke-width="0.56" opacity="0.76" fill="none"/>
+<path d="M30 51.4v-2.3h5.4m7.1 2.3h5.6v-2.3" stroke="#baa5ff" stroke-width="0.55" opacity="0.78" fill="none"/>
+<path d="M65 60.7v-2.45h5.4m5 2.45h4.7v-2.45" stroke="#8af1cc" stroke-width="0.54" opacity="0.78" fill="none"/>
+<circle cx="24.3" cy="41" r="0.63" stroke="#73e2ff" stroke-width="0.49" opacity="0.87" fill="#09182c"/>
+<circle cx="29.8" cy="50" r="0.63" stroke="#baa5ff" stroke-width="0.49" opacity="0.87" fill="#09182c"/>
+<circle cx="64.65" cy="59.3" r="0.63" stroke="#8af1cc" stroke-width="0.49" opacity="0.87" fill="#09182c"/>
+</g>
+</g>
+<g data-part="time-playhead">
+<path d="M58 36v28l-4 4m0-32h8" fill="none" stroke="#071122" stroke-width="2.9" opacity="0.78" />
+<path d="M58 36v28l-4 4" fill="none" stroke="#ffca83" stroke-width="1.14" opacity="0.91" />
+<path d="M54 34h8l-4 4Z" fill="url(#ceqia-activity-relief-cursor-cap)" stroke="#edf8ff" stroke-width="0.75" opacity="0.97" />
+<g data-relief="playhead-cut" aria-hidden="true"><path d="M55 34.75h3.2l-.25 2.25" fill="none" stroke="#f1fbff" stroke-width="0.6" opacity="0.9"/></g>
+<circle cx="58" cy="50" r="3.45" fill="#071122" stroke="#ffca83" stroke-width="0.82" opacity="1"/>
+<circle cx="58" cy="50" r="2.25" fill="url(#ceqia-activity-relief-cursor-hub)" stroke="#edf8ff" stroke-width="0.75" opacity="1"/>
+<path d="M57.25 50h1.5" fill="none" stroke="#edf8ff" stroke-width="0.53" opacity="0.98" />
+<path d="M53 68h-9" fill="none" stroke="#ffca83" stroke-width="0.73" opacity="0.74" />
+<g data-detail="selected-event-precision-reticle" aria-hidden="true">
+<path d="M53.7 48.1v-2.15h2.05m4.35 0h2.05v2.15m0 3.97v2.02H60.1m-4.35 0H53.7v-2.02" stroke="#ffd194" stroke-width="0.51" opacity="0.67" fill="none"/>
+</g>
+<g data-engraving="playhead-prismatic-shoe" aria-hidden="true">
+  <path d="M53.65 67.85l3.05-2.9 1.45-.4-2.58 3.3Z" fill="#ffd69d" opacity=".43"/>
+  <path d="M58.38 53.5v7.9m-3.28 5.3 1.35-1.26" fill="none" stroke="#071229" stroke-width="1.18" stroke-linecap="round" opacity=".78" transform="translate(0 0.40)"/>
+  <path d="M58.38 53.5v7.9m-3.28 5.3 1.35-1.26" fill="none" stroke="#ffd69d" stroke-width="0.64" stroke-linecap="round" opacity=".84"/>
+</g>
+</g>
+<g data-part="event-stream-counter">
+<rect x="6" y="81.7" width="46" height="14" rx="5" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="6" y="80" width="46" height="14" rx="5" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="6.88" y="80.88" width="44.24" height="12.24" rx="4.3" fill="#f191e4" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="7.8" y="81.8" width="42.4" height="10.4" rx="4" fill="url(#ceqia-activity-well)" stroke="#f191e4" stroke-width="0.58" opacity="0.94"/>
+<path d="M11 80.8h17.94" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M8.9 85.88V85.4Q8.9 82.9 11.6 82.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M46.25 93q4.15 0 4.15 -3.75" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<rect x="11" y="84" width="10" height="6.6" rx="1.8" fill="url(#ceqia-activity-steel)" stroke="#f191e4" stroke-width="0.69" opacity="1"/>
+<rect x="11.7" y="84.7" width="8.6" height="5.2" rx="1.25" fill="url(#ceqia-activity-well)" stroke="#edf8ff" stroke-width="0.28" opacity="0.86"/>
+<path d="M13 86h5m-5 2h4" fill="none" stroke="#edf8ff" stroke-width="0.73" opacity="0.84" />
+<circle cx="19.25" cy="89.06" r="1.03" fill="#f191e4" stroke="none" stroke-width="0" opacity="0.18"/>
+<g>
+<circle cx="19.25" cy="89.06" r="0.48" fill="#f191e4" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="19.08" cy="88.88" r="0.17" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<path d="M24 87h4l2-1.7 2.8 2.8 2.5-3.8 3 2.7h8" fill="none" stroke="#f191e4" stroke-width="0.83" opacity="0.92" />
+<circle cx="46" cy="87" r="1.41" fill="#69dfff" stroke="none" stroke-width="0" opacity="0.18"/>
+<g class="signal">
+<circle cx="46" cy="87" r="0.66" fill="#69dfff" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="45.83" cy="86.82" r="0.23" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<path d="M24 90h20" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.63" stroke-dasharray="1 2"/>
+</g>
+<g data-part="event-detail-inspector">
+<rect x="56" y="81.7" width="38" height="14" rx="5" fill="#050a1a" stroke="none" stroke-width="0" opacity="0.84"/>
+<rect x="56" y="80" width="38" height="14" rx="5" fill="url(#ceqia-activity-steel)" stroke="url(#ceqia-activity-rim)" stroke-width="1.2" opacity="1"/>
+<rect x="56.88" y="80.88" width="36.24" height="12.24" rx="4.3" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.13"/>
+<rect x="57.8" y="81.8" width="34.4" height="10.4" rx="4" fill="url(#ceqia-activity-well)" stroke="#ffca83" stroke-width="0.58" opacity="0.94"/>
+<path d="M61 80.8h14.82" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.8" />
+<path d="M58.9 85.88V85.4Q58.9 82.9 61.6 82.9" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.48" />
+<path d="M88.25 93q4.15 0 4.15 -3.75" fill="none" stroke="#ffca83" stroke-width="0.68" opacity="0.79" />
+<rect x="60" y="83" width="9" height="7.6" rx="1.7" fill="url(#ceqia-activity-steel)" stroke="#ffca83" stroke-width="0.57" opacity="1"/>
+<path d="M62 85h4m-4 2h4m-4 2h2" fill="none" stroke="#edf8ff" stroke-width="0.66" opacity="0.89" />
+<rect x="73" y="85.85" width="15" height="2.65" rx="1.12" fill="#071122" stroke="#ffca83" stroke-width="0.57" opacity="0.9"/>
+<rect x="73.68" y="86.47" width="10.78" height="1.38" rx="0.55" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.79"/>
+<path d="M74.05 86.75h10.41" fill="none" stroke="#edf8ff" stroke-width="0.24" opacity="0.7" />
+<path d="M73.3 90h12m-13-5.7h8.7" fill="none" stroke="#edf8ff" stroke-width="0.52" opacity="0.61" />
+<circle cx="90" cy="88" r="1.5" fill="#ffca83" stroke="none" stroke-width="0" opacity="0.18"/>
+<g class="signal">
+<circle cx="90" cy="88" r="0.7" fill="#ffca83" stroke="#071122" stroke-width="0.29" opacity="1"/>
+<circle cx="89.83" cy="87.82" r="0.24" fill="#edf8ff" stroke="none" stroke-width="0.5" opacity="1"/>
+</g>
+<g data-detail="event-inspection-register" aria-hidden="true">
+<path d="M59.7 82.55h4.2m-3.75 9.1h3.8m22.8-9.1h3.65m-3.3 9.1h3.3" stroke="#ffd194" stroke-width="0.47" opacity="0.72" fill="none"/>
+</g>
+</g>
+</g>
 </svg>

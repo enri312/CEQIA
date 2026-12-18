@@ -150,28 +150,6 @@ export function cognitiveVolumeNodeColor(node: CognitiveVolumeNode): RGB {
   return resolveCognitiveMemoryAppearance(memory).color;
 }
 
-function progressReading(label: string, value: number | null, sample = "") {
-  const number = value === null ? "—" : `${Math.round(value * 100)}%`;
-  return { value, number, description: `${label} · ${value === null ? "Sin dato" : number}${sample}` };
-}
-
-export function volumeNodeProgress(node: CognitiveVolumeNode) {
-  const memory = node.memory;
-  if (memory?.origin === "study") {
-    const { studyPasses, studyAttempts } = memory;
-    if (studyPasses !== null && studyAttempts !== null && studyAttempts > 0 && studyPasses <= studyAttempts) {
-      return progressReading("Aciertos históricos", studyPasses / studyAttempts, ` (${studyPasses}/${studyAttempts})`);
-    }
-    return progressReading("Aciertos históricos", null);
-  }
-  if (memory) return progressReading("Estabilidad registrada", memory.storageStrength);
-  if (node.processRegion && node.processRegion !== "runtime" && node.processRegion !== "retrieval"
-      && Number.isFinite(node.signal) && node.signal >= 0 && node.signal <= 1) {
-    return progressReading("Señal de actividad R3", node.signal);
-  }
-  return progressReading("Métrica del nodo", null);
-}
-
 /** Keep graph edges and inspector evidence tied to the currently displayed versions. */
 export function currentVolumeAssociations(
   memoryNodes: readonly CognitiveMemoryNode[],
@@ -232,8 +210,8 @@ export function buildCognitiveVolumeGraph(
     nodes.push({
       id: "process:retrieval",
       kind: "process",
-      label: "Recuperación actual",
-      detail: `${retrieved.length} recuerdos seleccionados por la consulta local`,
+      label: "Contexto de memoria",
+      detail: `${retrieved.length} recuerdos registrados en el contexto de la última respuesta`,
       x: 0.12,
       y: 0.21,
       z: 0.23,

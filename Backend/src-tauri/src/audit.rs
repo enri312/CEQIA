@@ -1,4 +1,4 @@
-use crate::util::{alice_data_root, alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root, ceqia_data_root_path, timestamp_ms};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -682,7 +682,7 @@ pub(crate) fn append_event_at(
 }
 
 pub(crate) fn append_audit_event(app: &AppHandle, event: &AuditEvent) -> Result<(), String> {
-    append_event_at(&alice_data_root(app)?, event, AUDIT_MAX_BYTES)
+    append_event_at(&ceqia_data_root(app)?, event, AUDIT_MAX_BYTES)
 }
 
 pub(crate) fn new_operation_id() -> String {
@@ -785,7 +785,7 @@ pub(crate) fn audit_diagnostic_probe(data_root: &Path) -> Result<AuditDiagnostic
 
 #[tauri::command]
 pub(crate) fn audit_snapshot(app: AppHandle) -> Result<AuditSnapshot, String> {
-    snapshot_at(&alice_data_root_path(&app)?)
+    snapshot_at(&ceqia_data_root_path(&app)?)
 }
 
 #[cfg(test)]

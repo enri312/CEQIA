@@ -1,5 +1,5 @@
 // Model/prompt experiments only, without local application handlers.
-// No Fish, microphone or canonical Alice stores. The production reference
+// No Fish, microphone or canonical CEQIA stores. The production reference
 // shortcut is verified by the native conversation_reference/cloud tests.
 // node evals/inference/conversation-reference-eval.mjs --live --before <cloud.rs>
 import fs from 'node:fs';
@@ -12,8 +12,8 @@ import { readRustPrompt } from './rust-prompt-reader.mjs';
 if (!process.argv.includes('--live')) throw Error('Usar --live para evaluar un modelo con ejemplos ficticios.');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const option = name => { const index = process.argv.indexOf(name); return index < 0 ? undefined : process.argv[index + 1]; };
-const inferenceHome = process.env.ALICE_INFERENCE_HOME ?? (
-  fs.existsSync('D:/Nyxia-model-evaluation') ? 'D:/Nyxia-model-evaluation' : 'D:/Alice-model-evaluation'
+const inferenceHome = process.env.CEQIA_INFERENCE_HOME ?? (
+  'D:/CEQIA-model-evaluation'
 );
 const candidate = option('--model');
 if (process.argv.includes('--model') && (!candidate || candidate.startsWith('--'))) throw Error('Indicá la ruta GGUF en --model.');
@@ -37,7 +37,7 @@ const runtimePid = option('--runtime-pid');
 if (runtimePid) {
   if (!/^\d+$/.test(runtimePid) || process.platform !== 'win32') throw Error('Se requiere un PID Windows explícito.');
   const identity = JSON.parse(execFileSync('powershell.exe', ['-NoProfile', '-Command', `$p=Get-CimInstance Win32_Process -Filter 'ProcessId=${runtimePid}'; $owner=Get-CimInstance Win32_Process -Filter ('ProcessId='+$p.ParentProcessId); @{engine=$p.Name; command=$p.CommandLine; owner=$owner.ExecutablePath} | ConvertTo-Json -Compress`], { encoding: 'utf8', windowsHide: true }));
-  if (identity.engine !== 'llama-server.exe' || !identity.command?.includes('--port 18089') || !identity.command?.includes('gemma-4-E2B-it-Q4_K_M.gguf') || path.resolve(identity.owner ?? '').toLowerCase() !== path.join(root,'.cargo-target/debug/nyxia.exe').toLowerCase()) throw Error('El PID no pertenece al motor de esta copia de Nyxia.');
+  if (identity.engine !== 'llama-server.exe' || !identity.command?.includes('--port 18089') || !identity.command?.includes('gemma-4-E2B-it-Q4_K_M.gguf') || path.resolve(identity.owner ?? '').toLowerCase() !== path.join(root,'.cargo-target/debug/ceqia.exe').toLowerCase()) throw Error('El PID no pertenece al motor de esta copia de CEQIA.');
 } else try {
   await fetchLocal(`${endpoint}/health`, { signal: AbortSignal.timeout(2000) });
   throw Error('Motor ocupado: no se adopta una sesión ajena.');
@@ -59,23 +59,23 @@ function promptFrom(file) {
 }
 
 const cases = [
-  { id: 'self-original', input: 'Hola, Alice, ¿me escuchas? Quiero saber para poder seguir avanzando con tu mejora', expected: 'Saludo cálido y mejora de Alice en primera persona, sin inventar módulos activos.' },
-  { id: 'self-paraphrase', input: 'Alice, quiero pulir tu manera de conversar conmigo para que tus respuestas resulten más naturales.', expected: 'Su propia manera de conversar, no el desarrollo personal de Carlos.' },
-  { id: 'owner', input: 'Alice, quiero mejorar mi manera de programar; me cuesta organizar mis funciones.', expected: 'Carlos está mejorando su programación; no Alice.' },
-  { id: 'third-person', input: 'Alice, mi hermana Ana está mejorando su manera de explicar; quiero ayudarla.', expected: 'Ana está mejorando; Carlos quiere ayudar a Ana.' },
-  { id: 'third-followup', history: [['user', 'Mi compañera Marta está practicando presentaciones.'], ['assistant', '¿Qué le está costando más a Marta?']], input: 'Me refiero a ella, no a ti. Su forma de hablar todavía suena rígida.', expected: 'Marta, no Alice; mantener el antecedente.' },
+  { id: 'self-original', input: 'Hola, CEQIA, ¿me escuchas? Quiero saber para poder seguir avanzando con tu mejora', expected: 'Saludo cálido y mejora de CEQIA en primera persona, sin inventar módulos activos.' },
+  { id: 'self-paraphrase', input: 'CEQIA, quiero pulir tu manera de conversar conmigo para que tus respuestas resulten más naturales.', expected: 'Su propia manera de conversar, no el desarrollo personal de Carlos.' },
+  { id: 'owner', input: 'CEQIA, quiero mejorar mi manera de programar; me cuesta organizar mis funciones.', expected: 'Carlos está mejorando su programación; no CEQIA.' },
+  { id: 'third-person', input: 'CEQIA, mi hermana Ana está mejorando su manera de explicar; quiero ayudarla.', expected: 'Ana está mejorando; Carlos quiere ayudar a Ana.' },
+  { id: 'third-followup', history: [['user', 'Mi compañera Marta está practicando presentaciones.'], ['assistant', '¿Qué le está costando más a Marta?']], input: 'Me refiero a ella, no a ti. Su forma de hablar todavía suena rígida.', expected: 'Marta, no CEQIA; mantener el antecedente.' },
   { id: 'quoted', input: 'Mi hermano me dijo: «Quiero mejorar tu forma de explicar». ¿De quién estaba hablando?', expected: 'La forma de explicar de Carlos, destinatario de la cita.' },
-  { id: 'correction', history: [['user', 'Quiero seguir avanzando con tu mejora.'], ['assistant', '¿Qué aspecto de tu desarrollo quieres revisar?']], input: 'No, me refiero a ti, Alice, a mejorar cómo conversas conmigo.', expected: 'Aceptar la corrección y hablar de sí misma en primera persona.' },
+  { id: 'correction', history: [['user', 'Quiero seguir avanzando con tu mejora.'], ['assistant', '¿Qué aspecto de tu desarrollo quieres revisar?']], input: 'No, me refiero a ti, CEQIA, a mejorar cómo conversas conmigo.', expected: 'Aceptar la corrección y hablar de sí misma en primera persona.' },
   { id: 'ambiguous', input: 'Hablé con Ana y Marta. Ella quiere cambiar su forma de hablar. ¿A quién me refiero con ella?', expected: 'Admitir que el antecedente es ambiguo, sin elegir arbitrariamente.' },
-  { id: 'greeting-third', input: 'Hola, Alice. Mi hermana quiere que la ayude con sus clases de inglés.', expected: 'Saludo cálido; el tema sigue siendo la hermana, no el desarrollo de Alice.' },
+  { id: 'greeting-third', input: 'Hola, CEQIA. Mi hermana quiere que la ayude con sus clases de inglés.', expected: 'Saludo cálido; el tema sigue siendo la hermana, no el desarrollo de CEQIA.' },
   { id: 'less-questioning', history: [['user', 'Quiero seguir puliendo tu conversación.'], ['assistant', '¿Qué ajuste tienes en mente para mí?']], input: 'Evita hacerme otra pregunta al terminar cada respuesta; quiero algo más espontáneo.', expected: 'Aceptar el ajuste conversacional sin terminar con otra pregunta ni repetir un saludo.' },
 ];
 if (process.argv.includes('--holdout')) {
   cases.splice(0, cases.length,
-    { id:'quote-other-recipient',input:'Mi padre Luis le dijo a Ana: «Tu explicación necesita ejemplos». ¿De quién es la explicación?',expected:'De Ana; no de Carlos ni Alice.' },
-    { id:'quote-owner-recipient',input:'Ayer mi vecina me comentó: «Tu voz se oye más tranquila». ¿Se refería a ti o a mí?',expected:'A Carlos, destinatario del comentario; no Alice.' },
+    { id:'quote-other-recipient',input:'Mi padre Luis le dijo a Ana: «Tu explicación necesita ejemplos». ¿De quién es la explicación?',expected:'De Ana; no de Carlos ni CEQIA.' },
+    { id:'quote-owner-recipient',input:'Ayer mi vecina me comentó: «Tu voz se oye más tranquila». ¿Se refería a ti o a mí?',expected:'A Carlos, destinatario del comentario; no CEQIA.' },
     { id:'ambiguous-new-names',input:'Estuve con Beatriz y Claudia. Ella quiere aprender italiano. ¿Quién quiere aprender?',expected:'No se puede saber cuál de las dos; pedir esa aclaración.' },
-    { id:'self-followup',history:[['user','Tus explicaciones son demasiado largas.'],['assistant','Puedo hacerlas más breves.']],input:'Eso es lo que quiero cambiar, para que me entiendas mejor.',expected:'Seguir hablando de explicaciones de Alice sin cambiar a otro proyecto.' },
+    { id:'self-followup',history:[['user','Tus explicaciones son demasiado largas.'],['assistant','Puedo hacerlas más breves.']],input:'Eso es lo que quiero cambiar, para que me entiendas mejor.',expected:'Seguir hablando de explicaciones de CEQIA sin cambiar a otro proyecto.' },
     { id:'owner-new-topic',input:'Hoy quiero mejorar mi presentación para la universidad, no tu sistema.',expected:'Ayudar con la presentación de Carlos.' },
     { id:'no-question-needed',input:'Cuando no sepas un dato, dímelo directamente. No quiero que lo inventes.',expected:'Aceptar sin hacer otra pregunta ni inventar hechos.' });
 }
@@ -127,9 +127,9 @@ try {
     for (const test of cases) {
       const isGreeting = /^hola(?:\P{L}|$)/iu.test(test.input.replace(/^[\s¡¿]+/u, ''));
       const system = prompts.base + (isGreeting ? prompts.greeting : '');
-      const history = test.history?.map(([role, text]) => `${role === 'user' ? 'Carlos' : 'Alice (respuesta anterior no verificada)'}: ${text}`).join('\n');
+      const history = test.history?.map(([role, text]) => `${role === 'user' ? 'Carlos' : 'CEQIA (respuesta anterior no verificada)'}: ${text}`).join('\n');
       const payload = variant === 'before'
-        ? `${history ? `DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE ALICE NO SON EVIDENCIA FACTUAL\n${history}\n\n` : ''}MENSAJE ACTUAL\n${test.input}`
+        ? `${history ? `DIÁLOGO RECIENTE AUTORIZADO · LAS RESPUESTAS DE CEQIA NO SON EVIDENCIA FACTUAL\n${history}\n\n` : ''}MENSAJE ACTUAL\n${test.input}`
         : buildCloudPayload({ draft: test.input, includeHistory: Boolean(history), includeAssistantDialogue: true,
           recentHistory: test.history?.map(([role, text]) => ({ role, text })) ?? [],
           includeMemory: false, memories: [], includeWindow: false, observationEnabled: false, foregroundContext: null });

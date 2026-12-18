@@ -1,8 +1,9 @@
+use super::clip_cache::{self, Clip};
 use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
 use crate::conversation::history::verified_conversation_exchange_at;
-use crate::util::{alice_data_root_path, encode_hex_lower};
+use crate::util::{ceqia_data_root_path, encode_hex_lower};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -13,12 +14,36 @@ use tauri::{AppHandle, State};
 use uuid::Uuid;
 
 const FISH_TTS_ENDPOINT: &str = "https://api.fish.audio/v1/tts";
-const FISH_MODEL: &str = "s2.1-pro-free";
+const FISH_MODEL: &str = "s3-pro-free";
+// Serialize the few eligible phrases so two concurrent turns don't synthesize
+// a clip twice. Ordinary conversation bypasses this lock.
+static FIXED_CLIP_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 const MAX_TEXT_CHARACTERS: usize = 1_500;
 const MAX_AUDIO_BYTES: u64 = 12 * 1024 * 1024;
 const PREVIEW_TTL: Duration = Duration::from_secs(10 * 60);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const SYNTHESIS_TIMEOUT: Duration = Duration::from_secs(240);
+
+fn fish_synthesis_request(
+    client: &reqwest::Client,
+    api_key: &str,
+    voice_reference: &str,
+    text: &str,
+) -> reqwest::RequestBuilder {
+    // Fish Audio requires omitting the latency field for S3 Pro Free.
+    client
+        .post(FISH_TTS_ENDPOINT)
+        .header(reqwest::header::AUTHORIZATION, format!("Bearer {api_key}"))
+        .header("model", FISH_MODEL)
+        .json(&serde_json::json!({
+            "text": text,
+            "reference_id": voice_reference.trim(),
+            "format": "mp3",
+            "temperature": 0.6,
+            "prosody": {"speed": 1.0, "normalize_loudness": true},
+            "normalize": true,
+        }))
+}
 
 #[derive(Clone, Default)]
 pub(crate) struct VoiceOutputStore {
@@ -32,6 +57,7 @@ struct VoiceOutputRequest {
     text_sha256: String,
     character_count: usize,
     created_at: Instant,
+    cache_only: bool,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -103,6 +129,8 @@ pub(crate) struct VoiceOutputPreview {
     configuration: VoiceConfiguration,
     can_confirm: bool,
     ephemeral: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    local_clip: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -114,6 +142,8 @@ pub(crate) struct VoiceOutputResult {
     character_count: usize,
     duration_ms: u64,
     ephemeral: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    local_clip: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -124,7 +154,7 @@ pub(crate) struct VoiceCancellationResult {
 }
 
 pub(crate) fn voice_is_configured(app: &AppHandle) -> bool {
-    alice_data_root_path(app)
+    ceqia_data_root_path(app)
         .ok()
         .is_some_and(|root| voice_is_configured_at(&root))
 }
@@ -135,7 +165,7 @@ pub(crate) fn voice_is_configured_at(root: &Path) -> bool {
 
 fn voice_configuration(root: &Path) -> VoiceConfiguration {
     let key_present = std::env::var("FISH_API_KEY").is_ok_and(|value| !value.trim().is_empty());
-    let inherited_reference = std::env::var("ALICE_FISH_REFERENCE_ID").ok();
+    let inherited_reference = std::env::var("CEQIA_FISH_REFERENCE_ID").ok();
     voice_configuration_at(root, key_present, inherited_reference.as_deref())
 }
 
@@ -151,6 +181,21 @@ fn voice_configuration_at(
         return VoiceConfiguration::MissingVoiceProfile;
     }
     VoiceConfiguration::Ready
+}
+
+fn cached_clip(root: &Path, reference: &str, text: &str) -> Option<Clip> {
+    let slot = clip_cache::slot(text)?;
+    // Include the complete provider payload (including rendering defaults).
+    let client = reqwest::Client::new();
+    let request = fish_synthesis_request(&client, "cache-key-placeholder", reference, text)
+        .build()
+        .ok()?;
+    let mut hash = Sha256::new();
+    hash.update(b"nyxia-fixed-clip-v1\0");
+    hash.update(FISH_MODEL.as_bytes());
+    hash.update(b"\0");
+    hash.update(request.body()?.as_bytes()?);
+    Some(Clip::new(root, slot, hash.finalize().into()))
 }
 
 fn text_digest(text: &str) -> String {
@@ -235,7 +280,7 @@ pub(crate) fn preview_voice_output(
     state: State<'_, VoiceOutputStore>,
     input: VoicePreviewInput,
 ) -> Result<VoiceOutputPreview, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let exchange = verified_conversation_exchange_at(&data_root, &input.exchange_id)?;
     let text = directed_speech(&exchange.assistant_text, input.delivery);
     let character_count = text.chars().count();
@@ -249,7 +294,24 @@ pub(crate) fn preview_voice_output(
     }
     let request_id = Uuid::new_v4().to_string();
     let digest = text_digest(&text);
-    let configuration = voice_configuration(&data_root);
+    let inherited_reference = std::env::var("CEQIA_FISH_REFERENCE_ID").ok();
+    let cache_hit = crate::voice::profile::resolve_at(&data_root, inherited_reference.as_deref())
+        .ok()
+        .and_then(|reference| cached_clip(&data_root, &reference, &text))
+        .and_then(|clip| clip.read())
+        .is_some();
+    let configuration = if cache_hit {
+        VoiceConfiguration::Ready
+    } else {
+        voice_configuration(&data_root)
+    };
+    let local_clip = if cache_hit {
+        Some("available")
+    } else if clip_cache::slot(&text).is_some() {
+        Some("eligible")
+    } else {
+        None
+    };
     let can_confirm = matches!(configuration, VoiceConfiguration::Ready);
     let operation_id = new_operation_id();
     record_voice_audit(
@@ -272,6 +334,7 @@ pub(crate) fn preview_voice_output(
         text_sha256: digest.clone(),
         character_count,
         created_at: Instant::now(),
+        cache_only: cache_hit,
     });
     record_voice_audit(
         &app,
@@ -299,6 +362,7 @@ pub(crate) fn preview_voice_output(
         configuration,
         can_confirm,
         ephemeral: true,
+        local_clip,
     })
 }
 
@@ -371,16 +435,48 @@ pub(crate) async fn confirm_voice_output(
     if !input.confirmed {
         return Err("La síntesis de voz requiere una confirmación explícita".into());
     }
-    let data_root = alice_data_root_path(&app)
+    let data_root = ceqia_data_root_path(&app)
         .map_err(|_| "No se pudo localizar la carpeta de datos para el perfil privado de voz")?;
+    let inherited_reference = std::env::var("CEQIA_FISH_REFERENCE_ID").ok();
+    let reference_id =
+        crate::voice::profile::resolve_at(&data_root, inherited_reference.as_deref())?;
+    let request = take_pending(&state, &input.request_id)?;
+    let started = Instant::now();
+    let clip = cached_clip(&data_root, &reference_id, &request.text);
+    let _clip_guard = if clip.is_some() {
+        Some(FIXED_CLIP_LOCK.lock().await)
+    } else {
+        None
+    };
+    if let Some(audio) = clip.as_ref().and_then(Clip::read) {
+        record_voice_audit(
+            &app,
+            new_operation_id(),
+            "voice.output.synthesize",
+            AuditStage::Execution,
+            AuditOutcome::Success,
+            Some(safe_duration(started)),
+            Some(request.text_sha256),
+            "VOICE_LOCAL_CLIP_REUSED",
+        )?;
+        return Ok(VoiceOutputResult {
+            request_id: request.request_id,
+            mime_type: "audio/mpeg",
+            audio_base64: base64::engine::general_purpose::STANDARD.encode(audio),
+            character_count: request.character_count,
+            duration_ms: safe_duration(started),
+            ephemeral: true,
+            local_clip: Some("reused"),
+        });
+    }
+    // If the preview promised local-only playback, never silently send to Fish.
+    if request.cache_only {
+        return Err("El audio local cambió. Volvé a abrir la vista previa de voz.".into());
+    }
     let api_key = std::env::var("FISH_API_KEY")
         .ok()
         .filter(|value| !value.trim().is_empty())
         .ok_or("No se encontró la clave de Fish Audio en este proceso")?;
-    let inherited_reference = std::env::var("ALICE_FISH_REFERENCE_ID").ok();
-    let reference_id =
-        crate::voice::profile::resolve_at(&data_root, inherited_reference.as_deref())?;
-    let request = take_pending(&state, &input.request_id)?;
     let operation_id = new_operation_id();
     record_voice_audit(
         &app,
@@ -392,26 +488,13 @@ pub(crate) async fn confirm_voice_output(
         Some(request.text_sha256.clone()),
         "VOICE_SYNTHESIS_AUTHORIZED",
     )?;
-    let started = Instant::now();
     let client = reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(SYNTHESIS_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "No se pudo preparar la conexión de voz".to_string())?;
-    let response = client
-        .post(FISH_TTS_ENDPOINT)
-        .header(reqwest::header::AUTHORIZATION, format!("Bearer {api_key}"))
-        .header("model", FISH_MODEL)
-        .json(&serde_json::json!({
-            "text": request.text,
-            "reference_id": reference_id.trim(),
-            "format": "mp3",
-            "temperature": 0.6,
-            "latency": "balanced",
-            "prosody": {"speed": 1.0, "normalize_loudness": true},
-            "normalize": true,
-        }))
+    let response = fish_synthesis_request(&client, &api_key, &reference_id, &request.text)
         .send()
         .await;
     let response = match response {
@@ -449,7 +532,7 @@ pub(crate) async fn confirm_voice_output(
         };
         let message = match response.status().as_u16() {
             401 | 403 => {
-                "Fish Audio rechazó la credencial; verificá la variable local sin pegarla en Nyxia."
+                "Fish Audio rechazó la credencial; verificá la variable local sin pegarla en CEQIA."
             }
             402 => "Fish Audio informó que faltan créditos para generar este audio.",
             429 => "Fish Audio pidió esperar antes de generar otra voz.",
@@ -535,6 +618,7 @@ pub(crate) async fn confirm_voice_output(
         Some(request.text_sha256),
         "VOICE_SYNTHESIS_COMPLETED",
     )?;
+    let local_clip = clip.filter(|clip| clip.save(&audio)).map(|_| "saved");
     Ok(VoiceOutputResult {
         request_id: request.request_id,
         mime_type: "audio/mpeg",
@@ -542,6 +626,7 @@ pub(crate) async fn confirm_voice_output(
         character_count: request.character_count,
         duration_ms,
         ephemeral: true,
+        local_clip,
     })
 }
 
@@ -549,6 +634,27 @@ pub(crate) async fn confirm_voice_output(
 mod tests {
     use super::*;
     use crate::voice::profile::valid_reference_id as valid_voice_profile;
+
+    #[test]
+    fn fish_s3_pro_free_keeps_voice_profile_and_omits_latency_override() {
+        let request = fish_synthesis_request(
+            &reqwest::Client::new(),
+            "fixture_key",
+            " fixture_voice ",
+            "Hola de prueba.",
+        )
+        .build()
+        .unwrap();
+        assert_eq!(request.method(), reqwest::Method::POST);
+        assert_eq!(request.url().as_str(), "https://api.fish.audio/v1/tts");
+        assert_eq!(request.headers()["model"], "s3-pro-free");
+        let body: serde_json::Value =
+            serde_json::from_slice(request.body().unwrap().as_bytes().unwrap()).unwrap();
+        assert_eq!(body["reference_id"], "fixture_voice");
+        assert_eq!(body["text"], "Hola de prueba.");
+        assert_eq!(body["format"], "mp3");
+        assert!(body.get("latency").is_none());
+    }
 
     #[test]
     fn local_voice_profile_readiness_matches_the_reference_resolution_policy() {

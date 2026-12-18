@@ -9,7 +9,7 @@ use super::validation::{
     validate_memory_sessions,
 };
 use super::{acquire_memory_write_lock, audited_memory_operation};
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 use std::fs;
 use std::path::Path;
 use tauri::AppHandle;
@@ -179,7 +179,7 @@ pub(crate) fn append_confirmed_learning(
     input: ConfirmedLearningAppendInput,
 ) -> Result<ConfirmedLearningAppendResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(app)?;
+    let data_root = ceqia_data_root_path(app)?;
     let subject_digest = input.candidate_id.clone();
     audited_memory_operation(
         app,
@@ -355,7 +355,7 @@ pub(crate) fn append_confirmed_conversation_learning(
     input: ConfirmedConversationLearningAppendInput,
 ) -> Result<ConfirmedLearningAppendResult, String> {
     let _write_guard = acquire_memory_write_lock()?;
-    let data_root = alice_data_root_path(app)?;
+    let data_root = ceqia_data_root_path(app)?;
     let subject_digest = input.candidate_id.clone();
     audited_memory_operation(
         app,

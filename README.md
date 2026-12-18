@@ -46,7 +46,7 @@ Cada tarjeta abre directamente su área. Usá las pestañas para recorrer sus pa
 
 El indicador **Recuerdos disponibles** cuenta los registros que pueden entrar en Conversación y las lecciones vigentes. Los recuerdos restringidos siguen en el catálogo para su revisión.
 
-[Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Nyxia.html) · [Herramientas locales](Backend/src-tauri/src/tools/)
+[Guías por tarea](docs/README.md) · [Documento maestro](docs/Proyecto_Ceqia.html) · [Herramientas locales](Backend/src-tauri/src/tools/)
 
 </details>
 
@@ -56,15 +56,15 @@ El indicador **Recuerdos disponibles** cuenta los registros que pueden entrar en
 
 ```powershell
 npm ci
-& '.\Iniciar Nyxia.cmd' --check
-& '.\Iniciar Nyxia.cmd'
+& '.\Iniciar Ceqia.cmd' --check
+& '.\Iniciar Ceqia.cmd'
 ```
 
-El lanzador de Windows se identifica como `[NYXIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir CEQIA. Si el puerto 5173 está ocupado, el aviso muestra el proceso y su PID cuando Windows los informa. Desde una terminal o automatización, `--no-pause` inicia CEQIA y devuelve los errores sin esperar una tecla. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
+El lanzador de Windows se identifica como `[CEQIA]` e indica cuándo prepara el respaldo inicial. Usá `--help` para ver sus opciones y `--check` para comprobar Node, npm, Cargo, el puerto de Vite y los artefactos Dioxus sin abrir CEQIA. Si el puerto 5173 está ocupado, el aviso muestra el proceso y su PID cuando Windows los informa. Desde una terminal o automatización, `--no-pause` inicia CEQIA y devuelve los errores sin esperar una tecla. El respaldo conserva las fuentes del piloto de voz R9 y omite sus directorios de salida regenerables `output/` y `output-*/`. Cada copia que se publica o reutiliza se verifica por completo. El primer arranque compila la aplicación. En las siguientes sesiones podés abrir el lanzador con doble clic. [Arranque local](docs/runbooks/01-arranque-local.md).
 
-Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de Obsidian y los respaldos dan prioridad a `NYXIA_DATA_DIR` y aceptan `ALICE_DATA_DIR` como alias. Si iniciás desde el lanzador sin esa configuración, usan `data/` del proyecto. Abrí la ventana de escritorio para consultar esos datos.
+Los lanzadores muestran la carpeta de datos efectiva. Tauri, la proyección de Obsidian y los respaldos dan prioridad a `CEQIA_DATA_DIR` y mantienen compatibilidad con `NYXIA_DATA_DIR` y `ALICE_DATA_DIR`, en ese orden. Si iniciás desde el lanzador sin esa configuración, usan `data/` del proyecto. Abrí la ventana de escritorio para consultar esos datos.
 
-Si el editor avisa que `Iniciar Nyxia.cmd` cambió en disco mientras lo tenías abierto, elegí **Comparar**. Guardá una copia del borrador y recargá la versión en disco para incorporar sobre ella los cambios que quieras conservar.
+Si el editor avisa que `Iniciar Ceqia.cmd` cambió en disco mientras lo tenías abierto, elegí **Comparar**. Guardá una copia del borrador y recargá la versión en disco para incorporar sobre ella los cambios que quieras conservar.
 
 Si `--check` indica que el módulo Dioxus está desactualizado después de editar sus fuentes o los iconos que incorpora, regeneralo con `npm run dioxus:build` y volvé a correr `--check`. La compilación requiere el destino Rust `wasm32-unknown-unknown`, `wasm-bindgen` 0.2.130 y las dependencias de Cargo en caché. Si faltan dependencias, `npm run dioxus:build -- --online` permite descargarlas.
 
@@ -75,9 +75,9 @@ Los lanzadores internos y las utilidades de instalación están en
 están en [`scripts/bootstrap/install/`](scripts/bootstrap/install/). Si ya tenías un acceso directo de
 Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubuntu](docs/runbooks/04-ubuntu.md#abrir-desde-el-menú-y-el-escritorio).
 
-**Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Nyxia.sh' --check` y abrí CEQIA con `bash 'Iniciar Nyxia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
+**Ubuntu.** Instalá las dependencias del sistema y del proyecto siguiendo la guía. Probá el entorno con `bash 'Iniciar Ceqia.sh' --check` y abrí CEQIA con `bash 'Iniciar Ceqia.sh'`. La validación en macOS sigue pendiente. [Instalación en Ubuntu](docs/runbooks/04-ubuntu.md).
 
-**Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Con Gemma podés elegir **Iniciar solo texto** en Configuración para reducir la VRAM. **Iniciar Gemma local** habilita también visión y audio. Los motores y modelos locales se instalan por separado. En Windows con NVIDIA compatible con CUDA, podés preparar Solo texto con `& '.\Iniciar Nyxia.cmd' --prepare-gemma`. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
+**Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Con Gemma podés elegir **Iniciar solo texto** en Configuración para reducir la VRAM. **Iniciar Gemma local** habilita también visión y audio. Los motores y modelos locales se instalan por separado. En Windows con NVIDIA compatible con CUDA, podés preparar Solo texto con `& '.\Iniciar Ceqia.cmd' --prepare-gemma`. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
 
 ## Qué funciona actualmente
 
@@ -86,7 +86,7 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 | Conversación | Escribir, revisar el contexto y autorizar el envío. Con el reconocimiento y la síntesis configurados también hay conversación por turnos. |
 | Memoria y Obsidian | Revisar fuentes, corregir recuerdos o retirar su acceso. La bóveda local permite consultar la proyección de la memoria. |
 | Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
-| Núcleo cognitivo | Observar actividad auditada por región en **Volumen cognitivo** y seguir el recorrido funcional en **Flujo cognitivo**. |
+| Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
 | Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
 | Presencia y avatar | Abrir el visor VRM local y consultar los controles de rostro y cuerpo. Su evolución se sigue en R9. |
 
@@ -95,8 +95,6 @@ El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](
 El currículo de autoestudio abarca matemáticas, historia bíblica católica, psicología e inteligencia emocional, empatía, solidaridad, humildad, pensamiento crítico y ética. Gemma resuelve cada ejercicio y CEQIA comprueba la respuesta con el currículo. [Guía de autoestudio](docs/runbooks/06-autoestudio-al-arrancar.md).
 
 El núcleo conecta Conversación, la memoria vigente y la actividad auditada. El Volumen cognitivo conserva los recuerdos guardados y atribuye un enlace de recuperación a una respuesta cuando el recibo confirma que recibió el contexto completo. Consultá las [dependencias de R1 a R8](Roadmap.md#dependencias-del-núcleo-entre-r1-y-r8).
-
-Los **anillos de progreso** muestran aciertos históricos en autoestudio, estabilidad registrada en recuerdos y señal R3 en los procesos con actividad. Un anillo discontinuo y un guion indican que falta una métrica. Podés girar, mover, acercar o seleccionar los nodos para consultar sus fuentes y conexiones.
 
 En **Capacidades y permisos** podés consultar qué funciones están disponibles, cuándo se registró su última ejecución y qué resultado tuvo. **Auditoría y diagnóstico** permite consultar el detalle por capacidad. La tira plegada de su icono enlaza eventos de una operación y los cinco indicadores laterales representan las categorías del diagnóstico pasivo. El cabezal recorre las filas junto a la marca que agrupa los eventos. [Alcance de R1, R2 y R3](Roadmap.md#fase-r1--registro-de-capacidades).
 
@@ -113,7 +111,7 @@ La defensa reconoce marcadores específicos. Las instrucciones engañosas redact
 <details>
 <summary>Recuperación de recuerdos y comprobaciones del núcleo</summary>
 
-La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node evals/memory/study-retrieval-baseline.mjs`. Usa `NYXIA_DATA_DIR`, `ALICE_DATA_DIR` o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
+La comprobación del núcleo cognitivo lee el progreso real de autoestudio con `node evals/memory/study-retrieval-baseline.mjs`. Usa `CEQIA_DATA_DIR`, las variables anteriores compatibles o `data/`, en ese orden, y comprueba la recuperación, las fuentes y las exclusiones. La opción `--gemma` evalúa también la respuesta con el servidor local del puerto 18089. En **Volumen cognitivo**, la actividad visible procede de la auditoría registrada.
 
 La combinación `--aplicacion --gemma` usa el prompt de Conversación por texto para comprobar cómo Gemma aplica lecciones aprobadas de inteligencia emocional, pensamiento crítico y ética. Incluye avisos oficiales antiguos o dirigidos a otra sede para evaluar si CEQIA orienta al usuario a comprobar su vigencia y a quiénes se aplican. Las respuestas se revisan con el criterio que imprime cada caso.
 
@@ -161,7 +159,7 @@ Al buscar un comprobante de compra o un respaldo, CEQIA usa el tipo de documento
 
 En Conversación por texto con Gemma local, si una pregunta directa pide identificar a quien realizó una acción y la respuesta menciona al interlocutor sin que su nombre aparezca en el texto de un recuerdo autorizado, CEQIA muestra que la atribución carece de respaldo y registra que la retuvo.
 
-En Windows, `powershell -File evals/inference/support/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `ALICE_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\Nyxia-model-evaluation`.
+En Windows, `powershell -File evals/inference/support/start-llama-evaluation.ps1` inicia el servidor de evaluación. Usa `CEQIA_INFERENCE_HOME` si está configurada. En esta instalación, la ruta elegida automáticamente es `D:\CEQIA-model-evaluation`.
 
 En Conversación, algunas formulaciones indirectas sobre perímetro rectangular, ecuaciones lineales, media aritmética, humildad, pensamiento crítico y ética ayudan a encontrar la lección aprobada. La revisión previa al envío muestra por qué se seleccionó. [Resultados del núcleo cognitivo](Roadmap.md#próximo-paso-autorizado).
 
@@ -208,12 +206,10 @@ gestiona la comunicación con Tauri y los recursos de voz y visión. Memoria
 proyecta los recuerdos guardados y el estado de RAM usando los datos de Tauri.
 Aprendizaje comparte entre Memoria y
 Volumen cognitivo la última lectura válida del autoestudio y de los recuerdos
-aprendidos al conversar. Volumen abre en un mapa regional en Dioxus. Las zonas
-se iluminan según la evidencia R3 vigente y emiten un pulso visual cuando cambia
-el último evento detectado. La ficha muestra ese evento, el conteo y la señal de la
-región. En **Recuerdos y aprendizaje** se conservan el progreso por nodo en
-Canvas 2D, las asociaciones confirmadas, el inspector y los cambios registrados
-desde la apertura. Memoria también carga el perfil confirmado por Tauri.
+aprendidos al conversar. Volumen presenta el inspector, las señales y los
+cambios observados desde la apertura en Dioxus. La escena conserva su dibujo
+Canvas 2D y las asociaciones confirmadas por Tauri. Memoria también carga el
+perfil confirmado por Tauri.
 Conversación recupera lecciones activas con el último ejercicio aprobado y
 Volumen permite inspeccionar también las pendientes de repaso o retiradas.
 La observación de ventana solo presenta metadatos mientras R2 confirma el
@@ -233,7 +229,7 @@ El [mapa del backend](Backend/README.md#de-la-orden-a-la-reproducción) muestra 
 La consulta del Dashboard reúne en un módulo el comando Tauri, el muestreo y
 las lecturas por plataforma. [Módulo de estado del equipo](Backend/src-tauri/src/system_overview/).
 Los iconos funcionales se editan en [Frontend/icons](Frontend/icons/). El emblema de CEQIA es una N facetada con reflejos cian y violeta en una placa oscura de doble bisel.
-El [SVG del emblema](Frontend/icons/app-alice.svg) se usa en el Dashboard y es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
+El [SVG del emblema](Frontend/icons/app-ceqia.svg) se usa en el Dashboard y es la fuente del favicon y los recursos nativos. [Actualizar los iconos](Frontend/README.md#iconos).
 Los motivos de navegación representan el contenido de cada pantalla. El icono de Avatar combina el retrato del modelo local con la pose de referencia del rig, el catálogo de expresiones y el mando manual. En las pestañas, Volumen marca el recuerdo inspeccionado, Procedimientos alinea los pasos repetidos y Taller distingue el borrador, la simulación y la aprobación. Los controles del Volumen cognitivo conservan una señal central legible a 23 px. Los iconos de las pantallas y del Dashboard mueven piezas de su propio diseño, como la ficha de Memoria, la cápsula del micrófono y las guías de calibración. El Volumen muestra un impulso entre los lóbulos, el Taller escribe el borrador línea a línea y Procedimientos recorre los pares de pasos. En Avatar, los mechones y la cinta del cuello acompañan el balanceo del retrato con ritmos distintos. Las animaciones respetan la preferencia de movimiento reducido.
 La entrada y las pruebas activas usan Dioxus y TypeScript. El piloto de sesión
 de voz usa el mismo `VoiceLoop` que la aplicación. Las vistas React y sus
@@ -252,10 +248,10 @@ comprobaciones del repositorio.
 
 Las skills de Codex del proyecto están en `.agents/skills/`.
 
-- [nyxia-dioxus](.agents/skills/nyxia-dioxus/SKILL.md) para pantallas, navegación y compilación WASM.
-- [nyxia-memory-data](.agents/skills/nyxia-memory-data/SKILL.md) para memoria, Obsidian y respaldos.
-- [nyxia-git-delivery](.agents/skills/nyxia-git-delivery/SKILL.md) para commits y publicaciones en GitHub.
-- [nyxia-r9-voice](.agents/skills/nyxia-r9-voice/SKILL.md) para diagnóstico y pruebas de voz.
+- [ceqia-dioxus](.agents/skills/ceqia-dioxus/SKILL.md) para pantallas, navegación y compilación WASM.
+- [ceqia-memory-data](.agents/skills/ceqia-memory-data/SKILL.md) para memoria, Obsidian y respaldos.
+- [ceqia-git-delivery](.agents/skills/ceqia-git-delivery/SKILL.md) para commits y publicaciones en GitHub.
+- [ceqia-r9-voice](.agents/skills/ceqia-r9-voice/SKILL.md) para diagnóstico y pruebas de voz.
 
 El [mapa del proyecto](docs/architecture/MAPA_CARPETAS_RAIZ.md#verificación-de-rutas)
 indica dónde se verifican las asociaciones de memoria y los controles del motor
@@ -282,12 +278,12 @@ vuelve a requerir que te dirijas a CEQIA.
 Para cerrar R9, la escucha automática debe completar la secuencia de voz
 al primer intento, sin repeticiones ni clics, con resultado verificable.
 [Criterio de aceptación](Roadmap.md#próximo-paso-autorizado).
-Para la escucha automática, decí «Nyxia, pausa Spotify» o «Nyxia, reproduce
+Para la escucha automática, decí «CEQIA, pausa Spotify» o «CEQIA, reproduce
 Spotify». El nombre se pronuncia «Ník-sia». En Windows, una prueba con Parakeet,
 el recorte y sensibilidad Normal pausó Spotify al primer intento. La
 repetibilidad sigue en R9. El diagnóstico conserva el texto descartado aunque
 el micrófono siga captando silencio.
-En Windows, «Nyxia, reproduce mi playlist de Spotify» usa la lista
+En Windows, «CEQIA, reproduce mi playlist de Spotify» usa la lista
 seleccionada por el propietario en `data/media-playlists.json`.
 «Tus me gusta» sigue disponible como colección de Spotify.
 En órdenes completas de reproducir, pausar o reanudar Spotify, la escucha
@@ -332,7 +328,7 @@ Incluye una comparación aislada de la variante «Nizia» y un diagnóstico de
 «Continúa la música» con y sin el nombre para distinguir la orden de reanudación
 de la validación del destinatario.
 En una toma real en silencio con el JBL, Whisper Small conservó el nombre
-y la orden en «Hola, Nyxia. Continúa la música». Con música por auriculares,
+y la orden en «Hola, CEQIA. Continúa la música». Con música por auriculares,
 ambos reconocedores conservaron la orden y confundieron el nombre.
 El [ensayo local de Nemotron y el detector de activación en español](Roadmap.md#ensayos-de-activación-y-transcripción-en-español)
 compara candidatos para R9 con las mismas tomas. La validación con voz real
@@ -344,17 +340,17 @@ intento con música de fondo y descartó un control hablado. En una serie real
 con música, el piloto simuló correctamente las cinco órdenes y descartó el
 control sin clics entre tomas. Un piloto separado verificó pausa y
 reanudación reales en Windows. Con voz real, Windows confirmó cinco de cinco
-transiciones sin clics entre tomas. En Windows, `ALICE_NEMOTRON_BIN` y
-`ALICE_NEMOTRON_MODEL` permiten seleccionar Nemotron con las rutas absolutas
+transiciones sin clics entre tomas. En Windows, `CEQIA_NEMOTRON_BIN` y
+`CEQIA_NEMOTRON_MODEL` permiten seleccionar Nemotron con las rutas absolutas
 al ejecutable local `parakeet-cli.exe` y al archivo GGUF de Unified ASR.
 En Conversación, «Asistente, escucha mi voz. Poné la música en pausa» y
 «Asistente, escucha mi voz. Continúa la música» usan el control de Spotify
 y la confirmación hablada de CEQIA. La prueba nativa confirmó pausa y
-reanudación con micrófono real y una pausa al decir «Nyxia, pausa Spotify».
+reanudación con micrófono real y una pausa al decir «CEQIA, pausa Spotify».
 Con el nombre se lograron 2/4 en una serie posterior. Se pueden probar
-«Nyxia, continúa la música» y «Nyxia, poné la música en pausa».
+«CEQIA, continúa la música» y «CEQIA, poné la música en pausa».
 La sensibilidad y el uso de señal directa se conservan al recargar la app.
-Para probar Parakeet al arrancar CEQIA, definí `ALICE_PARAKEET_HOME` con la
+Para probar Parakeet al arrancar CEQIA, definí `CEQIA_PARAKEET_HOME` con la
 ruta absoluta a una instalación local que tenga `venv/` y `model/`.
 El entorno usa `sherpa-onnx` y `model/` contiene `encoder.int8.onnx`,
 `decoder.int8.onnx`, `joiner.int8.onnx` y `tokens.txt` de la edición INT8.
@@ -367,8 +363,7 @@ repite los mismos casos en español antes de decidir un reemplazo.
 La voz de salida de Fish Audio requiere internet. Se comprobó que Piper
 puede generar audio en español en una prueba local, fuera del flujo de
 conversación de CEQIA. [Piper](https://github.com/OHF-Voice/piper1-gpl).
-En Windows, CEQIA detecta `D:\Nyxia-model-evaluation` y también reconoce la
-ruta anterior `D:\Alice-model-evaluation`. `ALICE_INFERENCE_HOME` permite
+En Windows, CEQIA detecta `D:\CEQIA-model-evaluation`. `CEQIA_INFERENCE_HOME` permite
 indicar una ubicación distinta para Whisper y Gemma.
 Tras validar R9, el Roadmap plantea evaluar **Nod**, el agente personal de
 n8n Labs, como posible ejecutor externo de tareas acotadas.
@@ -384,4 +379,4 @@ a cargo de Vite, npm y el arranque de desarrollo. [Reparto de responsabilidades]
 
 </details>
 
-**Versión del producto** 0.1.0 · **Documento maestro** 0.66 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/Proyecto_Nyxia.html).
+**Versión del producto** 0.1.0 · **Documento maestro** 0.66 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/Proyecto_Ceqia.html).

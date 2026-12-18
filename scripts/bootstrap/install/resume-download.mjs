@@ -38,12 +38,12 @@ const countBytes = new Transform({
       const percent = Math.floor(received * 10 / size) * 10;
       if (percent > lastPercent) {
         lastPercent = percent;
-        console.log(`[NYXIA] ${percent}% descargado.`);
+        console.log(`[CEQIA] ${percent}% descargado.`);
       }
       callback(null, chunk);
     }
   },
 });
-if (resumed) console.log(`[NYXIA] Reanudando desde ${offset} de ${size} bytes.`);
+if (resumed) console.log(`[CEQIA] Reanudando desde ${offset} de ${size} bytes.`);
 await pipeline(Readable.fromWeb(response.body), countBytes, createWriteStream(destination, { flags: resumed ? "a" : "w" }));
 if (received !== size) throw new Error("Descarga incompleta. Repetí --prepare-gemma para continuar.");

@@ -8,10 +8,12 @@ mod storage;
 
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;
+use crate::local_inference::StudyRequestFailure;
 use domain::{apply_answer, curriculum, plan, TRACKS};
 pub(crate) use model::{SetStudyEnabled, StudySnapshot};
 use prompts::{checked_answer, quiz_body};
 use std::path::Path;
+use std::sync::{atomic::{AtomicU8, Ordering}, Arc};
 use std::time::{Duration, Instant};
 #[cfg(test)]
 use storage::update_at;
@@ -19,6 +21,34 @@ use storage::{read_at, write_at, WRITE_LOCK};
 use tauri::{AppHandle, Emitter, Manager};
 
 static COORDINATOR: Coordinator = Coordinator::new();
+static STUDY_STAGE: AtomicU8 = AtomicU8::new(0);
+const BACKGROUND_REVIEW_INTERVAL: Duration = Duration::from_secs(600);
+
+type StudyEmitter = Arc<dyn Fn(&StudySnapshot) + Send + Sync>;
+#[derive(Clone, Copy)]
+enum StudyStage {
+    Preparing = 0,
+    Waiting = 1,
+    Consulting = 2,
+    Checking = 3,
+}
+fn stage_label(value: u8) -> &'static str {
+    match value {
+        1 => "waiting",
+        2 => "consulting",
+        3 => "checking",
+        _ => "preparing",
+    }
+}
+fn publish_stage(root: &Path, ticket: u64, stage: StudyStage, emit: &StudyEmitter) {
+    if COORDINATOR.current(ticket)
+        && STUDY_STAGE.swap(stage as u8, Ordering::AcqRel) != stage as u8
+    {
+        if let Ok(state) = observed_status_at(root, &COORDINATOR) {
+            emit(&state);
+        }
+    }
+}
 pub(crate) const SELF_STUDY_CAPABILITY: &str = "memory.selfstudy.manage";
 
 fn update_current_at(
@@ -75,7 +105,7 @@ fn persist_checked_attempt_at(
     root: &Path,
     lesson: &model::Lesson,
     offset: usize,
-    response: Result<serde_json::Value, ()>,
+    response: Result<serde_json::Value, StudyRequestFailure>,
     now: &str,
     may_save: impl Fn() -> bool,
 ) -> Result<AttemptOutcome, String> {
@@ -86,9 +116,7 @@ fn persist_checked_attempt_at(
         Ok(value) => checked_answer(&value, lesson, offset).map_err(|_| {
             "La respuesta del ejercicio no pudo evaluarse; se conservó el resultado anterior sin calificar el ejercicio"
         }),
-        Err(()) => Err(
-            "No se pudo completar la consulta de estudio al motor local; se conservó el resultado anterior sin calificar el ejercicio",
-        ),
+        Err(error) => Err(error.user_message()),
     };
     let _lock = WRITE_LOCK
         .lock()
@@ -116,10 +144,22 @@ fn persist_checked_attempt_at(
 async fn run_cycle_at(
     root: &Path,
     voice: crate::voice::session::VoiceSessionStore,
-    emit: impl Fn(&StudySnapshot),
+    emit: impl Fn(&StudySnapshot) + Send + Sync + 'static,
     ticket: u64,
+    review: bool,
 ) -> Result<StudySnapshot, String> {
     let lessons = curriculum()?;
+    let emit: StudyEmitter = Arc::new(emit);
+    let selected = if review {
+        let state = read_at(root)?;
+        match next_review(&lessons, &state) {
+            Some(lesson) => vec![lesson],
+            None => return Ok(state),
+        }
+    } else {
+        Vec::new()
+    };
+    STUDY_STAGE.store(StudyStage::Preparing as u8, Ordering::Release);
     let now = crate::capabilities::current_utc_timestamp()?;
     let state = update_current_at(root, ticket, &COORDINATOR, |state| {
         state.phase = if state.enabled {
@@ -132,11 +172,15 @@ async fn run_cycle_at(
         }
         state.last_error = None;
     })?;
-    emit(&state);
+    let mut visible = state.clone();
+    if visible.phase == "studying" {
+        visible.phase = stage_label(StudyStage::Preparing as u8).into();
+    }
+    emit(&visible);
     if !state.enabled || !COORDINATOR.current(ticket) {
         return Ok(state);
     }
-    let selected = plan(&lessons, &state);
+    let selected = if review { selected } else { plan(&lessons, &state) };
     let audit = CycleAudit::start(root);
     let result = study_selected_lessons(root, voice, emit, ticket, &selected).await;
     if let Some(audit) = audit {
@@ -148,7 +192,7 @@ async fn run_cycle_at(
 async fn study_selected_lessons(
     root: &Path,
     voice: crate::voice::session::VoiceSessionStore,
-    emit: impl Fn(&StudySnapshot),
+    emit: StudyEmitter,
     ticket: u64,
     selected: &[model::Lesson],
 ) -> Result<StudySnapshot, String> {
@@ -173,6 +217,7 @@ async fn study_selected_lessons(
             return Ok(state);
         }
         if voice.is_active() {
+            publish_stage(root, ticket, StudyStage::Waiting, &emit);
             yield_turn().await;
             continue;
         }
@@ -187,7 +232,10 @@ async fn study_selected_lessons(
         .map_err(|_| "No se pudo programar el motor de estudio")?;
         match started {
             Ok(Some(_)) => break runtime.current_generation(),
-            Ok(None) => yield_turn().await,
+            Ok(None) => {
+                publish_stage(root, ticket, StudyStage::Waiting, &emit);
+                yield_turn().await;
+            }
             Err(_) => {
                 let state = finish_at(root, "error", Some("No se pudo iniciar Gemma local para estudiar; revisa su instalacion y el estado del motor"), false, ticket)?;
                 emit(&state);
@@ -199,6 +247,7 @@ async fn study_selected_lessons(
     let mut attempted_count = 0;
     for lesson in selected {
         let offset = usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3;
+        let mut retries_remaining = 1;
         let response = loop {
             if Instant::now() >= deadline
                 || !COORDINATOR.current(ticket)
@@ -209,30 +258,45 @@ async fn study_selected_lessons(
                 return Ok(state);
             }
             if voice.is_active() {
+                publish_stage(root, ticket, StudyStage::Waiting, &emit);
                 yield_turn().await;
                 continue;
             }
             let current_voice = voice.clone();
+            let emit_status = emit.clone();
+            let status_root = root.to_owned();
             match crate::local_inference::gemma_background_chat(
                 quiz_body(lesson, offset),
                 generation,
                 move || !COORDINATOR.current(ticket) || current_voice.is_active(),
+                move || publish_stage(&status_root, ticket, StudyStage::Consulting, &emit_status),
             )
             .await
             {
                 Ok(Some(value)) => break Ok(value),
-                Ok(None) => yield_turn().await,
+                Ok(None) => {
+                    publish_stage(root, ticket, StudyStage::Waiting, &emit);
+                    yield_turn().await;
+                }
                 Err(_) if !runtime.generation_is_current(generation) => {
                     let state = finish_at(root, "deferred", None, false, ticket)?;
                     emit(&state);
                     return Ok(state);
                 }
-                Err(_) => break Err(()),
+                Err(error) if error.retryable() && retries_remaining > 0 => {
+                    retries_remaining -= 1;
+                    publish_stage(root, ticket, StudyStage::Waiting, &emit);
+                    yield_turn().await;
+                }
+                Err(error) => break Err(error),
             }
         };
         // Recheck owner controls after I/O and again inside the persistence step.
         if !runtime.generation_is_current(generation) {
             break;
+        }
+        if response.is_ok() {
+            publish_stage(root, ticket, StudyStage::Checking, &emit);
         }
         let now = crate::capabilities::current_utc_timestamp()?;
         let (state, passed) =
@@ -250,14 +314,16 @@ async fn study_selected_lessons(
         if passed {
             passed_count += 1;
         }
-        emit(&state);
+        let mut visible = state;
+        visible.phase = stage_label(STUDY_STAGE.load(Ordering::Acquire)).into();
+        emit(&visible);
     }
-    let complete = attempted_count == TRACKS.len()
+    let complete = attempted_count == selected.len()
         && COORDINATOR.current(ticket)
         && runtime.generation_is_current(generation);
     let phase = if !complete {
         "deferred"
-    } else if passed_count == TRACKS.len() {
+    } else if passed_count == selected.len() {
         "completed"
     } else {
         "partial"
@@ -276,13 +342,13 @@ fn observed_status_at(root: &Path, coordinator: &Coordinator) -> Result<StudySna
         .lock()
         .map_err(|_| "El avance de estudio esta ocupado")?;
     let mut snapshot = read_at(root)?;
-    if snapshot.phase == "studying"
-        && !schedule
-            .active
-            .is_some_and(|ticket| coordinator.current(ticket))
-    {
-        // The last saved phase can survive an interrupted shutdown. Only a current worker is active.
-        snapshot.phase = "deferred".into();
+    if snapshot.phase == "studying" {
+        // A saved phase can survive an interrupted shutdown; stages are live only.
+        snapshot.phase = if schedule.active.is_some_and(|ticket| coordinator.current(ticket)) {
+            stage_label(STUDY_STAGE.load(Ordering::Acquire)).into()
+        } else {
+            "deferred".into()
+        };
     }
     Ok(snapshot)
 }
@@ -305,7 +371,7 @@ pub(crate) fn capability_probe_at(root: &Path) -> SelfStudyCapabilityProbe {
         Err(_) => Unreadable,
         Ok(snapshot) if !snapshot.enabled => Paused,
         Ok(snapshot) => match snapshot.phase.as_str() {
-            "studying" => Studying,
+            "studying" | "preparing" | "waiting" | "consulting" | "checking" => Studying,
             "completed" => Completed,
             "partial" => Partial,
             "deferred" => Deferred,
@@ -317,21 +383,21 @@ pub(crate) fn capability_probe_at(root: &Path) -> SelfStudyCapabilityProbe {
 
 #[tauri::command]
 pub(crate) fn self_study_status(app: AppHandle) -> Result<StudySnapshot, String> {
-    observed_status_at(&crate::util::alice_data_root_path(&app)?, &COORDINATOR)
+    observed_status_at(&crate::util::ceqia_data_root_path(&app)?, &COORDINATOR)
 }
 #[tauri::command]
 pub(crate) fn set_self_study_enabled(
     app: AppHandle,
     input: SetStudyEnabled,
 ) -> Result<StudySnapshot, String> {
-    let root = crate::util::alice_data_root_path(&app)?;
+    let root = crate::util::ceqia_data_root_path(&app)?;
     let (state, launch) = set_enabled_at(&root, input.enabled, &COORDINATOR)?;
     if !input.enabled {
         crate::local_inference::runtime().preempt_background();
     }
     let _ = app.emit("self-study-updated", &state);
     if let Some(ticket) = launch {
-        launch_worker(app, ticket);
+        launch_worker(app.clone(), ticket, false);
     }
     Ok(state)
 }
@@ -365,13 +431,51 @@ fn set_enabled_at(
     Ok((state, launch))
 }
 pub(crate) fn spawn_self_study(app: AppHandle) {
-    let launch = crate::util::alice_data_root_path(&app)
+    let launch = crate::util::ceqia_data_root_path(&app)
         .ok()
         .and_then(|root| claim_startup_at(&root, &COORDINATOR).ok().flatten());
     if let Some(ticket) = launch {
-        launch_worker(app, ticket);
+        launch_worker(app.clone(), ticket, false);
     }
+    // The schedule belongs to the running desktop app, not the open screen.
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(BACKGROUND_REVIEW_INTERVAL).await;
+            let voice = app.state::<crate::voice::session::VoiceSessionStore>();
+            let runtime = crate::local_inference::runtime();
+            if voice.is_active() || !runtime.generation_is_current(runtime.current_generation()) {
+                continue;
+            }
+            if let Some(ticket) = crate::util::ceqia_data_root_path(&app)
+                .ok()
+                .and_then(|root| claim_review_at(&root, &COORDINATOR).ok().flatten())
+            {
+                launch_worker(app.clone(), ticket, true);
+            }
+        }
+    });
 }
+
+fn next_review(lessons: &[model::Lesson], state: &StudySnapshot) -> Option<model::Lesson> {
+    plan(lessons, state).into_iter().find(|lesson| {
+        !state.records.iter().any(|record| record.lesson_id == lesson.id && record.active && record.last_passed)
+    })
+}
+
+fn claim_review_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64>, String> {
+    let mut schedule = coordinator.schedule.lock().map_err(|_| "El coordinador de estudio está ocupado")?;
+    if schedule.active.is_some() {
+        return Ok(None);
+    }
+    let _lock = WRITE_LOCK.lock().map_err(|_| "El avance de estudio está ocupado")?;
+    let state = read_at(root)?;
+    let ticket = coordinator.ticket();
+    if !state.enabled || !coordinator.current(ticket) || next_review(&curriculum()?, &state).is_none() {
+        return Ok(None);
+    }
+    Ok(schedule.request(ticket, false))
+}
+
 fn claim_startup_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64>, String> {
     let mut schedule = coordinator
         .schedule
@@ -387,7 +491,7 @@ fn claim_startup_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64
     }
     Ok(schedule.request(coordinator.ticket(), false))
 }
-fn launch_worker(app: AppHandle, ticket: u64) {
+fn launch_worker(app: AppHandle, ticket: u64, review: bool) {
     struct RunningGuard {
         app: AppHandle,
         ticket: u64,
@@ -398,7 +502,7 @@ fn launch_worker(app: AppHandle, ticket: u64) {
                 schedule.finish(self.ticket, COORDINATOR.current(COORDINATOR.ticket()))
             });
             if let Some(ticket) = launch {
-                launch_worker(self.app.clone(), ticket);
+                launch_worker(self.app.clone(), ticket, false);
             }
         }
     }
@@ -407,7 +511,7 @@ fn launch_worker(app: AppHandle, ticket: u64) {
             app: app.clone(),
             ticket,
         };
-        let root = match crate::util::alice_data_root_path(&app) {
+        let root = match crate::util::ceqia_data_root_path(&app) {
             Ok(root) => root,
             Err(_) => return,
         };
@@ -415,13 +519,15 @@ fn launch_worker(app: AppHandle, ticket: u64) {
             .state::<crate::voice::session::VoiceSessionStore>()
             .inner()
             .clone();
+        let emitter_app = app.clone();
         if run_cycle_at(
             &root,
             voice,
-            |state| {
-                let _ = app.emit("self-study-updated", state);
+            move |state| {
+                let _ = emitter_app.emit("self-study-updated", state);
             },
             ticket,
+            review,
         )
         .await
         .is_err()

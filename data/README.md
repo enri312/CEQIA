@@ -1,6 +1,6 @@
-# Datos locales de Alice
+# Datos locales de CEQIA
 
-El iniciador configura `ALICE_DATA_DIR` con esta carpeta. Alice crea aquí:
+El iniciador configura `CEQIA_DATA_DIR` con esta carpeta. CEQIA crea aquí:
 
 - `memory/`: recuerdos, respaldos, exportaciones, adjuntos e índices.
 - `conversation/`: historial local durable de diálogos, separado de los recuerdos.
@@ -29,7 +29,7 @@ Ejemplo ficticio de su formato:
 }
 ```
 
-Este archivo válido tiene prioridad sobre `ALICE_FISH_REFERENCE_ID`; esa
+Este archivo válido tiene prioridad sobre `CEQIA_FISH_REFERENCE_ID`; esa
 variable sólo se usa cuando no existe el archivo. Un perfil presente inválido
 produce un error, sin cambiar silenciosamente a la voz del entorno.
 La clave `FISH_API_KEY` sigue en el entorno del proceso y no se guarda aquí.
@@ -38,10 +38,10 @@ respaldo de datos. El identificador de ejemplo no selecciona la voz del
 propietario. Procedimiento y personalidad:
 [Conversación y voz](../docs/runbooks/03-conversacion-y-voz.md#voz-privada-y-personalidad).
 
-## Memoria de Nyxia en Obsidian
+## Memoria de CEQIA en Obsidian
 
 La carpeta `obsidian/` es una bóveda privada para organizar identidad, recuerdos,
-conocimiento y diseño del cerebro de Alice en notas Markdown enlazadas.
+conocimiento y diseño del cerebro de CEQIA en notas Markdown enlazadas.
 En Obsidian, elegir **Abrir carpeta como bóveda** y seleccionar `data/obsidian`.
 Después de la primera sincronización, abrí la nota `Inicio.md` dentro de esa bóveda local.
 
@@ -55,10 +55,10 @@ de los recuerdos, el perfil, el autoestudio y las notas Markdown anteriores.
 Su mapa muestra los almacenes de datos y la ruta efectiva de origen.
 Se actualiza al arrancar el servidor del lanzador y mientras permanece abierto.
 También puede actualizarse con `npm run obsidian:sync`, o mantenerse al día con
-`npm run obsidian:watch`. Se respeta `ALICE_DATA_DIR`.
+`npm run obsidian:watch`. Se respeta `CEQIA_DATA_DIR`.
 
-La dirección es **Alice → Obsidian**. Para corregir recuerdos operativos, usar
-Memoria en Alice; las notas manuales de esta bóveda todavía no se incorporan a
+La dirección es **CEQIA → Obsidian**. Para corregir recuerdos operativos, usar
+Memoria en CEQIA; las notas manuales de esta bóveda todavía no se incorporan a
 su conversación. No editar los archivos de la carpeta sincronizada: una edición
 manual detiene la actualización para evitar sobrescribirla. Guardar anotaciones
 propias en las demás carpetas. Los originales de `memory/`, los estados de

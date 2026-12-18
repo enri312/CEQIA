@@ -1,6 +1,6 @@
 """Optional live desktop check: play last playlist video, verify first resumes.
 
-Requires the owner's configured playlist and signed-in Alice Chrome profile.
+Requires the owner's configured playlist and signed-in CEQIA Chrome profile.
 Changes playback selection; never run in CI or alongside other media actions.
 For small playlists with all rows accessible; waits at most 150 seconds at end.
 Output includes private video IDs: keep its log under runtime/artifacts/.
@@ -17,7 +17,7 @@ from linux_media_bridge import Bridge, youtube_playlist_request, matches_referen
 
 def main():
     bridge = Bridge()
-    target, _ = youtube_playlist_request(None, None, os.environ.get('ALICE_YOUTUBE_PLAYLIST_URL', ''))
+    target, _ = youtube_playlist_request(None, None, os.environ.get('CEQIA_YOUTUBE_PLAYLIST_URL', ''))
     bridge.youtube('play', 'mi playlist', None)
 
     def current():

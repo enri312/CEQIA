@@ -75,7 +75,7 @@ fn configuration_at(
 
 fn parakeet_configuration(home: &Path) -> Result<Configuration, String> {
     if !home.is_absolute() {
-        return Err("ALICE_PARAKEET_HOME debe contener una ruta absoluta".into());
+        return Err("CEQIA_PARAKEET_HOME debe contener una ruta absoluta".into());
     }
     let binary = home.join(if cfg!(windows) {
         "venv/Scripts/python.exe"
@@ -94,7 +94,7 @@ fn parakeet_configuration(home: &Path) -> Result<Configuration, String> {
         .all(|file| model.join(file).is_file())
     {
         return Err(
-            "La instalación de Parakeet está incompleta. Revisa ALICE_PARAKEET_HOME.".into(),
+            "La instalación de Parakeet está incompleta. Revisa CEQIA_PARAKEET_HOME.".into(),
         );
     }
     Ok(Configuration {
@@ -106,13 +106,13 @@ fn parakeet_configuration(home: &Path) -> Result<Configuration, String> {
 }
 
 pub(crate) fn configuration() -> Result<Option<Configuration>, String> {
-    let binary = std::env::var_os("ALICE_NEMOTRON_BIN").filter(|value| !value.is_empty());
-    let model = std::env::var_os("ALICE_NEMOTRON_MODEL").filter(|value| !value.is_empty());
+    let binary = std::env::var_os("CEQIA_NEMOTRON_BIN").filter(|value| !value.is_empty());
+    let model = std::env::var_os("CEQIA_NEMOTRON_MODEL").filter(|value| !value.is_empty());
     if binary.is_some() || model.is_some() {
         let binary = binary.map(PathBuf::from).unwrap_or_default();
         let model = model.map(PathBuf::from).unwrap_or_default();
         if !binary.is_absolute() || !model.is_absolute() || !binary.is_file() || !model.is_file() {
-            return Err("Para usar Nemotron, indica los archivos locales con rutas absolutas en ALICE_NEMOTRON_BIN y ALICE_NEMOTRON_MODEL.".into());
+            return Err("Para usar Nemotron, indica los archivos locales con rutas absolutas en CEQIA_NEMOTRON_BIN y CEQIA_NEMOTRON_MODEL.".into());
         }
         return Ok(Some(Configuration {
             binary,
@@ -121,12 +121,12 @@ pub(crate) fn configuration() -> Result<Option<Configuration>, String> {
             recognizer: Recognizer::Nemotron,
         }));
     }
-    if let Some(home) = std::env::var_os("ALICE_PARAKEET_HOME").filter(|value| !value.is_empty()) {
+    if let Some(home) = std::env::var_os("CEQIA_PARAKEET_HOME").filter(|value| !value.is_empty()) {
         return parakeet_configuration(Path::new(&home)).map(Some);
     }
     let binary = crate::runtime_paths::whisper_bin()?;
     let model = crate::runtime_paths::whisper_model()?;
-    let required = ["ALICE_WHISPER_BIN", "ALICE_WHISPER_MODEL"]
+    let required = ["CEQIA_WHISPER_BIN", "CEQIA_WHISPER_MODEL"]
         .iter()
         .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
     configuration_at(binary, model, required)

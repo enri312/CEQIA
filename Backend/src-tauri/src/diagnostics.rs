@@ -5,7 +5,7 @@ use crate::memory::{memory_capability_probe, MemoryResourceState};
 use crate::observation::{ObservationCapabilityProbe, ObservationStore};
 use crate::permissions::{PermissionDiagnosticProbe, PermissionGateway};
 use crate::sensory::{sensor_runtime_available, SensorLeaseStore};
-use crate::util::{alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, State};
@@ -458,7 +458,7 @@ pub(crate) fn diagnostic_snapshot(
     Ok(build_snapshot(
         generated_at_ms,
         DiagnosticInputs {
-            data_root: alice_data_root_path(&app)?,
+            data_root: ceqia_data_root_path(&app)?,
             providers: cloud_configuration_probe(),
             observation: observation_store.capability_probe(),
             avatar: avatar_capability_probe(),

@@ -2,7 +2,7 @@ use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
 use crate::capabilities::{current_utc_timestamp, validate_timestamp};
-use crate::util::{alice_data_root, alice_data_root_path, encode_hex_lower};
+use crate::util::{ceqia_data_root, ceqia_data_root_path, encode_hex_lower};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
@@ -479,7 +479,7 @@ pub(crate) fn record_real_conversation_exchange(
     let _guard = HISTORY_WRITE_LOCK
         .lock()
         .map_err(|_| "El bloqueo del historial quedó envenenado".to_string())?;
-    let data_root = alice_data_root(app)?;
+    let data_root = ceqia_data_root(app)?;
     let path = history_path(&data_root);
     let previous = fs::read(&path).ok();
     let created_at = current_utc_timestamp()?;
@@ -563,7 +563,7 @@ pub(crate) fn record_real_conversation_exchange(
 pub(crate) fn conversation_history_status(
     app: AppHandle,
 ) -> Result<ConversationHistorySnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     Ok(conversation_history_snapshot_at(&data_root))
 }
 

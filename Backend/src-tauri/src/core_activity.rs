@@ -1,7 +1,7 @@
 use crate::audit::{
     validated_visible_events_at, AuditEvent, AuditOutcome, AuditSource, AuditStage,
 };
-use crate::util::{alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::Serialize;
 use std::path::Path;
 use tauri::AppHandle;
@@ -169,6 +169,16 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                 add_link(&mut links, "memory-workspace", weight);
             }
             AuditSource::Cloud => {
+                if event.capability_id.as_deref() == Some("output.voice.synthesize")
+                    && event.reason_code == "VOICE_LOCAL_CLIP_REUSED"
+                {
+                    if event.stage == AuditStage::Execution
+                        && event.outcome == AuditOutcome::Success
+                    {
+                        add_region(&mut regions, "output", event, weight);
+                    }
+                    continue;
+                }
                 if event.capability_id.as_deref() == Some("web.public.read") {
                     if event.stage == AuditStage::Execution
                         && event.outcome == AuditOutcome::Success
@@ -262,7 +272,7 @@ fn snapshot_at(data_root: &Path, now_ms: u64) -> Result<CoreActivitySnapshot, St
 pub(crate) fn core_activity_snapshot(app: AppHandle) -> Result<CoreActivitySnapshot, String> {
     let now_ms = u64::try_from(timestamp_ms()?)
         .map_err(|_| "El reloj del sistema excede el rango de actividad R3".to_string())?;
-    snapshot_at(&alice_data_root_path(&app)?, now_ms)
+    snapshot_at(&ceqia_data_root_path(&app)?, now_ms)
 }
 
 #[cfg(test)]
@@ -547,11 +557,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_audit_derives_without_mutation() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(std::path::PathBuf::from)
-            .expect("ALICE_LIVE_DATA_DIR requerido");
+            .expect("CEQIA_LIVE_DATA_DIR requerido");
         let path = root.join("audit").join("events-v1.jsonl");
         let before = fs::read(&path).expect("read live audit before");
         let now = u64::try_from(timestamp_ms().unwrap()).unwrap();

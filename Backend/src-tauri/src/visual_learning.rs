@@ -141,11 +141,11 @@ fn validate_observation_content(
 async fn analyze_screen_frame_inner(
     input: &ScreenFrameRequest,
 ) -> Result<ScreenFrameAnalysis, String> {
-    if !std::env::var("ALICE_OLLAMA_ENABLED")
+    if !std::env::var("CEQIA_OLLAMA_ENABLED")
         .map(|value| !value.trim().is_empty())
         .unwrap_or(false)
     {
-        return Err("Ollama local no está listo. Iniciá Nyxia con Iniciar Nyxia.cmd".into());
+        return Err("Ollama local no está listo. Abrí CEQIA con Iniciar Ceqia.cmd".into());
     }
     let _local_permit = crate::local_inference::acquire_ollama(&input.model).await?;
     let response = crate::local_inference::client()?

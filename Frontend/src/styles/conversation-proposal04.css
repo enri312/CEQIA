@@ -1,10 +1,10 @@
 /* Conversation-specific layout. The shell and palette live in console-theme.css. */
 .shell.is-conversation {
-  --conversation-line: var(--alice-border);
-  --conversation-sub: var(--alice-muted);
-  --conversation-muted: #94b4c8;
-  --conversation-gradient: var(--alice-action);
-  --conversation-mono: var(--alice-mono);
+  --conversation-line: var(--ceqia-border);
+  --conversation-sub: var(--ceqia-muted);
+  --conversation-muted: var(--ceqia-muted);
+  --conversation-gradient: var(--ceqia-action);
+  --conversation-mono: var(--ceqia-mono);
 }
 
 .shell.is-conversation .conversation-home { overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; }
@@ -21,7 +21,7 @@
 .shell.is-conversation .conversation-vision>p { margin:5px 0 0; color:var(--conversation-sub); font:400 12px/1.6 "Sora",sans-serif; }
 .shell.is-conversation .conversation-vision.active { border-color:#34d39966; }
 .shell.is-conversation .conversation-vision .vision-error { color:#fda4af; }
-.shell.is-conversation .conversation-layout-focused { display:flex; flex-direction:column; padding:18px; border:1px solid var(--conversation-line); border-radius:20px; background:#ffffff0d; }
+.shell.is-conversation .conversation-layout-focused { display:flex; flex-direction:column; padding:18px; border:1px solid var(--conversation-line); border-radius:20px; background:var(--ceqia-metal-soft); }
 .shell.is-conversation .chat-column { min-width:0; border:0; background:none; }
 .shell.is-conversation .conversation-home .conversation-page.embedded .message-stream { min-height:170px; height:clamp(170px,30dvh,420px); max-height:460px; padding:12px; border:0; border-radius:12px; background:#00000030; scrollbar-width:thin; scrollbar-color:#49b6e150 transparent; }
 .shell.is-conversation .conversation-home .conversation-page.embedded .message-stream.is-empty { height:170px; min-height:170px; }
@@ -30,7 +30,7 @@
 .shell.is-conversation .conversation-home .chat-empty h3 { color:#e9e7f7; font:600 16px/1.5 "Sora",sans-serif; }
 .shell.is-conversation .conversation-home .chat-empty p { color:var(--conversation-sub); font:400 12px/1.6 "Sora",sans-serif; }
 .shell.is-conversation .conversation-home .chat-message { max-width:84%; padding:12px 14px; border:1px solid var(--conversation-line); border-radius:18px; background:#ffffff0d; }
-.shell.is-conversation .conversation-home .chat-message.user { border-color:#49b6e150; background:linear-gradient(135deg,#49b6e128,#3b82f61f); }
+.shell.is-conversation .conversation-home .chat-message.user { border-color:#a8a3f15c; background:linear-gradient(135deg,#6dacdf2e,#9b78e02c); }
 .shell.is-conversation .conversation-home .chat-message p { margin:4px 0 8px; color:#e9e9f5; font:400 13px/1.7 "Sora",sans-serif; white-space:pre-wrap; overflow-wrap:anywhere; }
 .shell.is-conversation .conversation-home .message-author { color:var(--conversation-sub); font:500 10px/1.5 var(--conversation-mono); letter-spacing:.05em; }
 .shell.is-conversation .conversation-home :is(.message-model,.message-author small) { color:var(--conversation-muted); font:400 10px/1.5 var(--conversation-mono); }

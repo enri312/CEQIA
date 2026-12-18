@@ -12,7 +12,7 @@
   min-width: 0;
   gap: 20px;
   padding: 16px;
-  border-color: var(--alice-border);
+  border-color: var(--ceqia-border);
   overflow-wrap: anywhere;
 }
 
@@ -61,7 +61,7 @@
   .memory-meta {
     gap: 12px;
     border-right: 0;
-    border-bottom: 1px solid var(--alice-border);
+    border-bottom: 1px solid var(--ceqia-border);
   }
 
   .memory-body {

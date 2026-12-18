@@ -183,7 +183,7 @@ pub fn lifecycle_panel(
             if let Some(stats) = preview { {lifecycle_metrics(stats, revisions)} }
             else { div { class: "memory-layer-empty",
                 if state.loading { "Verificando records.json…" }
-                else if !desktop { "Abre Nyxia como aplicación de escritorio para consultar el ciclo nativo." }
+                else if !desktop { "Abre CEQIA como aplicación de escritorio para consultar el ciclo nativo." }
                 else { "No existe una vista previa disponible." }
             } }
             div { class: "memory-lifecycle-boundary",
@@ -199,13 +199,36 @@ pub fn lifecycle_panel(
                     }
                 }
             }
-            {weakening_panel(state, preview.map_or(0, |stats| stats.weakening_review_required_count) as usize)}
-            {suppression_panel(&state.rows, draft, source, blocked, run)}
-            {archive_panel(state, draft, source, blocked, run, invalidate)}
-            {retention_panel(state, draft, source, blocked, run, invalidate)}
-            {validity_panel(&state.rows, draft, source, blocked, run)}
-            {accessibility_panel(&state.rows, source, preview.map_or(0, |stats| stats.dormant_count) as usize, blocked, run)}
-            {teaching_panel(state, due, busy || state.loading, run)}
+            div { class: "vault-dual",
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "01" } "Utilidad de recuerdos recuperados" }
+                    {weakening_panel(state, preview.map_or(0, |stats| stats.weakening_review_required_count) as usize)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "02" } "Supresión voluntaria" }
+                    {suppression_panel(&state.rows, draft, source, blocked, run)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "03" } "Archivo reversible" }
+                    {archive_panel(state, draft, source, blocked, run, invalidate)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "04" } "Retención antes de eliminar" }
+                    {retention_panel(state, draft, source, blocked, run, invalidate)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "05" } "Recuerdos aún no evaluados" }
+                    {validity_panel(&state.rows, draft, source, blocked, run)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "06" } "Disponibilidad para recuperación" }
+                    {accessibility_panel(&state.rows, source, preview.map_or(0, |stats| stats.dormant_count) as usize, blocked, run)}
+                }
+                details { class: "vault-drawer",
+                    summary { span { class: "vault-drawer-number", "07" } "Cola de estabilidad" }
+                    {teaching_panel(state, due, busy || state.loading, run)}
+                }
+            }
             footer { "INTERVALOS EXPLICABLES · 1 · 3 · 7 · 14 · 30 · 60 · 120 DÍAS" }
             {notice(message)}
         }

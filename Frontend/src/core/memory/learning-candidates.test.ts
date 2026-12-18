@@ -3,7 +3,7 @@ import { parseLearningCandidateConfirmation, parseLearningCandidatePreview } fro
 
 const valid = {
   sourceRecordId: "record-1",
-  sourceTitle: "Proyecto Alice",
+  sourceTitle: "Proyecto CEQIA",
   sourceSha256: `sha256:${"a".repeat(64)}`,
   model: "qwen3.5:4b",
   inputTokens: 120,
@@ -15,7 +15,7 @@ const valid = {
     candidateKind: "fact",
     memoryType: "semantic",
     intention: "Tecnología",
-    summary: "Alice usa TypeScript.",
+    summary: "CEQIA usa TypeScript.",
     evidence: "usa TypeScript",
     confidence: 0.9,
   }],

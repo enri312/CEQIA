@@ -8,7 +8,7 @@ declare class AudioWorkletProcessor {
   process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean;
 }
 
-class AliceNoiseBridge extends AudioWorkletProcessor {
+class CeqiaNoiseBridge extends AudioWorkletProcessor {
   private worker: MessagePort | null = null;
   private input = new Float32Array(480);
   private inputAt = 0;
@@ -105,5 +105,5 @@ class AliceNoiseBridge extends AudioWorkletProcessor {
     return this.alive;
   }
 }
-registerProcessor("alice-noise-bridge", AliceNoiseBridge);
+registerProcessor("ceqia-noise-bridge", CeqiaNoiseBridge);
 export {};

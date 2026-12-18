@@ -13,21 +13,20 @@ pub(crate) fn reference_prefix(value: &str) -> &str {
         .map_or(value, |boundary| value[..boundary.start()].trim_end())
 }
 
-/// Quote model input data without emitting literal chat markers or line breaks.
-pub(crate) fn quote_reference(value: &str) -> String {
-    quote_reference_with_trim(value).0
-}
-
-pub(crate) fn quote_reference_with_trim(value: &str) -> (String, bool) {
+pub(crate) fn trim_reserved_boundaries(value: &str) -> (String, bool) {
     let prefix = reference_prefix(value);
     let trimmed = prefix.len() < value.len();
-    let shortened = trimmed.then(|| {
+    let text = if trimmed {
         format!("{prefix} (referencia recortada)")
             .trim_start()
             .to_owned()
-    });
-    let value = shortened.as_deref().unwrap_or(prefix);
-    let json = serde_json::to_string(value).expect("a string can always be serialized");
+    } else {
+        prefix.to_owned()
+    };
+    (text, trimmed)
+}
+
+pub(crate) fn escape_reserved_json(json: &str) -> String {
     let mut quoted = String::with_capacity(json.len());
     for ch in json.chars() {
         if matches!(
@@ -39,7 +38,18 @@ pub(crate) fn quote_reference_with_trim(value: &str) -> (String, bool) {
             quoted.push(ch);
         }
     }
-    (quoted, trimmed)
+    quoted
+}
+
+/// Quote model input data without emitting literal chat markers or line breaks.
+pub(crate) fn quote_reference(value: &str) -> String {
+    quote_reference_with_trim(value).0
+}
+
+pub(crate) fn quote_reference_with_trim(value: &str) -> (String, bool) {
+    let (text, trimmed) = trim_reserved_boundaries(value);
+    let json = serde_json::to_string(&text).expect("a string can always be serialized");
+    (escape_reserved_json(&json), trimmed)
 }
 
 #[cfg(test)]

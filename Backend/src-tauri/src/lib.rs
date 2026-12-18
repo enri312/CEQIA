@@ -1,6 +1,7 @@
 mod assistant_identity;
 mod audit;
 mod avatar;
+mod local_knowledge_bridge;
 mod capabilities;
 mod cloud;
 mod conversation;
@@ -49,13 +50,14 @@ mod voice;
 mod working_memory;
 
 use audit::{audit_snapshot, record_process_started};
-use avatar::{avatar_animation_status, avatar_status, record_avatar_motor_transition};
+use avatar::{avatar_animation_status, avatar_status, avatar_zephir_clips, record_avatar_motor_transition};
 use capabilities::capability_registry_status;
 use cloud::{cloud_status, send_cloud_message};
 use conversation::history::conversation_history_status;
 use conversation::learning::{confirm_conversation_learning, preview_conversation_learning};
 use core_activity::core_activity_snapshot;
 use diagnostics::diagnostic_snapshot;
+use tools::documents::preview_document;
 use face_readiness::face_readiness_status;
 use hybrid_retrieval::preview_hybrid_memory_retrieval;
 use knowledge_graph::{
@@ -100,7 +102,6 @@ use tasks::{
     task_attempt_ledger_status, task_engine_status, task_registry_status, TaskEngineStore,
 };
 use tauri::Manager;
-use tools::documents::preview_document;
 use visual_learning::analyze_screen_frame;
 use voice::input::transcribe_voice_turn;
 use voice::output::{
@@ -135,6 +136,7 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             linux_lifecycle::install(app.handle().clone())?;
             avatar::configure_asset_scope(app.handle())?;
+            local_knowledge_bridge::install(app.handle().clone());
             let window_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png"))?;
             if let Some(window) = app.get_webview_window("main") {
                 window.set_icon(window_icon)?;
@@ -143,7 +145,7 @@ pub fn run() {
                     use gtk::prelude::GtkWindowExt;
                     window
                         .gtk_window()?
-                        .set_icon_name(Some("com.carlosnunez.alicecognitivecore"));
+                        .set_icon_name(Some("com.carlosnunez.ceqia"));
                     linux_media::configure(&window, voice_session_store.clone())?;
                 }
             }
@@ -247,6 +249,7 @@ pub fn run() {
             open_memory_directory,
             avatar_status,
             avatar_animation_status,
+            avatar_zephir_clips,
             record_avatar_motor_transition,
             cloud_status,
             conversation_history_status,
@@ -276,7 +279,7 @@ pub fn run() {
             dispatch_task_notification
         ])
         .build(tauri::generate_context!())
-        .expect("No se pudo iniciar Nyxia")
+        .expect("No se pudo iniciar CEQIA")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 app.state::<voice::session::VoiceSessionStore>().end();

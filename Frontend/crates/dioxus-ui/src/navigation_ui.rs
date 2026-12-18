@@ -17,7 +17,7 @@ impl ScreenInfo {
             Screen::Identificacion => (
                 "identificacion",
                 "Conversación",
-                "Conversación con Nyxia",
+                "Conversación con CEQIA",
                 "CONVERSATION",
                 "identification",
                 include_str!("../../../icons/cognitive-conversation-channel.svg"),
@@ -153,7 +153,7 @@ pub fn frame(
 ) -> Element {
     let info = ScreenInfo::for_screen(screen);
     if screen == Screen::Dashboard {
-        return rsx! { div { id: "alice-page-outlet", "data-route": "dashboard" } };
+        return rsx! { div { id: "ceqia-page-outlet", "data-route": "dashboard" } };
     }
 
     let workspace = screen.workspace();
@@ -161,21 +161,21 @@ pub fn frame(
         Workspace::Cognitive => (
             "cognitive",
             "[SYS.01] COGNITIVE WORKSPACE",
-            "NYXIA_NEURAL_CORE",
+            "CEQIA_NEURAL_CORE",
             "LOCAL COGNITIVE CORE",
             "Pantallas del núcleo cognitivo",
         ),
         Workspace::Body => (
             "body",
             "[SYS.02] EMBODIMENT WORKSPACE",
-            "NYXIA_NEURAL_CORE",
+            "CEQIA_NEURAL_CORE",
             "PHYSICAL OUTPUT · SAFE OFF",
             "Pantallas de Body Solver",
         ),
         Workspace::Governance => (
             "governance",
             "[SIS.00] GOBERNANZA",
-            "CONTROL LOCAL DE NYXIA",
+            "CONTROL LOCAL DE CEQIA",
             "CONTROL LOCAL DEL PROPIETARIO",
             "Herramientas de gobierno local",
         ),
@@ -190,8 +190,8 @@ pub fn frame(
         main { class: shell, "data-screen": info.slug,
             header { class: "hero",
                 div { class: "brand-line",
-                    div { class: "monogram", aria_hidden: "true", "A" }
-                    p { class: "eyebrow", "NYXIA · MEMORIA, COGNICIÓN Y PRESENCIA" }
+                    div { class: "monogram", aria_hidden: "true", "C" }
+                    p { class: "eyebrow", "CEQIA · MEMORIA, COGNICIÓN Y PRESENCIA" }
                 }
                 h1 { span { "Una presencia digital," } " " em { "bajo tu control." } }
                 span { class: "privacy-badge", i {} "Local-first" }
@@ -235,7 +235,7 @@ pub fn frame(
                         }
                     }
                 }
-                div { id: "alice-page-outlet", class: "core-system-content", "data-route": info.slug }
+                div { id: "ceqia-page-outlet", class: "core-system-content", "data-route": info.slug }
             }
         }
     }

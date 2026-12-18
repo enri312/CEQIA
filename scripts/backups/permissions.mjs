@@ -19,11 +19,11 @@ export async function protectPrivateDirectory(directory) {
       $rule = [Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow')
       $acl.AddAccessRule($rule)
     }
-    ([IO.DirectoryInfo]::new($env:ALICE_BACKUP_PRIVATE_DIRECTORY)).SetAccessControl($acl)
+    ([IO.DirectoryInfo]::new($env:CEQIA_BACKUP_PRIVATE_DIRECTORY)).SetAccessControl($acl)
   `;
   try {
     await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
-      windowsHide: true, env: { ...process.env, ALICE_BACKUP_PRIVATE_DIRECTORY: directory },
+      windowsHide: true, env: { ...process.env, CEQIA_BACKUP_PRIVATE_DIRECTORY: directory },
     });
   } catch {
     fail('No se pudieron proteger los permisos de la carpeta privada; no se escribiran datos alli.');

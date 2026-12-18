@@ -8,7 +8,7 @@ use crate::capabilities::{
 use crate::observation::ObservationStore;
 use crate::sensory::SensorLeaseStore;
 use crate::skills::validate_skill_id;
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
@@ -321,7 +321,7 @@ pub(crate) fn procedure_detection_status(
     observation_store: State<ObservationStore>,
     sensor_store: State<SensorLeaseStore>,
 ) -> Result<ProcedureDetectionSnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (audit_healthy, events) = validated_visible_events_at(&data_root)?;
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     detect_procedure_patterns(current_utc_timestamp()?, audit_healthy, &registry, &events)
@@ -1054,11 +1054,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_detector_reads_without_writes_or_invented_patterns() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(std::path::PathBuf::from)
-            .expect("ALICE_LIVE_DATA_DIR");
+            .expect("CEQIA_LIVE_DATA_DIR");
         let audit_path = root.join("audit").join("events-v1.jsonl");
         let before = std::fs::read(&audit_path).expect("auditoría canónica antes");
         let (healthy, events) = validated_visible_events_at(&root).expect("ventana R3");

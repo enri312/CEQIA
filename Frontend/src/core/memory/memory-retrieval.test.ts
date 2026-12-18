@@ -46,35 +46,35 @@ describe("recuperación local de memoria", () => {
 
   it("no recupera recuerdos en conflicto o archivados", () => {
     const candidates = [
-      { id: "valid", intention: "Proyecto Alice", memoryStatus: "confirmed" as const },
-      { id: "conflict", intention: "Proyecto Alice antiguo", memoryStatus: "conflict" as const },
-      { id: "archived", intention: "Proyecto Alice archivado", memoryStatus: "archived" as const },
+      { id: "valid", intention: "Proyecto CEQIA", memoryStatus: "confirmed" as const },
+      { id: "conflict", intention: "Proyecto CEQIA antiguo", memoryStatus: "conflict" as const },
+      { id: "archived", intention: "Proyecto CEQIA archivado", memoryStatus: "archived" as const },
     ];
-    expect(retrieveMemories("Proyecto Alice", candidates).map((match) => match.memory.id)).toEqual(["valid"]);
+    expect(retrieveMemories("Proyecto CEQIA", candidates).map((match) => match.memory.id)).toEqual(["valid"]);
   });
 
   it("excluye un recuerdo en reposo aunque sea vigente y tenga coincidencia exacta", () => {
     const candidates = [
-      { id: "available", intention: "Proyecto Alice accesible", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const },
-      { id: "dormant", intention: "Proyecto Alice en reposo", memoryStatus: "confirmed" as const, accessibilityStatus: "dormant" as const },
+      { id: "available", intention: "Proyecto CEQIA accesible", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const },
+      { id: "dormant", intention: "Proyecto CEQIA en reposo", memoryStatus: "confirmed" as const, accessibilityStatus: "dormant" as const },
     ];
-    expect(retrieveMemories("Proyecto Alice", candidates).map((match) => match.memory.id)).toEqual(["available"]);
+    expect(retrieveMemories("Proyecto CEQIA", candidates).map((match) => match.memory.id)).toEqual(["available"]);
   });
 
   it("excluye un recuerdo suprimido aunque siga vigente y accesible", () => {
     const candidates = [
-      { id: "available", intention: "Proyecto Alice recuperable", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const },
-      { id: "suppressed", intention: "Proyecto Alice suprimido", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const, suppressionStatus: "suppressed" as const },
+      { id: "available", intention: "Proyecto CEQIA recuperable", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const },
+      { id: "suppressed", intention: "Proyecto CEQIA suprimido", memoryStatus: "confirmed" as const, accessibilityStatus: "accessible" as const, suppressionStatus: "suppressed" as const },
     ];
-    expect(retrieveMemories("Proyecto Alice", candidates).map((match) => match.memory.id)).toEqual(["available"]);
+    expect(retrieveMemories("Proyecto CEQIA", candidates).map((match) => match.memory.id)).toEqual(["available"]);
   });
 
   it("excluye un archivo reversible sin perder su vigencia subyacente", () => {
     const candidates = [
-      { id: "available", intention: "Proyecto Alice vigente", memoryStatus: "confirmed" as const },
-      { id: "archived", intention: "Proyecto Alice en archivo", memoryStatus: "confirmed" as const, archiveStatus: "archived" as const },
+      { id: "available", intention: "Proyecto CEQIA vigente", memoryStatus: "confirmed" as const },
+      { id: "archived", intention: "Proyecto CEQIA en archivo", memoryStatus: "confirmed" as const, archiveStatus: "archived" as const },
     ];
-    expect(retrieveMemories("Proyecto Alice", candidates).map((match) => match.memory.id)).toEqual(["available"]);
+    expect(retrieveMemories("Proyecto CEQIA", candidates).map((match) => match.memory.id)).toEqual(["available"]);
   });
 
   it("no usa una respuesta histórica de modelo como evidencia para recuperar una conversación", () => {
@@ -91,9 +91,9 @@ describe("recuperación local de memoria", () => {
   });
 
   it("excluye la eliminación programada aunque el recuerdo siga confirmado y coincida", () => {
-    expect(retrieveMemories("Proyecto Alice", [
-      { id: "valid", intention: "Proyecto Alice", memoryStatus: "confirmed" as const },
-      { id: "scheduled", intention: "Proyecto Alice", memoryStatus: "confirmed" as const, deletionStatus: "scheduled" as const },
+    expect(retrieveMemories("Proyecto CEQIA", [
+      { id: "valid", intention: "Proyecto CEQIA", memoryStatus: "confirmed" as const },
+      { id: "scheduled", intention: "Proyecto CEQIA", memoryStatus: "confirmed" as const, deletionStatus: "scheduled" as const },
     ]).map(match => match.memory.id)).toEqual(["valid"]);
   });
 
@@ -116,4 +116,61 @@ describe("recuperación local de memoria", () => {
     expect(retrieveMemories(question, [lesson])[0]).toMatchObject({ memory: lesson, studyHint: true });
     expect(retrieveMemories("¿Cómo compruebo la fecha de un aviso en mi teléfono?", [lesson])).toEqual([]);
   });
+});
+
+
+describe("recuperación mediante paráfrasis en español", () => {
+  const variations = [
+    { id: "correct", intention: "Copia de seguridad del portátil", summary: "La copia quedó en el disco Verde." },
+    { id: "decoy", intention: "Batería del portátil", summary: "Cambiar el cargador dañado." },
+    { id: "private", intention: "Respaldo de la notebook", summary: "No recuperar.", accessibilityStatus: "dormant" as const },
+  ];
+
+  it("usa dos conceptos distintos para encontrar un recuerdo aunque cambie el vocabulario", () => {
+    const match = retrieveMemories("¿Dónde quedó el respaldo de la notebook?", variations)[0];
+    expect(match?.memory.id).toBe("correct");
+    expect(match?.reason).toContain("vocabulario relacionado");
+  });
+
+  it("no recupera un recuerdo solo por un sinónimo ni cuenta el mismo concepto dos veces", () => {
+    expect(retrieveMemories("Laptop notebook", variations)).toEqual([]);
+  });
+
+  it("no permite que sinónimos amplíen la respuesta de un episodio anterior", () => {
+    const memory = { kind: "Conversación", intention: "¿Qué hora es?", summary: "Copia de seguridad del portátil" };
+    expect(retrieveMemories("Respaldo de la notebook", [memory])).toEqual([]);
+  });
+
+  it("prefiere el tema exacto a un tema equivalente cuando ambos existen", () => {
+    const exact = { id: "exact", intention: "Respaldo de la notebook" };
+    expect(retrieveMemories("Respaldo de la notebook", [...variations, exact])[0]?.memory.id).toBe("exact");
+  });
+});
+
+
+
+describe("paráfrasis de lecciones de autoestudio", () => {
+  const lessons = [
+    { id: "study:statistics-1", intention: "Media aritmética", studyLearning: true, studyDomain: "mathematics" },
+    { id: "study:ethics-1", intention: "Ética normativa", studyLearning: true, studyDomain: "ethics" },
+    { id: "study:critical-thinking-1", intention: "Afirmaciones y evidencia", studyLearning: true, studyDomain: "critical-thinking" },
+  ];
+  it.each([
+    ["En tres cajas hay 7, 14 y 24 pelotas. Si las redistribuyo para que las tres tengan la misma cantidad, ¿cuántas debe tener cada caja?", "study:statistics-1"],
+    ["Dos equipos necesitan un único salón. Uno rinde hoy. ¿Qué criterio concreto usarías para decidir?", "study:ethics-1"],
+    ["Me llegó una captura sin fecha que cancela clases. ¿Qué verifico antes de compartirla?", "study:critical-thinking-1"],
+  ])("recupera %s sin depender del nombre de la lección", (question, id) => {
+    expect(retrieveMemories(question, lessons)[0]).toMatchObject({ memory: { id }, studyHint: true });
+  });
+  it("no interpreta cualquier pregunta sobre capturas como verificación de comunicados", () => {
+    expect(retrieveMemories("¿Cómo comparto una captura de pantalla por mensajería?", lessons)).toEqual([]);
+  });
+});
+
+it("evita recuerdos secundarios débiles si hay un tema exacto fuerte", () => {
+  const topic = { id: "correct", intention: "Presupuesto Lirio partida verde", summary: "Revisión de presupuesto Lirio partida verde." };
+  const weak = { id: "unrelated", intention: "Partida de ajedrez" };
+  const other = { id: "alternative", intention: "Presupuesto Lirio partida verde preliminar" };
+  expect(retrieveMemories("¿Quién revisó el presupuesto Lirio partida verde?", [topic,weak,other]).map(match => match.memory.id))
+    .toEqual(["correct", "alternative"]);
 });

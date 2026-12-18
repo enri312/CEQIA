@@ -1,4 +1,4 @@
-"""Transcribe one local 16 kHz PCM WAV supplied by Alice through stdin."""
+"""Transcribe one local 16 kHz PCM WAV supplied by CEQIA through stdin."""
 
 from array import array
 from io import BytesIO

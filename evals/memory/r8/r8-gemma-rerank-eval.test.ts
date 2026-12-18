@@ -6,8 +6,8 @@ import { retrieveMemories } from "../../../Frontend/src/core/memory/memory-retri
 import { createRerankReport, resolveRerankPython, type RerankReportRequest } from "./r8-report.mjs";
 
 const enabled = process.env.ALICE_R8_REAL_RERANK_EVAL === "1";
-const engine = "D:/Alice-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe";
-const modelPath = "D:/Alice-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf";
+const engine = "D:/CEQIA-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe";
+const modelPath = "D:/CEQIA-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf";
 const modelId = "gemma-4-E2B-it-Q4_K_M";
 const endpoint = "http://127.0.0.1:18089";
 

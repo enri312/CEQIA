@@ -1,16 +1,27 @@
-pub(crate) const WAKE_NAMES: &[&str] = &["nyxia", "nixia", "niksia", "alice"];
-const SPOKEN_VARIANTS: &[&str] = &["nik sia", "nik-sia"];
+pub(crate) const WAKE_NAME: &str = "ceqia";
 
 pub(crate) fn strip_wake_prefix(text: &str) -> Option<&str> {
-    WAKE_NAMES.iter().chain(SPOKEN_VARIANTS).find_map(|&name| {
-        text.strip_prefix(name)
-            .and_then(|rest| rest.strip_prefix(' '))
-    })
+    text.strip_prefix(WAKE_NAME)?.strip_prefix(' ')
 }
 
 pub(crate) fn strip_wake_suffix(text: &str) -> Option<&str> {
-    WAKE_NAMES.iter().chain(SPOKEN_VARIANTS).find_map(|&name| {
-        text.strip_suffix(name)
-            .and_then(|rest| rest.strip_suffix(' '))
-    })
+    text.strip_suffix(WAKE_NAME)?.strip_suffix(' ')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ceqia_is_the_only_bounded_wake_name() {
+        assert_eq!(strip_wake_prefix("ceqia abre chrome"), Some("abre chrome"));
+        assert_eq!(strip_wake_suffix("abre chrome ceqia"), Some("abre chrome"));
+        assert_eq!(strip_wake_prefix("ceqiadora abre chrome"), None);
+        assert_eq!(strip_wake_suffix("abre chrome naceqia"), None);
+
+        for name in ["alice", "nyxia", "nixia", "niksia", "nik sia", "nik-sia", "alista"] {
+            assert_eq!(strip_wake_prefix(&format!("{name} abre chrome")), None);
+            assert_eq!(strip_wake_suffix(&format!("abre chrome {name}")), None);
+        }
+    }
 }

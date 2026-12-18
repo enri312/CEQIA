@@ -1,13 +1,14 @@
 ﻿$ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
-$inference = $env:ALICE_INFERENCE_HOME
+$inference = $env:CEQIA_INFERENCE_HOME
+if (-not $inference) { $inference = $env:ALICE_INFERENCE_HOME }
 if (-not $inference) {
-    $inference = @('D:\Nyxia-model-evaluation', 'D:\Alice-model-evaluation') |
+    $inference = @('D:\CEQIA-model-evaluation') |
         Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1
 }
 if (-not $inference) { $inference = Join-Path $root 'runtime\inference' }
 if ($inference -notmatch '^(?:[A-Za-z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+)') {
-    throw 'ALICE_INFERENCE_HOME debe contener una ruta absoluta.'
+    throw 'CEQIA_INFERENCE_HOME debe contener una ruta absoluta.'
 }
 $inference = [IO.Path]::GetFullPath($inference).TrimEnd('\') + '\'
 $runtime = Join-Path $inference 'runtimes\llama-b10809'
@@ -37,11 +38,11 @@ function Assert-Hash([string] $Path, [string] $Sha256) {
 function Receive-VerifiedFile([string] $Destination, [string] $Url, [long] $Size, [string] $Sha256) {
     if (Test-Path -LiteralPath $Destination) {
         Assert-Hash $Destination $Sha256
-        Write-Host "[NYXIA] Ya verificado: $([IO.Path]::GetFileName($Destination))"
+        Write-Host "[CEQIA] Ya verificado: $([IO.Path]::GetFileName($Destination))"
         return
     }
     $partial = "$Destination.part"
-    Write-Host "[NYXIA] Preparando $([IO.Path]::GetFileName($Destination)). Tamaño: $Size bytes."
+    Write-Host "[CEQIA] Preparando $([IO.Path]::GetFileName($Destination)). Tamaño: $Size bytes."
     & $node.Source (Join-Path $PSScriptRoot 'resume-download.mjs') $partial $Url $Size
     if ($LASTEXITCODE -ne 0) { throw 'Descarga interrumpida. Repetí --prepare-gemma para continuar.' }
     Assert-Hash $partial $Sha256
@@ -64,13 +65,13 @@ $locked = $false
 try {
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
     if (-not $locked) { throw 'Otra preparación de Gemma ya está usando esta carpeta.' }
-    Write-Host "[NYXIA] Gemma Solo texto (Windows x64, CUDA 12.4) en $inference"
+    Write-Host "[CEQIA] Gemma Solo texto (Windows x64, CUDA 12.4) en $inference"
     [IO.Directory]::CreateDirectory($runtime) | Out-Null
     [IO.Directory]::CreateDirectory((Split-Path -Parent $model)) | Out-Null
     Receive-VerifiedFile $model $modelUrl 3106738272 '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'
     if (Test-Path -LiteralPath $bin) {
         Assert-EngineFiles $bin
-        Write-Host '[NYXIA] Motor existente completo.'
+        Write-Host '[CEQIA] Motor existente completo.'
     } else {
         foreach ($package in $packages) {
             Receive-VerifiedFile (Join-Path $runtime $package.Name) "$release/$($package.Name)" $package.Size $package.Hash
@@ -91,9 +92,9 @@ try {
                 }
             }
         }
-        Write-Host '[NYXIA] Motor CUDA instalado desde paquetes verificados.'
+        Write-Host '[CEQIA] Motor CUDA instalado desde paquetes verificados.'
     }
-    Write-Host '[NYXIA] Listo. Abrí Nyxia y elegí Configuración → Iniciar solo texto.'
+    Write-Host '[CEQIA] Listo. Abrí CEQIA y elegí Configuración → Iniciar solo texto.'
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

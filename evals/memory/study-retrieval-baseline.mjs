@@ -8,7 +8,7 @@ import { parseSelfStudySnapshot, selfStudyForConversation, studyIsAvailable } fr
 import { readRustPrompt } from '../inference/rust-prompt-reader.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
-const dataDir = process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || fileURLToPath(new URL('../../data/', import.meta.url));
+const dataDir = process.env.CEQIA_DATA_DIR || process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || fileURLToPath(new URL('../../data/', import.meta.url));
 const studyFile = resolve(dataDir, 'memory', 'self-study-v1.json');
 const storedBytes = readFileSync(studyFile);
 const { records } = parseSelfStudySnapshot(JSON.parse(storedBytes.toString('utf8')));

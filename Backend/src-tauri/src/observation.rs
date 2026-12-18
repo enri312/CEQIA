@@ -212,7 +212,8 @@ pub(crate) fn spawn_observer_thread(
         }
         if store.should_observe() {
             if let Some(context) = foreground_context() {
-                if !context.process_name.eq_ignore_ascii_case("nyxia.exe")
+                if !context.process_name.eq_ignore_ascii_case("ceqia.exe")
+                    && !context.process_name.eq_ignore_ascii_case("nyxia.exe")
                     && !context
                         .process_name
                         .eq_ignore_ascii_case("alice-continuum.exe")

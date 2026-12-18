@@ -100,7 +100,7 @@ Otras clases de relaciones y su generación automática siguen fuera del alcance
 
 LightRAG puede evaluarse como motor de indexación/recuperación detrás de este contrato.
 No determina la identidad, vigencia, supresión o confirmación de los recuerdos de
-Alice. Su documentación ofrece extracción de grafos, citas y eliminación documental;
+CEQIA. Su documentación ofrece extracción de grafos, citas y eliminación documental;
 el prototipo local no conecta estas funciones con los estados de R6.
 
 Referencia primaria consultada: [HKUDS/LightRAG](https://github.com/HKUDS/LightRAG).

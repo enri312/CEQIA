@@ -1,9 +1,9 @@
 import type { VoiceTurnTranscript } from "./voice-input";
 import type { VoiceOutputResult } from "./voice-output";
-import { isAddressedToAlice, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
+import { isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
 import { isRecoverableNoiseFailure, type NoiseFailureReason } from "./noise-types";
 
-export type VoiceLoopState = "idle" | "preparing" | "arming" | "standby" | "transcribing" | "thinking" | "synthesizing" | "speaking" | "error";
+export type VoiceLoopState = "idle" | "preparing" | "arming" | "standby" | "transcribing" | "thinking" | "synthesizing" | "speaking" | "interrupting" | "error";
 type Turn = { exchangeId: string };
 export type VoiceTurnObservation = {
   transcript: string;
@@ -14,19 +14,23 @@ export type VoiceTurnObservation = {
   synthesisMs: number | null;
   untilPlaybackMs: number | null;
   totalMs: number | null;
-  outcome: "processing" | "completed" | "textOnly" | "error";
+  outcome: "processing" | "completed" | "textOnly" | "interrupted" | "error";
 };
 export type VoiceIgnoredTakeObservation =
   | { reason: "insufficientSpeech" }
   | { reason: "noSpeech" | "notAddressed"; transcript: string; transcriptionModel: string; captureMs: number | null; transcriptionMs: number };
+type Capture = { start: () => Promise<void>; cancel: () => void; finish: () => void };
+type Recorded = (take: Blob, metadata?: { recordedSeconds?: number }) => void;
+type CaptureError = (error: string, reason?: NoiseFailureReason) => void;
 export type VoiceLoopPorts = {
   authorize: () => Promise<string>;
   revoke: (id: string) => Promise<void>;
-  capture: (onRecorded: (take: Blob, metadata?: { recordedSeconds?: number }) => void, onQuiet: () => void, onError: (error: string, reason?: NoiseFailureReason) => void) => { start: () => Promise<void>; cancel: () => void; finish: () => void };
+  capture: (onRecorded: Recorded, onQuiet: () => void, onError: CaptureError) => Capture;
+  captureInterruption?: (onRecorded: Recorded, onSpeech: () => void, onError: CaptureError) => Capture;
   transcribe: (take: Blob, id: string) => Promise<VoiceTurnTranscript>;
   respond: (text: string, id: string) => Promise<Turn>;
   synthesize: (turn: Turn, id: string) => Promise<VoiceOutputResult>;
-  play: (audio: VoiceOutputResult, onStarted?: () => void) => Promise<void>;
+  play: (audio: VoiceOutputResult, onStarted?: () => void, signal?: AbortSignal) => Promise<void>;
   stopPlayback: () => void;
   acceptTranscript?: (text: string) => boolean;
   now?: () => number;
@@ -42,6 +46,7 @@ export class VoiceLoop {
   private capture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
   private submittedCapture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
   private active = false;
+  private playback: AbortController | null = null;
   private captureRecoveryUsed = false;
   private ignoredTake: VoiceIgnoredTakeObservation | null = null;
   private expiry: ReturnType<typeof setTimeout> | null = null;
@@ -72,6 +77,8 @@ export class VoiceLoop {
     this.capture?.cancel();
     this.capture = null;
     this.submittedCapture = null;
+    this.playback?.abort();
+    this.playback = null;
     this.ports.stopPlayback();
     const id = this.session;
     this.session = null;
@@ -129,7 +136,7 @@ export class VoiceLoop {
     if (this.current(generation) && this.capture === capture) this.ports.onState("standby");
   }
 
-  private async turn(take: Blob, generation: number, submitted: boolean, metadata?: { recordedSeconds?: number }) {
+  private async turn(take: Blob, generation: number, submitted: boolean, metadata?: { recordedSeconds?: number }, interrupted = false) {
     const id = this.session;
     if (!id || !this.current(generation)) return;
     this.capture = null;
@@ -161,12 +168,16 @@ export class VoiceLoop {
       }
       if (isVoiceStopCommand(transcript.text)) {
         this.observeIgnoredTake(null);
-        this.ports.onNotice?.("Conversación detenida. Sigo escuchando: dirigite a Nyxia para hablar otra vez. Para cerrar la escucha, decí «Apaga el micrófono, Nyxia».");
+        this.ports.onNotice?.("Conversación detenida. Sigo escuchando: dirigite a CEQIA para hablar otra vez. Para cerrar la escucha, decí «Apaga el micrófono, CEQIA».");
         await this.listen(generation);
         return;
       }
       const request = normalizeSpokenSpotifyRequest(transcript.text);
-      if (!submitted && !(this.ports.acceptTranscript ?? isAddressedToAlice)(request)) {
+      // The capture overlapped our own playback. Do not route a possible echo
+      // into external actions, even if the transcript includes our name.
+      const addressed = interrupted ? isInterruptionFollowup(request)
+        : submitted || (this.ports.acceptTranscript ?? isAddressedToCeqia)(request);
+      if (!addressed) {
         this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
         await this.listen(generation); return;
       }
@@ -186,9 +197,10 @@ export class VoiceLoop {
         const audio = await this.ports.synthesize(response, id);
         if (!this.current(generation)) return;
         observed({ synthesisMs: now() - responded });
-        this.ports.onState("speaking");
-        await this.ports.play(audio, () => observed({ untilPlaybackMs: now() - started }));
-        if (!this.current(generation)) return;
+        const finished = await this.playTurn(audio, generation, () => observed({ untilPlaybackMs: now() - started }), () => {
+          observed({ outcome: "interrupted", totalMs: now() - started });
+        });
+        if (!this.current(generation) || !finished) return;
         observed({ outcome: "completed", totalMs: now() - started });
       } catch (error) {
         if (!this.current(generation)) return;
@@ -199,6 +211,57 @@ export class VoiceLoop {
       if (this.current(generation)) await this.listen(generation);
     } catch (error) {
       if (this.current(generation)) { observed({ outcome: "error", totalMs: now() - started }); this.fail(error); }
+    }
+  }
+
+  private async playTurn(audio: VoiceOutputResult, generation: number, started: () => void, cut: () => void) {
+    const playback = new AbortController();
+    this.playback = playback;
+    let interrupted = false;
+    let capture: Capture | undefined;
+    const ownsCapture = () => this.current(generation) && this.capture === capture;
+    try {
+      if (this.ports.captureInterruption) {
+        capture = this.ports.captureInterruption(
+          (take, metadata) => {
+            if (ownsCapture() && interrupted) void this.turn(take, generation, false, metadata, true);
+          },
+          () => {
+            if (!ownsCapture() || interrupted) return;
+            interrupted = true;
+            playback.abort();
+            this.ports.stopPlayback();
+            cut();
+            this.ports.onState("interrupting");
+          },
+          () => {
+            if (!ownsCapture()) return;
+            this.capture = null;
+            capture?.cancel();
+            if (interrupted) void this.listen(generation).catch(cause => { if (this.current(generation)) this.fail(cause); });
+            else this.ports.onNotice?.("No se pudo preparar la interrupción por voz; la escucha se reanudará al terminar.");
+          },
+        );
+        this.capture = capture;
+        this.ports.onState("arming");
+        await capture.start();
+      }
+      if (this.current(generation) && !interrupted) {
+        this.ports.onState("speaking");
+        await this.ports.play(audio, () => {
+          if (this.current(generation) && !interrupted) started();
+        }, playback.signal);
+      }
+      return !interrupted;
+    } catch (error) {
+      if (!interrupted) throw error;
+      return false;
+    } finally {
+      if (this.playback === playback) this.playback = null;
+      if (capture && !interrupted && ownsCapture()) {
+        this.capture = null;
+        capture.cancel();
+      }
     }
   }
 

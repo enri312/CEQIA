@@ -20,7 +20,9 @@ export type AutomaticMemorySnapshot = {
   lastOutcome: string | null;
   activeCount: number;
 };
-export type AutomaticMemoryReview = { id: string; action: "withdraw" | "restore" | "correct"; content?: string };
+export type AutomaticMemoryReview =
+  | { id: string; action: "withdraw" | "restore" | "correct"; content?: string }
+  | { id: string; action: "delete"; confirmed: true; expectedUpdatedAt: string };
 export type AutomaticLearningPhase = "idle" | "evaluating" | "error";
 
 export function parseAutomaticMemorySnapshot(value: unknown): AutomaticMemorySnapshot {
@@ -50,7 +52,7 @@ export function automaticMemoryForConversation(snapshot: AutomaticMemorySnapshot
     intention: Array.from(r.content).slice(0, 84).join("") + (Array.from(r.content).length > 84 ? "…" : ""),
     summary: r.content, memoryType: r.memoryType, importance: r.importance,
     startedAt: r.createdAt, finishedAt: r.createdAt,
-    source: `${r.ownerCorrected ? "Corregido por Carlos" : "Selección automática de Nyxia · declaración literal de Carlos"} · ${r.updatedAt} · intercambio ${r.sourceExchangeId}`,
+    source: `${r.ownerCorrected ? "Corregido por Carlos" : "Selección automática de CEQIA · declaración literal de Carlos"} · ${r.updatedAt} · intercambio ${r.sourceExchangeId}`,
     automaticLearning: true,
     accessibilityStatus: "accessible" as const,
     conversationExchangeId: r.sourceExchangeId,

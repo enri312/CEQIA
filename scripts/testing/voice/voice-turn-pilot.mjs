@@ -1,4 +1,4 @@
-// Isolated local voice pilot. No imports from Alice memory writers or cloud providers.
+// Isolated local voice pilot. No imports from CEQIA memory writers or cloud providers.
 import http from 'node:http';
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -90,9 +90,9 @@ function shutdown() {
 server.requestTimeout = 30000;
 server.on('error', e => { console.error(e.message); shutdown(); });
 await new Promise((resolve, reject) => { server.once('error', reject); server.listen(18090, '127.0.0.1', resolve); });
-engine = spawn('D:/Alice-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe', [
-  '-m', 'D:/Alice-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf',
-  '--mmproj', 'D:/Alice-model-evaluation/models/gemma4-e2b/mmproj-F16.gguf', '--host', '127.0.0.1', '--port', '18089',
+engine = spawn('D:/CEQIA-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe', [
+  '-m', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf',
+  '--mmproj', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/mmproj-F16.gguf', '--host', '127.0.0.1', '--port', '18089',
   '-c', '4096', '-np', '1', '-ngl', '24', '--mmproj-offload', '--reasoning', 'off', '--jinja', '-t', '8',
   '--cors-origins', 'http://127.0.0.1:18089', '--no-cors-credentials', '--no-agent',
 ], { windowsHide: true, stdio: 'ignore' });

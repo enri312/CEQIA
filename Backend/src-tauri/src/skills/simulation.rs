@@ -793,11 +793,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_registry_simulation_is_read_only() {
         let root = PathBuf::from(
-            std::env::var_os("ALICE_LIVE_DATA_DIR")
-                .expect("ALICE_LIVE_DATA_DIR is required for the live R4.3 probe"),
+            std::env::var_os("CEQIA_LIVE_DATA_DIR")
+                .expect("CEQIA_LIVE_DATA_DIR is required for the live R4.3 probe"),
         );
         assert!(root.is_absolute() && root.is_dir());
         let before = directory_digest(&root);

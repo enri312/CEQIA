@@ -223,3 +223,82 @@ pub(super) fn markdown_note_catalog_at(
         notes,
     })
 }
+
+/// A narrow projection for the optional local bridge: present, owner-confirmed facts only.
+pub(crate) fn bridge_relevant_facts(
+    canonical_path: &Path, question: &str,
+) -> Result<Vec<String>, String> {
+    use std::io::Read;
+    const MAX_RECORD_BYTES: u64 = 8 * 1024 * 1024;
+    let mut content = String::new();
+    match fs::File::open(canonical_path) {
+        Ok(file) => {
+            file.take(MAX_RECORD_BYTES + 1).read_to_string(&mut content)
+                .map_err(|_| "No pude consultar el archivo de memoria actual.")?;
+            if content.len() as u64 > MAX_RECORD_BYTES { return Err("La memoria supera el límite de consulta del puente.".into()); }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(_) => return Err("No pude abrir la memoria actual.".into()),
+    }
+    let refs = graph_references_from_source(&content)?;
+    let eligible: HashSet<&str> = refs.iter().filter(|entry| {
+        entry.evidence_use == MemoryGraphEvidenceUse::OwnerConfirmedContent
+            && entry.lifecycle.accessibility != super::model::MemoryAccessibilityState::Dormant
+            && entry.lifecycle.retention != super::model::MemoryRetentionState::DeletionScheduled
+            && !entry.lifecycle.suppressed && !entry.lifecycle.archived
+    }).map(|entry| entry.lifecycle.record_id.as_str()).collect();
+    let records: Vec<MemorySession> = serde_json::from_str(&content).map_err(|_| "La memoria no es válida.")?;
+    let tokens = bridge_terms(question);
+    if tokens.is_empty() { return Ok(vec![]); }
+    let mut ranked = Vec::new();
+    for row in records {
+        if !eligible.contains(row.id.as_str()) { continue; }
+        let Some(body) = row.summary.as_deref().filter(|value| !value.trim().is_empty()) else { continue; };
+        let text: String = format!("{}: {}", row.intention, body).chars().take(520).collect();
+        let subject = bridge_terms(&row.intention);
+        let terms = bridge_terms(&text);
+        let matches = tokens.intersection(&terms).count();
+        let title_matches = tokens.intersection(&subject).count();
+        if matches >= 2 || (matches == 1 && title_matches == 1 && tokens.len() <= 2) {
+            ranked.push((title_matches * 2 + matches, text));
+        }
+    }
+    ranked.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    ranked.dedup_by(|a,b| a.1 == b.1);
+    Ok(ranked.into_iter().take(4).map(|(_, text)| text).collect())
+}
+
+fn bridge_terms(input: &str) -> HashSet<String> {
+    const COMMON: &[&str] = &["cual","cuales","como","donde","puedes","podes","tienes","tenes","sobre","cuanto","dime","contame","dice","para","porque","esto","esta","dijo","segun","tiene","cuenta","memoria","recuerdo","recuerdos","sabes","sabe","usar","usaba","para","quien"];
+    let normalized: String = input.to_lowercase().chars().map(|c| match c {
+        'á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'|'ü'=>'u', _=>c,
+    }).collect();
+    normalized.split(|c: char| !c.is_alphanumeric()).filter(|word| word.len() >= 4 && !COMMON.contains(word))
+        .take(64).map(str::to_owned).collect()
+}
+
+#[cfg(test)]
+#[test]
+fn bridge_reads_only_relevant_confirmed_current_facts_without_writing() {
+    let file = std::env::temp_dir().join(format!("ceqia-bridge-test-{}.json", uuid::Uuid::new_v4()));
+    let record = |id: &str, kind: &str, state: &str, access: &str, title: &str, summary: &str| {
+        serde_json::json!({
+            "id":id,"kind":kind,"intention":title,"summary":summary,
+            "startedAt":"2026-08-06T00:00:00Z","memoryType":"semantic","source":"Ficha ficticia",
+            "memoryStatus":state,"accessibilityStatus":access,"accessibilityUpdatedAt":"2026-08-06T00:00:00Z"
+        })
+    };
+    let bytes = serde_json::to_vec(&vec![
+        record("uno","Enseñanza","confirmed","accessible","Faro Mirlo","El color es nácar."),
+        record("dos","Enseñanza","conflict","accessible","Faro Mirlo","NO DEBE LEER CONFLICTO"),
+        record("tres","Enseñanza","confirmed","dormant","Faro Mirlo","NO DEBE LEER DORMIDO"),
+        record("cuatro","Conversación","confirmed","accessible","Faro Mirlo","NO DEBE LEER CONVERSACIÓN"),
+        record("cinco","Enseñanza","confirmed","accessible","Plaza Tetira","Cerrada por reformas.")
+    ]).unwrap();
+    fs::write(&file, &bytes).unwrap();
+    let facts = bridge_relevant_facts(&file, "¿De qué color es el faro Mirlo?").unwrap();
+    assert_eq!(facts, vec!["Faro Mirlo: El color es nácar."]);
+    assert!(bridge_relevant_facts(&file, "¿Qué sabes de robótica?").unwrap().is_empty());
+    assert_eq!(fs::read(&file).unwrap(), bytes);
+    fs::remove_file(&file).unwrap();
+}

@@ -106,7 +106,7 @@ pub fn body_page() -> Element {
         ("MCU temperature", "—"),
     ];
     rsx! {
-        section { class: "bridge-page", "aria-label": "Solucionador corporal de Nyxia",
+        section { class: "bridge-page", "aria-label": "Solucionador corporal de CEQIA",
             div { class: "body-diagnostic",
                 header { class: "body-diagnostic-header",
                     div { span { "[05/BODY]" } strong { "FACE + BODY OUTPUT BRIDGE // BODY CHANNEL" } }
@@ -122,7 +122,7 @@ pub fn body_page() -> Element {
                 div { class: "body-solver-layout",
                     section { class: "body-device-panel", "aria-labelledby": "body-devices-title",
                         div { class: "body-panel-title", span { id: "body-devices-title", "[00] TRACKER DEVICE ARRAY" } small { "REAL DEVICE / REQUIRED" } }
-                        div { class: "body-device-root", span { "ALICE_SENSOR_HUB" } small { "SIN TRANSPORTE" } }
+                        div { class: "body-device-root", span { "CEQIA_SENSOR_HUB" } small { "SIN TRANSPORTE" } }
                         div { class: "body-device-tree", for (code,label,detail) in DEVICES {
                             div { key: "{code}", i { "{code}" } span { strong { "{label}" } small { "{detail}" } } em {} }
                         } }
@@ -139,7 +139,7 @@ pub fn body_page() -> Element {
                         dl { for (label,value) in METRICS { div { key: "{label}", dt { "{label}" } dd { "{value}" } } } }
                     }
                     section { class: "body-viewport output", "aria-labelledby": "body-output-title",
-                        div { class: "body-panel-title", span { id: "body-output-title", "[03] ALICE BODY OUTPUT" } small { "RETARGET · INACTIVE" } }
+                        div { class: "body-panel-title", span { id: "body-output-title", "[03] CEQIA BODY OUTPUT" } small { "RETARGET · INACTIVE" } }
                         div { class: "body-canvas", p { "PRIVATE VRM HUMANOID" br {} "RIG DATA NOT CONNECTED" } {reference(true)} strong { "FOOT LOCK · —   COM · —" } }
                     }
                 }
@@ -148,7 +148,7 @@ pub fn body_page() -> Element {
                     div { span { "SEQ" } span { "LEVEL" } span { "MODE" } span { "FRAME" } span { "PAYLOAD" } }
                     p { strong { "000" } "SIN EVENTOS CORPORALES · ninguna cámara, IMU o pose está siendo procesada" }
                 }
-                div { class: "console-prompt", strong { "ALICE_BODY@LOCAL_PROCESS:~$" } span { "sin sensores · sin solver · sin retarget · salida bloqueada" } }
+                div { class: "console-prompt", strong { "CEQIA_BODY@LOCAL_PROCESS:~$" } span { "sin sensores · sin solver · sin retarget · salida bloqueada" } }
             }
         }
     }

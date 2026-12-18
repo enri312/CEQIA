@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createRerankReport, resolveRerankPython } from './r8-report.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const pythonExecutable = process.env.ALICE_TEST_PYTHON ?? path.join(root,
+const pythonExecutable = process.env.CEQIA_TEST_PYTHON ?? path.join(root,
   process.platform === 'win32' ? 'runtime/venv/Scripts/python.exe' : 'runtime/venv-linux/bin/python');
 const options = { pythonExecutable };
 const fixture = () => ({ schemaVersion: 1, rankings: [
@@ -54,7 +54,7 @@ describe('informe R8 bajo demanda', () => {
       const folder = fs.mkdtempSync(path.join(artifacts, 'r8-report-test-'));
       const input = path.join(folder, 'rankings.json');
       const run = () => spawnSync(process.execPath, [path.join(root, 'evals/memory/r8/r8-report.mjs'), '--input', input],
-        { env: { ...process.env, ALICE_PYTHON_BIN: pythonExecutable }, timeout: 10000, encoding: 'utf8', windowsHide: true });
+        { env: { ...process.env, CEQIA_PYTHON_BIN: pythonExecutable }, timeout: 10000, encoding: 'utf8', windowsHide: true });
       try {
         const original = JSON.stringify(fixture()); fs.writeFileSync(input, original);
         const passed = run(); expect(passed.status).toBe(0);

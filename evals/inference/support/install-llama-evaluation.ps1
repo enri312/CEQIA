@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 # Isolated portable runtime; no PATH, services, driver or application changes.
-$evalBase = 'D:\Alice-model-evaluation\runtimes\llama-b10809'
+$evalBase = 'D:\CEQIA-model-evaluation\runtimes\llama-b10809'
 New-Item -ItemType Directory -Path $evalBase -Force | Out-Null
 $evalFiles = @(
     @{ Name='llama-b10809-bin-win-cuda-12.4-x64.zip'; Hash='c77bfcd9ed8d91e8721a2d6a290b907fddd4fa5412a47b21c6fa1709116b85f9' },

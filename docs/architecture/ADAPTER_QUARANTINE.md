@@ -9,7 +9,7 @@ manual real; PDF tiene prueba con motor real y documento controlado. Los origina
 siguen intactos; sólo esta versión revisada se conectó al runtime.
 
 La carpeta raíz `adapters/` contiene prototipos aportados externamente. Ninguno está
-registrado como capacidad, comando Tauri, habilidad o procedimiento de Alice. No se
+registrado como capacidad, comando Tauri, habilidad o procedimiento de CEQIA. No se
 ejecutaron durante esta revisión.
 
 | Grupo | Archivos | Riesgo observado | Estado |

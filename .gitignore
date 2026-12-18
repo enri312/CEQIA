@@ -24,7 +24,7 @@ Backend/src-tauri/target/
 /scripts/testing/voice/.fixtures/
 docs/*.docx
 
-# Avatares privados: se cargan localmente y no se redistribuyen con Alice.
+# Avatares privados: se cargan localmente y no se redistribuyen con CEQIA.
 Assets/*.vrm
 Assets/*.vroid
 
@@ -52,3 +52,6 @@ __pycache__/
 # Laboratorio privado: sus fuentes y resultados permanecen sólo en el equipo.
 /experiments/
 /Frontend/crates/*/target/
+
+# Animaciones locales derivadas de Zephir; no se redistribuyen.
+/Frontend/src/core/embodiment/private/

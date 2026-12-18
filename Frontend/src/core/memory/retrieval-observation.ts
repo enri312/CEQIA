@@ -119,7 +119,7 @@ export function projectMemoryRetrieval(observation: MemoryRetrievalObservation, 
     view.ids.push(reference.id);
     if (!view.top) view.top = {
       id: node.id, layer: node.layer, typeLabel: labels[node.layer],
-      text: memory.kind === "Conversación" ? `USUARIO: ${memory.intention} → Nyxia` : memory.intention,
+      text: memory.kind === "Conversación" ? `USUARIO: ${memory.intention} → CEQIA` : memory.intention,
       source: node.source, origin: node.origin, score: reference.score, scoreKind: reference.scoreKind,
     };
   }

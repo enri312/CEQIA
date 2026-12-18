@@ -173,7 +173,7 @@ export function createMemoryMaintenance(reply: (value: unknown) => void) {
       const declaredSource = record.source?.trim() || (typeof action.declaredSource === "string" ? action.declaredSource.trim() : "");
       if (!declaredSource) throw new Error("Declará la procedencia antes de decidir la vigencia.");
       const label = decision === "confirmCurrent" ? "confirmar la vigencia" : "marcar el conflicto";
-      if (!window.confirm(`¿Querés ${label}?\n\n${record.intention}\nProcedencia: ${declaredSource}\n\nAlice verificará las huellas, respaldará la fuente y auditará la decisión.`)) return {};
+      if (!window.confirm(`¿Querés ${label}?\n\n${record.intention}\nProcedencia: ${declaredSource}\n\nCEQIA verificará las huellas, respaldará la fuente y auditará la decisión.`)) return {};
       const result = parseMemoryValidityAssessmentResult(await invoke("assess_memory_validity", {
         input: { ...input, action: decision, declaredSource: record.source?.trim() ? null : declaredSource, confirmed: true },
       }));
@@ -223,7 +223,7 @@ export function createMemoryMaintenance(reply: (value: unknown) => void) {
         id: plan.planId, recordId: plan.recordId, label: decision === "archive" ? "PLAN DE ARCHIVO VERIFICADO" : "PLAN DE RESTAURACIÓN VERIFICADO",
         detail: plan.reason, note: "records.json intacto · acción automática: NO", final: false,
         async confirm() {
-          if (!window.confirm(`¿Confirmás ${label} este recuerdo?\n\n${record.intention}\n\nAlice verificará plan y huellas y conservará un respaldo exacto con auditoría.`)) return {};
+          if (!window.confirm(`¿Confirmás ${label} este recuerdo?\n\n${record.intention}\n\nCEQIA verificará plan y huellas y conservará un respaldo exacto con auditoría.`)) return {};
           const result = parseMemoryArchiveResult(await invoke("confirm_memory_archive", {
             input: { ...input, expectedPlanId: plan.planId, plannedAt: plan.plannedAt, action: plan.action, reason: plan.reason, note, confirmed: true },
           }));
@@ -257,7 +257,7 @@ export function createMemoryMaintenance(reply: (value: unknown) => void) {
         id: plan.planId, recordId: plan.recordId, label: "RETIRO FINAL VERIFICADO", detail: "espera cumplida",
         note: "resguardo exacto obligatorio · lápida sin contenido · acción automática: NO", final: true,
         async confirm() {
-          if (!window.confirm(`¿Confirmás retirar definitivamente de records.json este recuerdo?\n\n${record.intention}\n\nAlice volverá a verificar las huellas y la espera. Se conservará un resguardo privado exacto y una lápida sin contenido.`)) return {};
+          if (!window.confirm(`¿Confirmás retirar definitivamente de records.json este recuerdo?\n\n${record.intention}\n\nCEQIA volverá a verificar las huellas y la espera. Se conservará un resguardo privado exacto y una lápida sin contenido.`)) return {};
           const result = parseMemoryDeletionResult(await invoke("confirm_memory_deletion", {
             input: { ...input, expectedPlanId: plan.planId, plannedAt: plan.plannedAt, note, confirmed: true },
           }));

@@ -1,6 +1,20 @@
 # R9 — Presencia, voz y cuerpo mediante puentes
 
 Inicio de diseño: 2026-09-12  
+
+## 2026-12-08 — Primera interrupción durante la voz de CEQIA
+
+Dentro de la sesión iniciada, la detección de habla local puede cortar la
+respuesta en reproducción sin revocar la sesión. Se conserva un margen de
+400 ms en RAM para el comienzo de la frase; no se envía audio del micrófono a
+Fish. Una petición breve como «esperá, resumilo» puede continuar sin repetir
+el nombre; las órdenes que coinciden con la reproducción no se ejecutan.
+Gemma y Fish no cambian.
+Las pruebas sintéticas verifican el corte, el siguiente turno y el descarte
+de eventos tardíos. Falta la aceptación acústica con auriculares y parlantes.
+
+## Antecedentes
+
 Actualización: 2026-11-04. Sesión automática de voz implementada: una acción de
 inicio, detección de pausas, transcripción Whisper local y respuesta Fish sin confirmar
 cada turno. El micrófono vuelve a escuchar al terminar la reproducción. Se
@@ -8,7 +22,7 @@ mantiene el modo manual y queda pendiente aceptación acústica y de latencia co
 el propietario. Gemma 4 se mantiene; el avatar queda al final. Node 26.13.0 LTS
 y npm 11.20.0 verificados. Ver [ADR-P-099](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-099-sesion-de-voz-y-node-26.md).
 
-Incremento posterior: orden directa **Detén la conversación, Alice** durante
+Incremento posterior: orden directa **Detén la conversación, CEQIA** durante
 escucha, interpretación de referentes y Rust 1.99.1. Ver
 [ADR-P-100](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-100-referentes-parada-de-voz-rust.md).
 
@@ -42,7 +56,7 @@ restaurar memoria básica recuperan la fuente ante errores comunicados.
 Estas correcciones no cierran la aceptación acústica ni la continuidad de cinco
 turnos: esa es la siguiente prueba con el propietario.
 
-## Alcance activo: Alice antes de conectar un cuerpo
+## Alcance activo: CEQIA antes de conectar un cuerpo
 
 Prioridad vigente al 11 de noviembre de 2026: consolidar el núcleo cognitivo y
 el ciclo autoestudio/Obsidian en paralelo con la aceptación de conversación,
@@ -52,7 +66,7 @@ continúan pendientes. [Prueba y límites](https://github.com/enri312/nyxia/blob
 [Estructura y comprobaciones](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/COGNITIVE_STRUCTURE_REPORT_2026-11-10.md).
 
 Incremento 2026-11-06 — [ADR-P-112](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-112-espera-por-nombre-y-apagado.md):
-iniciar la escucha queda en espera de frases dirigidas a Alice. Detener la
+iniciar la escucha queda en espera de frases dirigidas a CEQIA. Detener la
 conversación vuelve a espera; apagar el micrófono cierra la sesión. Es un filtro
 ASR por frase, con aceptación acústica pendiente; no cierra el requisito de
 activación dedicada por nombre ni la interrupción mientras habla.
@@ -66,7 +80,7 @@ la ausencia de cuerpo no reduce ese avance ni bloquea su aceptación.
 Criterios pendientes para este alcance:
 
 - [ ] Mantener cinco turnos reales con Carlos, incluida una corrección de referente
-  entre Alice, Carlos y terceros, sin perder el tema.
+  entre CEQIA, Carlos y terceros, sin perder el tema.
 - [ ] Aceptar la escucha sin música, con música de la notebook y de otro equipo;
   revisar transcripción y errores reales en cada condición.
 - [ ] Medir y mejorar la espera hasta responder y la naturalidad de la salida oral.
@@ -110,7 +124,7 @@ casillas de aceptación humana anteriores.
 
 ## Propósito
 
-R9 conecta formas de presencia de Alice sin convertir el avatar en una fuente de
+R9 conecta formas de presencia de CEQIA sin convertir el avatar en una fuente de
 decisión, ni una señal de entrada en un recuerdo. La conversación y la memoria
 continúan siendo sistemas locales y utilizables aunque ningún puente de R9 esté
 disponible.
@@ -124,14 +138,14 @@ autorizadas.
 | Puente | Dirección | Estado al iniciar R9 | Qué no autoriza |
 |---|---|---|---|
 | Turno de voz local | micrófono → texto revisable | piloto aislado comprobado | enviar, recordar o ejecutar automáticamente el texto |
-| Salida de conversación | respuesta local → interfaz de Alice | existente | enviar la respuesta a otra aplicación o sintetizarla |
+| Salida de conversación | respuesta local → interfaz de CEQIA | existente | enviar la respuesta a otra aplicación o sintetizarla |
 | TTS | texto aprobado → proveedor de voz → reproducción local | planificado | abrir micrófono, guardar audio, clonar voz o controlar el avatar |
 | Expresión VRM | estado de presentación → pesos del avatar | planificado | inferir emoción, leer cámara o crear recuerdos |
 | Mirada/cuerpo | intención aprobada → pose o animación | planificado | decidir objetivos o transformar telemetría en aprendizaje |
 | Entrada facial/corporal | sensor autorizado → señal efímera | planificado | identificar personas, almacenar biometría o controlar el avatar sin filtro |
 
 `output.text.external` permanece fuera de R9.1: mostrar una respuesta dentro de
-Alice no es entregar texto a otra aplicación. Cualquier destino externo necesita
+CEQIA no es entregar texto a otra aplicación. Cualquier destino externo necesita
 su propia vista previa, capacidad R1, permiso y auditoría.
 
 ## R9.1 — Contrato de voz y presencia
@@ -149,7 +163,7 @@ sensor facial autorizado -> derivación efímera -> propuesta de expresión VRM
 
 No se permite atajo entre filas. En especial, la transcripción no inicia TTS, el
 audio no genera memoria, el modelo no decide reproducir una respuesta y una
-expresión no declara el estado emocional actual de Alice.
+expresión no declara el estado emocional actual de CEQIA.
 
 ### Contrato propuesto para `output.voice.synthesize`
 
@@ -176,16 +190,16 @@ desde documentos, React, memoria, auditoría ni repositorio.
 
 Fish Audio se usa mediante un puente nativo pequeño y aislado. La clave se lee
 sólo como presencia y en el momento de la solicitud desde `FISH_API_KEY`; la
-identidad elegida se obtiene de `ALICE_FISH_REFERENCE_ID`. Ninguno de los dos
+identidad elegida se obtiene de `CEQIA_FISH_REFERENCE_ID`. Ninguno de los dos
 valores se copia a React, memoria, auditoría, documentos ni Git. El endpoint se
 invoca únicamente al confirmar una vista previa vigente, con el modelo gratuito
-`s2.1-pro-free`; su resultado MP3 vive sólo en memoria del proceso y se descarta
+`s3-pro-free`; salvo el pequeño conjunto de frases fijas documentado en el runbook de voz, su resultado MP3 vive sólo en memoria y se descarta
 al cerrar el reproductor o iniciar otra vista previa.
 
 La identidad de presentación aprobada para seleccionar la futura voz es femenino,
 español latino neutro, joven-adulto, claro, sereno y técnico-cercano. Se evaluará
 por escucha comparativa, no por nombre de catálogo. Ver
-[identidad de voz de Alice](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/ALICE_VOICE_IDENTITY_R9.md).
+[identidad de voz de CEQIA](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/architecture/ALICE_VOICE_IDENTITY_R9.md).
 La primera terna pública fue investigada sin usar la API. La candidata inicial fue
 descartada por Carlos al oírla, por lo que ninguna voz comunitaria queda adoptada.
 Voice Design se reserva como alternativa futura porque no está incluido en su plan
@@ -206,7 +220,7 @@ mensaje genérico:
 | `authorizing` | el propietario está tomando la decisión explícita. |
 | `active` | existe una operación real en curso; debe indicar cómo detenerla. |
 | `complete` | terminó y se aplicó la política de descarte. |
-| `no-signal` | la fuente no produjo señal; no es una inferencia ni un error de Alice. |
+| `no-signal` | la fuente no produjo señal; no es una inferencia ni un error de CEQIA. |
 | `denied` | permiso o autorización no concedidos. |
 | `cancelled` | el propietario o la parada canceló la operación. |
 | `error` | falló la operación; debe mostrar una causa segura y no repetirla sola. |
@@ -220,7 +234,7 @@ grant, perder el proveedor o fallar una validación, el estado termina en
 
 ### R9.2 — Salida de texto y TTS localmente gobernados
 
-Prechequeo técnico completado sin red desde Alice, clave ni audio: la API pública
+Prechequeo técnico completado sin red desde CEQIA, clave ni audio: la API pública
 publica un endpoint REST con Bearer, modelo en encabezado y precio por bytes. Se
 mantiene el proveedor como candidato hasta la prueba manual. Ver
 [prechequeo Fish Audio](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/research/FISH_AUDIO_R9_PRECHECK_2026-09-12.md).
@@ -241,7 +255,7 @@ mantiene el proveedor como candidato hasta la prueba manual. Ver
    recupera los anteriores en bloques de 10 sin borrar el historial persistente ni
    promoverlo a memoria.
 7. [x] Incorporar una sesión de voz visible y detenible: entrada local por turnos,
-   transcripción revisable, interrupción del audio de Alice y cierre explícito de
+   transcripción revisable, interrupción del audio de CEQIA y cierre explícito de
    la sesión. No se habilitará escucha continua implícita.
 8. [x] Exponer observaciones del canal sin conservar contenido: duración de la
    toma, latencia de transcripción, latencia de síntesis y estado de reproducción.
@@ -332,7 +346,7 @@ No incluye ejecución general, control musical o autenticación facial.
 Incremento posterior 2026-11-03 — [ADR-P-104](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-104-musica-spotify-youtube-chrome.md):
 el propietario amplía la delegación a reproducir Tus me gusta, pausar/reanudar
 Spotify y reproducir canciones pedidas en YouTube con Google Chrome. Se verificó
-Spotify desde Alice con datos separados y se dejó pausado. YouTube queda
+Spotify desde CEQIA con datos separados y se dejó pausado. YouTube queda
 pendiente de aceptación con la canción que el propietario indique. No cierra R9.
 
 Corrección posterior: las órdenes habladas compuestas y sus repeticiones
@@ -340,7 +354,7 @@ transcritas deben activar el control nativo. Se evita que una petición musical
 incompleta termine en una promesa sin ejecución y se conserva la sesión ante
 errores de selección. Ver [regresión](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/testing/MEDIA_VOICE_REGRESSION_REPORT_2026-11-03.md).
 
-Aceptación reanudada el 2026-11-04: desde Alice nativa, la transcripción que
+Aceptación reanudada el 2026-11-04: desde CEQIA nativa, la transcripción que
 fallaba reprodujo Tus me gusta; pausa, continuación y pausa final se completaron
 con recibos correctos y datos separados. El HTML v0.54 recupera la portada y
 agrupa las notas de avances en su historial. YouTube mantiene pendiente su
@@ -348,6 +362,6 @@ canción de aceptación y el avatar continúa pospuesto.
 
 Incremento 2026-11-04 — [ADR-P-105](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-105-supresion-local-ruido-vite.md):
 RNNoise local antes de ambas grabaciones, detección de voz en lugar de sólo
-volumen, selección de micrófono y filtro opcional de dirección «Alice». Vite
+volumen, selección de micrófono y filtro opcional de dirección «CEQIA». Vite
 8.3.5 y Vitest 4.1.12. Aceptación con música real de ambos orígenes y separación
 de la voz del propietario siguen pendientes; R9 permanece en progreso.

@@ -1,4 +1,4 @@
-//! WebKitGTK denies unhandled media requests. Bridge only Alice's local view;
+//! WebKitGTK denies unhandled media requests. Bridge only CEQIA's local view;
 //! a voice session is already an explicit opt-in. Other captures require a
 //! native decision, and display/unrelated permissions keep their default denial.
 use crate::voice::session::VoiceSessionStore;
@@ -82,9 +82,9 @@ fn install(view: &webkit2gtk::WebView, session: VoiceSessionStore) {
                     gtk::DialogFlags::MODAL,
                     gtk::MessageType::Question,
                     gtk::ButtonsType::None,
-                    &format!("¿Permitir que Nyxia use {device} para esta captura?"),
+                    &format!("¿Permitir que CEQIA use {device} para esta captura?"),
                 );
-                dialog.set_title("Nyxia · Permiso de captura");
+                dialog.set_title("CEQIA · Permiso de captura");
                 dialog.add_button("Cancelar", gtk::ResponseType::Cancel);
                 dialog.add_button("Permitir", gtk::ResponseType::Accept);
                 dialog.set_default_response(gtk::ResponseType::Cancel);
@@ -111,7 +111,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_local_alice_origin_can_request_media() {
+    fn only_the_local_ceqia_origin_can_request_media() {
         assert!(local_origin("tauri://localhost/index.html", false));
         for uri in ["http://127.0.0.1:5173/", "http://localhost:5173/"] {
             assert!(local_origin(uri, true));

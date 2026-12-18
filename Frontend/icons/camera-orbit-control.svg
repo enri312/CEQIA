@@ -1,38 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Rotar vista" data-icon="rotate" data-semantic="camera three-axis orbit" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Rotar vista" data-icon="rotate" data-semantic="camera three-axis orbit" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
   <title>Rotar vista</title>
-  <desc>Una flecha orbital rodea una esfera y mantiene fijo su centro.</desc>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="rotate"] .nx-signal { animation: alice-rotate-glint 3.2s ease-in-out infinite; }
-    }
-    @keyframes alice-rotate-glint { 0%,100% { opacity: 1; } 50% { opacity: .52; } }
-  </style>
   <defs>
-    <radialGradient id="alice-rotate-ambient" cx=".47" cy=".42" r=".58"><stop stop-color="#7feeff" stop-opacity=".28"/><stop offset=".63" stop-color="#a68bff" stop-opacity=".17"/><stop offset="1" stop-color="#a68bff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="alice-rotate-glass" x2=".85" y2="1"><stop stop-color="#344863"/><stop offset=".38" stop-color="#182740"/><stop offset=".68" stop-color="#101a2d"/><stop offset="1" stop-color="#091120"/></linearGradient>
-    <linearGradient id="alice-rotate-rim" x2="1" y2="1"><stop stop-color="#eff8ff" stop-opacity=".91"/><stop offset=".27" stop-color="#7feeff"/><stop offset=".53" stop-color="#617e9d"/><stop offset=".81" stop-color="#a68bff"/><stop offset="1" stop-color="#b3d8fa" stop-opacity=".58"/></linearGradient>
-    <linearGradient id="alice-rotate-sheen" x2=".32" y2="1"><stop stop-color="#d9f9ff" stop-opacity=".22"/><stop offset=".45" stop-color="#9abdff" stop-opacity=".045"/><stop offset="1" stop-color="#9abdff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="alice-rotate-steel" x1=".08" y1="0" x2=".58" y2="1"><stop stop-color="#edf8ff"/><stop offset=".18" stop-color="#91aecb"/><stop offset=".42" stop-color="#455c7b"/><stop offset=".53" stop-color="#273a53"/><stop offset=".8" stop-color="#102036"/><stop offset="1" stop-color="#526882"/></linearGradient>
-    <linearGradient id="alice-rotate-signal" x1=".06" y1="0" x2=".82" y2="1"><stop stop-color="#effdff"/><stop offset=".28" stop-color="#7feeff"/><stop offset=".67" stop-color="#a68bff"/><stop offset="1" stop-color="#142345"/></linearGradient>
-    <radialGradient id="alice-rotate-well" cx=".36" cy=".3" r=".76"><stop stop-color="#20314f"/><stop offset=".6" stop-color="#0c172a"/><stop offset="1" stop-color="#040818"/></radialGradient>
+    <linearGradient id="ceqia-rotate-camera-glass" x2=".76" y2="1">
+      <stop stop-color="#3c557e"/><stop offset=".43" stop-color="#212c4e"/><stop offset=".83" stop-color="#111831"/><stop offset="1" stop-color="#332454"/>
+    </linearGradient>
+    <linearGradient id="ceqia-rotate-camera-edge" x2=".8" y2="1">
+      <stop stop-color="#d1efff"/><stop offset=".33" stop-color="#79bde8"/><stop offset=".65" stop-color="#6866a0"/><stop offset="1" stop-color="#cb90de"/>
+    </linearGradient>
+    <linearGradient id="ceqia-rotate-camera-mark" x2=".55" y2="1">
+      <stop stop-color="#f7fcff"/><stop offset=".57" stop-color="#e0f5ff"/><stop offset="1" stop-color="#8ce4ff"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="50" cy="50" rx="48" ry="47" fill="url(#alice-rotate-ambient)"/>
-    <g data-part="orbit-pivot">
-      <circle cx="50" cy="50" r="27" fill="url(#alice-rotate-well)" stroke="#a68bff" stroke-width="1.5"/>
-      <circle cx="50" cy="50" r="24.2" fill="url(#alice-rotate-sheen)" stroke="#7feeff" stroke-width="0.65" stroke-opacity=".72"/>
-      <ellipse cx="50" cy="50" rx="11.5" ry="24" fill="none" stroke="#7feeff" stroke-width="0.9" transform="rotate(-24 50 50)" opacity=".44"/>
-      <ellipse cx="50" cy="49" rx="23" ry="8" fill="none" stroke="#a68bff" stroke-width="0.9" transform="rotate(-24 50 50)" opacity=".55"/>
-      <path d="M33 42a19 19 0 0 1 15-11" fill="none" stroke="#ecfaff" stroke-width="1.65" opacity=".72"/>
-      <g class="nx-signal">
-      <circle cx="50" cy="50" r="4.1" fill="#7feeff" stroke="none" stroke-width="1" opacity=".15"/>
-      <circle cx="50" cy="50" r="2" fill="#0b1727" stroke="#7feeff" stroke-width="0.68"/>
-      <circle cx="50" cy="50" r="0.9" fill="#f5fcff" stroke="none" stroke-width="1"/>
-    </g>
-      <path d="M72 24C52 21 24 37 12 56C0 75 20 83 47 75C65 70 82 58 90 45" fill="none" stroke="#060c20" stroke-width="12.4"/>
-      <path d="M72 24C52 21 24 37 12 56C0 75 20 83 47 75C65 70 82 58 90 45" fill="none" stroke="#7feeff" stroke-width="7.9"/>
-      <path d="M21 66C28 69 40 68 49 65C65 59 77 52 84 43" fill="none" stroke="#efffff" stroke-width="1.9" opacity=".84"/>
-      <path d="M76 42L94 34L91 55L86 48Z" fill="url(#alice-rotate-signal)" stroke="#efffff" stroke-width="1.45"/>
-    </g>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-rotate-camera-glass)" stroke="url(#ceqia-rotate-camera-edge)" stroke-width="5.1"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".48" stroke="#8ce4ff" stroke-opacity=".24" stroke-width="2.1"/>
+  <path d="M31 49q0-21 21-21h40M116 168h31q21 0 21-21v-12" fill="none" stroke="url(#ceqia-rotate-camera-edge)" stroke-width="3.2" stroke-linecap="round"/>
+  <g data-part="orbit-pivot" fill="none" stroke="url(#ceqia-rotate-camera-mark)" stroke-width="7.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="96" cy="89" r="32" stroke-width="6.7"/>
+    <path data-feature="orbital-ring" d="M47 105C34 116 35 130 53 136c29 9 76-7 94-30 8-10 10-19 5-27"/>
+    <path data-feature="orbit-direction" d="m141 93 11-14 15 10" stroke="#a8efff"/>
   </g>
 </svg>

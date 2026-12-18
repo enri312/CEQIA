@@ -1,5 +1,6 @@
 import { buildIdentificationSnapshot, type IdentificationInputs } from "../../core/cognitive/identification";
 import { microphonePreferences, spotifyDuckingAvailable } from "../../core/voice/microphone-preferences";
+import { InputTakePreview } from "../../core/voice/input-take-preview";
 import { VoiceCapture } from "../../core/voice/voice-capture";
 import { bytesToBase64, type VoiceTurnTranscript } from "../../core/voice/voice-input";
 import { VoiceLoop, type VoiceIgnoredTakeObservation, type VoiceLoopState, type VoiceTurnObservation } from "../../core/voice/voice-loop";
@@ -21,10 +22,12 @@ type VoicePorts = {
   cancel: (request: string) => Promise<void>;
 };
 
+export const TRANSCRIPTION_TEST_TTL_MS = 30 * 60 * 1000;
+
 const labels: Record<VoiceLoopState, string> = {
-  idle: "Escucha de Nyxia", preparing: "Preparando Gemma y la voz…", arming: "Preparando micrófono y filtro…",
-  standby: "Escuchando · di Nyxia y tu frase", transcribing: "Entendiendo tu frase…", thinking: "Nyxia está respondiendo…",
-  synthesizing: "Preparando la voz…", speaking: "Nyxia está hablando", error: "La sesión se detuvo",
+  idle: "Escucha de CEQIA", preparing: "Preparando Gemma y la voz…", arming: "Preparando micrófono y filtro…",
+  standby: "Escuchando · di CEQIA y tu frase", transcribing: "Entendiendo tu frase…", thinking: "CEQIA está respondiendo…",
+  synthesizing: "Preparando la voz…", speaking: "CEQIA está hablando", interrupting: "Te escucho…", error: "La sesión se detuvo",
 };
 
 export function measureInputDiagnostics(inputs: IdentificationInputs, observationAvailable: boolean) {
@@ -38,42 +41,102 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
   const state = {
     loopState: "idle" as VoiceLoopState,
     loopError: "", notice: "", lastTurn: null as VoiceTurnObservation | null, ignored: null as VoiceIgnoredTakeObservation | null,
-    pending: null as "preview" | "confirm" | "cancel" | null, preview: null as VoiceOutputPreview | null,
+    testPhase: "idle" as "idle" | "recording" | "transcribing" | "ready" | "error",
+    testTake: null as { url: string; text: string; model: string; expiresAt: number } | null,
+    testError: "",
+    pending: null as "preview" | "confirm" | null,
     output: null as (Omit<VoiceOutputResult, "audioBase64" | "mimeType"> & { url: string }) | null,
     playback: "ready" as "ready" | "playing" | "paused", outputError: "",
   };
   let disposed = false;
+  const testPreview = new InputTakePreview();
+  let testCapture: VoiceCapture | null = null;
+  let testTimer: ReturnType<typeof setTimeout> | null = null;
+  let testGeneration = 0;
   let previewGeneration = 0;
   let loop: VoiceLoop | null = null;
   let context: AudioContext | null = null;
   let player: AudioBufferSourceNode | null = null;
   let finishPlayback: (() => void) | null = null;
   const active = () => state.loopState !== "idle" && state.loopState !== "error";
-  const locked = () => disposed || !ports.desktopApp() || ports.isDisabled() || active() || Boolean(state.pending);
+  const testing = () => state.testPhase === "recording" || state.testPhase === "transcribing";
+  const locked = () => disposed || !ports.desktopApp() || ports.isDisabled() || active() || testing() || Boolean(state.pending);
   const canReviewTranscript = () => !disposed && ports.desktopApp() && !ports.isDisabled()
-    && !state.pending && (!active() || state.loopState === "standby");
+    && !state.pending && !testing() && (!active() || state.loopState === "standby");
   const update = (values: Partial<typeof state>) => {
     Object.assign(state, values);
     if (!disposed) onChange();
   };
 
   function snapshot() {
-    const playbackStatus = state.playback === "playing" ? { label: "Nyxia está hablando", tone: "speaking" } :
-      state.playback === "paused" ? { label: "Voz de Nyxia en pausa", tone: "idle" } : null;
-    const status = active() ? { label: labels[state.loopState], tone: state.loopState === "standby" ? "recording" : state.loopState === "speaking" ? "speaking" : "busy" }
-      : state.pending === "confirm" ? { label: "Generando la voz de Nyxia", tone: "busy" }
-      : playbackStatus ?? (state.outputError ? { label: "Hay un problema que revisar", tone: "error" }
-        : state.preview ? { label: "Respuesta lista para autorizar su voz", tone: "idle" } : null);
+    if (state.testTake && Date.now() >= state.testTake.expiresAt) discardTest(false);
+    const playbackStatus = state.playback === "playing" ? { label: "CEQIA está hablando", tone: "speaking" } :
+      state.playback === "paused" ? { label: "Voz de CEQIA en pausa", tone: "idle" } : null;
+    const status = active() ? { label: labels[state.loopState], tone: (state.loopState === "standby" || state.loopState === "interrupting") ? "recording" : state.loopState === "speaking" ? "speaking" : "busy" }
+      : state.pending === "confirm" ? { label: "Generando la voz de CEQIA", tone: "busy" }
+      : playbackStatus ?? (state.outputError ? { label: "La voz no pudo reproducirse", tone: "error" } : null);
     return { ...state, desktopApp: ports.desktopApp(), disabled: ports.isDisabled(), active: active(),
       loopLabel: labels[state.loopState], statusLabel: status?.label ?? "", statusTone: status?.tone ?? "",
       canReviewTranscript: canReviewTranscript() };
+  }
+
+  function discardTest(notify = true) {
+    ++testGeneration;
+    testCapture?.cancel();
+    testCapture = null;
+    if (testTimer !== null) clearTimeout(testTimer);
+    testTimer = null;
+    const player = state.testTake && typeof document !== "undefined"
+      ? document.getElementById("ceqia-transcription-test-player") as HTMLAudioElement | null : null;
+    testPreview.clear(player);
+    const cleared = { testTake: null, testPhase: "idle" as const, testError: "" };
+    if (notify) update(cleared); else Object.assign(state, cleared);
+  }
+
+  async function startTranscriptionTest() {
+    if (locked()) return;
+    discardTest(false);
+    const token = testGeneration;
+    update({ testPhase: "recording" });
+    const { device, sensitivity, directSignal } = microphonePreferences();
+    const current = () => !disposed && token === testGeneration;
+    const fail = (error: string) => {
+      if (current()) {
+        discardTest(false);
+        update({ testPhase: "error", testError: error });
+      }
+    };
+    testCapture = new VoiceCapture({
+      onStarted: () => undefined, onElapsed: () => undefined,
+      onRecorded: (take) => {
+        if (!current()) return;
+        testCapture = null;
+        const expiresAt = Date.now() + TRANSCRIPTION_TEST_TTL_MS;
+        testTimer = setTimeout(() => { if (current()) discardTest(); }, TRANSCRIPTION_TEST_TTL_MS);
+        update({ testPhase: "transcribing" });
+        void (async () => {
+          try {
+            const bytes = new Uint8Array(await take.arrayBuffer());
+            if (!current()) return;
+            const result = await ports.transcribe(bytesToBase64(bytes), take.type);
+            if (!current()) return;
+            if (Date.now() >= expiresAt) { discardTest(); return; }
+            const url = testPreview.replace(take, current);
+            if (url) update({ testPhase: "ready", testTake: { url,
+              text: result.noSpeech ? "" : result.text, model: result.model, expiresAt } });
+          } catch (error) { fail(String(error)); }
+        })();
+      },
+      onError: fail,
+    }, undefined, false, { deviceId: device, sensitivity, directSignal });
+    try { await testCapture.start(); } catch (error) { fail(String(error)); }
   }
 
   function discardOutput() {
     if (state.output) {
       const url = state.output.url;
       state.output = null;
-      const audio = document.getElementById("alice-voice-output-player");
+      const audio = document.getElementById("ceqia-voice-output-player");
       if (audio instanceof HTMLAudioElement) {
         audio.pause();
         audio.removeAttribute("src");
@@ -86,11 +149,6 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
 
   function clearOutput() {
     ++previewGeneration;
-    const oldPreview = state.preview;
-    state.preview = null;
-    if (oldPreview && state.pending !== "confirm" && state.pending !== "cancel") {
-      void ports.cancel(oldPreview.requestId).catch(() => undefined);
-    }
     state.pending = null;
     discardOutput();
   }
@@ -138,21 +196,28 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         onStarted: () => undefined, onElapsed: () => undefined,
         onRecorded: (recording, seconds) => recorded(recording, { recordedSeconds: seconds }), onQuiet: quiet, onError: error,
       }, undefined, true, { deviceId: device, sensitivity, directSignal }),
+      captureInterruption: (recorded, speech, error) => new VoiceCapture({
+        onStarted: () => undefined, onElapsed: () => undefined,
+        onRecorded: (recording, seconds) => recorded(recording, { recordedSeconds: seconds }),
+        onInterruption: speech,
+        onQuiet: () => error("No se conservó la interrupción."),
+        onError: error,
+      }, undefined, true, { deviceId: device, sensitivity, directSignal }),
       transcribe: async (recording, id) => ports.transcribe(bytesToBase64(new Uint8Array(await recording.arrayBuffer())), recording.type, id),
       respond: ports.respond,
       synthesize: (turn, id) => ports.speak(turn.exchangeId, id),
-      play: async (result, started) => {
+      play: async (result, started, signal) => {
         if (context !== output) throw Error("La salida de audio está cerrada.");
         const bytes = Uint8Array.from(atob(result.audioBase64), character => character.charCodeAt(0));
         const buffer = await output.decodeAudioData(bytes.buffer);
-        if (context !== output || disposed || output.state === "closed") return;
+        if (signal?.aborted || context !== output || disposed || output.state === "closed") return;
         return new Promise<void>((resolve, reject) => {
           const node = output.createBufferSource();
           node.buffer = buffer;
           node.connect(output.destination);
           player = node;
           finishPlayback = resolve;
-          node.onended = stopPlayback;
+          node.onended = () => { if (player === node) stopPlayback(); };
           try { node.start(); started?.(); }
           catch (cause) {
             finishPlayback = null;
@@ -174,45 +239,40 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
     await loop.start();
   }
 
+  async function playApprovedOutput(requestId: string, token: number) {
+    const { audioBase64, mimeType, ...metadata } = await ports.confirm(requestId);
+    if (disposed || token !== previewGeneration) return;
+    const bytes = Uint8Array.from(atob(audioBase64), character => character.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+    update({ output: { ...metadata, url }, playback: "ready" });
+  }
+
   async function prepareOutput(exchangeId: string) {
-    if (disposed || !ports.desktopApp() || active() || state.pending || !exchangeId
+    if (disposed || !ports.desktopApp() || active() || testing() || state.pending || !exchangeId
       || ports.isDisabled()) return;
     clearOutput();
     const token = ++previewGeneration;
     update({ pending: "preview", outputError: "" });
     try {
       const preview = await ports.preview(exchangeId);
-      if (disposed || token !== previewGeneration) {
+      if (disposed || token !== previewGeneration || ports.isDisabled() || active() || testing()) {
         void ports.cancel(preview.requestId).catch(() => undefined);
         return;
       }
-      update({ preview });
-    } catch (error) {
-      if (token === previewGeneration) update({ outputError: `No se pudo preparar la voz: ${String(error)}` });
-    } finally {
-      if (token === previewGeneration) update({ pending: null });
-    }
-  }
-
-  async function decideOutput(confirm: boolean) {
-    const preview = state.preview;
-    if (locked() || !preview || (confirm && !preview.canConfirm)) return;
-    const token = ++previewGeneration;
-    update({ pending: confirm ? "confirm" : "cancel", outputError: "" });
-    try {
-      if (confirm) {
-        const { audioBase64, mimeType, ...metadata } = await ports.confirm(preview.requestId);
-        if (disposed || token !== previewGeneration) return;
-        const bytes = Uint8Array.from(atob(audioBase64), character => character.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
-        update({ output: { ...metadata, url }, playback: "ready", preview: null });
-      } else {
-        await ports.cancel(preview.requestId);
-        if (token === previewGeneration) update({ preview: null });
+      if (preview.exchangeId !== exchangeId) {
+        void ports.cancel(preview.requestId).catch(() => undefined);
+        throw Error("La vista previa no corresponde a la respuesta elegida.");
       }
+      if (!preview.canConfirm) {
+        void ports.cancel(preview.requestId).catch(() => undefined);
+        throw Error(preview.configuration === "missingApiKey"
+          ? "Falta configurar la clave de Fish Audio."
+          : "Falta seleccionar el perfil de voz de CEQIA.");
+      }
+      update({ pending: "confirm" });
+      await playApprovedOutput(preview.requestId, token);
     } catch (error) {
-      if (token === previewGeneration) update({ preview: confirm ? null : preview,
-        outputError: `${confirm ? "No se pudo generar la voz" : "No se pudo descartar la vista previa de voz"}: ${String(error)}` });
+      if (token === previewGeneration) update({ outputError: `${state.pending === "confirm" ? "No se pudo generar la voz" : "No se pudo preparar la voz"}: ${String(error)}` });
     } finally {
       if (token === previewGeneration) update({ pending: null });
     }
@@ -223,6 +283,9 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
     const { type, value, exchangeId } = action as Record<string, unknown>;
     switch (type) {
       case "listen": if (active()) loop?.stop(); else void startLoop(); break;
+      case "startTranscriptionTest": if (!locked()) void startTranscriptionTest(); break;
+      case "finishTranscriptionTest": testCapture?.finish(); break;
+      case "discardTranscriptionTest": discardTest(); break;
       case "sendVoiceTake": if (state.loopState === "standby") loop?.finishTurn(true); break;
       case "reviewTranscript": {
         if (!canReviewTranscript()) break;
@@ -235,13 +298,11 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         update({ notice: "Transcripción en el borrador. Corregila y pulsá «Revisar mensaje»." });
         break;
       }
-      case "preview": if (typeof exchangeId === "string") void prepareOutput(exchangeId); break;
-      case "cancel": void decideOutput(false); break;
-      case "confirm": void decideOutput(true); break;
+      case "play": if (typeof exchangeId === "string") void prepareOutput(exchangeId); break;
       case "focusOutput":
         requestAnimationFrame(() => {
           if (disposed) return;
-          const panel = document.getElementById("alice-voice-output-panel");
+          const panel = document.getElementById("ceqia-voice-output-panel");
           panel?.scrollIntoView({ behavior: "smooth", block: "center" });
           panel?.focus({ preventScroll: true });
         });
@@ -264,6 +325,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
   function dispose() {
     if (disposed) return;
     disposed = true;
+    discardTest(false);
     loop?.stop();
     stopPlayback();
     closeContext();

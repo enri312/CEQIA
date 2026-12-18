@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 /// Model interpretation reviewed with the memory, not a clinical assessment
-/// or Alice's current internal state. The enclosing record carries provenance.
+/// or CEQIA's current internal state. The enclosing record carries provenance.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct MemoryAffect {
@@ -236,19 +236,19 @@ mod tests {
             &[MemoryAffect {
                 emotion: "joy".into(),
                 intensity: 1.0,
-                evidence: "Me alegra mucho ver que Alice está cobrando vida con cada avance".into(),
+                evidence: "Me alegra mucho ver que CEQIA está cobrando vida con cada avance".into(),
             }],
-            Some("Me alegra mucho ver que Alice está cobrando vida con cada avance")
+            Some("Me alegra mucho ver que CEQIA está cobrando vida con cada avance")
         )
         .is_ok());
         assert_eq!(
             derive_explicit_affects(
-                "Me alegra mucho ver que Alice está cobrando vida con cada avance"
+                "Me alegra mucho ver que CEQIA está cobrando vida con cada avance"
             ),
             vec![MemoryAffect {
                 emotion: "joy".into(),
                 intensity: 0.85,
-                evidence: "Me alegra mucho ver que Alice está cobrando vida con cada avance".into(),
+                evidence: "Me alegra mucho ver que CEQIA está cobrando vida con cada avance".into(),
             }]
         );
         assert!(

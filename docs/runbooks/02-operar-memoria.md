@@ -6,9 +6,9 @@ Los botones de exportación/restauración descritos aquí cubren la memoria conf
 
 ## Localizar los datos
 
-Abrir la pestaña Memoria y usar `Abrir carpeta de memoria`. En esta instalación, la ruta predeterminada de `Iniciar Nyxia.cmd` es `D:\NYXIA\data\memory`.
+Abrir la pestaña Memoria y usar `Abrir carpeta de memoria`. En esta instalación, la ruta predeterminada de `Iniciar Ceqia.cmd` es `D:\CEQIA\data\memory`.
 
-El lanzador consulta `NYXIA_DATA_DIR` y luego `ALICE_DATA_DIR`. Para trasladar los datos, cerrar Nyxia, copiar la carpeta completa, validar `records.json`, cambiar la ruta y comprobar que Memoria cargue los registros antes de borrar la fuente anterior.
+El lanzador consulta `CEQIA_DATA_DIR`. Para trasladar los datos, cerrar CEQIA, copiar la carpeta completa, validar `records.json`, cambiar la ruta y comprobar que Memoria cargue los registros antes de borrar la fuente anterior.
 
 ## Crear una enseñanza
 
@@ -19,17 +19,17 @@ El lanzador consulta `NYXIA_DATA_DIR` y luego `ALICE_DATA_DIR`. Para trasladar l
 
 ## Exportar
 
-Pulsar `Exportar memoria`. Alice crea una copia con fecha dentro de `memory/exports/` y registra una huella SHA-256 en la auditoría.
+Pulsar `Exportar memoria`. CEQIA crea una copia con fecha dentro de `memory/exports/` y registra una huella SHA-256 en la auditoría.
 
 ## Restaurar
 
-Pulsar `Restaurar respaldo` y confirmar. Antes de reemplazar la memoria vigente, Alice conserva una copia en `memory/backups/records.pre-restore.json`.
+Pulsar `Restaurar respaldo` y confirmar. Antes de reemplazar la memoria vigente, CEQIA conserva una copia en `memory/backups/records.pre-restore.json`.
 
 Guardar y restaurar reemplazan `records.json` de forma atómica. Si falla la
 auditoría interna, recuperan los bytes anteriores; si la fuente no existía,
 retiran el archivo creado. El respaldo del guardado está en
 `memory/backups/records.backup.json`. Si el error informa que también falló la
-recuperación, cerrar Alice y seguir la recuperación manual antes de reintentar.
+recuperación, cerrar CEQIA y seguir la recuperación manual antes de reintentar.
 Estos controles no equivalen a una transacción completa frente a cortes de energía.
 Véase [ADR-P-111](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-111-persistencia-y-control-del-motor.md).
 
@@ -37,7 +37,7 @@ Véase [ADR-P-111](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298
 
 Si la interfaz no puede abrir:
 
-1. Cerrar Alice.
+1. Cerrar CEQIA.
 2. Copiar toda la carpeta `memory/` a una ubicación segura.
 3. Revisar `records.json` con un editor de texto, sin modificar el original.
 4. Conservar `manifest.json` y `audit/memory-events.jsonl` junto al respaldo.

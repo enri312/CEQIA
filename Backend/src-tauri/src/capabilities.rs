@@ -8,7 +8,7 @@ use crate::self_study::{
 };
 use crate::sensory::{SensorCapabilityProbe, SensorLeaseStore};
 use crate::tasks::{task_capability_probe, TaskCapabilityProbe, TaskRegistryState};
-use crate::util::alice_data_root_path;
+use crate::util::ceqia_data_root_path;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::Path;
@@ -272,7 +272,7 @@ pub(crate) fn capability_registry_from_probes(
     capabilities.extend(sensory_capabilities(&generated_at, &probes.sensory));
     capabilities.push(capability(
         "perception.conversation.vision",
-        "Vista de Nyxia en conversación",
+        "Vista de CEQIA en conversación",
         "Conversa con Gemma sobre fotogramas efímeros de la cámara elegida y los monitores visibles.",
         CapabilityDomain::Perception, CapabilityKind::Observation, CapabilityMaturity::Implemented,
         "WebView2 cámara + Windows GDI + Gemma local",
@@ -289,15 +289,15 @@ pub(crate) fn capability_registry_from_probes(
     capabilities.extend(task_capabilities(&generated_at, &probes.tasks));
     capabilities.push(capability(
         "desktop.approved.open", "Abrir destinos delegados",
-        if cfg!(target_os="linux") {"Abre Spotify ante una orden directa actual de Carlos. Las unidades D:/E: siguen siendo específicas de Windows."} else {"Abre únicamente Spotify o las raíces D: y E: ante una orden directa actual de Carlos."},
+        if cfg!(target_os="linux") {"Abre Spotify ante una orden directa actual de Carlos. Las unidades D:/E: siguen siendo específicas de Windows."} else {"Abre Spotify, Google Chrome, una pestaña en blanco de Chrome, las raíces D: y E:, o uno de los dos juegos configurados localmente ante una orden directa actual de Carlos."},
         CapabilityDomain::Output, CapabilityKind::Process, CapabilityMaturity::Implemented,
         if cfg!(target_os="linux") {"Spotify nativo de Ubuntu · MPRIS"} else {"Lista nativa cerrada de destinos Windows"}, &["send_cloud_message"],
         CapabilityState::Idle, CapabilityRisk::Low,
         &[CapabilityEffect::ProcessLaunch, CapabilityEffect::LocalRead],
-        &["spotifyApplication", "driveD", "driveE"],
+        if cfg!(target_os="linux") { &["spotifyApplication", "driveD", "driveE"] } else { &["spotifyApplication", "chromeApplication", "driveD", "driveE", "configuredGameExecutables"] },
         &["Orden directa del propietario", "Destino disponible en el equipo"],
         permission(CapabilityPermissionMode::SessionOptIn, CapabilityPermissionEnforcer::CurrentUi,
-            "Delegación del propietario para estos tres destinos. El backend sólo admite órdenes directas; no ejecuta texto de recuerdos, imágenes o respuestas del modelo."),
+            "El propietario delega esta lista cerrada de destinos. Chrome y los dos juegos sólo se abren por orden directa. No se admiten direcciones ni rutas desde el chat. No se ejecutan instrucciones de recuerdos ni de imágenes."),
         health(CapabilityHealthStatus::Unchecked, "La disponibilidad del destino se verifica antes de abrirlo.", None),
     ));
     capabilities.extend(output_capabilities_for_configuration(
@@ -417,7 +417,7 @@ fn sensory_capabilities(
             permission(
                 CapabilityPermissionMode::SessionOptIn,
                 CapabilityPermissionEnforcer::OperatingSystem,
-                "Windows limita la sesión a la pantalla o ventana elegida; Nyxia expone Detener y no persiste capturas.",
+                "Windows limita la sesión a la pantalla o ventana elegida; CEQIA expone Detener y no persiste capturas.",
             ),
             health(
                 CapabilityHealthStatus::Healthy,
@@ -603,7 +603,7 @@ pub(crate) fn capability_registry_status(
             view.state = CapabilityState::Active;
         }
     }
-    if let Ok((true, events)) = validated_visible_events_at(&alice_data_root_path(&app)?) {
+    if let Ok((true, events)) = validated_visible_events_at(&ceqia_data_root_path(&app)?) {
         attach_last_executions(&mut snapshot, &events);
     }
     Ok(snapshot)
@@ -653,7 +653,7 @@ pub(crate) fn current_capability_registry(
     observation_store: &ObservationStore,
     sensor_store: &SensorLeaseStore,
 ) -> Result<CapabilityRegistrySnapshot, String> {
-    let data_root = alice_data_root_path(app)?;
+    let data_root = ceqia_data_root_path(app)?;
     let probes = CapabilityProbeSnapshot::collect(&data_root, observation_store, sensor_store);
     capability_registry_from_probes(current_utc_timestamp()?, &probes)
 }
@@ -979,7 +979,7 @@ fn memory_capabilities(
             CapabilityRisk::Low,
             &[CapabilityEffect::None],
             &["volatileConversationText", "workingMemoryAuditDigests"],
-            &["Proceso de Nyxia activo", "Respuesta real recibida para registrar"],
+            &["Proceso de CEQIA activo", "Respuesta real recibida para registrar"],
             permission(
                 CapabilityPermissionMode::ExplicitPreview,
                 CapabilityPermissionEnforcer::CurrentUi,
@@ -1266,7 +1266,7 @@ fn memory_capabilities(
             permission(
                 CapabilityPermissionMode::ExplicitPreview,
                 CapabilityPermissionEnforcer::CurrentUi,
-                "El propietario pulsa una acción visible; la respuesta de Nyxia queda excluida y confirmar exige otra decisión visible.",
+                "El propietario pulsa una acción visible; la respuesta de CEQIA queda excluida y confirmar exige otra decisión visible.",
             ),
             health(
                 if records_state == CapabilityState::Idle && gemma_installed {
@@ -1624,7 +1624,7 @@ fn output_capabilities_for_configuration(
             CapabilityRisk::Medium,
             if is_voice { &[CapabilityEffect::LocalRead, CapabilityEffect::NetworkSend, CapabilityEffect::CredentialPresenceRead] } else { &[CapabilityEffect::None] },
             if is_voice { &["visibleAssistantText", "voiceProfileConfiguration", "audioEphemeral", "auditMetadata"] } else { &[] },
-            if is_voice { &["FISH_API_KEY", "Perfil privado de voz o ALICE_FISH_REFERENCE_ID", "Confirmación por respuesta"] } else { &["Adaptador real y ADR propia"] },
+            if is_voice { &["FISH_API_KEY", "Perfil privado de voz o CEQIA_FISH_REFERENCE_ID", "Confirmación por respuesta"] } else { &["Adaptador real y ADR propia"] },
             permission(
                 CapabilityPermissionMode::ExplicitConfirmation,
                 if is_voice { CapabilityPermissionEnforcer::Native } else { CapabilityPermissionEnforcer::None },
@@ -3046,9 +3046,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR; sólo lectura del avance real"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR; sólo lectura del avance real"]
     fn live_canonical_auto_study_registry_is_read_only() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(std::path::PathBuf::from)
             .unwrap();
         assert!(root.is_absolute());

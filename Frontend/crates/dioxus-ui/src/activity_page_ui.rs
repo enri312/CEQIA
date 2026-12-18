@@ -54,16 +54,16 @@ pub fn page(props: PageProps) -> Element {
     rsx! {
         section { class: "activity-page", "aria-labelledby": "activity-title",
             div { class: "activity-heading",
-                div { p { class: "eyebrow", "[06—07] COGNITIVE ACTIVITY · LOCAL" }
+                div { p { class: "eyebrow", "[06—07] ACTIVIDAD COGNITIVA · LOCAL" }
                     h2 { id: "activity-title", "Actividad cognitiva" }
-                    p { "Línea temporal y eventos observables de la conducta actual de Nyxia." }
+                    p { "Línea temporal y eventos observables de la conducta actual de CEQIA." }
                 }
                 div { class: if total > 0 { "activity-status" } else { "activity-status idle" }, i {}
                     if total > 0 { "EVIDENCIA REAL" } else { "EN ESPERA" }
                 }
             }
             div { class: "activity-view-tabs", role: "tablist", "aria-label": "Visualizaciones de actividad cognitiva",
-                for (tab, number, label) in [(View::Timeline, "[06]", "COGNITIVE TIMELINE"), (View::Events, "[07]", "EVENT STREAM")] {
+                for (tab, number, label) in [(View::Timeline, "[06]", "LÍNEA TEMPORAL"), (View::Events, "[07]", "FLUJO DE EVENTOS")] {
                     {
                         let callback = props.on_action.clone();
                         rsx! { button { r#type: "button", role: "tab", "aria-selected": view.settings.view == tab,
@@ -77,7 +77,7 @@ pub fn page(props: PageProps) -> Element {
             if view.settings.view == View::Timeline {
                 {crate::timeline_ui::panel(&view.timeline, select)}
             } else {
-                div { class: "event-console-title", span { "[07]" } strong { "EVENT STREAM / LOCAL CONSOLE" } small { "{total} RECORDS" } }
+                div { class: "event-console-title", span { "[07]" } strong { "FLUJO DE EVENTOS / CONSOLA LOCAL" } small { "{total} REGISTROS" } }
                 div { class: "activity-controls",
                     input { "aria-label": "Buscar eventos", value: "{view.settings.query}", placeholder: "Buscar nodo o contenido", maxlength: 8192,
                         oninput: move |event| { let changed = state.write().set_query(event.value()); if changed { publish(state, &query_callback); } }
@@ -94,7 +94,7 @@ pub fn page(props: PageProps) -> Element {
                     }
                 }
                 div { class: "event-console",
-                    div { class: "event-row event-header", span { "SEQ" } span { "TIME" } span { "MODULE" } span { "LEVEL" } span { "NODE" } span { "PAYLOAD" } }
+                    div { class: "event-row event-header", span { "N.º" } span { "HORA" } span { "MÓDULO" } span { "NIVEL" } span { "NODO" } span { "CONTENIDO" } }
                     if filtered.is_empty() {
                         div { class: "event-empty", "No hay eventos que coincidan con este filtro." }
                     } else {
@@ -108,7 +108,7 @@ pub fn page(props: PageProps) -> Element {
                         }
                     }
                 }
-                div { class: "console-prompt", strong { "ALICE_CORE@LOCAL_PROCESS:~$" }
+                div { class: "console-prompt", strong { "CEQIA_CORE@LOCAL_PROCESS:~$" }
                     span { "{total} eventos temporales · limpiar no modifica la auditoría nativa" }
                 }
             }

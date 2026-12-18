@@ -82,11 +82,23 @@ pub struct Projection {
     pub by_origin: Origins,
     pub study: Option<Study>,
     pub learning_activity: Option<LearningActivity>,
+    pub live_activity: Option<LiveActivity>,
     pub selected: Option<Inspector>,
     pub learning_ready: bool,
     pub checkpoint: Option<Vec<Checkpoint>>,
     pub dominant: Option<Dominant>,
     pub timestamp: Timestamp,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LiveActivity {
+    pub label: String,
+    pub detail: String,
+    pub tone: String,
+    pub last_completed: Option<String>,
+    pub latest_exercise: Option<String>,
+    pub memory: Option<String>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -259,7 +271,6 @@ pub struct Inspector {
     pub id: String,
     pub label: String,
     pub detail: String,
-    pub progress: Option<String>,
     pub memory: Option<Memory>,
     pub associations: Vec<Association>,
 }
@@ -316,7 +327,6 @@ pub struct Signals {
     pub overall_signal: f64,
     pub window_seconds: f64,
     pub generated_at: Option<u64>,
-    pub regions: Vec<SignalRegion>,
     pub routes: Vec<Route>,
     pub description: String,
 }
@@ -342,16 +352,6 @@ impl SignalState {
             Self::Error => ("error", "Fuente sin verificar"),
         }
     }
-}
-
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SignalRegion {
-    pub id: String,
-    pub event_count: u32,
-    pub signal: f64,
-    pub last_event_at_ms: Option<u64>,
-    pub active: bool,
 }
 
 #[derive(Clone, Deserialize)]

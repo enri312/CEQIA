@@ -1,10 +1,19 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 Set-Location -LiteralPath $root
-$env:NYXIA_PROJECT_ROOT = $root
+$env:CEQIA_PROJECT_ROOT = $root
 $env:ALICE_PROJECT_ROOT = $root
-$checkOnly = ($env:NYXIA_CHECK_ONLY -eq '1') -or ($env:ALICE_CHECK_ONLY -eq '1')
+# La configuración actual tiene prioridad sobre la de instalaciones anteriores.
+foreach ($suffix in @('FISH_REFERENCE_ID','INFERENCE_HOME','LLAMA_SERVER','GEMMA_MODEL','GEMMA_PROJECTOR','WHISPER_BIN','WHISPER_MODEL','PYTHON_BIN','GPU_LAYERS','OLLAMA_ENABLED','OLLAMA_MODEL','COMPATIBLE_BASE_URL','COMPATIBLE_API_KEY','COMPATIBLE_MODEL','AVATAR_PATH','ANIMATION_DIR','YOUTUBE_PLAYLIST_URL','YOUTUBE_PLAYLIST','PARAKEET_HOME','NEMOTRON_MODEL','NEMOTRON_BIN','BACKUP_DIR','BACKUP_PRIVATE_DIRECTORY','BROWSER_BIN','BROWSER_PATH')) {
+    $current = "CEQIA_$suffix"
+    if ([Environment]::GetEnvironmentVariable($current,'Process')) { continue }
+    $value = [Environment]::GetEnvironmentVariable($current,'User')
+    if (-not $value) { $value = [Environment]::GetEnvironmentVariable("ALICE_$suffix",'Process') }
+    if (-not $value) { $value = [Environment]::GetEnvironmentVariable("ALICE_$suffix",'User') }
+    if ($value) { [Environment]::SetEnvironmentVariable($current,$value,'Process') }
+}
+$checkOnly = ($env:CEQIA_CHECK_ONLY -eq '1') -or ($env:ALICE_CHECK_ONLY -eq '1')
 $launchLock = $null
 $lockAcquired = $false
 
@@ -21,7 +30,7 @@ function Get-VitePortConflict([int] $Port) {
     }
     $message = "El puerto $Port de Vite está ocupado."
     if ($detail) { $message += " En escucha: $($detail -join ', ')." }
-    return "$message Revisa ese proceso antes de volver a iniciar Nyxia."
+    return "$message Revisa ese proceso antes de volver a iniciar CEQIA."
 }
 
 function Test-LocalOllama([int] $TimeoutMs = 1000) {
@@ -61,7 +70,7 @@ function Start-LocalOllama($Command, $Listeners) {
     try {
         Start-Process -FilePath $Command.Source -ArgumentList 'serve' -WindowStyle Hidden | Out-Null
     } catch {
-        Write-Host "[NYXIA] Ollama no pudo iniciarse: $($_.Exception.Message)"
+        Write-Host "[CEQIA] Ollama no pudo iniciarse: $($_.Exception.Message)"
         return $false
     }
     while ($timer.ElapsedMilliseconds -lt 10000) {
@@ -90,17 +99,17 @@ try {
     try { $lockAcquired = $launchLock.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $lockAcquired = $true }
     if (-not $lockAcquired) {
-        Write-Host '[NYXIA] Nyxia ya se está iniciando o ejecutando desde esta carpeta.'
+        Write-Host '[CEQIA] CEQIA ya se está iniciando o ejecutando desde esta carpeta.'
         if ($checkOnly) { exit 10 }
         exit 0
     }
 
     $rootPrefix = $root.TrimEnd('\') + '\'
-    foreach ($process in @(Get-Process -Name 'nyxia','nyxia-desktop','alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
+    foreach ($process in @(Get-Process -Name 'ceqia','ceqia-desktop','nyxia','nyxia-desktop','alice-continuum','alice-cognitive-core' -ErrorAction SilentlyContinue)) {
         $processPath = $null
         try { $processPath = $process.Path } catch { continue }
         if ($processPath -and [IO.Path]::GetFullPath($processPath).StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-            Write-Host "[NYXIA] Nyxia ya está abierta desde esta carpeta (PID $($process.Id))."
+            Write-Host "[CEQIA] CEQIA ya está abierta desde esta carpeta (PID $($process.Id))."
             if ($checkOnly) { exit 10 }
             exit 0
         }
@@ -111,28 +120,26 @@ try {
     $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
     if ($listeners.Port -contains $vitePort) { throw (Get-VitePortConflict -Port $vitePort) }
 
-    $dataPath = $env:NYXIA_DATA_DIR
+    $dataPath = $env:CEQIA_DATA_DIR
+    if (-not $dataPath) { $dataPath = $env:NYXIA_DATA_DIR }
     if (-not $dataPath) { $dataPath = $env:ALICE_DATA_DIR }
     if (-not $dataPath) { $dataPath = Join-Path $root 'data' }
     if (-not [IO.Path]::IsPathRooted($dataPath)) { $dataPath = Join-Path $root $dataPath }
-    $env:NYXIA_DATA_DIR = [IO.Path]::GetFullPath($dataPath)
-    $env:ALICE_DATA_DIR = $env:NYXIA_DATA_DIR
-    if ((Test-Path -LiteralPath $env:NYXIA_DATA_DIR) -and -not (Test-Path -LiteralPath $env:NYXIA_DATA_DIR -PathType Container)) {
+    $env:CEQIA_DATA_DIR = [IO.Path]::GetFullPath($dataPath)
+    $env:ALICE_DATA_DIR = $env:CEQIA_DATA_DIR
+    if ((Test-Path -LiteralPath $env:CEQIA_DATA_DIR) -and -not (Test-Path -LiteralPath $env:CEQIA_DATA_DIR -PathType Container)) {
         throw 'La ruta de datos es un archivo, no una carpeta.'
     }
     $env:CARGO_TARGET_DIR = Join-Path $root '.cargo-target'
-    Write-Host "[NYXIA] Proyecto : $root"
-    Write-Host "[NYXIA] Datos    : $env:NYXIA_DATA_DIR"
-    Write-Host "[NYXIA] Caché    : $env:CARGO_TARGET_DIR"
+    Write-Host "[CEQIA] Proyecto : $root"
+    Write-Host "[CEQIA] Datos    : $env:CEQIA_DATA_DIR"
+    Write-Host "[CEQIA] Caché    : $env:CARGO_TARGET_DIR"
     Write-Host ''
 
     $nodeVersionFile = Join-Path $root '.node-version'
     if (Test-Path -LiteralPath $nodeVersionFile -PathType Leaf) {
         $requiredNode = (Get-Content -LiteralPath $nodeVersionFile -Raw).Trim()
-        $portableNode = Join-Path $env:LOCALAPPDATA "Programs\NyxiaNode\node-v$requiredNode-win-x64"
-        if (-not (Test-Path -LiteralPath (Join-Path $portableNode 'node.exe') -PathType Leaf)) {
-            $portableNode = Join-Path $env:LOCALAPPDATA "Programs\AliceNode\node-v$requiredNode-win-x64"
-        }
+        $portableNode = Join-Path $env:LOCALAPPDATA "Programs\CeqiaNode\node-v$requiredNode-win-x64"
         if (Test-Path -LiteralPath (Join-Path $portableNode 'node.exe') -PathType Leaf) {
             $env:PATH = "$portableNode;$env:PATH"
         }
@@ -143,16 +150,16 @@ try {
     if (-not $node) { throw 'No se encontró Node.js en PATH. Instala la versión indicada en .node-version.' }
     if (-not $npm) { throw 'No se encontró npm en PATH. Revisa la instalación de Node.js.' }
     if (-not $cargo) { throw 'No se encontró Rust/Cargo en PATH. Instala Rust con rustup y abre una nueva consola.' }
-    & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[NYXIA] Node     : ' + process.version);"
-    if ($LASTEXITCODE -ne 0) { throw 'Nyxia requiere Node 26.13 o superior de la rama 26.' }
+    & $node.Source -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 26 || minor < 13) process.exit(1); console.log('[CEQIA] Node     : ' + process.version);"
+    if ($LASTEXITCODE -ne 0) { throw 'CEQIA requiere Node 26.13 o superior de la rama 26.' }
     $npmVersion = & $npm.Source --version
     if ($LASTEXITCODE -ne 0 -or "$npmVersion" -notmatch '^\d+\.\d+\.\d+$' -or [version] "$npmVersion" -lt [version] '11.20.0') {
-        throw 'Nyxia requiere npm 11.20.0 o superior.'
+        throw 'CEQIA requiere npm 11.20.0 o superior.'
     }
-    Write-Host "[NYXIA] npm      : $npmVersion"
+    Write-Host "[CEQIA] npm      : $npmVersion"
     $cargoVersion = & $cargo.Source --version
     if ($LASTEXITCODE -ne 0) { throw 'Rust/Cargo no pudo comprobar su versión.' }
-    Write-Host "[NYXIA] Cargo    : $cargoVersion"
+    Write-Host "[CEQIA] Cargo    : $cargoVersion"
     Write-Host ''
 
     foreach ($requiredFile in @('package.json', 'node_modules\.bin\vite.cmd', 'node_modules\.bin\tauri.cmd', 'node_modules\@tauri-apps\cli\tauri.js', 'scripts\backups\cli.mjs')) {
@@ -164,28 +171,28 @@ try {
     & $node.Source (Join-Path $root 'scripts\dioxus\build-state-controls.mjs') --check
     if ($LASTEXITCODE -ne 0) { throw 'Dioxus no está listo. Ejecuta npm run dioxus:build desde la raíz y vuelve a probar con --check.' }
     if ($checkOnly) {
-        Write-Host '[NYXIA] Verificación del entorno de desarrollo completada.'
-        Write-Host '[NYXIA] No se han comprobado modelos, micrófono, voz ni proveedores.'
+        Write-Host '[CEQIA] Verificación del entorno de desarrollo completada.'
+        Write-Host '[CEQIA] No se han comprobado modelos, micrófono, voz ni proveedores.'
         exit 0
     }
 
     [IO.Directory]::CreateDirectory($env:ALICE_DATA_DIR) | Out-Null
     $ollama = Get-Command ollama -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (Start-LocalOllama -Command $ollama -Listeners $listeners) {
-        Write-Host '[NYXIA] Ollama   : LISTO en 127.0.0.1:11434'
+        Write-Host '[CEQIA] Ollama   : LISTO en 127.0.0.1:11434'
     } else {
-        Write-Host '[NYXIA] Ollama   : NO DISPONIBLE; Gemma local y los demás proveedores se comprueban dentro de Nyxia.'
+        Write-Host '[CEQIA] Ollama   : NO DISPONIBLE; Gemma local y los demás proveedores se comprueban dentro de CEQIA.'
     }
     Write-Host ''
-    Write-Host '[NYXIA] Preparando el respaldo inicial y el arranque de escritorio...'
-    Write-Host '[NYXIA] Para detenerla, cierra la ventana de Nyxia o presiona Ctrl+C aquí.'
+    Write-Host '[CEQIA] Preparando el respaldo inicial y el arranque de escritorio...'
+    Write-Host '[CEQIA] Para detenerla, cierra la ventana de CEQIA o presiona Ctrl+C aquí.'
     Write-Host ''
     & $node.Source (Join-Path $root 'scripts\backups\cli.mjs') run
     $exitCode = $LASTEXITCODE
-    if ($exitCode -ne 0) { Write-Host "[NYXIA] El inicio terminó con el código $exitCode. Revisa el último mensaje mostrado arriba." }
+    if ($exitCode -ne 0) { Write-Host "[CEQIA] El inicio terminó con el código $exitCode. Revisa el último mensaje mostrado arriba." }
     exit $exitCode
 } catch {
-    [Console]::Error.WriteLine("[NYXIA] ERROR: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("[CEQIA] ERROR: $($_.Exception.Message)")
     exit 1
 } finally {
     if ($lockAcquired) { $launchLock.ReleaseMutex() }

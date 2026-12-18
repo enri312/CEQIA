@@ -25,7 +25,7 @@ export function prepareNoteJob(id, label, storage, record) {
 function runBatch(jobs, options) {
   const bytes = Buffer.from(JSON.stringify({ schemaVersion: 1, notes: jobs }));
   if (bytes.length > MAX_INPUT) throw Error('El lote para Python supera 8 MiB; no se ha escrito la boveda.');
-  const executable = options.pythonExecutable ?? process.env.ALICE_PYTHON_BIN ?? path.join(options.projectRoot,
+  const executable = options.pythonExecutable ?? process.env.CEQIA_PYTHON_BIN ?? path.join(options.projectRoot,
     process.platform === 'win32' ? 'runtime/venv/Scripts/python.exe' : 'runtime/venv-linux/bin/python');
   if (typeof executable !== 'string' || !path.isAbsolute(executable)) throw Error('Python requiere una ruta absoluta.');
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
@@ -40,7 +40,7 @@ function runBatch(jobs, options) {
     const interrupt = () => stop('Formateo Python cancelado; no se ha escrito la boveda.');
     const timeout = setTimeout(() => stop('Python supero 10 segundos; no se ha escrito la boveda.'), 10000);
     process.once('SIGINT', interrupt); process.once('SIGTERM', interrupt);
-    child.once('error', () => { failure = Error('No se pudo iniciar Python; revisa runtime/venv o ALICE_PYTHON_BIN.'); });
+    child.once('error', () => { failure = Error('No se pudo iniciar Python; revisa runtime/venv o CEQIA_PYTHON_BIN.'); });
     child.stdin.on('error', () => {});
     child.stderr.on('data', () => {}); // Consume without leaking note text or traceback details.
     child.stdout.on('data', chunk => {

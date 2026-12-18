@@ -5,7 +5,7 @@ use crate::conversation::behavior::ConversationBehavior;
 use crate::conversation::history::{
     record_real_conversation_exchange, ConversationHistorySnapshot,
 };
-use crate::util::{alice_data_root, timestamp_ms};
+use crate::util::{ceqia_data_root, timestamp_ms};
 use crate::working_memory::{
     record_real_cloud_exchange, WorkingMemorySnapshot, WorkingMemoryStore,
 };
@@ -29,7 +29,7 @@ const VOICE_SYSTEM_PROMPT: &str = concat!(
     "\n\n",
     include_str!("prompts/conversation-voice.txt")
 );
-const VOICE_GREETING_PROMPT: &str = "\n\nSALUDO ACTUAL: Carlos te saluda ahora. Responde como Nyxia con un saludo breve y seguro, sin entusiasmo forzado ni pregunta obligatoria. Puedes decir «sí, te escucho» para confirmar que recibiste la frase. Atiende también el tema que incluya su saludo: si habla de mejorarte, usa mi sistema o mis respuestas; si menciona a otra persona, conserva ese referente. Ejemplo ficticio de tono, no guion obligatorio: «Ey, Carlos. Sí, te escucho. Vamos con eso». No afirmes que todos tus módulos están activos.";
+const VOICE_GREETING_PROMPT: &str = "\n\nSALUDO ACTUAL: Carlos te saluda ahora. Responde como CEQIA con un saludo breve y seguro, sin entusiasmo forzado ni pregunta obligatoria. Puedes decir «sí, te escucho» para confirmar que recibiste la frase. Atiende también el tema que incluya su saludo: si habla de mejorarte, usa mi sistema o mis respuestas; si menciona a otra persona, conserva ese referente. Ejemplo ficticio de tono, no guion obligatorio: «Ey, Carlos. Sí, te escucho. Vamos con eso». No afirmes que todos tus módulos están activos.";
 fn is_direct_greeting(message: &str) -> bool {
     message
         .trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '¡' | '¿'))
@@ -72,12 +72,7 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
     }
     use crate::tools::arithmetic;
     if let Some((model, text)) = arithmetic::calculation_reply(&request.message) {
-        return Some(local_conversation_response(
-            text,
-            "Cálculo local",
-            model,
-            "calculation",
-        ));
+        return Some(local_conversation_response(text, "Cálculo local", model, "calculation"));
     }
     arithmetic::needs_variance_kind(&request.message).then(|| {
         local_conversation_response(
@@ -218,7 +213,7 @@ struct CloudAuditEntry {
 }
 
 fn append_cloud_audit(app: &AppHandle, entry: &CloudAuditEntry) -> Result<(), String> {
-    let directory = alice_data_root(app)?.join("cloud");
+    let directory = ceqia_data_root(app)?.join("cloud");
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
     let line = serde_json::to_string(entry).map_err(|error| error.to_string())?;
     let mut file = OpenOptions::new()
@@ -246,8 +241,8 @@ pub(crate) fn cloud_status() -> CloudStatus {
     let mut providers = vec![CloudProvider {
         id: "ollama".into(),
         label: "Ollama local".into(),
-        configured: has("ALICE_OLLAMA_ENABLED"),
-        default_model: value("ALICE_OLLAMA_MODEL", "qwen3.5:4b"),
+        configured: has("CEQIA_OLLAMA_ENABLED"),
+        default_model: value("CEQIA_OLLAMA_MODEL", "qwen3.5:4b"),
         protocol: "Chat local · loopback".into(),
         retention_mode: "inferencia local; sin salida a Internet".into(),
     }];
@@ -305,8 +300,8 @@ pub(crate) fn cloud_status() -> CloudStatus {
         CloudProvider {
             id: "compatible".into(),
             label: "Compatible".into(),
-            configured: has("ALICE_COMPATIBLE_API_KEY") && has("ALICE_COMPATIBLE_BASE_URL"),
-            default_model: value("ALICE_COMPATIBLE_MODEL", ""),
+            configured: has("CEQIA_COMPATIBLE_API_KEY") && has("CEQIA_COMPATIBLE_BASE_URL"),
+            default_model: value("CEQIA_COMPATIBLE_MODEL", ""),
             protocol: "Chat Completions".into(),
             retention_mode: "definida por el servicio".into(),
         },
@@ -331,7 +326,7 @@ pub(crate) fn cloud_capability_probe() -> CloudCapabilityProbe {
 }
 
 pub(crate) fn cloud_configuration_probe() -> Vec<(String, String, Result<bool, String>)> {
-    let compatible_url = std::env::var("ALICE_COMPATIBLE_BASE_URL")
+    let compatible_url = std::env::var("CEQIA_COMPATIBLE_BASE_URL")
         .ok()
         .filter(|value| !value.trim().is_empty());
     cloud_status()
@@ -388,10 +383,10 @@ fn validate_cloud_request(request: &CloudRequest) -> Result<(), String> {
             | "xai"
             | "compatible"
     ) {
-        return Err("El proveedor seleccionado no está registrado en Nyxia".into());
+        return Err("El proveedor seleccionado no está registrado en CEQIA".into());
     }
     if request.provider == "openrouter" && OPENROUTER_PAUSED {
-        return Err("OpenRouter está pausado; Nyxia usa Ollama local por ahora".into());
+        return Err("OpenRouter está pausado; CEQIA usa Ollama local por ahora".into());
     }
     if request.provider == "google" && (request.model.contains('/') || request.model.contains(':'))
     {
@@ -404,7 +399,7 @@ fn validate_cloud_request(request: &CloudRequest) -> Result<(), String> {
         let model = request.model.to_ascii_lowercase();
         if model.ends_with(":cloud") || model.ends_with("-cloud") {
             return Err(
-                "Nyxia sólo admite modelos Ollama locales; los modelos cloud están bloqueados"
+                "CEQIA sólo admite modelos Ollama locales; los modelos cloud están bloqueados"
                     .into(),
             );
         }
@@ -592,9 +587,7 @@ pub(crate) async fn send_cloud_message(
     let calculated = calculation.is_some();
     let uses_local_answer = calculated || timeline_rendered;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
-        response
-            .response_id
-            .starts_with("calculation-clarification:")
+        response.response_id.starts_with("calculation-clarification:")
     });
     let media_action = !uses_local_answer
         && request.provider == "llamacpp"
@@ -1012,7 +1005,13 @@ async fn send_cloud_message_inner(
                     if cfg!(target_os = "linux") {
                         "Spotify · Ubuntu"
                     } else {
-                        "Spotify · unidades D y E"
+                        match target {
+                            crate::desktop_actions::DesktopTarget::Chrome
+                            | crate::desktop_actions::DesktopTarget::ChromeNewTab => "Google Chrome · Windows",
+                            crate::desktop_actions::DesktopTarget::AgeOfEmpiresIi
+                            | crate::desktop_actions::DesktopTarget::WowFirestorm => "Juegos configurados · Windows",
+                            _ => "Spotify · unidades D y E",
+                        }
                     }
                     .into()
                 } else {
@@ -1120,12 +1119,12 @@ async fn send_cloud_message_inner(
     } else {
         let (provider_label, response) = match request.provider.as_str() {
             "ollama" => {
-                if !std::env::var("ALICE_OLLAMA_ENABLED")
+                if !std::env::var("CEQIA_OLLAMA_ENABLED")
                     .map(|value| !value.trim().is_empty())
                     .unwrap_or(false)
                 {
                     return Err(
-                        "Ollama local no está listo. Iniciá Nyxia con Iniciar Nyxia.cmd".into(),
+                        "Ollama local no está listo. Abrí CEQIA con Iniciar Ceqia.cmd".into(),
                     );
                 }
                 let response = client
@@ -1217,7 +1216,7 @@ async fn send_cloud_message_inner(
                 let response = client
                     .post("https://openrouter.ai/api/v1/chat/completions")
                     .bearer_auth(key.trim())
-                    .header("X-OpenRouter-Title", "Nyxia")
+                    .header("X-OpenRouter-Title", "CEQIA")
                     .timeout(Duration::from_secs(180))
                     .json(&body)
                     .send()
@@ -1225,15 +1224,15 @@ async fn send_cloud_message_inner(
                 ("OpenRouter", response)
             }
             "compatible" => {
-                let key = required_key("ALICE_COMPATIBLE_API_KEY")?;
-                let base_url = required_key("ALICE_COMPATIBLE_BASE_URL")?;
+                let key = required_key("CEQIA_COMPATIBLE_API_KEY")?;
+                let base_url = required_key("CEQIA_COMPATIBLE_BASE_URL")?;
                 let base_url = base_url.trim().trim_end_matches('/');
                 if !base_url.starts_with("https://")
                     || base_url.contains('?')
                     || base_url.contains('#')
                 {
                     return Err(
-                        "ALICE_COMPATIBLE_BASE_URL debe ser una URL HTTPS sin parámetros".into(),
+                        "CEQIA_COMPATIBLE_BASE_URL debe ser una URL HTTPS sin parámetros".into(),
                     );
                 }
                 let body = serde_json::json!({
@@ -1250,7 +1249,7 @@ async fn send_cloud_message_inner(
                     .await;
                 ("Compatible", response)
             }
-            _ => return Err("El proveedor seleccionado no está registrado en Nyxia".into()),
+            _ => return Err("El proveedor seleccionado no está registrado en CEQIA".into()),
         };
         let response = response
             .map_err(|error| format!("No se pudo conectar con {provider_label}: {error}"))?;
@@ -1418,12 +1417,12 @@ mod tests {
     }
 
     #[test]
-    fn text_and_voice_share_alice_style_without_weakening_context_or_receipts() {
+    fn text_and_voice_share_ceqia_style_without_weakening_context_or_receipts() {
         let personality = include_str!("prompts/personality.txt");
         for prompt in [SYSTEM_PROMPT, VOICE_SYSTEM_PROMPT] {
             assert!(prompt.starts_with(personality));
             for required in [
-                "Conserva tu identidad como Nyxia",
+                "Conserva tu identidad como CEQIA",
                 "criterio propio",
                 "humor seco ocasional",
                 "En asuntos operativos, prioriza el paso concreto",
@@ -1447,19 +1446,19 @@ mod tests {
 
     #[test]
     fn greeting_style_requires_a_direct_salutation_in_the_current_message() {
-        for text in ["Hola, Alice", "¡HOLA!", "  Hola. Quiero seguir mejorándote"] {
+        for text in ["Hola, CEQIA", "¡HOLA!", "  Hola. Quiero seguir mejorándote"] {
             assert!(is_direct_greeting(text));
         }
         for text in [
             "Mi hermana dijo hola",
-            "\"Hola Alice\" fue lo que dije",
+            "\"Hola CEQIA\" fue lo que dije",
             "Holanda",
             "Quiero mejorar mi programa",
         ] {
             assert!(!is_direct_greeting(text));
             assert_eq!(gemma_voice_prompt(text), VOICE_SYSTEM_PROMPT);
         }
-        let greeting = gemma_voice_prompt("Hola, Alice. Seguimos con tus respuestas");
+        let greeting = gemma_voice_prompt("Hola, CEQIA. Seguimos con tus respuestas");
         assert!(greeting.starts_with(VOICE_SYSTEM_PROMPT));
         assert!(greeting.ends_with(VOICE_GREETING_PROMPT));
         assert!(greeting.contains("saludo breve y seguro"));
@@ -1553,30 +1552,14 @@ mod tests {
             ("Calcula la varianza muestral de 2, 4 y 5", "7/3"),
             ("¿Cómo se calcula la varianza muestral de -4, -1 y 2?", "9"),
             ("Varianza muestral de 0 y 1", "1/2"),
-            (
-                "Calculá la varianza muestral de 999999999998 y 999999999999",
-                "1/2",
-            ),
-            (
-                "Calcula la varianza muestral de -999999999999 y 999999999999",
-                "1999999999996000000000002",
-            ),
+            ("Calculá la varianza muestral de 999999999998 y 999999999999", "1/2"),
+            ("Calcula la varianza muestral de -999999999999 y 999999999999", "1999999999996000000000002"),
             ("Varianza muestral de 2, 2 y 2", "0"),
-            (
-                "Dame la varianza de la muestra con estos datos: 1, 2, 3, 4",
-                "5/3",
-            ),
+            ("Dame la varianza de la muestra con estos datos: 1, 2, 3, 4", "5/3"),
         ] {
             request.message = question.into();
-            let response =
-                direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
-            assert!(
-                response
-                    .text
-                    .starts_with(&format!("La varianza muestral es {expected}.")),
-                "{}",
-                response.text
-            );
+            let response = direct_calculation_response(&request).unwrap_or_else(|| panic!("{question}"));
+            assert!(response.text.starts_with(&format!("La varianza muestral es {expected}.")), "{}", response.text);
             assert!(!response.text.contains("**"));
             assert!(response.text.contains("n − 1"));
             assert_eq!(response.model, "Varianza muestral exacta");
@@ -1595,10 +1578,7 @@ mod tests {
             "Varianza muestral de 2, 4 y 6 y explica cuándo conviene usarla",
         ] {
             request.message = question.into();
-            assert!(
-                direct_calculation_response(&request).is_none(),
-                "{question}"
-            );
+            assert!(direct_calculation_response(&request).is_none(), "{question}");
         }
     }
 
@@ -1633,9 +1613,7 @@ mod tests {
             let response = direct_calculation_response(&request).expect(&request.message);
             assert_eq!(response.provider, "Aclaración local");
             assert!(response.text.contains("muestral o la poblacional"));
-            assert!(response
-                .response_id
-                .starts_with("calculation-clarification:"));
+            assert!(response.response_id.starts_with("calculation-clarification:"));
             assert_eq!(response.memory_context_mode, MemoryContextMode::None);
             assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
         }
@@ -1818,7 +1796,7 @@ mod tests {
     #[test]
     fn behavior_preflight_rejects_invalid_settings_even_for_recognized_actions() {
         let mut request = conversational_request(false, false);
-        request.message = "Alice pausa Spotify".into();
+        request.message = "CEQIA pausa Spotify".into();
         assert!(crate::media::actions::parse_request(&request.message).is_some());
         for behavior in [
             ConversationBehavior {
@@ -1948,7 +1926,7 @@ mod tests {
         request.provider = "ollama".into();
         assert!(direct_reference_response(&request).is_none());
         request.provider = "llamacpp".into();
-        request.message = "Hola Alice, quiero mejorar tu conversación".into();
+        request.message = "Hola CEQIA, quiero mejorar tu conversación".into();
         assert!(direct_reference_response(&request).is_none());
     }
 
@@ -2001,7 +1979,7 @@ mod tests {
     fn cloud_request_validation_rejects_unsafe_or_unknown_values() {
         assert_eq!(
             validate_cloud_request(&valid_cloud_request("openrouter")),
-            Err("OpenRouter está pausado; Nyxia usa Ollama local por ahora".into())
+            Err("OpenRouter está pausado; CEQIA usa Ollama local por ahora".into())
         );
 
         let mut empty = valid_cloud_request("openai");
@@ -2021,7 +1999,7 @@ mod tests {
         let unknown = valid_cloud_request("desconocido");
         assert_eq!(
             validate_cloud_request(&unknown),
-            Err("El proveedor seleccionado no está registrado en Nyxia".into())
+            Err("El proveedor seleccionado no está registrado en CEQIA".into())
         );
 
         let mut google_path = valid_cloud_request("google");
@@ -2135,7 +2113,7 @@ mod tests {
             assert_eq!(
                 validate_cloud_request(&request),
                 Err(
-                    "Nyxia sólo admite modelos Ollama locales; los modelos cloud están bloqueados"
+                    "CEQIA sólo admite modelos Ollama locales; los modelos cloud están bloqueados"
                         .into()
                 )
             );

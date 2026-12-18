@@ -1,7 +1,7 @@
-# Adaptadores adaptados para Alice
+# Adaptadores adaptados para CEQIA
 
 Esta carpeta contiene versiones revisadas. Los originales de `runtime/reference-adapters/` se
-conservan intactos y excluidos de Git. Nada aquí se ejecuta al iniciar Alice.
+conservan intactos y excluidos de Git. Nada aquí se ejecuta al iniciar CEQIA.
 
 ## Música en Ubuntu
 
@@ -9,7 +9,7 @@ conservan intactos y excluidos de Git. Nada aquí se ejecuta al iniciar Alice.
 JSON por stdin y un recibo acotado por stdout. Usa `/usr/bin/python3`, GI/AT-SPI
 y MPRIS de la sesión de escritorio. No usa el entorno Python documental.
 Admite Spotify Tus me gusta y exclusivamente la playlist configurada de YouTube,
-con repetición completa, pausa y reanudación. El Chrome de Alice tiene un perfil
+con repetición completa, pausa y reanudación. El Chrome de CEQIA tiene un perfil
 propio; las listas privadas requieren iniciar sesión en él.
 
 Rust cancela y limita la duración del proceso. El ayudante deja de enviar
@@ -26,11 +26,11 @@ stdout. Admite hasta 1.000 notas y 8 MiB de entrada por lote, con salida máxima
 de 32 MiB. El supervisor Node limita cada proceso a diez segundos, valida IDs
 y estructura de respuesta y completa todos los lotes antes de escribir la bóveda.
 
-El comando manual es `npm run obsidian:sync:python`, con Alice y su observador
+El comando manual es `npm run obsidian:sync:python`, con CEQIA y su observador
 cerrados. Actualiza la proyección administrada usando el escritor Node existente;
 no modifica los recuerdos canónicos. La sincronización automática sigue usando
 Node: el arranque de un proceso Python por cada revisión no mostró una ventaja.
-Python se selecciona mediante `ALICE_PYTHON_BIN` absoluto o el entorno
+Python se selecciona mediante `CEQIA_PYTHON_BIN` absoluto o el entorno
 `runtime/venv` en Windows / `runtime/venv-linux` en Linux.
 Ver [uso y límites](../../docs/runbooks/05-memoria-obsidian.md#formateo-manual-con-python).
 
@@ -102,8 +102,8 @@ su distribución con un instalador sigue pendiente.
 
 ## Lanzador
 
-`Iniciar Nyxia.cmd --check` no crea datos ni inicia Ollama o la aplicación.
-Devuelve 0 si puede iniciar, 10 si Alice ya está abierta, 1 ante fallo de entorno
+`Iniciar Ceqia.cmd --check` no crea datos ni inicia Ollama o la aplicación.
+Devuelve 0 si puede iniciar, 10 si CEQIA ya está abierta, 1 ante fallo de entorno
 y 2 para argumentos desconocidos. Sin argumentos conserva el inicio habitual.
 
 Prueba real: detectó la instancia PID 9268, devolvió 10 y no creó la carpeta de
@@ -134,7 +134,7 @@ dedicada (`.md`, `.txt`, `.json` en UTF-8 hasta 256 KiB): `list_dir`,
   después el backend emite `--approve <tool>` al adaptador.
 - En **Conversación** con Gemma local, pedí por escrito una operación que
   mencione «espacio de trabajo». Por ejemplo: «En el espacio de trabajo,
-  guardá nota-prueba.md con el texto Hola Nyxia». Revisá el destino, contenido
+  guardá nota-prueba.md con el texto Hola CEQIA». Revisá el destino, contenido
   y opción de reemplazo antes de elegir **Aprobar y ejecutar**. La solicitud
   caduca en un minuto; cancelar no ejecuta la operación. No se habilitan
   mutaciones desde el modo manos libres.

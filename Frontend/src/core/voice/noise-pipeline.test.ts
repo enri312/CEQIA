@@ -31,7 +31,9 @@ function fixture() {
   const filteredTrack = { stop: vi.fn() };
   const filteredStream = { getTracks: () => [filteredTrack] };
   const destination = { stream: filteredStream };
+  const delay = { connect: vi.fn(), disconnect: vi.fn(), delayTime: { value: 0 } };
   const context = {
+    createDelay: vi.fn(() => delay),
     sampleRate: 48000, resume: vi.fn(async () => undefined), close: vi.fn(async () => undefined),
     audioWorklet: { addModule: vi.fn(async () => undefined) },
     createMediaStreamSource: vi.fn(() => source), createBiquadFilter: vi.fn(() => filter), createGain: vi.fn(() => gain),
@@ -62,7 +64,7 @@ function fixture() {
     expect(filteredTrack.stop).toHaveBeenCalledOnce();
     expect(context.close).toHaveBeenCalledOnce();
   };
-  return { raw, rawTrack, filteredStream, destination, source, filter, gain, port, node, context, assertDisposed, workletOptions };
+  return { raw, rawTrack, filteredStream, destination, source, filter, gain, port, node, context, delay, assertDisposed, workletOptions };
 }
 async function flush() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
 
@@ -88,6 +90,21 @@ async function pendingInitialization(f: ReturnType<typeof fixture>, failed: Para
 describe("pipeline local de ruido y causas de descarte", () => {
   beforeEach(() => { harness.autoReady = true; harness.workers.length = 0; });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it("conecta el búfer solo a la grabación y lo libera al salir", async () => {
+    const f = fixture();
+    f.node.connect.mockReturnValue(f.delay);
+    const processed = await processMicrophone(f.raw, vi.fn(), undefined, { recordingDelayMs: 400 });
+    expect(f.context.createDelay).toHaveBeenCalledExactlyOnceWith(0.5);
+    expect(f.delay.delayTime.value).toBe(0.4);
+    expect(f.node.connect).toHaveBeenCalledExactlyOnceWith(f.delay);
+    expect(f.delay.connect).toHaveBeenCalledExactlyOnceWith(f.destination);
+    f.port.onmessage?.({ data: { type: "metrics", rms: 0.12, probability: 0.9, voicedMs: 40, frames: 5 } });
+    expect(processed.read().voicedMs).toBe(40);
+    processed.close();
+    expect(f.delay.disconnect).toHaveBeenCalledOnce();
+    f.assertDisposed();
+  });
 
   it("empieza a vigilar tras conectar el audio aunque WASM tarde cuatro segundos", async () => {
     let monotonic = 0;
@@ -323,6 +340,59 @@ describe("pipeline local de ruido y causas de descarte", () => {
     processed.close();
     expect(monitor.disconnect).toHaveBeenCalledOnce();
     f.assertDisposed();
+  });
+
+  it.each([false, true])("prefiere cancelar música del equipo al abrir sin reconfigurar un modo confirmado (directa: %s)", async directSignal => {
+    const f = fixture();
+    const applyConstraints = vi.fn(async () => undefined);
+    const getCapabilities = vi.fn(() => ({ echoCancellation: [true, false] }));
+    Object.assign(f.rawTrack, { getCapabilities, applyConstraints, getSettings: () => ({ echoCancellation: "all" }) });
+    const getUserMedia = vi.fn(async () => f.raw);
+    vi.stubGlobal("navigator", { mediaDevices: {
+      getUserMedia,
+      getSupportedConstraints: () => ({ echoCancellation: true, voiceIsolation: true }),
+    } });
+    expect(await getMicrophone({ directSignal, deviceId: "micro-principal" })).toBe(f.raw);
+    const audio = { deviceId: { exact: "micro-principal" }, channelCount: 1, sampleRate: 48000,
+      autoGainControl: false, noiseSuppression: !directSignal, echoCancellation: true,
+      advanced: [{ echoCancellation: "all" }], ...(!directSignal ? { voiceIsolation: true } : {}) };
+    expect(getUserMedia).toHaveBeenCalledExactlyOnceWith({ audio, video: false });
+    expect(applyConstraints).not.toHaveBeenCalled();
+    expect(getCapabilities).not.toHaveBeenCalled();
+    expect(f.rawTrack.stop).not.toHaveBeenCalled();
+  });
+
+  it("mantiene la captura con cancelación estándar si consultar modos opcionales falla", async () => {
+    const f = fixture();
+    Object.assign(f.rawTrack, {
+      getCapabilities: () => { throw new Error("El WebView no pudo enumerar modos"); },
+      getSettings: () => ({ echoCancellation: true }),
+    });
+    const getUserMedia = vi.fn(async () => f.raw);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, getSupportedConstraints: () => ({ echoCancellation: true }) } });
+    expect(await getMicrophone()).toBe(f.raw);
+    expect(getUserMedia).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ audio: expect.objectContaining({ echoCancellation: true }) }));
+    expect(f.rawTrack.stop).not.toHaveBeenCalled();
+  });
+
+  it("mantiene la cancelación estándar si el dispositivo rechaza el modo global", async () => {
+    const f = fixture();
+    const applyConstraints = vi.fn(async () => { throw new Error("El dispositivo cambió de modo"); });
+    Object.assign(f.rawTrack, { getCapabilities: () => ({ echoCancellation: [true, "all"] }), applyConstraints });
+    const getUserMedia = vi.fn(async () => f.raw);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, getSupportedConstraints: () => ({ echoCancellation: true }) } });
+    expect(await getMicrophone()).toBe(f.raw);
+    expect(applyConstraints).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ echoCancellation: { exact: "all" } }));
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    expect(f.rawTrack.stop).not.toHaveBeenCalled();
+  });
+
+  it("no vuelve a pedir acceso al micrófono si el usuario lo deniega", async () => {
+    const refused = new DOMException("No autorizado", "NotAllowedError");
+    const getUserMedia = vi.fn(async () => { throw refused; });
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, getSupportedConstraints: () => ({ echoCancellation: true }) } });
+    await expect(getMicrophone()).rejects.toBe(refused);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
   });
 
   it.each([false, true])("conserva el perfil al pedir cancelación de todo el sonido (directa: %s)", async directSignal => {

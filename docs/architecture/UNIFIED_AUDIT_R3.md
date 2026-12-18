@@ -42,7 +42,7 @@ La deserialización rechaza campos desconocidos. Por diseño no existen propieda
 
 ## Productores reales
 
-Al iniciar el proceso nativo, Alice registra `process.startup` como etapa `execution`, resultado `success` y razón `PROCESS_STARTED`. Si el disco no permite escribir, Alice continúa arrancando y deja el fallo en stderr; los productores sensibles posteriores definirán explícitamente si deben fallar de forma cerrada.
+Al iniciar el proceso nativo, CEQIA registra `process.startup` como etapa `execution`, resultado `success` y razón `PROCESS_STARTED`. Si el disco no permite escribir, CEQIA continúa arrancando y deja el fallo en stderr; los productores sensibles posteriores definirán explícitamente si deben fallar de forma cerrada.
 
 El Gateway R2 registra sus flujos con un UUID v4 interno compartido. Una repetición idempotente conserva la misma correlación. Los eventos cubren solicitud, decisión, ejecución, detención, revocación, bloqueo, error, vencimiento y fin natural del lease. Solo se adjunta el digest SHA-256 de la previsualización.
 
@@ -58,7 +58,7 @@ R4.4 registra simulaciones y transiciones de habilidades con `source=skill`. Una
 
 El visor corporal registra cambios de estado manuales con `source=avatar`, capacidad fija `avatar.vrm.render`, etapa `execution` y resultado `success`. El vocabulario está cerrado a siete estados y tres procedencias: gamepad humano, ensayo local y postura humana. No persiste sticks, poses, coordenadas, nombres de clips privados, contenido del VRM ni una supuesta decisión cognitiva.
 
-Durante R3 continúa la escritura dual de `memory/audit/memory-events.jsonl` y `cloud/cloud-audit.jsonl`. No se reescriben archivos históricos. Si el resultado R3 falla después de un efecto ya completado, Alice no repite ni revierte automáticamente la operación: conserva el evento inicial pendiente, mantiene la auditoría heredada cuando fue posible e informa el fallo técnico por stderr.
+Durante R3 continúa la escritura dual de `memory/audit/memory-events.jsonl` y `cloud/cloud-audit.jsonl`. No se reescriben archivos históricos. Si el resultado R3 falla después de un efecto ya completado, CEQIA no repite ni revierte automáticamente la operación: conserva el evento inicial pendiente, mantiene la auditoría heredada cuando fue posible e informa el fallo técnico por stderr.
 
 ## Interfaz
 

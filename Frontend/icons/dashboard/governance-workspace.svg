@@ -4,16 +4,16 @@
   <style>
     @media(prefers-reduced-motion:no-preference) {
       [data-icon="dashboard-governance"] .nx-instrument {
-        animation: alice-dashboard-governance-audit-readhead 9.8s ease-in-out infinite;
+        animation: ceqia-dashboard-governance-audit-readhead 9.8s ease-in-out infinite;
       }
-      [data-icon="dashboard-governance"] .nx-detail-flow { animation: alice-dashboard-governance-trace 7.3s linear infinite; }
-      [data-icon="dashboard-governance"] .nx-detail-pulse { animation: alice-dashboard-governance-phase 7.3s ease-in-out infinite; }
+      [data-icon="dashboard-governance"] .nx-detail-flow { animation: ceqia-dashboard-governance-trace 7.3s linear infinite; }
+      [data-icon="dashboard-governance"] .nx-detail-pulse { animation: ceqia-dashboard-governance-phase 7.3s ease-in-out infinite; }
       [data-icon="dashboard-governance"] .nx-detail-delay-1 { animation-delay: 1.39s; }
       [data-icon="dashboard-governance"] .nx-detail-delay-2 { animation-delay: 2.77s; }
     }
-    @keyframes alice-dashboard-governance-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
-    @keyframes alice-dashboard-governance-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
-    @keyframes alice-dashboard-governance-audit-readhead {
+    @keyframes ceqia-dashboard-governance-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes ceqia-dashboard-governance-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes ceqia-dashboard-governance-audit-readhead {
       0%, 100% { transform: translateY(0); }
       20%, 36%, 63%, 79% { transform: translateY(6.2px); }
       47%, 53% { transform: translateY(12.4px); }
@@ -21,9 +21,9 @@
   </style>
   <style>
     @media(prefers-reduced-motion:no-preference) {
-      [data-icon="dashboard-governance"] .nx-component-accent { animation: alice-dashboard-governance-component-detail 10.6s ease-in-out infinite; }
+      [data-icon="dashboard-governance"] .nx-component-accent { animation: ceqia-dashboard-governance-component-detail 10.6s ease-in-out infinite; }
     }
-    @keyframes alice-dashboard-governance-component-detail {
+    @keyframes ceqia-dashboard-governance-component-detail {
       0%, 100% { transform: translateY(0); opacity: .55; }
       19%, 35%, 65%, 81% { transform: translateY(6.2px); opacity: .91; }
       48%, 53% { transform: translateY(12.4px); opacity: .87; }
@@ -34,10 +34,10 @@
       [data-icon="dashboard-governance"] .nx-module-drift {
         transform-box: fill-box;
         transform-origin: center;
-        animation: alice-dashboard-governance-module-drift 8.6s cubic-bezier(.38,.01,.31,1) infinite;
+        animation: ceqia-dashboard-governance-module-drift 8.6s cubic-bezier(.38,.01,.31,1) infinite;
       }
     }
-    @keyframes alice-dashboard-governance-module-drift {
+    @keyframes ceqia-dashboard-governance-module-drift {
       0%, 100% { transform: none; }
       28% { transform: translateX(1.65px); }
       54% { transform: translateX(3.1px) scaleY(.86); }
@@ -49,10 +49,10 @@
       [data-icon="dashboard-governance"] .nx-secondary-motion {
         transform-box: fill-box;
         transform-origin: 15% 55%;
-        animation: alice-dashboard-governance-secondary-motion 7.6s cubic-bezier(.37,.05,.28,1) infinite;
+        animation: ceqia-dashboard-governance-secondary-motion 7.6s cubic-bezier(.37,.05,.28,1) infinite;
       }
     }
-    @keyframes alice-dashboard-governance-secondary-motion {
+    @keyframes ceqia-dashboard-governance-secondary-motion {
       0%, 100% { transform: none; }
       25% { transform: translate(1.25px,-.85px) rotate(-5deg); }
       54% { transform: translate(2.2px,-.42px) rotate(2deg); }
@@ -64,59 +64,63 @@
       [data-icon="dashboard-governance"] .nx-working-part {
         transform-box: fill-box;
         transform-origin: center;
-        animation: alice-dashboard-governance-receipt-ink 8.9s ease-in-out infinite;
+        animation: ceqia-dashboard-governance-receipt-ink 8.9s ease-in-out infinite;
       }
     }
-    @keyframes alice-dashboard-governance-receipt-ink {
+    @keyframes ceqia-dashboard-governance-receipt-ink {
       0%, 13%, 100% { stroke-dashoffset: 1; }
       34% { stroke-dashoffset: .48; }
       52%, 82% { stroke-dashoffset: 0; }
     }
   </style>
   <defs>
-<radialGradient id="alice-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
+<radialGradient id="ceqia-dashboard-governance-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#ffac66" stop-opacity="0.31"/>
 <stop offset="0.53" stop-color="#6faefd" stop-opacity="0.17"/>
 <stop offset="1" stop-color="#6faefd" stop-opacity="0"/>
 </radialGradient>
-<linearGradient id="alice-dashboard-governance-glass" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-dashboard-governance-glass" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#384963"/>
 <stop offset="0.37" stop-color="#1a2740"/>
 <stop offset="0.73" stop-color="#101a31"/>
 <stop offset="1" stop-color="#080f22"/>
 </linearGradient>
-<linearGradient id="alice-dashboard-governance-rim" x1=".05" y1="0" x2=".87" y2="1">
-<stop offset="0" stop-color="#edf8ff"/>
-<stop offset="0.23" stop-color="#ffac66"/>
-<stop offset="0.51" stop-color="#4f648a"/>
-<stop offset="0.77" stop-color="#6faefd"/>
-<stop offset="1" stop-color="#f273a7"/>
+<linearGradient id="ceqia-dashboard-governance-rim" x1=".05" y1="0" x2=".87" y2="1">
+<stop offset="0" stop-color="#fff9ee"/>
+<stop offset="0.23" stop-color="#ffd499"/>
+<stop offset="0.51" stop-color="#526486"/>
+<stop offset="0.77" stop-color="#8cc8ff"/>
+<stop offset="1" stop-color="#e98cb8"/>
 </linearGradient>
-<linearGradient id="alice-dashboard-governance-beam" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-dashboard-governance-beam" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#edf8ff"/>
 <stop offset="0.22" stop-color="#ffac66"/>
 <stop offset="0.6" stop-color="#6faefd"/>
 <stop offset="1" stop-color="#172f4c"/>
 </linearGradient>
-<radialGradient id="alice-dashboard-governance-well" cx=".43" cy=".41" r=".58">
+<radialGradient id="ceqia-dashboard-governance-well" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#182843"/>
 <stop offset="0.65" stop-color="#0e1730"/>
 <stop offset="1" stop-color="#080f23"/>
 </radialGradient>
-<linearGradient id="alice-dashboard-governance-sheen" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-dashboard-governance-sheen" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#edf8ff" stop-opacity="0.32"/>
 <stop offset="0.41" stop-color="#edf8ff" stop-opacity="0.07"/>
 <stop offset="0.63" stop-color="#6faefd" stop-opacity="0.08"/>
 <stop offset="1" stop-color="#edf8ff" stop-opacity="0"/>
 </linearGradient>
-  </defs>
+  <linearGradient id="ceqia-dashboard-governance-depth-seal-prism" x1="3%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#fff9df"/><stop offset="0.29" stop-color="#ffd28d"/><stop offset="0.426" stop-color="#ffdb9f"/><stop offset="0.598" stop-color="#8b546b"/><stop offset="0.69" stop-color="#a56372"/><stop offset="1" stop-color="#402a56"/></linearGradient>
+<linearGradient id="ceqia-dashboard-governance-depth-seal-recess" x1="3%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#34465c"/><stop offset="0.29" stop-color="#182238"/><stop offset="0.69" stop-color="#0a1024"/><stop offset="1" stop-color="#060917"/></linearGradient>
+<linearGradient id="ceqia-dashboard-governance-depth-lock-prism" x1="3%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#ffe0a6"/><stop offset="0.29" stop-color="#c9906d"/><stop offset="0.69" stop-color="#574459"/><stop offset="1" stop-color="#20213b"/></linearGradient>
+<linearGradient id="ceqia-dashboard-governance-depth-main-bevel" x1="2%" y1="4%" x2="90%" y2="100%"><stop offset="0" stop-color="#b39a87"/><stop offset="0.21" stop-color="#6c5b6a"/><stop offset="0.63" stop-color="#2b1b3e"/><stop offset="1" stop-color="#141629"/></linearGradient>
+</defs>
   <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-<ellipse cx="50" cy="49" rx="48" ry="48" fill="url(#alice-dashboard-governance-ambient)" stroke="none" stroke-width="0.65"/>
+<ellipse cx="50" cy="49" rx="48" ry="48" fill="url(#ceqia-dashboard-governance-ambient)" stroke="none" stroke-width="0.65"/>
 <g data-part="governance-console">
 <rect x="8" y="9.8" width="30" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="8" y="8" width="30" height="8" rx="3.7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="8" y="8" width="30" height="8" rx="3.7" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="8.95" y="8.95" width="28.1" height="6.1" rx="3.2" fill="#6faefd" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="9.7" y="9.7" width="26.6" height="4.6" rx="2.4" fill="url(#alice-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
+<rect x="9.7" y="9.7" width="26.6" height="4.6" rx="2.4" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
 <path d="M12.7 9.25h12.299999999999999" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M35 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#6faefd" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="12" cy="12" rx="2.1" ry="2.1" fill="#6faefd" stroke="none" stroke-width="0" opacity=".17"/>
@@ -126,9 +130,9 @@
 <rect x="15.7" y="10.95" width="11.72" height="1.96" rx="0.8" fill="#6faefd" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M16.2 11.23h10.591999999999999" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
 <rect x="42" y="9.8" width="29" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="42" y="8" width="29" height="8" rx="3.7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="42" y="8" width="29" height="8" rx="3.7" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="42.95" y="8.95" width="27.1" height="6.1" rx="3.2" fill="#ffac66" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="43.7" y="9.7" width="25.6" height="4.6" rx="2.4" fill="url(#alice-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
+<rect x="43.7" y="9.7" width="25.6" height="4.6" rx="2.4" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
 <path d="M46.7 9.25h11.889999999999999" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M68 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#ffac66" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="46" cy="12" rx="2.1" ry="2.1" fill="#ffac66" stroke="none" stroke-width="0" opacity=".17"/>
@@ -138,9 +142,9 @@
 <rect x="49.7" y="10.95" width="12.85" height="1.96" rx="0.8" fill="#ffac66" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M50.2 11.23h11.701999999999998" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
 <rect x="75" y="9.8" width="17" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="75" y="8" width="17" height="8" rx="3.7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="75" y="8" width="17" height="8" rx="3.7" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="75.95" y="8.95" width="15.1" height="6.1" rx="3.2" fill="#f273a7" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="76.7" y="9.7" width="13.6" height="4.6" rx="2.4" fill="url(#alice-dashboard-governance-sheen)" stroke="#f273a7" stroke-width="0.53" opacity=".65"/>
+<rect x="76.7" y="9.7" width="13.6" height="4.6" rx="2.4" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#f273a7" stroke-width="0.53" opacity=".65"/>
 <path d="M79.7 9.25h6.97" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M89 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#f273a7" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="79" cy="12" rx="2.1" ry="2.1" fill="#f273a7" stroke="none" stroke-width="0" opacity=".17"/>
@@ -155,16 +159,16 @@
 <path d="M25 16v9l7 7m50-16v8m-32 23h17m-29 21v10m39-10v10" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
 <g data-part="permission-gateway">
 <rect x="7" y="23.8" width="48" height="48" rx="7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="7" y="22" width="48" height="48" rx="7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="7" y="22" width="48" height="48" rx="7" fill="url(#ceqia-dashboard-governance-depth-main-bevel)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="7.95" y="22.95" width="46.1" height="46.1" rx="6.5" fill="#ffac66" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="8.7" y="23.7" width="44.6" height="44.6" rx="5.7" fill="url(#alice-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
+<rect x="8.7" y="23.7" width="44.6" height="44.6" rx="5.7" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
 <path d="M15 23.25h19.68" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M52 61q-1 4.55 -8 4.55" fill="none" stroke="#ffac66" stroke-width="0.66" opacity=".9"/>
-<path d="M30 27l16 5v11q-2 11-16 18-14-7-16-18V32Z" fill="url(#alice-dashboard-governance-beam)" stroke="#edf8ff" stroke-width="0.8"/>
-<path d="M30 30l12 4v9q-1 7-12 14-11-7-12-14v-9Z" fill="url(#alice-dashboard-governance-glass)" stroke="#ffac66" stroke-width="0.73"/>
+<path d="M30 27l16 5v11q-2 11-16 18-14-7-16-18V32Z" fill="url(#ceqia-dashboard-governance-depth-seal-prism)" stroke="#edf8ff" stroke-width="0.8"/>
+<path d="M30 30l12 4v9q-1 7-12 14-11-7-12-14v-9Z" fill="url(#ceqia-dashboard-governance-depth-seal-recess)" stroke="#ffac66" stroke-width="0.73"/>
 <g transform="translate(30 43) scale(1.08)">
 <path d="M-3 0v-2.2a3 3 0 0 1 6 0V0" fill="none" stroke="#edf8ff" stroke-width="1.3"/>
-<rect x="-4.8" y="0" width="9.6" height="6.7" rx="1.65" fill="url(#alice-dashboard-governance-well)" stroke="#ffac66" stroke-width="0.85"/>
+<rect x="-4.8" y="0" width="9.6" height="6.7" rx="1.65" fill="url(#ceqia-dashboard-governance-depth-lock-prism)" stroke="#ffac66" stroke-width="0.85"/>
 <ellipse cx="0" cy="2.2" rx="1" ry="1" fill="#ffac66" stroke="none" stroke-width="0.65"/>
 <path d="M0 3v1.7" fill="none" stroke="#edf8ff" stroke-width="0.72"/>
 </g>
@@ -194,13 +198,18 @@
         <path d="M43.53 48.08h2.66m-2.66 1.81h1.45m1.43-.89h.66" fill="none" stroke="#e1efff" stroke-width=".53"/>
       </g>
     </g>
-  </g>
+  <g data-engraving="policy-seal-inward-lamination" aria-hidden="true">
+  <path d="M17.7 35.12 29.9 31.05l4.64 1.5-4.55-.31-10.6 4.23Z" fill="#ffe4ba" opacity=".43"/>
+  <path d="M18.25 46.2q.97 4 4.75 6.46m12.3 1.6 2.3-2.05" fill="none" stroke="#071229" stroke-width="1.18" stroke-linecap="round" opacity=".78" transform="translate(0 0.40)"/>
+  <path d="M18.25 46.2q.97 4 4.75 6.46m12.3 1.6 2.3-2.05" fill="none" stroke="#ffe4ba" stroke-width="0.64" stroke-linecap="round" opacity=".84"/>
+</g>
+</g>
 </g>
 <g data-part="audit-register">
 <rect x="59" y="22.8" width="34" height="30" rx="6.5" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="59" y="21" width="34" height="30" rx="6.5" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="59" y="21" width="34" height="30" rx="6.5" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="59.95" y="21.95" width="32.1" height="28.1" rx="6" fill="#f273a7" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="60.7" y="22.7" width="30.6" height="26.6" rx="5.2" fill="url(#alice-dashboard-governance-sheen)" stroke="#f273a7" stroke-width="0.53" opacity=".65"/>
+<rect x="60.7" y="22.7" width="30.6" height="26.6" rx="5.2" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#f273a7" stroke-width="0.53" opacity=".65"/>
 <path d="M66.5 22.25h13.94" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M90 42.5q-1 4.2250000000000005 -7.5 4.2250000000000005" fill="none" stroke="#f273a7" stroke-width="0.66" opacity=".9"/>
 <rect x="63" y="26" width="25" height="4.8" rx="1.7" fill="#080f23" stroke="#6faefd" stroke-width="0.45"/>
@@ -265,12 +274,12 @@
 </g>
 <g data-part="capability-list">
 <rect x="59" y="56.8" width="34" height="15" rx="4.9" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="59" y="55" width="34" height="15" rx="4.9" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="59" y="55" width="34" height="15" rx="4.9" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="59.95" y="55.95" width="32.1" height="13.1" rx="4.4" fill="#6faefd" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="60.7" y="56.7" width="30.6" height="11.6" rx="3.6" fill="url(#alice-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
+<rect x="60.7" y="56.7" width="30.6" height="11.6" rx="3.6" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
 <path d="M64.9 56.25h13.94" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M90 63.099999999999994q-1 3.1850000000000005 -5.9 3.1850000000000005" fill="none" stroke="#6faefd" stroke-width="0.66" opacity=".9"/>
-<path d="M66 59.35l2.65 2.65l-2.65 2.65l-2.65 -2.65Z" fill="url(#alice-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
+<path d="M66 59.35l2.65 2.65l-2.65 2.65l-2.65 -2.65Z" fill="url(#ceqia-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
 <path d="M63.35 62h5.3m-2.65 -2.65v5.3" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
 <rect x="72" y="58.4" width="15" height="3.5" rx="1.6" fill="#080f23" stroke="#6faefd" stroke-width="0.53"/>
 <rect x="72.7" y="59.12" width="10.47" height="1.96" rx="0.8" fill="#6faefd" stroke="none" stroke-width="0" opacity=".87"/>
@@ -285,14 +294,14 @@
 </g>
 <g data-part="owner-decisions">
 <rect x="9" y="77.8" width="83" height="15" rx="6.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="9" y="76" width="83" height="15" rx="6.6" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="9" y="76" width="83" height="15" rx="6.6" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="9.95" y="76.95" width="81.1" height="13.1" rx="6.1" fill="#6faefd" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="10.7" y="77.7" width="79.6" height="11.6" rx="5.3" fill="url(#alice-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
+<rect x="10.7" y="77.7" width="79.6" height="11.6" rx="5.3" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
 <path d="M16.6 77.25h34.03" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M89 82.4q-1 4.29 -7.6 4.29" fill="none" stroke="#6faefd" stroke-width="0.66" opacity=".9"/>
   <g data-part="decision-record">
-    <path d="M14.2 79.4h6.2l3.2 3.1v6.1h-9.4Z" fill="url(#alice-dashboard-governance-glass)" stroke="#6faefd" stroke-width=".78"/>
-    <path d="M20.4 79.4v3.1h3.2" fill="url(#alice-dashboard-governance-beam)" stroke="#6faefd" stroke-width=".5"/>
+    <path d="M14.2 79.4h6.2l3.2 3.1v6.1h-9.4Z" fill="url(#ceqia-dashboard-governance-glass)" stroke="#6faefd" stroke-width=".78"/>
+    <path d="M20.4 79.4v3.1h3.2" fill="url(#ceqia-dashboard-governance-beam)" stroke="#6faefd" stroke-width=".5"/>
     <circle cx="16.5" cy="83.6" r=".73" fill="#ffac66"/>
     <path d="M18.5 83.6h3m-5.2 2.4h5.2" fill="none" stroke="#edf8ff" stroke-width=".61"/>
     <g data-part="record-signature">
@@ -307,16 +316,16 @@
 <rect x="27" y="80" width="21" height="7" rx="2.3" fill="#080f23" stroke="#f273a7" stroke-width="0.55"/>
 <path d="M28.5 84.55h2.73l2.52 -2.1l2.1 2.73l2.9400000000000004 -4.27l2.9400000000000004 3.71h5.25" fill="none" stroke="#f273a7" stroke-width="0.9"/>
 <rect x="52" y="80.8" width="14" height="9" rx="2.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="52" y="79" width="14" height="9" rx="2.7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="52" y="79" width="14" height="9" rx="2.7" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="52.95" y="79.95" width="12.1" height="7.1" rx="2.2" fill="#ffac66" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="53.7" y="80.7" width="10.6" height="5.6" rx="1.4" fill="url(#alice-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
+<rect x="53.7" y="80.7" width="10.6" height="5.6" rx="1.4" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
 <path d="M55.7 80.25h5.739999999999999" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M63 83.3q-1 1.7550000000000001 -3.7 1.7550000000000001" fill="none" stroke="#ffac66" stroke-width="0.66" opacity=".9"/>
 <path d="M57 82l4 3m0-3-4 3" fill="none" stroke="#ffac66" stroke-width="0.8"/>
 <rect x="70" y="80.8" width="16" height="9" rx="2.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="70" y="79" width="16" height="9" rx="2.7" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="70" y="79" width="16" height="9" rx="2.7" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="70.95" y="79.95" width="14.1" height="7.1" rx="2.2" fill="#6faefd" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="71.7" y="80.7" width="12.6" height="5.6" rx="1.4" fill="url(#alice-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
+<rect x="71.7" y="80.7" width="12.6" height="5.6" rx="1.4" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#6faefd" stroke-width="0.53" opacity=".65"/>
 <path d="M73.7 80.25h6.56" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M83 83.3q-1 1.7550000000000001 -3.7 1.7550000000000001" fill="none" stroke="#6faefd" stroke-width="0.66" opacity=".9"/>
 <path d="M75 84l2 1.2 4-3.1" fill="none" stroke="#6faefd" stroke-width="1.1"/>
@@ -327,17 +336,17 @@
 <path d="M44 37h9l6-6h8m-22 21h9l6 9" fill="none" stroke="#6faefd" stroke-width="2.9" opacity=".22"/>
 <path d="M44 37h9l6-6h8m-22 21h9l6 9" fill="none" stroke="#6faefd" stroke-width="0.9"/>
 <path d="M44 37h9l6-6h8m-22 21h9l6 9" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
-<path d="M52 35.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#alice-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
+<path d="M52 35.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#ceqia-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
 <path d="M50.1 37h3.8m-1.9 -1.9v3.8" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M55 40.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#alice-dashboard-governance-beam)" stroke="#f273a7" stroke-width="0.7"/>
+<path d="M55 40.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#ceqia-dashboard-governance-beam)" stroke="#f273a7" stroke-width="0.7"/>
 <path d="M53.1 42h3.8m-1.9 -1.9v3.8" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M54 50.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#alice-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
+<path d="M54 50.1l1.9 1.9l-1.9 1.9l-1.9 -1.9Z" fill="url(#ceqia-dashboard-governance-beam)" stroke="#6faefd" stroke-width="0.7"/>
 <path d="M52.1 52h3.8m-1.9 -1.9v3.8" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
 <g transform="rotate(8 16 54)">
 <rect x="8" y="50.8" width="17" height="11" rx="4" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="8" y="49" width="17" height="11" rx="4" fill="url(#alice-dashboard-governance-glass)" stroke="url(#alice-dashboard-governance-rim)" stroke-width="1.05"/>
+<rect x="8" y="49" width="17" height="11" rx="4" fill="url(#ceqia-dashboard-governance-glass)" stroke="url(#ceqia-dashboard-governance-rim)" stroke-width="1.05"/>
 <rect x="8.95" y="49.95" width="15.1" height="9.1" rx="3.5" fill="#ffac66" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="9.7" y="50.7" width="13.6" height="7.6" rx="2.7" fill="url(#alice-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
+<rect x="9.7" y="50.7" width="13.6" height="7.6" rx="2.7" fill="url(#ceqia-dashboard-governance-sheen)" stroke="#ffac66" stroke-width="0.53" opacity=".65"/>
 <path d="M13 50.25h6.97" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M22 54q-1 2.6 -5 2.6" fill="none" stroke="#ffac66" stroke-width="0.66" opacity=".9"/>
 <path d="M13 54h7m-5 2h6" fill="none" stroke="#edf8ff" stroke-width="0.68"/>
@@ -346,5 +355,27 @@
 <ellipse cx="11.85" cy="53.57" rx="0.23" ry="0.23" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
 </g>
 </g>
-  </g>
+<g data-part="permission-seal-lamination">
+<path d="M30 28.35l14.05 4.6-.07 8.05m-27.93-7.8v7.35q.82 9.1 8.8 14.9" fill="none" stroke="#ffd7a9" stroke-width="0.72" opacity="0.88" />
+<path d="M23.25 37.6l1.18-.78 1.04.08m9.11 0 1.04-.08 1.18.78m-13.9 11.65 2.8 2.85m11.05-2.85-2.8 2.85" fill="none" stroke="#edf8ff" stroke-width="0.57" opacity="0.78" />
+<path d="m29.99 35.45 2.1.95-2.1.95-2.1-.95Z" fill="#543e42" stroke="#ffac66" stroke-width="0.55" opacity="0.87" />
+<circle cx="17.75" cy="35.36" r="0.72" fill="#091326" stroke="#ffac66" stroke-width="0.52" opacity="0.84"/>
+<path d="M17.41 35.36h.67" fill="none" stroke="#edf8ff" stroke-width="0.41" opacity="0.76" />
+<circle cx="42.25" cy="35.36" r="0.72" fill="#091326" stroke="#ffac66" stroke-width="0.52" opacity="0.84"/>
+<path d="M41.91 35.36h.67" fill="none" stroke="#edf8ff" stroke-width="0.41" opacity="0.76" />
+<circle cx="23.5" cy="54.25" r="0.72" fill="#091326" stroke="#ffac66" stroke-width="0.52" opacity="0.84"/>
+<path d="M23.16 54.25h.67" fill="none" stroke="#edf8ff" stroke-width="0.41" opacity="0.76" />
+<circle cx="36.5" cy="54.25" r="0.72" fill="#091326" stroke="#ffac66" stroke-width="0.52" opacity="0.84"/>
+<path d="M36.16 54.25h.67" fill="none" stroke="#edf8ff" stroke-width="0.41" opacity="0.76" />
+</g>
+
+<g data-part="audit-receipt-registration">
+<path d="M54.75 38.4h3.95l1.25-1.1m-5.2 5.0h4.7l1.15 1.1" fill="none" stroke="#8fc7ff" stroke-width="0.67" opacity="0.86" />
+<path d="M59.95 37.3v-2.55h2.7l1.38 1.2v2.98h-4.08Z" fill="#142541" stroke="#91c9ff" stroke-width="0.56" opacity="0.97" />
+<path d="M62.65 34.75v1.2h1.38m-3.1.65h2.1m-2.1 1.05h1.35" fill="none" stroke="#edf8ff" stroke-width="0.45" opacity="0.86" />
+<path d="M61.6 48h8.5l1.35 1.15h10.3" fill="none" stroke="#f273a7" stroke-width="0.59" opacity="0.63" stroke-dasharray="1.35 1.06"/>
+<circle cx="81.75" cy="49.15" r="0.63" fill="#f273a7" stroke="#edf8ff" stroke-width="0.29" opacity="1"/>
+</g>
+<g data-part="governance-cut-crystal-lighting" aria-hidden="true"><path d="M15.2 33.08 30 28.02l-.01 1.38-12.43 4.21v8.17l-1.86 2.47-.52-3.92Z" fill="#ffe5ae" opacity=".43"/><path d="M18.43 35.17 29.86 31.42l6.02 2.1-9.1.27-7.64 4.28Z" fill="#ffe4be" opacity=".16"/><path d="m15.7 34 14.3-4.7 10.8 3.68m-23.5 9.12q1.54 8.33 9.95 13.85" fill="none" stroke="#fff0cf" stroke-width="1.07" opacity=".78"/><path d="M28.4 55.73 30 56.82l5.68-4.1" fill="none" stroke="#ffd196" stroke-width=".96" opacity=".79"/></g>
+</g>
 </svg>

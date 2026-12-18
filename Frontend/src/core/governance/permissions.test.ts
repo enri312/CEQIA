@@ -40,7 +40,7 @@ function request() {
     executionPlanDigest: digest,
     previewDigest: digest,
     state: "awaitingDecision",
-    summary: "Alice solicita observar temporalmente los metadatos de la ventana activa.",
+    summary: "CEQIA solicita observar temporalmente los metadatos de la ventana activa.",
     warnings: ["El título y proceso serán visibles localmente."],
   };
 }
@@ -71,7 +71,7 @@ function faceRequest() {
     decisionExpiresAt: "2026-08-09T15:01:00Z",
     requestedDurationSeconds: 60,
     maximumDurationSeconds: 60,
-    summary: "Alice solicita derivar geometría facial efímera.",
+    summary: "CEQIA solicita derivar geometría facial efímera.",
     warnings: ["Aprobar no abre la cámara."],
   };
 }

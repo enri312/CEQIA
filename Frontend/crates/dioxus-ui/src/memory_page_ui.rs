@@ -108,6 +108,8 @@ pub fn page(props: PageProps) -> Element {
     let mut review_draft = use_signal(ReviewDraft::default);
     let mut selected_survivors = use_signal(BTreeMap::new);
     let query = use_signal(String::new);
+    let mut selected_record = use_signal(|| None::<String>);
+    let learning_from_conversation = use_signal(|| false);
     let callback = props.on_action.clone();
     let command = use_callback(move |command: Command| {
         if pending.peek().is_some() {
@@ -124,6 +126,7 @@ pub fn page(props: PageProps) -> Element {
                 }
             }
             Command::Edit(id) => {
+                selected_record.set(Some(id.clone()));
                 editor.set(open_editor(&data.peek(), &id));
                 plan.set(None);
             }
@@ -227,6 +230,7 @@ pub fn page(props: PageProps) -> Element {
                                     auto_edit.set(None);
                                 }
                                 if let Some(id) = edit_record {
+                                    selected_record.set(Some(id.clone()));
                                     editor.set(open_editor(&data.peek(), &id));
                                     plan.set(None);
                                 }
@@ -321,8 +325,8 @@ pub fn page(props: PageProps) -> Element {
     rsx! {
         section { class: "memory-page", "aria-labelledby": "memory-title",
             div { class: "memory-heading",
-                div { p { class: "eyebrow", "ALMACÉN COGNITIVO · LOCAL" } h2 { id: "memory-title", "Memoria de Nyxia" }
-                    p { "Consultá lo que Nyxia estudia, los recuerdos que conserva y el contexto de esta sesión. Las herramientas de revisión y respaldo están en Mantenimiento." } }
+                div { p { class: "eyebrow", "ALMACÉN COGNITIVO · LOCAL" } h2 { id: "memory-title", "Memoria de CEQIA" }
+                    p { "Consultá lo que CEQIA estudia, los recuerdos que conserva y el contexto de esta sesión. Las herramientas de revisión y respaldo están en Mantenimiento." } }
                 div { class: "memory-side",
                     div { class: "memory-storage storage-{page.memory_status}", title: storage_title, i {} "{storage_label}" }
                     div { class: "memory-count memory-count-breakdown", "aria-label": "{total} elementos consultables: {page.records.len()} recuerdos y {page.profile_count} hechos de perfil",
@@ -352,8 +356,8 @@ pub fn page(props: PageProps) -> Element {
             }
             div { id: "memory-current-view", class: "memory-current-view",
                 {match current {
-                    View::Learning => learning_panel(&page.study, &page.automatic, auto_edit, running, &auto_error.read(), run, open_learning_settings),
-                    View::Records => records_panel(&page, query, editor, plan, busy, &note, command, run),
+                    View::Learning => learning_panel(&page.study, &page.automatic, auto_edit, learning_from_conversation, running, &auto_error.read(), run, open_learning_settings),
+                    View::Records => records_panel(&page, query, selected_record, editor, plan, busy, &note, command, run),
                     View::Profile => profile_panel(page.owner_profile.as_ref(), &page.owner_profile_error),
                     View::Working => working_panel(page.working.as_ref(), busy, &note, run),
                     View::Layers => layers_panel(layers.read().as_ref(), layers_loading(), setup.desktop, busy, &layer_error.read(), &note, run),
@@ -373,6 +377,7 @@ pub fn notice(message: &str) -> Element {
 fn records_panel(
     page: &Page,
     mut query: Signal<String>,
+    mut selected_record: Signal<Option<String>>,
     editor: Signal<Option<Edit>>,
     plan: Signal<Option<Plan>>,
     busy: bool,
@@ -386,6 +391,13 @@ fn records_panel(
         .iter()
         .filter(|record| record.matches(&filter))
         .collect();
+    let result_count = records.len();
+    let selection = selected_record.read();
+    let selected = records
+        .iter()
+        .copied()
+        .find(|record| selection.as_ref() == Some(&record.id))
+        .or_else(|| records.first().copied());
     let has_records = !page.records.is_empty();
     let edit = editor.read();
     let plan_value = plan.read();
@@ -403,7 +415,7 @@ fn records_panel(
         (
             page.by_origin.teaching,
             "ENSEÑANZAS REGISTRADAS",
-            "Contenido indicado explícitamente para Nyxia.",
+            "Contenido indicado explícitamente para CEQIA.",
         ),
         (
             page.profile_count,
@@ -412,23 +424,46 @@ fn records_panel(
         ),
     ];
     rsx! {
-        div { class: "memory-view-panel",
-            div { class: "memory-toolbar", label { class: "memory-search", span { "BUSCAR" }
-                input { value: "{query.read()}", oninput: move |event| query.set(event.value()), placeholder: "Buscar una conversación o recuerdo" } } }
-            div { class: "memory-records-summary", "aria-label": "Clasificación de los registros de memoria",
-                for (total, label, text) in metrics {
-                    article { key: "{label}", strong { "{total}" } span { "{label}" } small { "{text}" } }
+        div { class: "vault-browser",
+            section { class: "vault-index", "aria-labelledby": "vault-index-title",
+                header { p { class: "eyebrow", "01 · SELECCIONAR" } h3 { id: "vault-index-title", "Índice de recuerdos" } }
+                div { class: "memory-toolbar", label { class: "memory-search", span { "BUSCAR" }
+                    input { value: "{query.read()}", oninput: move |event| query.set(event.value()), placeholder: "Buscar una conversación o recuerdo" } } }
+                p { class: "vault-search-note", role: "status",
+                    if result_count == 1 { "1 resultado" } else { "{result_count} resultados" }
+                }
+                div { class: "vault-items", "aria-label": "Resultados de la búsqueda",
+                    for record in &records {
+                        {
+                            let id = record.id.clone();
+                            rsx! {
+                                button { key: "{id}", r#type: "button", "aria-controls": "vault-record-reader",
+                                    "aria-pressed": if selected.is_some_and(|item| item.id == id) { "true" } else { "false" },
+                                    disabled: busy, onclick: move |_| selected_record.set(Some(id.clone())),
+                                    strong { "{record.intention}" }
+                                    span { "{record.origin}" if let Some(version) = record.version { " · V{version}" } }
+                                }
+                            }
+                        }
+                    }
+                }
+                div { class: "memory-records-summary", "aria-label": "Clasificación de los registros de memoria",
+                    for (total, label, text) in metrics {
+                        article { key: "{label}", strong { "{total}" } span { "{label}" } small { "{text}" } }
+                    }
                 }
             }
-            {notice(message)}
-            if records.is_empty() {
+            section { class: "vault-reader", id: "vault-record-reader", "aria-labelledby": "vault-reader-title",
+                header { p { class: "eyebrow", "02 · LEER Y REVISAR" } h3 { id: "vault-reader-title", "Ficha seleccionada" } }
+                {notice(message)}
+                if selected.is_none() {
                 div { class: "memory-empty", span { "◌" }
                     h3 { if has_records { "No encontramos recuerdos con esa búsqueda." } else { "La memoria duradera todavía está vacía." } }
                     p { if has_records { "Probá con otras palabras." } else { "Una conversación u observación autorizada podrá producir candidatos; ninguno se consolidará automáticamente." } }
                 }
             } else {
                 div { class: "memory-list",
-                    for record in records {
+                    if let Some(record) = selected {
                         article { key: "{record.id}", class: "memory-record",
                             div { class: "memory-meta",
                                 div { span { class: "tag", "{record.origin}" }
@@ -450,7 +485,14 @@ fn records_panel(
                     }
                 }
             }
+            }
         }
+    }
+}
+
+fn vault_fact(label: &str, value: impl std::fmt::Display, class: &str) -> Element {
+    rsx! {
+        div { class: "vault-spec {class}", b { "{label}" } span { "{value}" } }
     }
 }
 
@@ -467,12 +509,15 @@ fn record_details(
     rsx! {
         p { if record.summary.is_empty() { "Sin resumen todavía." } else { "{record.summary}" } }
         div { class: "memory-evidence",
-            if !record.source.is_empty() { span { "ORIGEN · {record.source}" } }
-            span { "VIGENCIA · {record.validity}" } span { "IMPORTANCIA · {record.importance}/5" }
-            span { "ESTABILIDAD · {record.stability}%" } span { "RECUPERACIONES · {record.recalls}" }
-            span { "REVISIONES · {record.reviews}" } span { "VERSIÓN · {version}" }
-            if record.archived { span { "ARCHIVO · REVERSIBLE" } }
-            if let Some(date) = &record.deletion_date { span { "ELIMINACIÓN · EN ESPERA HASTA {date}" } }
+            if !record.source.is_empty() { {vault_fact("ORIGEN", &record.source, "vault-origin")} }
+            {vault_fact("VIGENCIA", &record.validity, "")}
+            {vault_fact("IMPORTANCIA", format_args!("{}/5", record.importance), "")}
+            {vault_fact("ESTABILIDAD", format_args!("{}%", record.stability), "")}
+            {vault_fact("RECUPERACIONES", record.recalls, "")}
+            {vault_fact("REVISIONES", record.reviews, "")}
+            {vault_fact("VERSIÓN", version, "")}
+            if record.archived { {vault_fact("ARCHIVO", "REVERSIBLE", "")} }
+            if let Some(date) = &record.deletion_date { {vault_fact("ELIMINACIÓN", format_args!("EN ESPERA HASTA {date}"), "vault-origin")} }
         }
         if let Some(proposal) = &record.proposal {
             div { class: "memory-review-proposal state-{proposal.state}", strong { "{proposal.label}" } span { "{proposal.reason}" }

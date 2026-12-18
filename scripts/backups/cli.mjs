@@ -19,7 +19,7 @@ async function main() {
     console.log(`Respaldo verificado: ${manifest.files.length} archivos y Git ${manifest.git.head}.`);
   } else if (command === 'restore') {
     const restored = await restoreSnapshot(options.snapshot ?? '', options.target ?? '');
-    console.log(`Restauracion verificada en ${restored.target}: ${restored.files} archivos. No se ha iniciado Alice ni aplicado credenciales.`);
+    console.log(`Restauracion verificada en ${restored.target}: ${restored.files} archivos. No se ha iniciado CEQIA ni aplicado credenciales.`);
   } else if (command === 'create') {
     const result = await createSnapshot(options);
     console.log(`${result.changed ? 'Respaldo creado y verificado' : 'Sin cambios; respaldo verificado'}: ${result.snapshot}`);
@@ -41,7 +41,7 @@ async function main() {
       launch: () => new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [path.join(config.projectRoot, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev'], {
           cwd: config.projectRoot,
-          env: { ...process.env, NYXIA_DATA_DIR: config.dataRoot, ALICE_DATA_DIR: config.dataRoot },
+          env: { ...process.env, CEQIA_DATA_DIR: config.dataRoot },
           stdio: 'inherit', windowsHide: true,
         });
         // Ctrl+C reaches the console group on Windows. Keep this supervisor alive

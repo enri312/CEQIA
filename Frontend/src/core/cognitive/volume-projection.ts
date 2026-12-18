@@ -1,7 +1,7 @@
 import { affectPalette } from "./affect";
 import type { CoreActivitySnapshot } from "./core-activity";
 import { hasCoreActivitySignal } from "./core-activity";
-import { resolveCognitiveMemoryAppearance, volumeNodeProgress, type CognitiveVolumeNode, type ConfirmedMemoryAssociation } from "./cognitive-volume";
+import { resolveCognitiveMemoryAppearance, type CognitiveVolumeNode, type ConfirmedMemoryAssociation } from "./cognitive-volume";
 import { resolveKnowledgeGraphEvidenceQuote } from "../memory/knowledge-graph-volume";
 import type { CognitiveMemoryNode } from "../memory/cognitive-memory";
 import type { LearningSourceViewState } from "../memory/learning-session";
@@ -12,6 +12,7 @@ export type VolumeLearningActivityState = {
   native: boolean;
   selfStudyPhase: SelfStudyPhase | null;
   selfStudyLastError: string | null;
+  selfStudyLastCompleted: string | null;
   automaticPhase: AutomaticLearningPhase;
   automaticEnabled: boolean | null;
   selfStudySource: LearningSourceViewState;
@@ -22,9 +23,13 @@ export type VolumeLearningActivityState = {
 
 const studyLabels: Record<SelfStudyPhase, string> = {
   idle: "Preparado para el próximo ciclo",
-  studying: "Estudiando lecciones y resolviendo ejercicios",
-  completed: "Ciclo completado",
-  partial: "Ciclo parcial · quedan lecciones por repasar",
+  studying: "Ciclo de estudio en curso",
+  preparing: "Preparando el ejercicio de autoestudio",
+  waiting: "Esperando un turno libre · tu voz y conversación tienen prioridad",
+  consulting: "Consultando a Gemma local · resolviendo un ejercicio",
+  checking: "Comprobando el resultado con el currículo local",
+  completed: "En reposo · último ciclo completado",
+  partial: "En reposo · quedan lecciones para el próximo repaso",
   deferred: "En espera · conversación y voz tienen prioridad",
   error: "No se pudo completar el ciclo",
   disabled: "Autoestudio pausado",
@@ -51,9 +56,12 @@ export function volumeActivityFrame(activity: CoreActivitySnapshot | null, statu
 }
 
 export function projectLearningActivity(state: VolumeLearningActivityState) {
+  const lastCompleted = state.selfStudyLastCompleted ? clock.format(new Date(state.selfStudyLastCompleted)) : null;
+  const studyDetail = state.selfStudySource.status === "error" ? "No se pudo verificar el estado actual"
+    : state.selfStudyPhase ? studyLabels[state.selfStudyPhase] : "Esperando la primera lectura";
   const sources = [
     { id: "study", label: "Autoestudio", source: state.selfStudySource,
-      detail: state.selfStudyPhase ? `Fase registrada: ${studyLabels[state.selfStudyPhase]}` : "Esperando la primera lectura" },
+      detail: studyDetail + (lastCompleted ? " · Último ciclo terminado: " + lastCompleted : "") },
     { id: "automatic", label: "Al conversar", source: state.automaticSource,
       detail: state.automaticEnabled === false ? "Aprendizaje pausado" : state.automaticPhase === "evaluating" ? "Última señal: revisión del intercambio"
         : state.automaticPhase === "error" ? "Última señal: no se pudo completar la revisión" : "Esperando un intercambio para revisar" },
@@ -74,8 +82,7 @@ export function projectLearningActivity(state: VolumeLearningActivityState) {
 
 export function projectVolumeInspector(node: CognitiveVolumeNode, memories: ReadonlyMap<string, CognitiveMemoryNode>, associations: readonly ConfirmedMemoryAssociation[]) {
   const memory = node.memory;
-  const progress = volumeNodeProgress(node).description;
-  if (!memory) return { id: node.id, label: node.label, detail: node.detail, progress, memory: null, associations: [] };
+  if (!memory) return { id: node.id, label: node.label, detail: node.detail, memory: null, associations: [] };
   const appearance = resolveCognitiveMemoryAppearance(memory);
   const reviewedAffect = appearance.fillMode === "affect";
   const accessibility = accessibilityLabels[memory.accessibility];
@@ -85,7 +92,7 @@ export function projectVolumeInspector(node: CognitiveVolumeNode, memories: Read
   if (memory.suppressed) states.push("suprimido");
   states.push(`v${memory.version}`);
   return {
-    id: node.id, label: memory.label, detail: node.detail, progress,
+    id: node.id, label: memory.label, detail: node.detail,
     memory: {
       id: memory.id, content: memory.content ?? null, origin: originLabels[memory.origin],
       recordedAt: memory.recordedAt && memory.recordedAtKind ? `${dateLabels[memory.recordedAtKind]} · ${date.format(new Date(memory.recordedAt))}` : "Fecha no declarada en la fuente",

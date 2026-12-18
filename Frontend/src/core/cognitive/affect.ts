@@ -13,7 +13,7 @@ export type AffectChannel = AffectDefinition & {
   availability: "planned" | "ready";
 };
 
-// Paleta afectiva propia de Alice basada en asociaciones cromáticas populares.
+// Paleta afectiva propia de CEQIA basada en asociaciones cromáticas populares.
 // Define canales de diagnóstico; no copia personajes ni implica una emoción activa.
 export const affectPalette: readonly AffectDefinition[] = [
   { id: "joy", label: "Alegría", color: "#FFD84D", rgb: [255, 216, 77], role: "recompensa y valencia positiva" },

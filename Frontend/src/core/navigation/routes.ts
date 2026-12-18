@@ -23,7 +23,7 @@ import { appSnapshot, navigate, openAudit } from "./app-session";
 import { appData, brainSnapshot, desktopApp, refreshVolumeLearning } from "./app-sources";
 import type { MountedView, RouteOptions } from "./view-mount";
 import type { Screen } from "./workspaces";
-import emblem from "../../../icons/app-alice.svg?url";
+import emblem from "../../../icons/app-ceqia.svg?url";
 import conversation from "../../../icons/cognitive-conversation-channel.svg?url";
 import planner from "../../../icons/cognitive-action-planner.svg?url";
 import memory from "../../../icons/cognitive-memory-vault.svg?url";
@@ -171,7 +171,7 @@ function volumeInputs(): VolumeInputs {
     snapshot: brainSnapshot(), desktopApp, selfStudy,
     learningReady: !desktopApp || (memoryStatus === "native" && ownerProfile !== null && automaticMemory !== null && selfStudy !== null),
     learningActivity: {
-      native: desktopApp, selfStudyPhase: selfStudy?.phase ?? null, selfStudyLastError: selfStudy?.lastError ?? null,
+      native: desktopApp, selfStudyPhase: selfStudy?.phase ?? null, selfStudyLastError: selfStudy?.lastError ?? null, selfStudyLastCompleted: selfStudy?.lastCompletedAt ?? null,
       automaticPhase, automaticEnabled: automaticMemory?.enabled ?? null, selfStudySource, automaticSource,
       recordsStatus: memoryStatus === "error" || ownerProfileError ? "error" : memoryStatus === "native" && ownerProfile !== null ? "ready" : "loading",
       recordsError: ownerProfileError || (memoryStatus === "error" ? "No se pudieron leer los recuerdos guardados. Puedes reintentar la lectura." : ""),

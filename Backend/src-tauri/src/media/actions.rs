@@ -114,26 +114,22 @@ fn likes(text: &str) -> bool {
     )
 }
 
-fn wake_prefix_len(all: &[Word]) -> usize {
-    match all {
-        [first, ..] if crate::assistant_identity::WAKE_NAMES.contains(&first.text.as_str()) => 1,
-        [first, second, ..] if first.text == "nik" && second.text == "sia" => 2,
-        _ => 0,
-    }
+fn has_wake_prefix(all: &[Word]) -> bool {
+    all.first()
+        .is_some_and(|first| first.text == crate::assistant_identity::WAKE_NAME)
 }
 
 fn request_start(all: &[Word]) -> Option<usize> {
     let mut from = 0;
-    // Spoken fillers and the observed ASR rendering of Alice are accepted only
+    // Spoken fillers and the assistant name are accepted only
     // before a direct verb. This does not scan stories for embedded commands.
     for _ in 0..5 {
-        let address = wake_prefix_len(all.get(from..)?);
-        if address > 0 {
-            from += address;
+        if has_wake_prefix(all.get(from..)?) {
+            from += 1;
             continue;
         }
         match all.get(from)?.text.as_str() {
-            "alista" | "ah" | "eh" | "oye" | "hola" | "bueno" | "puedes" | "podrias" | "me" => {
+            "ah" | "eh" | "oye" | "hola" | "bueno" | "puedes" | "podrias" | "me" => {
                 from += 1
             }
             "por" if all.get(from + 1)?.text == "favor" => from += 2,
@@ -166,9 +162,7 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
     let all = words(text);
     let mut from = request_start(&all)?;
     let mut end = all.len();
-    if end >= 2 && wake_prefix_len(&all[end - 2..]) == 2 {
-        end -= 2;
-    } else if end > 0 && wake_prefix_len(&all[end - 1..]) == 1 {
+    if end > 0 && has_wake_prefix(&all[end - 1..]) {
         end -= 1;
     }
     if end >= 2 && all[end - 2].text == "por" && all[end - 1].text == "favor" {
@@ -179,7 +173,7 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
         return None;
     }
     let operation = if verb.text == "reproducen"
-        && wake_prefix_len(&all) > 0
+        && has_wake_prefix(&all)
         && !text.contains(['¿', '?', '"', '\'', '«', '»', '“', '”', ';', '`'])
         && all.get(from + 1..end).is_some_and(|tail| {
             tail.iter()
@@ -367,7 +361,7 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
     if query.as_ref().is_some_and(|q| q.chars().count() > 180) {
         return None;
     }
-    // Generic playback may refer to the service actually opened by Alice.
+    // Generic playback may refer to the service actually opened by CEQIA.
     let query = if service == Some(MediaService::Spotify)
         && query.as_deref().is_some_and(|q| likes(&folded(q)))
     {
@@ -391,7 +385,7 @@ pub(crate) fn parse_request(text: &str) -> Option<MediaRequest> {
 fn ambiguous_addressed_action(text: &str, all: &[Word]) -> bool {
     // This is a bounded ambiguity check, not a general Spanish verb parser.
     // Never turn an unrecognised word into a delegated media operation.
-    let address = wake_prefix_len(all);
+    let address = usize::from(has_wake_prefix(all));
     if text.contains(['¿', '?'])
         || address == 0
         || all.len() != address + 2
@@ -481,7 +475,7 @@ pub(crate) fn clarification(text: &str) -> Option<&'static str> {
     let bare_service = all.len() == 1 && service;
     // ASR may preserve the addressee and service while losing the action.
     // This bounded mention must ask for clarification, never guess playback.
-    let address = wake_prefix_len(&all);
+    let address = usize::from(has_wake_prefix(&all));
     let addressed_service = address > 0 && all.len() == address + 1 && service;
     // This observed ASR fragment can reach the model even though both the verb
     // and service were lost. Ask for a repeat without inferring an action.
@@ -527,7 +521,7 @@ pub(crate) fn tool_body(message: &str) -> serde_json::Value {
         .unwrap_or(serde_json::Value::Null);
     serde_json::json!({"model":crate::local_inference::GEMMA_MODEL,"stream":false,"temperature":0,"max_tokens":220,"parallel_tool_calls":false,"tool_choice":"required",
         "tools":[{"type":"function","function":{"name":"control_media","description":"Controla exclusivamente Spotify o YouTube en Chrome con los argumentos autorizados.","parameters":{"type":"object","properties":{"service":{"type":"string","enum":["spotify","youtube","last"]},"operation":{"type":"string","enum":["open","play","resume","pause"]},"query":{"type":"string"}},"required":["service","operation","query"],"additionalProperties":false}}}],
-        "messages":[{"role":"system","content":format!("Eres Nyxia. Emite una sola llamada control_media. Copia exactamente estos argumentos ya validados de la petición actual: {authorized}. query es una cadena vacía cuando no hay título. No traduzcas el título ni cambies el servicio. No escribas explicaciones.")},{"role":"user","content":message}]
+        "messages":[{"role":"system","content":format!("Eres CEQIA. Emite una sola llamada control_media. Copia exactamente estos argumentos ya validados de la petición actual: {authorized}. query es una cadena vacía cuando no hay título. No traduzcas el título ni cambies el servicio. No escribas explicaciones.")},{"role":"user","content":message}]
     })
 }
 pub(crate) fn validate_tool_call(
@@ -701,7 +695,7 @@ pub(crate) async fn execute(
     let spotify_target =
         if service == MediaService::Spotify && request.operation == MediaOperation::Play {
             Some(crate::media::spotify_playlists::resolve_at(
-                &crate::util::alice_data_root_path(app)?,
+                &crate::util::ceqia_data_root_path(app)?,
                 request.query.as_deref(),
             ))
         } else {
@@ -782,7 +776,7 @@ mod tests {
     fn favorites_playlist_is_not_normalized_to_liked_songs() {
         for (text, expected) in [
             (
-                "Alice, abre Spotify y reproduce mi playlist Mis favoritos",
+                "CEQIA, abre Spotify y reproduce mi playlist Mis favoritos",
                 "playlist Mis favoritos",
             ),
             (
@@ -816,25 +810,23 @@ mod tests {
     #[test]
     fn observed_spoken_playlist_request_selects_the_configured_playlist() {
         for text in [
-            "Nixia reproducen mi playlist de Spotify.",
-            "Nyxia, reproduce mi playlist de Spotify.",
+            "CEQIA reproducen mi playlist de Spotify.",
+            "CEQIA, reproduce mi playlist de Spotify.",
             "Reproduce mi lista de reproducción en Spotify.",
         ] {
             let request = parse_request(text).unwrap_or_else(|| panic!("{text}"));
             assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
             assert_eq!(request.operation, MediaOperation::Play, "{text}");
-            assert!(
-                crate::media::spotify_playlists::refers_to_configured_playlist(
-                    request.query.as_deref().unwrap()
-                )
-            );
+            assert!(crate::media::spotify_playlists::refers_to_configured_playlist(
+                request.query.as_deref().unwrap()
+            ));
         }
         for text in [
-            "¿Nixia, reproducen mi playlist de Spotify?",
-            "Nixia, no reproducen mi playlist de Spotify.",
-            "Nixia, reproducen mi playlist de Spotify y YouTube.",
+            "¿CEQIA, reproducen mi playlist de Spotify?",
+            "CEQIA, no reproducen mi playlist de Spotify.",
+            "CEQIA, reproducen mi playlist de Spotify y YouTube.",
             "Mis amigos reproducen mi playlist de Spotify.",
-            "Nixia, reproducen mi playlist de YouTube.",
+            "CEQIA, reproducen mi playlist de YouTube.",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
         }
@@ -842,16 +834,16 @@ mod tests {
     #[test]
     fn named_playlists_and_browser_open_requests_keep_their_scope() {
         let playlist =
-            parse_request("Alice, reproduce la playlist Musica para estudiar en YouTube").unwrap();
+            parse_request("CEQIA, reproduce la playlist Musica para estudiar en YouTube").unwrap();
         assert_eq!(playlist.service, Some(MediaService::Youtube));
         assert_eq!(
             playlist.query.as_deref(),
             Some("playlist Musica para estudiar")
         );
-        let liked = parse_request("Alice, reproduce el playlist Tus me gusta en Spotify").unwrap();
+        let liked = parse_request("CEQIA, reproduce el playlist Tus me gusta en Spotify").unwrap();
         assert_eq!(liked.query, None);
         let browser =
-            parse_request("Alice, abre el navegador y reproduce Numb de Linkin Park en YouTube")
+            parse_request("CEQIA, abre el navegador y reproduce Numb de Linkin Park en YouTube")
                 .unwrap();
         assert_eq!(browser.operation, MediaOperation::Play);
         assert_eq!(browser.query.as_deref(), Some("Numb de Linkin Park"));
@@ -860,13 +852,13 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    #[ignore = "Real Spotify account and Alice's Chrome profile; isolated ALICE_DATA_DIR required"]
+    #[ignore = "Real Spotify account and CEQIA's Chrome profile; isolated ALICE_DATA_DIR required"]
     fn live_linux_owned_music_acceptance() {
         let completed = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let outcome = completed.clone();
         let data = std::env::var("ALICE_DATA_DIR").expect("isolated ALICE_DATA_DIR required");
         assert!(std::path::Path::new(&data).starts_with(std::env::temp_dir()));
-        assert!(std::env::var("ALICE_YOUTUBE_PLAYLIST_URL").is_ok());
+        assert!(std::env::var("CEQIA_YOUTUBE_PLAYLIST_URL").is_ok());
         let mut context = tauri::generate_context!();
         for window in &mut context.config_mut().app.windows {
             window.visible = false;
@@ -880,12 +872,12 @@ mod tests {
                 tauri::async_runtime::spawn(async move {
                     let check: CancellationCheck = Arc::new(|| Ok(()));
                     for text in [
-                        "Alice, abre Spotify y reproduce Tus me gusta",
-                        "Alice, reproduce Tus me gusta en Spotify",
-                        "Alice, pausa Spotify",
-                        "Alice, reproduce mi playlist en YouTube",
-                        "Alice, pausa YouTube",
-                        "Alice, continua YouTube",
+                        "CEQIA, abre Spotify y reproduce Tus me gusta",
+                        "CEQIA, reproduce Tus me gusta en Spotify",
+                        "CEQIA, pausa Spotify",
+                        "CEQIA, reproduce mi playlist en YouTube",
+                        "CEQIA, pausa YouTube",
+                        "CEQIA, continua YouTube",
                     ] {
                         let result =
                             execute(&handle, parse_request(text).unwrap(), check.clone()).await;
@@ -909,43 +901,46 @@ mod tests {
     #[test]
     fn new_public_name_routes_only_explicit_media_commands() {
         for phrase in [
-            "Nyxia, pausa Spotify",
-            "Nixia pausa Spotify",
-            "Niksia pausa Spotify",
-            "Ník-sia, pausa Spotify",
-            "Pausa Spotify, Nik sia",
+            "CEQIA, pausa Spotify",
+            "CEQIA pausa Spotify",
+            "Pausa Spotify, CEQIA",
         ] {
             let request = parse_request(phrase).unwrap_or_else(|| panic!("{phrase}"));
             assert_eq!(request.operation, MediaOperation::Pause);
             assert_eq!(request.service, Some(MediaService::Spotify));
         }
-        assert!(parse_request("Nyxia no pausa Spotify").is_none());
-        assert!(parse_request("La canción menciona a Nyxia").is_none());
-        assert!(clarification("Nyxia, Spotify").is_some());
+        for name in ["Alice", "Nyxia", "Nixia", "Niksia", "Nik sia", "Alista"] {
+            assert!(parse_request(&format!("{name}, pausa Spotify")).is_none());
+            assert!(parse_request(&format!("Pausa Spotify, {name}")).is_none());
+            assert!(clarification(&format!("{name}, Spotify")).is_none());
+        }
+        assert!(parse_request("CEQIA no pausa Spotify").is_none());
+        assert!(parse_request("La canción menciona a CEQIA").is_none());
+        assert!(clarification("CEQIA, Spotify").is_some());
     }
 
     #[test]
     fn misheard_spotify_pause_requests_clarification_without_a_media_order() {
-        let spoken = "Nixia Palsas Podipay.";
+        let spoken = "CEQIA Palsas Podipay.";
         assert!(parse_request(spoken).is_none());
         assert!(clarification(spoken)
             .unwrap()
             .contains("No envié ninguna orden"));
-        assert!(clarification("¿Nyxia, Palsas Podipay?").is_none());
+        assert!(clarification("¿CEQIA, Palsas Podipay?").is_none());
         assert!(clarification("Cuéntame qué significa Palsas Podipay").is_none());
     }
 
     #[test]
     fn actual_failed_voice_phrases_now_select_the_spotify_collection() {
         for (text, query) in [
-            ("Alista abre abre el Spotify y reproducir la música.", None),
+            ("CEQIA abre abre el Spotify y reproducir la música.", None),
             (
                 "ah, abres Spotify y reproduces mi playlist.",
                 Some("mi playlist."),
             ),
             ("Abres Spotify y reproduce mi mi música.", None),
             (
-                "Alice, abre la aplicación Spotify y reproduce mi música, por favor.",
+                "CEQIA, abre la aplicación Spotify y reproduce mi música, por favor.",
                 None,
             ),
             (
@@ -965,39 +960,37 @@ mod tests {
     #[test]
     #[ignore = "Reproduce la playlist configurada en una sesión real de Spotify"]
     fn live_spotify_configured_playlist() {
-        let root = std::env::var_os("ALICE_LIVE_SPOTIFY_DATA").expect("ruta de datos de prueba");
+        let root = std::env::var_os("CEQIA_LIVE_SPOTIFY_DATA").expect("ruta de datos de prueba");
         let expected =
-            std::env::var("ALICE_LIVE_SPOTIFY_PLAYLIST").expect("título autorizado para probar");
+            std::env::var("CEQIA_LIVE_SPOTIFY_PLAYLIST").expect("título autorizado para probar");
         let root = std::path::Path::new(&root);
         assert!(root.is_absolute());
-        let request = parse_request("Nixia reproducen mi playlist de Spotify.").unwrap();
+        let request = parse_request("CEQIA reproducen mi playlist de Spotify.").unwrap();
         assert_eq!(request.service, Some(MediaService::Spotify));
         assert_eq!(request.operation, MediaOperation::Play);
-        let target =
-            crate::media::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
+        let target = crate::media::spotify_playlists::resolve_at(root, request.query.as_deref()).unwrap();
         assert!(matches!(
             &target,
             crate::media::spotify_playlists::SpotifyTarget::Playlist { name, .. } if name == &expected
         ));
-        let receipt =
-            crate::media::windows::spotify(request.operation, target, Arc::new(|| Ok(())))
-                .expect("Spotify debe confirmar la reproducción y la lista");
+        let receipt = crate::media::windows::spotify(request.operation, target, Arc::new(|| Ok(())))
+            .expect("Spotify debe confirmar la reproducción y la lista");
         assert_eq!(receipt, format!("Spotify está reproduciendo {expected}."));
         println!("{receipt}");
     }
     #[test]
     fn natural_music_requests_still_require_current_intent_and_exact_titles() {
         let request =
-            parse_request("Ah, Alice, abres YouTube y reproduces Help! de The Beatles").unwrap();
+            parse_request("Ah, CEQIA, abres YouTube y reproduces Help! de The Beatles").unwrap();
         assert_eq!(request.service, Some(MediaService::Youtube));
         assert_eq!(request.query.as_deref(), Some("Help! de The Beatles"));
         for text in [
             "Ah, no abres Spotify ni reproduces mi música",
             "Alista, si abres Spotify reproduce mi música",
             "Mi amigo dijo abres Spotify y reproduces mi música",
-            "Alice, «abres Spotify y reproduces mi música»",
+            "CEQIA, «abres Spotify y reproduces mi música»",
             "¿Qué pasa cuando abres Spotify?",
-            "Detén la conversación Alice",
+            "Detén la conversación CEQIA",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
             assert!(clarification(text).is_none(), "{text}");
@@ -1005,16 +998,16 @@ mod tests {
         assert!(clarification("Spotify").is_some());
         assert!(clarification("abre Spotify y elimina archivos").is_some());
         assert!(clarification("abre Spotify").is_none());
-        assert!(clarification("Alice, me abres Spotify en mi equipo").is_none());
+        assert!(clarification("CEQIA, me abres Spotify en mi equipo").is_none());
     }
     #[test]
     fn an_addressed_service_without_an_action_gets_a_balanced_local_clarification() {
         let notice = clarification("Spotify").unwrap();
         for text in [
-            "Alice, Spotify.",
-            "Alice Spotify",
-            "ALICE, SPOTIFY.",
-            "Alice, YouTube.",
+            "CEQIA, Spotify.",
+            "CEQIA Spotify",
+            "CEQIA, SPOTIFY.",
+            "CEQIA, YouTube.",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
             assert_eq!(clarification(text), Some(notice), "{text}");
@@ -1030,12 +1023,12 @@ mod tests {
     }
     #[test]
     fn an_unknown_short_imperative_gets_clarification_without_guessing_an_action() {
-        let notice = clarification("Alice, Spotify.").unwrap();
+        let notice = clarification("CEQIA, Spotify.").unwrap();
         for text in [
-            "Alice. Reclosa Spotify.",
-            "Alice, replosa Spotify.",
-            "ALICE, RECARGA SPOTIFY.",
-            "Alice, reinicia YouTube.",
+            "CEQIA. Reclosa Spotify.",
+            "CEQIA, replosa Spotify.",
+            "CEQIA, RECARGA SPOTIFY.",
+            "CEQIA, reinicia YouTube.",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
             assert!(
@@ -1053,47 +1046,47 @@ mod tests {
     #[test]
     fn short_media_ambiguity_does_not_replace_queries_statements_or_quoted_requests() {
         for text in [
-            "Alice, ¿qué es Spotify?",
-            "Alice, ¿qué reproduces en Spotify?",
-            "Alice, cuál es la historia de Spotify",
-            "Alice, historia Spotify.",
-            "Alice, uso Spotify.",
-            "Alice, funcionamiento Spotify.",
-            "Alice, funciona Spotify.",
-            "Alice, explica Spotify.",
-            "Alice, define Spotify.",
-            "Alice, describe Spotify.",
-            "Alice, resume Spotify.",
-            "Alice, recomienda Spotify.",
-            "Alice, recomiendas Spotify.",
-            "Alice, recomendacion Spotify.",
-            "Alice, privacidad Spotify.",
-            "Alice, musica Spotify.",
-            "Alice, reproduccion Spotify.",
-            "Alice, recuerdo Spotify.",
-            "Alice, conozco Spotify.",
-            "Alice, Spotify no funciona.",
-            "Alice, no reclosa Spotify.",
-            "Alice, nunca Spotify.",
-            "Alice, sin Spotify.",
-            "Alice, si reclosa Spotify.",
-            "Alice, cuando reclosa Spotify.",
+            "CEQIA, ¿qué es Spotify?",
+            "CEQIA, ¿qué reproduces en Spotify?",
+            "CEQIA, cuál es la historia de Spotify",
+            "CEQIA, historia Spotify.",
+            "CEQIA, uso Spotify.",
+            "CEQIA, funcionamiento Spotify.",
+            "CEQIA, funciona Spotify.",
+            "CEQIA, explica Spotify.",
+            "CEQIA, define Spotify.",
+            "CEQIA, describe Spotify.",
+            "CEQIA, resume Spotify.",
+            "CEQIA, recomienda Spotify.",
+            "CEQIA, recomiendas Spotify.",
+            "CEQIA, recomendacion Spotify.",
+            "CEQIA, privacidad Spotify.",
+            "CEQIA, musica Spotify.",
+            "CEQIA, reproduccion Spotify.",
+            "CEQIA, recuerdo Spotify.",
+            "CEQIA, conozco Spotify.",
+            "CEQIA, Spotify no funciona.",
+            "CEQIA, no reclosa Spotify.",
+            "CEQIA, nunca Spotify.",
+            "CEQIA, sin Spotify.",
+            "CEQIA, si reclosa Spotify.",
+            "CEQIA, cuando reclosa Spotify.",
             "Marta, reclosa Spotify.",
-            "Alice, Marta dice Spotify.",
-            "Alice, «reclosa Spotify».",
-            "«Alice, reclosa Spotify.»",
-            "Alice, ¿reclosa Spotify?",
-            "Alice, reclosa Spotify y YouTube.",
+            "CEQIA, Marta dice Spotify.",
+            "CEQIA, «reclosa Spotify».",
+            "«CEQIA, reclosa Spotify.»",
+            "CEQIA, ¿reclosa Spotify?",
+            "CEQIA, reclosa Spotify y YouTube.",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
             assert!(clarification(text).is_none(), "{text}");
         }
         for text in [
-            "Alice, abre Spotify.",
-            "Alice, reproduce Spotify.",
-            "Alice reproduce Spotify",
-            "Alice, pausa Spotify.",
-            "Alice, reanuda Spotify.",
+            "CEQIA, abre Spotify.",
+            "CEQIA, reproduce Spotify.",
+            "CEQIA reproduce Spotify",
+            "CEQIA, pausa Spotify.",
+            "CEQIA, reanuda Spotify.",
         ] {
             assert!(
                 parse_request(text).is_some()
@@ -1105,16 +1098,16 @@ mod tests {
     #[test]
     fn informative_third_party_and_quoted_service_mentions_stay_out_of_media_routing() {
         for text in [
-            "Alice, ¿qué es Spotify?",
-            "Alice, ¿Spotify permite listas?",
-            "Alice, dime qué es YouTube",
+            "CEQIA, ¿qué es Spotify?",
+            "CEQIA, ¿Spotify permite listas?",
+            "CEQIA, dime qué es YouTube",
             "Marta dice Spotify",
             "Marta, Spotify.",
-            "Alice, Marta dice Spotify",
-            "Alice, Spotify no funciona",
-            "Alice, no Spotify.",
-            "Alice, «Spotify»",
-            "«Alice, Spotify.»",
+            "CEQIA, Marta dice Spotify",
+            "CEQIA, Spotify no funciona",
+            "CEQIA, no Spotify.",
+            "CEQIA, «Spotify»",
+            "«CEQIA, Spotify.»",
             "Alista, Spotify.",
         ] {
             assert!(parse_request(text).is_none(), "{text}");
@@ -1151,7 +1144,7 @@ mod tests {
         assert!(state.0.lock().unwrap().service.is_none());
         state.opened_spotify();
         assert_eq!(state.0.lock().unwrap().service, Some(MediaService::Spotify));
-        assert!(parse_request("Alice, «reproduce Spotify»").is_none());
+        assert!(parse_request("CEQIA, «reproduce Spotify»").is_none());
         assert!(parse_request("reproduce tu respuesta").is_none());
     }
     #[test]
@@ -1204,7 +1197,7 @@ mod tests {
     #[test]
     fn direct_music_requests_preserve_titles_and_ignore_quoted_or_historical_commands() {
         let request =
-            parse_request("Alice, reproduce Nothing Else Matters de Metallica en YouTube").unwrap();
+            parse_request("CEQIA, reproduce Nothing Else Matters de Metallica en YouTube").unwrap();
         assert_eq!(request.service, Some(MediaService::Youtube));
         assert_eq!(
             request.query.as_deref(),
@@ -1243,7 +1236,7 @@ mod tests {
             "Mi amigo dijo reproduce Spotify",
             "Si digo reproduce YouTube",
             "\"reproduce Spotify\"",
-            "Detén la conversación Alice",
+            "Detén la conversación CEQIA",
             "abre Chrome y elimina datos",
         ] {
             assert!(parse_request(text).is_none(), "{text}");

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
-  <title id="title">Diagrama de contexto de Alice</title><desc id="desc">Carlos Nuñez interactúa con Alice local, que controla memoria, Windows, avatar privado y proveedores de inteligencia artificial.</desc>
+  <title id="title">Diagrama de contexto de CEQIA</title><desc id="desc">Carlos Nuñez interactúa con CEQIA local, que controla memoria, Windows, avatar privado y proveedores de inteligencia artificial.</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="960" height="440" rx="8" fill="#050d19"/><path d="M0 40H960M0 120H960M0 200H960M0 280H960M0 360H960M80 0V440M160 0V440M240 0V440M320 0V440M400 0V440M480 0V440M560 0V440M640 0V440M720 0V440M800 0V440M880 0V440" stroke="#10243b" stroke-width="1"/>
   <text x="34" y="38" fill="#f59e0b" font-family="Consolas,monospace" font-size="13" font-weight="700">D-01 · CONTEXTO DEL SISTEMA</text>

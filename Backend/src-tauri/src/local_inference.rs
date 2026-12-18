@@ -13,6 +13,43 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, TryLockError};
 use std::time::{Duration, Instant};
 
 const ADDRESS: &str = "127.0.0.1:18089";
+const STUDY_HTTP_TIMEOUT: Duration = Duration::from_secs(40);
+const STUDY_REQUEST_TIMEOUT: Duration = Duration::from_secs(45);
+const STUDY_TIMEOUT_ERROR: &str = "La comprobacion local de estudio excedio su plazo";
+const STUDY_TRANSPORT_ERROR: &str = "El motor de estudio no respondió a la consulta";
+const STUDY_TRUNCATED_ERROR: &str = "La comprobacion de estudio quedo incompleta";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StudyRequestFailure {
+    Timeout,
+    Transport,
+    Incomplete,
+    Other,
+}
+
+impl StudyRequestFailure {
+    fn from_runtime_error(message: &str) -> Self {
+        match message {
+            STUDY_TIMEOUT_ERROR => Self::Timeout,
+            STUDY_TRANSPORT_ERROR => Self::Transport,
+            STUDY_TRUNCATED_ERROR => Self::Incomplete,
+            _ => Self::Other,
+        }
+    }
+
+    pub(crate) fn retryable(self) -> bool {
+        matches!(self, Self::Timeout | Self::Transport)
+    }
+
+    pub(crate) fn user_message(self) -> &'static str {
+        match self {
+            Self::Timeout => "Gemma local superó el tiempo de espera. Se conservó el resultado anterior sin calificar el ejercicio",
+            Self::Transport => "No se recibió respuesta de Gemma local. Se conservó el resultado anterior sin calificar el ejercicio",
+            Self::Incomplete => "Gemma local devolvió una respuesta incompleta. Se conservó el resultado anterior sin calificar el ejercicio",
+            Self::Other => "No se pudo completar la consulta de estudio al motor local; se conservó el resultado anterior sin calificar el ejercicio",
+        }
+    }
+}
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -56,15 +93,13 @@ pub(crate) async fn local_runtime_status() -> Result<RuntimeSnapshot, String> {
         .map_err(|e| e.to_string())?
 }
 #[tauri::command]
-pub(crate) async fn start_local_runtime(
-    text_only: Option<bool>,
-) -> Result<RuntimeSnapshot, String> {
+pub(crate) async fn start_local_runtime(text_only: Option<bool>) -> Result<RuntimeSnapshot, String> {
     tauri::async_runtime::spawn_blocking(move || match text_only {
         Some(mode) => runtime().start_profile(Some(mode)),
         None => runtime().start(),
     })
-    .await
-    .map_err(|e| e.to_string())?
+        .await
+        .map_err(|e| e.to_string())?
 }
 #[tauri::command]
 pub(crate) async fn stop_local_runtime() -> Result<RuntimeSnapshot, String> {
@@ -79,17 +114,11 @@ pub(crate) async fn stop_local_runtime() -> Result<RuntimeSnapshot, String> {
 }
 
 fn requires_projector(body: &serde_json::Value) -> bool {
-    body["messages"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .any(|message| {
-            message["content"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .any(|item| matches!(item["type"].as_str(), Some("input_audio" | "image_url")))
+    body["messages"].as_array().into_iter().flatten().any(|message| {
+        message["content"].as_array().into_iter().flatten().any(|item| {
+            matches!(item["type"].as_str(), Some("input_audio" | "image_url"))
         })
+    })
 }
 
 pub(crate) async fn gemma_chat(body: serde_json::Value) -> Result<serde_json::Value, String> {
@@ -141,38 +170,45 @@ pub(crate) async fn gemma_background_chat(
     body: serde_json::Value,
     generation: u64,
     should_yield: impl Fn() -> bool + Send + Sync + 'static,
-) -> Result<Option<serde_json::Value>, String> {
+    on_consult: impl FnOnce() + Send + 'static,
+) -> Result<Option<serde_json::Value>, StudyRequestFailure> {
     let r = runtime();
     tauri::async_runtime::spawn_blocking(move || {
         r.run_background_chat(generation, &should_yield, move || async move {
             let http = client()?;
             check_ollama(&http).await?;
+            on_consult();
             let response = http
                 .post("http://127.0.0.1:18089/v1/chat/completions")
-                .timeout(Duration::from_secs(12))
+                .timeout(STUDY_HTTP_TIMEOUT)
                 .json(&body)
                 .send()
                 .await
-                .map_err(|_| "La comprobacion local de estudio no termino")?;
+                .map_err(|error| {
+                    if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRANSPORT_ERROR }
+                })?;
             if !response.status().is_success() {
                 return Err("El motor rechazo la comprobacion local de estudio".into());
             }
             let value: serde_json::Value = response
                 .json()
                 .await
-                .map_err(|_| "La respuesta de estudio no es JSON valido")?;
+                .map_err(|error| {
+                    if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRUNCATED_ERROR }
+                })?;
             if value
                 .pointer("/choices/0/finish_reason")
                 .and_then(|v| v.as_str())
                 == Some("length")
             {
-                return Err("La comprobacion de estudio quedo incompleta".into());
+                return Err(STUDY_TRUNCATED_ERROR.into());
             }
             Ok(value)
         })
     })
     .await
-    .map_err(|_| "La tarea local de estudio no termino")?
+    .map_err(|_| StudyRequestFailure::Other)?
+    .map_err(|error| StudyRequestFailure::from_runtime_error(&error))
 }
 
 #[derive(Default)]
@@ -422,7 +458,7 @@ impl LocalInferenceRuntime {
         self.run_pending_request(
             generation,
             &interrupted,
-            Some(Duration::from_secs(12)),
+            Some(STUDY_REQUEST_TIMEOUT),
             request,
         )
     }
@@ -454,7 +490,7 @@ impl LocalInferenceRuntime {
                 break Ok(None);
             }
             if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
-                break Err("La comprobacion local de estudio excedio su plazo".into());
+                break Err(STUDY_TIMEOUT_ERROR.into());
             }
             match receiver.recv_timeout(Duration::from_millis(25)) {
                 Ok(result) => {
@@ -564,10 +600,7 @@ impl LocalInferenceRuntime {
             if child.try_wait().map_err(|e| e.to_string())?.is_none() {
                 let text_only = self.text_only.load(Ordering::Acquire);
                 if requested_text_only.is_some_and(|requested| requested != text_only) {
-                    return Err(
-                        "Apagá Gemma antes de cambiar el modo de inferencia en Configuración."
-                            .into(),
-                    );
+                    return Err("Apagá Gemma antes de cambiar el modo de inferencia en Configuración.".into());
                 }
                 return Ok(RuntimeSnapshot {
                     running: true,
@@ -593,11 +626,7 @@ impl LocalInferenceRuntime {
         let engine = crate::runtime_paths::llama_server()?;
         let model = crate::runtime_paths::gemma_model()?;
         let text_only = requested_text_only.unwrap_or(false);
-        let projector = if text_only {
-            None
-        } else {
-            Some(crate::runtime_paths::gemma_projector()?)
-        };
+        let projector = if text_only { None } else { Some(crate::runtime_paths::gemma_projector()?) };
         let gpu_layers = crate::runtime_paths::gpu_layers()?;
         for file in [&engine, &model].into_iter().chain(projector.as_ref()) {
             if !file.is_file() {
@@ -610,22 +639,14 @@ impl LocalInferenceRuntime {
         let mut command = Command::new(engine);
         if let Some(projector) = projector {
             command.arg("--mmproj").arg(projector).args([
-                "--mmproj-offload",
-                "--image-min-tokens",
-                "1120",
-                "--image-max-tokens",
-                "1120",
+                "--mmproj-offload", "--image-min-tokens", "1120", "--image-max-tokens", "1120",
             ]);
         } else {
-            command
-                .arg("--no-mmproj")
+            command.arg("--no-mmproj")
                 .env_remove("LLAMA_ARG_MMPROJ")
                 .env_remove("LLAMA_ARG_MMPROJ_URL");
         }
-        command
-            .arg("-m")
-            .arg(model)
-            .args([
+        command.arg("-m").arg(model).args([
                 "--host",
                 "127.0.0.1",
                 "--port",
@@ -777,7 +798,7 @@ mod tests {
             std::process::exit(0);
         })
         .unwrap();
-        println!("ALICE_CHILD_PID={child_pid}");
+        println!("CEQIA_CHILD_PID={child_pid}");
         std::io::stdout().flush().unwrap();
         loop {
             std::thread::park();
@@ -805,7 +826,7 @@ mod tests {
             let reader = std::thread::spawn(move || {
                 for line in BufReader::new(stdout).lines() {
                     let line = line.unwrap();
-                    if let Some((_, pid)) = line.split_once("ALICE_CHILD_PID=") {
+                    if let Some((_, pid)) = line.split_once("CEQIA_CHILD_PID=") {
                         ready_tx.send(pid.trim().parse::<u32>().unwrap()).unwrap();
                         break;
                     }
@@ -1336,10 +1357,7 @@ mod tests {
         let motor = LocalInferenceRuntime::default();
         assert!(motor.require_multimodal().is_ok());
         motor.text_only.store(true, Ordering::Release);
-        assert!(motor
-            .require_multimodal()
-            .unwrap_err()
-            .contains("Configuración"));
+        assert!(motor.require_multimodal().unwrap_err().contains("Configuración"));
     }
     #[test]
     fn idle_stop_is_idempotent_and_has_no_process() {

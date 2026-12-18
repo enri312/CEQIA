@@ -71,7 +71,7 @@ describe("manual avatar control", () => {
     expect(manualAvatarSpeed({ moveX: 0.6, moveZ: -0.6 })).toBeGreaterThan(0.72);
   });
 
-  it("desplaza en el espacio local de Alice después de girar", () => {
+  it("desplaza en el espacio local de CEQIA después de girar", () => {
     const facingLeft = { x: 0, z: 0, yaw: Math.PI / 2 };
     const forward = { moveX: 0, moveZ: -1, turn: 0, leftTrigger: 0, rightTrigger: 0, jump: false };
     const motion = advanceManualAvatarMotion(facingLeft, forward, 0.05);

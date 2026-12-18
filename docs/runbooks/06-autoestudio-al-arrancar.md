@@ -1,6 +1,6 @@
-# Autoestudio de Alice al arrancar
+# Autoestudio de CEQIA al arrancar
 
-El proceso nativo de Alice programa una sesión de estudio en segundo plano en
+El proceso nativo de CEQIA programa una sesión de estudio en segundo plano en
 cada arranque. El currículo es local, cerrado y con fuentes enlazadas. El enfoque
 de historia bíblica es **católico**, según la elección del propietario.
 
@@ -48,7 +48,7 @@ Los resultados válidos guardados antes del fallo se conservan para el próximo
 ciclo. El cambio no corrige automáticamente resultados históricos.
 
 El conocimiento conservado procede del texto curado y su fuente, no de una
-explicación inventada por el modelo. Las respuestas de Alice no se convierten en
+explicación inventada por el modelo. Las respuestas de CEQIA no se convierten en
 fuentes de nuevas lecciones. El estudio añade memoria recuperable; no entrena
 pesos, instala modelos ni cambia el código por sí mismo.
 
@@ -58,8 +58,8 @@ problema; no simula aprendizaje con respuestas prefabricadas.
 
 ## Arranque y controles
 
-1. Iniciar Nyxia con el lanzador del proyecto.
-2. Entrar en **Memoria → Aprendizaje** y consultar **Lo que Nyxia está estudiando**.
+1. Iniciar CEQIA con el lanzador del proyecto.
+2. Entrar en **Memoria → Aprendizaje** y consultar **Lo que CEQIA está estudiando**.
 3. Revisar la fase, las lecciones estudiadas y sus fuentes. Para pausar o
    reanudar el estudio, usar **Configuración → Aprendizaje → Autoestudio al iniciar**.
 4. Abrir la bóveda `data/obsidian`: la carpeta sincronizada incluye el progreso
@@ -89,7 +89,7 @@ interfaz y sincronizar notas, pero no ejecuta el motor nativo de estudio.
 ## Persistencia y conversación
 
 `data/memory/self-study-v1.json` conserva los avances, intentos, fechas, fuentes
-y huellas de las lecciones. El directorio efectivo respeta `ALICE_DATA_DIR`.
+y huellas de las lecciones. El directorio efectivo respeta `CEQIA_DATA_DIR`.
 Es un almacén separado de las declaraciones personales, el perfil y los
 recuerdos confirmados por el propietario.
 
@@ -98,12 +98,12 @@ recuperación conversacional. Se identifican como **AUTOESTUDIO** con su fuente;
 no se atribuyen a Carlos ni se presentan como confirmaciones suyas. También se
 pueden recuperar en conversación por voz bajo los mismos controles de contexto.
 
-La proyección de Obsidian sigue siendo **Alice → Obsidian**. Editar una copia
-generada no enseña un hecho nuevo a Alice. Las fuentes y materias del currículo
+La proyección de Obsidian sigue siendo **CEQIA → Obsidian**. Editar una copia
+generada no enseña un hecho nuevo a CEQIA. Las fuentes y materias del currículo
 no pueden ampliarse mediante instrucciones escritas en la conversación o en
 una nota de la bóveda.
 
-El estudio de emociones y valores no atribuye sentimientos a Alice ni la
+El estudio de emociones y valores no atribuye sentimientos a CEQIA ni la
 habilita para diagnosticar o conocer el estado mental de una persona.
 
 ## Comprobaciones

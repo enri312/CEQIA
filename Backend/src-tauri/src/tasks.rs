@@ -6,7 +6,7 @@ use crate::capabilities::{
 use crate::observation::ObservationStore;
 use crate::permissions::{PermissionGateway, PermissionGrantState};
 use crate::sensory::SensorLeaseStore;
-use crate::util::{alice_data_root_path, encode_hex_lower};
+use crate::util::{ceqia_data_root_path, encode_hex_lower};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
@@ -1841,7 +1841,7 @@ pub(crate) fn spawn_task_engine_thread(store: TaskEngineStore, app: AppHandle) {
             continue;
         }
 
-        let evaluation = alice_data_root_path(&app).and_then(|data_root| {
+        let evaluation = ceqia_data_root_path(&app).and_then(|data_root| {
             let evaluated_at = current_utc_timestamp()?;
             task_engine_snapshot_at(&data_root, evaluated_at, true, None, None)
         });
@@ -1875,7 +1875,7 @@ pub(crate) fn task_engine_status(
     store: State<TaskEngineStore>,
     app: AppHandle,
 ) -> Result<TaskEngineSnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (enabled, last_evaluation, runtime_error) = store.status()?;
     task_engine_snapshot_at(
         &data_root,
@@ -1898,7 +1898,7 @@ pub(crate) fn set_task_engine_enabled(
 
 #[tauri::command]
 pub(crate) fn task_registry_status(app: AppHandle) -> Result<TaskRegistrySnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     Ok(task_registry_snapshot_at(&data_root))
 }
 
@@ -1906,7 +1906,7 @@ pub(crate) fn task_registry_status(app: AppHandle) -> Result<TaskRegistrySnapsho
 pub(crate) fn task_attempt_ledger_status(
     app: AppHandle,
 ) -> Result<TaskAttemptLedgerSnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     Ok(task_attempt_ledger_snapshot_at(&data_root))
 }
 
@@ -1915,7 +1915,7 @@ pub(crate) fn reserve_task_attempt(
     app: AppHandle,
     input: ReserveTaskAttemptInput,
 ) -> Result<TaskAttemptReservationReceipt, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     reserve_task_attempt_at(&data_root, input, current_utc_timestamp()?)
 }
 
@@ -2065,7 +2065,7 @@ pub(crate) fn dispatch_task_notification(
     app: AppHandle,
     input: DispatchTaskNotificationInput,
 ) -> Result<TaskNotificationReceipt, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let notifier_app = app.clone();
     dispatch_task_notification_at(
         &data_root,
@@ -2075,7 +2075,7 @@ pub(crate) fn dispatch_task_notification(
             notifier_app
                 .notification()
                 .builder()
-                .title("Alice · Recordatorio")
+                .title("CEQIA · Recordatorio")
                 .body(body)
                 .show()
                 .map_err(|error| format!("El sistema operativo rechazó la notificación: {error}"))
@@ -2089,7 +2089,7 @@ pub(crate) fn preview_task_mutation(
     app: AppHandle,
     input: PreviewTaskMutationInput,
 ) -> Result<TaskMutationPlan, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     preview_task_mutation_at(&data_root, input, current_utc_timestamp()?)
 }
 
@@ -2098,7 +2098,7 @@ pub(crate) fn confirm_task_mutation(
     app: AppHandle,
     input: ConfirmTaskMutationInput,
 ) -> Result<TaskMutationReceipt, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     confirm_task_mutation_at(&data_root, input)
 }
 
@@ -2996,11 +2996,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_r7_registry_probe_is_read_only() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(PathBuf::from)
-            .expect("ALICE_LIVE_DATA_DIR requerido");
+            .expect("CEQIA_LIVE_DATA_DIR requerido");
         let before = file_hashes(&root);
 
         let snapshot = task_registry_snapshot_at(&root);

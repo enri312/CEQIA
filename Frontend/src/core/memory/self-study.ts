@@ -1,7 +1,7 @@
 export const selfStudyTracks = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics", "ethics-specializations"] as const;
 export type SelfStudyTrack = typeof selfStudyTracks[number];
 export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-intelligence" | "empathy" | "solidarity" | "humility" | "critical-thinking" | "ethics";
-export type SelfStudyPhase = "idle" | "studying" | "completed" | "partial" | "deferred" | "error" | "disabled";
+export type SelfStudyPhase = "idle" | "studying" | "preparing" | "waiting" | "consulting" | "checking" | "completed" | "partial" | "deferred" | "error" | "disabled";
 export type SelfStudyRecord = {
   id: string;
   lessonId: string;
@@ -37,7 +37,7 @@ export const selfStudyTrackLabels: Record<SelfStudyTrack, string> = {
 
 const recordKeys = ["id", "lessonId", "track", "domain", "title", "content", "sourceUrl", "sourceTitle", "lessonSha256", "studiedAt", "attempts", "passes", "lastPassed", "active"];
 const snapshotKeys = ["schemaVersion", "enabled", "biblicalTradition", "phase", "lastStartedAt", "lastCompletedAt", "lastError", "records"];
-const phases: SelfStudyPhase[] = ["idle", "studying", "completed", "partial", "deferred", "error", "disabled"];
+const phases: SelfStudyPhase[] = ["idle", "studying", "preparing", "waiting", "consulting", "checking", "completed", "partial", "deferred", "error", "disabled"];
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 const validText = (value: unknown, maximum: number): value is string => typeof value === "string" && Boolean(value.trim()) && Array.from(value).length <= maximum;
 const validDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
@@ -94,7 +94,7 @@ export function selfStudyForConversation(snapshot: Pick<SelfStudySnapshot, "reco
 export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) {
   return (snapshot?.records ?? []).map(record => ({
     id: record.id, kind: "Autoestudio" as const, studyLearning: true,
-    studyPasses: record.passes, studyAttempts: record.attempts,
+    studyPasses: record.passes,
     studyState: !record.active ? "withdrawn" as const
       : studyIsAvailable(record) ? "available" as const : "review" as const,
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.content,

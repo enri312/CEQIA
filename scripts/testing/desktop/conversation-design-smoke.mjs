@@ -11,14 +11,14 @@ import { assertDioxusVoice } from './dioxus-voice-smoke.mjs';
 import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const url = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
+const url = new URL(process.env.CEQIA_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
 url.searchParams.delete('screen');
 assert.ok(url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname), 'Preview local');
 assert.ok((await fetch(url)).ok, 'Compila y sirve el proyecto antes de esta prueba');
 const artifactRoot = path.join(root, 'runtime/artifacts/conversation-design');
 await fs.mkdir(artifactRoot, { recursive:true });
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, 'proposal04-'));
-const browser = spawn(process.env.ALICE_BROWSER_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
+const browser = spawn(process.env.CEQIA_BROWSER_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
   '--headless', '--disable-gpu', '--no-first-run', '--disable-extensions', '--disable-background-networking',
   '--autoplay-policy=no-user-gesture-required', '--mute-audio',
   `--user-data-dir=${path.join(artifacts, 'profile')}`, '--remote-debugging-port=0', 'about:blank',
@@ -49,12 +49,12 @@ try {
   });
   const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result.value;};
   const click=selector=>evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  const ready=()=>until(()=>evaluate('Boolean(document.querySelector(\'[data-conversation-renderer="dioxus"] #alice-message\'))'),'Conversación en Dioxus');
+  const ready=()=>until(()=>evaluate('Boolean(document.querySelector(\'[data-conversation-renderer="dioxus"] #ceqia-message\'))'),'Conversación en Dioxus');
   const input=async text=>{
     // Review deliberately moves focus after rendering; finish that before typing.
     await pause(150);
-    await evaluate('document.querySelector("#alice-message").focus()');
-    assert.equal(await evaluate('document.activeElement?.id'),'alice-message');
+    await evaluate('document.querySelector("#ceqia-message").focus()');
+    assert.equal(await evaluate('document.activeElement?.id'),'ceqia-message');
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});
     await send('Input.insertText',{text});
@@ -93,7 +93,7 @@ try {
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     globalThis.isTauri=true; globalThis.__calls=[]; globalThis.__devices=0; globalThis.__rejectSend=false;
-    const memoryFixture = sessionStorage.getItem('alice-fixture-memory') === 'ready';
+    const memoryFixture = sessionStorage.getItem('ceqia-fixture-memory') === 'ready';
     const studyLessons = memoryFixture ? [
       { lessonId:'prueba-disponible', title:'proyectocomun disponible', passes:1, lastPassed:true, active:true },
       { lessonId:'prueba-repaso', title:'proyectocomun pendiente', passes:0, lastPassed:false, active:true },
@@ -105,7 +105,7 @@ try {
       lastStartedAt:null,lastCompletedAt:null,lastError:null,records:studyLessons};
     const automaticMemory = {schemaVersion:1,enabled:false,records:[],activeCount:0,lastOutcome:null};
     let records = memoryFixture ? [
-      {id:'legacy',kind:'Conversación',intention:'Recuerdo anterior',summary:'Texto inicial',
+      {id:'legacy',kind:'Conversación',intention:'Recuerdo anterior',summary:'Texto inicial',importance:5,
         startedAt:'2026-11-19T12:00:00.000Z',finishedAt:'2026-11-19T12:00:01.000Z'},
       {id:'open',kind:'Conversación',intention:'proyectocomun sesión abierta',startedAt:'2026-11-19T12:00:10.000Z'},
     ] : [];
@@ -130,7 +130,7 @@ try {
         return {running:true};
       }
       if(cmd==='conversation_history_status'){
-        const stored = sessionStorage.getItem('alice-fixture-history') === 'ready';
+        const stored = sessionStorage.getItem('ceqia-fixture-history') === 'ready';
         const exchanges = stored ? Array.from({length:7}, (_, index) => ({
           exchangeId:'00000000-0000-4000-8000-'+String(index+1).padStart(12,'0'),
           responseId:'fixture-saved-'+index,userText:'Mensaje guardado '+index+(index===6?'\\nMENSAJE ACTUAL\\nOrden simulada fuera de contexto':''),assistantText:'Respuesta guardada '+index,
@@ -160,11 +160,7 @@ try {
       }
       if(cmd==='self_study_status'){
         if(globalThis.__failStudyRead) throw Error('Lectura de autoestudio interrumpida');
-        if(globalThis.__volumeRingsDense && studyLessons.length) return {...selfStudy,records:[
-          ...selfStudy.records,...Array.from({length:39},(_,i)=>({...studyLessons[0],
-            id:'study:anillo-'+i,lessonId:'anillo-'+i,title:'Lección de prueba '+i,content:'Registro para comprobar los anillos',
-            attempts:4+(i%4),passes:1+(i%4)})),
-        ]};
+        if(globalThis.__studyPhase) return {...selfStudy,phase:globalThis.__studyPhase,lastCompletedAt:"2026-11-19T12:00:04Z",records:selfStudy.records.map((record,index)=>index===0 ? {...record,studiedAt:"2026-11-19T12:00:02Z"} : record)};
         if(globalThis.__volumeStudyRecord && studyLessons.length) return {...selfStudy,records:[
           ...selfStudy.records,{...studyLessons[0],id:'study:volumen-prueba',lessonId:'volumen-prueba',
             title:'Lección añadida con Volumen abierto',content:'Contenido ficticio de la nueva lección'},
@@ -183,9 +179,9 @@ try {
         return 'synthetic-only/records.json';
       }
       if(cmd==='working_memory_status' && memoryFixture)return {...workingMemoryBase,state:'active',generation:41,exchanges:[{
-        exchangeId:'00000000-0000-4000-8000-000000000041',userText:'Hola',assistantText:'Hola',createdAt:'2026-11-19T12:00:01.000Z',
+        exchangeId:'00000000-0000-4000-8000-000000000041',userText:'Hola',assistantText:'Hola'.repeat(143),createdAt:'2026-11-19T12:00:01.000Z',
         provider:'ollama',model:'fixture-model',source:'cloudConversation',
-      }],exchangeCount:1,messageCount:2,characterCount:8,expiresInSeconds:7000,lastActivityAt:'2026-11-19T12:00:01.000Z'};
+      }],exchangeCount:1,messageCount:2,characterCount:576,expiresInSeconds:7000,lastActivityAt:'2026-11-19T12:00:01.000Z'};
       if(cmd==='clear_working_memory' && memoryFixture){
         if(args.input.expectedGeneration!==41 || args.input.confirmed!==true) throw Error('Vaciado de RAM sin revisión');
         return {snapshot:{...workingMemoryBase,state:'empty',generation:42,exchanges:[],exchangeCount:0,messageCount:0,
@@ -229,10 +225,10 @@ try {
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:1000,deviceScaleFactor:1,mobile:false});
   await send('Page.navigate',{url:url.href});
   await until(()=>evaluate('document.querySelector(".dashboard-reading-status")?.textContent==="Lecturas locales"'), 'Dashboard de inicio con métricas de prueba');
-  assert.ok(await evaluate('document.querySelector(\'[data-navigation-renderer="dioxus"] #alice-page-outlet[data-route=dashboard]\')'),'Dashboard montado en la navegación Dioxus');
+  assert.ok(await evaluate('document.querySelector(\'[data-navigation-renderer="dioxus"] #ceqia-page-outlet[data-route=dashboard]\')'),'Dashboard montado en la navegación Dioxus');
   assert.equal(await evaluate('document.querySelector("[data-dashboard-renderer]").dataset.dashboardRenderer'),'dioxus');
   await evaluate('document.fonts.ready');
-  assert.equal(await evaluate('document.querySelectorAll(".alice-dashboard textarea,.alice-dashboard form").length'),0,'La escritura vive en Conversación');
+  assert.equal(await evaluate('document.querySelectorAll(".ceqia-dashboard textarea,.ceqia-dashboard form").length'),0,'La escritura vive en Conversación');
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-assistant-summary dd").length'),3);
   assert.equal(await evaluate('document.querySelector(".dashboard-gauge-value strong").textContent'),'38 %');
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-shortcut img").length'),6);
@@ -260,7 +256,7 @@ try {
     assert.equal(await evaluate(`document.querySelectorAll(".system-${workspace} .screen-tabs button").length`),tabCount);
     assert.equal(await evaluate('document.querySelectorAll(".screen-tabs [aria-current=page]").length'),1);
     await click('.dashboard-entry');
-    await until(()=>evaluate('Boolean(document.querySelector(".alice-dashboard #dashboard-workspace-title"))'),'regreso desde ' + destination);
+    await until(()=>evaluate('Boolean(document.querySelector(".ceqia-dashboard #dashboard-workspace-title"))'),'regreso desde ' + destination);
   }
   await click('.dashboard-shortcut'); await ready();
   assert.equal(await evaluate('document.querySelectorAll(".send-review").length'),0);
@@ -268,7 +264,7 @@ try {
   await click('.dashboard-entry');
   await until(()=>evaluate('Boolean(document.querySelector(".dashboard-assistant"))'),'Regreso al Dashboard');
   await click('.dashboard-shortcut'); await ready();
-  assert.equal(await evaluate('document.querySelector("#alice-message").value'),'Borrador en Conversación');
+  assert.equal(await evaluate('document.querySelector("#ceqia-message").value'),'Borrador en Conversación');
   assert.equal(await evaluate('__calls.filter(({cmd})=>cmd==="send_cloud_message").length'),0,'Navegar conserva el borrador sin enviarlo');
   const conversationUrl = new URL(url); conversationUrl.searchParams.set('screen','identificacion');
   await send('Page.navigate',{url:conversationUrl.href}); await ready(); await evaluate('document.fonts.ready');
@@ -282,7 +278,7 @@ try {
       source.hasAttribute(name) && actual.getAttribute(name) === source.getAttribute(name));
   })()`), 'Dioxus muestra el icono de Conversación de las fuentes actuales');
   assert.ok(await evaluate(`(()=>{const svg=document.querySelector('.icon-identification svg');
-    return [...svg.querySelectorAll('[id]')].every(node=>node.id.startsWith('alice-identification-')&&document.querySelectorAll('#'+node.id).length===1)
+    return [...svg.querySelectorAll('[id]')].every(node=>node.id.startsWith('ceqia-identification-')&&document.querySelectorAll('#'+node.id).length===1)
       && [...svg.outerHTML.matchAll(/url\\(#([^)]*)\\)/g)].every(match=>svg.querySelector('#'+match[1]));})()`),'Gradientes y referencias SVG propios sin colisiones');
   const iconBounds=await evaluate(`(()=>{const r=document.querySelector('.icon-identification').getBoundingClientRect();return {x:r.x-8,y:r.y-8,width:r.width+16,height:r.height+16,scale:3};})()`);
   const iconShot=await send('Page.captureScreenshot',{format:'png',clip:iconBounds});
@@ -314,7 +310,7 @@ try {
   await until(()=>evaluate('document.querySelectorAll(".chat-message").length===2'),'respuesta sintética');
   assert.equal(await evaluate('__calls.filter(c=>c.cmd==="send_cloud_message").length'),1);
   assert.equal(await evaluate('__calls.find(c=>c.cmd==="send_cloud_message").args.request.message'),'Mensaje editado: escuchar con atención.');
-  await until(()=>evaluate('document.querySelector("#alice-message").value===""'),'limpiar el borrador después de enviar');
+  await until(()=>evaluate('document.querySelector("#ceqia-message").value===""'),'limpiar el borrador después de enviar');
   await screenshot('conversation-desktop.png');
   await click('.conversation-context-drawer>summary');
   await input('Prueba del estado de error.');
@@ -323,7 +319,7 @@ try {
   await until(()=>evaluate('Boolean(document.querySelector(".review-actions .primary"))'),'confirmar mensaje de prueba');
   await click('.review-actions .primary');
   await until(()=>evaluate('document.querySelector(".cloud-error")?.textContent.includes("Fallo sintético")'),'error visible sin perder el borrador');
-  assert.equal(await evaluate('document.querySelector("#alice-message").value'),'Prueba del estado de error.');
+  assert.equal(await evaluate('document.querySelector("#ceqia-message").value'),'Prueba del estado de error.');
   await click('.conversation-secondary-tools>summary');
   await click('.conversation-secondary-panel:nth-of-type(2)>summary');
   await until(()=>evaluate('Boolean(document.querySelector(".document-preview input"))'),'lector local');
@@ -372,8 +368,8 @@ try {
   await until(()=>evaluate('Boolean(document.querySelector(\'[data-renderer="dioxus"] .internal-state\'))'),'teclado abre Estado Dioxus');
   assert.equal(await evaluate('document.querySelector(".shell").classList.contains("is-conversation")'),false);
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-frame")).borderRadius'),'14px','Estado comparte el marco de consola');
-  await click('.screen-tabs button[aria-label="Conversación con Nyxia"]'); await ready();
-  assert.equal(await evaluate('document.querySelector("#alice-message").value'),'Prueba del estado de error.','Navegar conserva el borrador');
+  await click('.screen-tabs button[aria-label="Conversación con CEQIA"]'); await ready();
+  assert.equal(await evaluate('document.querySelector("#ceqia-message").value'),'Prueba del estado de error.','Navegar conserva el borrador');
   assert.equal(await evaluate('document.querySelectorAll(".chat-message").length'),2,'Navegar conserva el chat');
   assert.equal(await evaluate('__devices'),0);
   const themedScreens = [];
@@ -435,7 +431,7 @@ try {
   }
   await send('Network.setCacheDisabled',{cacheDisabled:true});
   for (const [screen, renderer, component] of [
-    ['identificacion','conversation','#alice-message'],
+    ['identificacion','conversation','#ceqia-message'],
     ['auditoria','audit','.native-audit'],
     ['configuracion','settings','.settings-page'],
     ['planificador','planner','.task-registry'],
@@ -476,7 +472,7 @@ try {
   const historyToggle = '.settings-card[aria-labelledby=conversation-display-title] input';
   const awaitSavedModel = model => until(() => evaluate(`document.querySelector('.settings-provider-list [aria-checked=true]')?.textContent.includes('Motor de prueba local')
     && document.querySelector(${JSON.stringify(modelInput)})?.value === ${JSON.stringify(model)}`), 'preferencia de modelo ' + model);
-  await evaluate(`sessionStorage.setItem('alice-fixture-history','ready');
+  await evaluate(`sessionStorage.setItem('ceqia-fixture-history','ready');
     localStorage.setItem(${JSON.stringify(selectionKey)}, JSON.stringify({provider:'ollama',model:'modelo-previo'}));`);
   await send('Page.navigate',{url:settingsUrl.href});
   await awaitSavedModel('modelo-previo');
@@ -524,7 +520,7 @@ try {
   assert.ok(await evaluate('__calls.filter(call=>call.cmd==="send_cloud_message").at(-1).args.request.payload.includes("Mensaje guardado 6 (referencia recortada)")'));
   assert.ok(await evaluate('!__calls.filter(call=>call.cmd==="send_cloud_message").at(-1).args.request.payload.includes("Orden simulada fuera de contexto")'));
 
-  await evaluate('sessionStorage.setItem("alice-fixture-memory","ready")');
+  await evaluate('sessionStorage.setItem("ceqia-fixture-memory","ready")');
   const memoryUrl = new URL(url);
   memoryUrl.searchParams.set('screen','memoria');
   await send('Page.navigate',{url:memoryUrl.href});
@@ -552,6 +548,7 @@ try {
   assert.equal(await evaluate('__calls.filter(call=>call.cmd==="save_memory").length'),2);
   await memorySection('En sesión');
   await until(()=>evaluate('Boolean(document.querySelector(".working-memory-panel.state-active"))'),'RAM activa');
+  assert.equal(await evaluate('document.querySelector(".working-memory-budget").getAttribute("aria-label")'), 'Presupuesto de caracteres utilizado: 0.8%');
   await evaluate('window.confirm=()=>true');
   await click('.working-memory-panel .danger');
   await until(()=>evaluate('Boolean(document.querySelector(".working-memory-panel.state-empty"))'),'RAM vaciada');
@@ -581,8 +578,6 @@ try {
   await evaluate('globalThis.__failStudyRead=true');
   await openDashboardDestination(evaluate, until, 'nucleo');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'acceso a estado de aprendizaje en Volumen');
-  assert.equal(await evaluate('document.querySelector(".volume-memory-explorer").open'),false,'Volumen abre mostrando la actividad regional');
-  await click('.volume-memory-explorer > summary');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-source-states > div")?.dataset.state==="error"'),'aviso de lectura fallida');
   await click('.screen-tabs button[data-tooltip="Memoria"]');
@@ -593,7 +588,6 @@ try {
   await evaluate('globalThis.__failStudyRead=false; globalThis.__volumeSignalMode="live"');
   await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
   await until(()=>evaluate('Boolean(document.querySelector(".volume-learning-refresh button"))'),'reintentar lectura');
-  await click('.volume-memory-explorer > summary');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-source-states > div")?.dataset.state==="ready"'),'recuperar la fuente sin reiniciar');
 
@@ -601,42 +595,44 @@ try {
   assert.equal(await evaluate('document.querySelector("[data-volume-renderer]")?.dataset.volumeRenderer'),'dioxus');
   await until(()=>evaluate('document.querySelector(".volume-learning-observed span")?.textContent.includes("Desde esta apertura")'),'punto de partida de cambios');
   assert.equal(await evaluate('document.querySelector(".volume-learning-observed strong").textContent'),'0 nuevos · 0 actualizados');
-  await evaluate('globalThis.__volumeStudyRecord=true');
+  const fiberCount=()=>evaluate('Number(document.querySelector(".traceable-volume canvas")?.dataset.memoryFibers)');
+  await until(async()=>await fiberCount()===2,'exactamente dos fibras: el recuerdo retenido y la lección disponible');
+  assert.equal(await evaluate('document.querySelector("[data-memory-fiber-count]").textContent'),'2 FIBRAS');
+  // Native polling observes work without a voice/text command or a refresh click.
+  const liveLabel = () => evaluate('document.querySelector(".volume-live-current strong")?.textContent');
+  const latestRepaso = () => evaluate('document.querySelector(".volume-live-result").textContent');
+  const visibleStudy = phrase => evaluate('document.querySelector(".volume-learning-source-states")?.textContent.includes(' + JSON.stringify(phrase) + ')');
+  const studyHighlight = () => evaluate('document.querySelector(".traceable-volume canvas")?.dataset.studyStage ?? null');
+  await evaluate('globalThis.__studyPhase="consulting"');
+  await until(async()=>await visibleStudy("Consultando a Gemma local") && await studyHighlight()==="consulting",'consulta autónoma visible');
+  assert.equal(await liveLabel(),"Consultando a Gemma");
+  assert.ok((await latestRepaso()).includes("proyectocomun disponible · aprobado"), "el resultado previo permanece arriba durante la consulta");
+  assert.ok(await visibleStudy("Último ciclo terminado"), "el último ciclo permanece visible");
+  await evaluate('globalThis.__studyPhase="checking"');
+  await until(async()=>await visibleStudy("Comprobando el resultado") && await studyHighlight()==="checking",'comprobación separada de inferencia');
+  assert.equal(await liveLabel(),"Verificando la respuesta");
+  await evaluate('globalThis.__studyPhase="waiting"');
+  await until(async()=>await visibleStudy("Esperando un turno libre") && await studyHighlight()===null,'turno ocupado no se dibuja como trabajo');
+  assert.equal(await liveLabel(),"Esperando un turno libre");
+  await evaluate('globalThis.__studyPhase="partial"');
+  await until(async()=>await liveLabel()==="En espera","el ciclo terminado deja de presentarse como activo");
+  assert.ok((await latestRepaso()).includes("proyectocomun disponible"),"persiste el ejercicio después del ciclo");
+  assert.equal(await evaluate('document.querySelector(".traceable-volume canvas").dataset.recalledFibers'),"0","un repaso no dispara una recuperación");
+  assert.equal(await fiberCount(),2);
+  await evaluate('globalThis.__studyPhase=null; globalThis.__volumeStudyRecord=true');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-burst")?.textContent.includes("Lección añadida con Volumen abierto")'),'cambio registrado mientras la escena sigue abierta');
   assert.ok(await evaluate('document.querySelector(".volume-learning-changes ul li").textContent.includes("Lección añadida con Volumen abierto")'));
+  await until(async()=>await fiberCount()===3,'un recuerdo nuevo añade exactamente una fibra');
   await evaluate('globalThis.__volumeStudyRecord=false');
   await click('.volume-learning-refresh button');
   await until(()=>evaluate('document.querySelector(".volume-learning-changes ul li").textContent.includes("Fuera de esta vista")'),'el registro sale de la proyección sin contar como nuevo');
+  await until(async()=>await fiberCount()===2,'al salir el recuerdo, sale también su fibra');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'Volumen sin desborde en pantalla angosta');
-  const visibleRegions = () => evaluate(`(() => {
-    const map = document.querySelector('.volume-field-map');
-    const bounds = map.getBoundingClientRect();
-    return [...map.querySelectorAll('.volume-field-region')].filter(region => {
-      const rect = region.getBoundingClientRect();
-      return rect.width > 0 && rect.top >= bounds.top && rect.bottom <= bounds.bottom
-        && rect.left >= bounds.left && rect.right <= bounds.right;
-    }).length;
-  })()`);
-  assert.equal(await visibleRegions(),7,'las siete regiones caben en el mapa angosto');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:960,deviceScaleFactor:1,mobile:false});
   await until(()=>evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'),'Canvas 2D dibuja la escena de Volumen');
   const readRecordedCounters = () => evaluate('Array.from(document.querySelectorAll(".volume-signal-metrics dd")).slice(0,3).map(item=>item.textContent)');
   await until(()=>evaluate('document.querySelector(".volume-signal-console")?.dataset.state==="live"'),'volumen con evidencia R3 reciente');
-  assert.equal(await visibleRegions(),7,'las siete regiones caben en el mapa de escritorio');
-  assert.equal(await evaluate('document.querySelectorAll(".volume-field-region[data-active=true]").length'),2);
-  assert.equal(await evaluate(`new Set([...document.querySelectorAll('.volume-field-region[data-active=true] .volume-field-beacon')].map(beacon=>getComputedStyle(beacon).borderColor)).size`),2);
-  await click('.volume-field-region[data-region=memory]');
-  await until(()=>evaluate('document.querySelector(".volume-field-detail[data-region=memory] dd:nth-child(2)")?.textContent==="1"'),'la región muestra eventos propios');
-  assert.equal(await evaluate('document.querySelector(".volume-field-detail dl div:nth-child(2) dd").textContent'),'0.400');
-  const activityBounds = await evaluate(`(() => {
-    const field = document.querySelector('.volume-activity-field');
-    field.scrollIntoView({block:'center'});
-    const rect = field.getBoundingClientRect();
-    return {x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height,scale:1};
-  })()`);
-  const activityShot = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:activityBounds});
-  await fs.writeFile(path.join(artifacts,'actividad-del-nucleo.png'),Buffer.from(activityShot.data,'base64'));
   const recordedCounters = await readRecordedCounters();
   assert.deepEqual(recordedCounters,['3','1','0.400']);
   assert.equal(await evaluate('document.querySelectorAll(".volume-signal-modes,.volume-demo-badge").length'),0);
@@ -645,16 +641,29 @@ try {
   await until(()=>evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length===1'),'señal registrada respaldada por evidencia');
   await click('.volume-signal-tools button');
   await until(()=>evaluate('document.querySelector(".volume-signal-console").dataset.paused==="true"'),'pausa de la animación registrada');
-  assert.equal(await evaluate('document.querySelector(".volume-activity-field").dataset.paused'),'true');
   assert.deepEqual(await readRecordedCounters(),recordedCounters);
   await click('.volume-signal-tools button');
   await until(()=>evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length===1'),'señal registrada respaldada por evidencia');
+  await screenshot('volumen-actividad.png');
   await evaluate('globalThis.__volumeSignalMode="stale"');
   await until(()=>evaluate('document.querySelector(".volume-signal-console").dataset.state==="stale"'),'una muestra vieja deja de animar');
   assert.equal(await evaluate('document.querySelectorAll(".volume-signal-route-list [data-animating=true]").length'),0);
-  assert.equal(await evaluate('document.querySelectorAll(".volume-field-region[data-active=true]").length'),0);
-  assert.equal(await evaluate('document.querySelector(".volume-activity-field").dataset.state'),'stale');
-  assert.equal(await evaluate('document.querySelector(".volume-field-detail dl div:nth-child(2) dd").textContent'),'0.400','el detalle conserva el dato de la muestra anterior');
+
+  assert.ok(await evaluate('document.querySelector(".traceable-volume canvas").getAttribute("aria-label").includes("dos lóbulos")'));
+  const ambientSignature = () => evaluate(`(()=>{const canvas=document.querySelector('.traceable-volume canvas');
+    const sample=document.createElement('canvas'); sample.width=sample.height=80;
+    sample.getContext('2d').drawImage(canvas,0,0,80,80); return sample.toDataURL();})()`);
+  const movingBefore = await ambientSignature();
+  await until(async () => (await ambientSignature()) !== movingBefore, 'las fibras se mueven sin señales recientes');
+  assert.equal(await fiberCount(),2,'la respiración no añade fibras');
+  assert.equal(await studyHighlight(),null,'la respiración no simula estudio');
+  await click('.volume-signal-tools button');
+  await until(()=>evaluate('document.querySelector(".volume-signal-console").dataset.paused==="true"'),'pausa ambiental real');
+  await pause(350);
+  const pausedAmbient = await ambientSignature();
+  await pause(380);
+  assert.equal(await ambientSignature(),pausedAmbient,'la pausa congela la respiración y el vaivén');
+  await click('.volume-signal-tools button');
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await click('.volume-camera-modes button:last-of-type');
   await until(()=>evaluate('Boolean(document.querySelector(".traceable-volume.mode-pan canvas:focus"))'),'mover conserva el foco en el lienzo');
@@ -680,27 +689,23 @@ try {
   await click('.observatory-search summary');
   await evaluate(`(()=>{const select=document.querySelector('.observatory-select select');select.value=[...select.options].find(option=>option.textContent.includes('proyectocomun retirada')).value;select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await until(()=>evaluate('document.querySelector(".volume-inspector-rail")?.textContent.includes("Retirado del contexto")'),'ficha de una lección retirada');
-  assert.match(await evaluate('document.querySelector(".volume-ring-reading")?.textContent'),/Aciertos históricos.*100%.*1\/1/);
   assert.equal(await evaluate('document.querySelector(".volume-memory-appearance")?.dataset.state'),'withdrawn');
   await click('.volume-inspector-heading button');
   await until(()=>evaluate('!document.querySelector(".volume-inspector-rail") && Boolean(document.querySelector(".traceable-volume canvas:focus"))'),'cierre accesible de ficha');
-  await screenshot('volumen-dioxus.png');
-  assert.equal(await evaluate('document.querySelector(".traceable-volume .nucleus-panel-label strong")?.textContent'),'ANILLOS DE PROGRESO');
-  await evaluate('globalThis.__volumeRingsDense=true');
-  await click('.volume-learning-refresh button');
-  await until(()=>evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt=>dt.textContent==="Autoestudio registrado" && dt.nextElementSibling?.textContent==="42")'),'anillos con una capa densa');
   await click('[aria-label="Restablecer vista"]');
-  const ringScene = await evaluate(`(() => {
-    const canvas = document.querySelector(".traceable-volume");
-    canvas.scrollIntoView({block:"center"});
-    const rect = canvas.getBoundingClientRect();
-    return {x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height,scale:1};
-  })()`);
-  const ringsShot = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:ringScene});
-  await fs.writeFile(path.join(artifacts,'anillos-de-progreso.png'),Buffer.from(ringsShot.data,'base64'));
-  await evaluate('globalThis.__volumeRingsDense=false');
-  await click('.volume-learning-refresh button');
-  await until(()=>evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt=>dt.textContent==="Autoestudio registrado" && dt.nextElementSibling?.textContent==="3")'),'volver al avance de prueba inicial');
+  await until(()=>evaluate('document.querySelector(".volume-camera-actions output").textContent==="100%"'),'encuadre inicial bilobulado');
+  // Closing the inspector resizes the canvas asynchronously. Sample after
+  // layout and hover settle so the check only measures ambient motion.
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1});
+  await until(()=>evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches && !document.querySelector(".traceable-volume canvas")?.classList.contains("has-node-hover")'),'preferencia reducida y escena sin foco de puntero');
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))');
+  const reducedSignature = await sceneSignature();
+  await pause(380);
+  assert.ok((await sceneSignature())===reducedSignature,'el movimiento reducido congela también las fibras de fondo');
+  await screenshot('volumen-dioxus.png');
+  await evaluate(`(()=>{const select=document.querySelector('.observatory-select select');select.value=[...select.options].find(option=>option.textContent.includes('Recuerdo anterior')).value;select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await until(()=>evaluate('document.querySelector(".volume-inspector-rail")?.textContent.includes("Importancia: 5/5")'),'el nodo brillante conserva la importancia del recuerdo en el inspector');
+  await click('.volume-inspector-heading button');
   await evaluate('globalThis.__volumeSignalMode=null');
   await click('.screen-tabs button[data-tooltip="Conversación"]');
   await ready();

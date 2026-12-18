@@ -1,0 +1,159 @@
+/* Cristal Nocturno: superficies internas de Conversación y Memoria. */
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home,
+#ceqia-page-outlet[data-route="memoria"] .memory-page {
+  --cristal-panel: linear-gradient(145deg, #2a3a60 0%, #172240 36%, #161a34 75%, #241e3d);
+  --cristal-recess: linear-gradient(160deg, #0e172e, #101630 65%, #171b38);
+  --cristal-line: #53668c;
+  --cristal-lip: inset 0 1px #e1ecff45, inset 0 -1px #ad92fc30, 0 8px 16px #050a1a70;
+  --cristal-engraved: inset 0 2px 7px #050a1ba0, inset 0 -1px #9cbbff1b;
+  --cristal-edge: #b7e8ff;
+}
+
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home-heading,
+#ceqia-page-outlet[data-route="memoria"] .memory-heading {
+  position: relative;
+  border-bottom: 1px solid #718fc167;
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home-heading::after,
+#ceqia-page-outlet[data-route="memoria"] .memory-heading::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  width: min(44%, 250px);
+  height: 1px;
+  background: linear-gradient(90deg, #a3e9ff, #af9afa8a 65%, transparent);
+  pointer-events: none;
+}
+
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home :is(.conversation-layout-focused, .conversation-context-drawer, .conversation-secondary-tools, .conversation-vision-drawer, .voice-turn-panel),
+#ceqia-page-outlet[data-route="memoria"] :is(.memory-view-panel, .memory-count, .memory-record) {
+  background: var(--cristal-panel);
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-radius);
+  box-shadow: var(--cristal-lip);
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .conversation-layout-focused { border-radius: 18px; }
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .conversation-page.embedded .message-stream,
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .composer textarea,
+#ceqia-page-outlet[data-route="memoria"] :is(.memory-search input, .memory-empty, .memory-records-summary) {
+  background: var(--cristal-recess);
+  color: var(--ceqia-text);
+  box-shadow: var(--cristal-engraved);
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .message-stream { outline: 1px solid #6c8cbd42; outline-offset: -1px; }
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .composer textarea,
+#ceqia-page-outlet[data-route="memoria"] .memory-search input { border-color: var(--cristal-line); }
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home .conversation-status,
+#ceqia-page-outlet[data-route="memoria"] .memory-meta {
+  background: linear-gradient(115deg, #2843639e, #2526458c);
+  border-color: #6e89b361;
+}
+
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home button:is(.secondary, .voice-turn-toggle):not(.danger):not([aria-pressed="true"]),
+#ceqia-page-outlet[data-route="memoria"] :is(.memory-section-nav, .memory-subsection-nav) button:not([aria-current="page"]) {
+  background: var(--ceqia-metal);
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-button-radius);
+  color: var(--ceqia-text);
+  box-shadow: inset 0 1px #dbe7ff36, 0 2px 6px #0610236a;
+}
+#ceqia-page-outlet[data-route="memoria"] :is(.memory-section-nav, .memory-subsection-nav) button[aria-current="page"] {
+  background: linear-gradient(125deg, #355577, #332d58);
+  border-color: #9abce5;
+  border-radius: var(--ceqia-button-radius);
+  color: #f5f8ff;
+  box-shadow: inset 0 1px #e4f3ff55, inset 0 -2px #acdfff66, 0 3px 10px #070e206a;
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home button.primary:not(.danger) {
+  border-radius: var(--ceqia-button-radius);
+  box-shadow: inset 0 1px #f6fbffba, inset 0 -2px #44669968, 0 5px 13px #07112580;
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home button:not(:disabled):not(.danger):hover,
+#ceqia-page-outlet[data-route="memoria"] :is(.memory-section-nav, .memory-subsection-nav) button:not(:disabled):hover {
+  border-color: var(--cristal-edge);
+}
+#ceqia-page-outlet[data-route="identificacion"] .conversation-home :is(button, textarea, summary):focus-visible,
+#ceqia-page-outlet[data-route="memoria"] .memory-page :is(button, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--cristal-edge);
+  outline-offset: 2px;
+}
+#ceqia-page-outlet[data-route="memoria"] .memory-page :is(.automatic-memory-panel, .memory-learning-view .self-study-panel) {
+  background: var(--cristal-panel);
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-radius);
+  box-shadow: var(--cristal-lip);
+}
+#ceqia-page-outlet[data-route="memoria"] .memory-records-summary > article {
+  background: var(--ceqia-metal-soft);
+  border-color: var(--cristal-line);
+  border-radius: 9px;
+  box-shadow: inset 0 1px #dbe7ff36;
+}
+#ceqia-page-outlet[data-route="memoria"] .memory-records-summary > article small {
+  color: var(--ceqia-muted);
+}
+#ceqia-page-outlet[data-route="memoria"] .memory-search input {
+  border-radius: var(--ceqia-button-radius-compact);
+}
+#ceqia-page-outlet[data-route="memoria"] .memory-search span,
+#ceqia-page-outlet[data-route="memoria"] .memory-search input::placeholder {
+  color: var(--ceqia-muted);
+}
+
+
+/* Superficies estructurales por ruta. No reemplazar fondos de lienzos, estados ni señales. */
+#ceqia-page-outlet:is([data-route="nucleo"], [data-route="flujo"], [data-route="estado"],
+  [data-route="planificador"], [data-route="actividad"], [data-route="rostro"], [data-route="cuerpo"],
+  [data-route="avatar"], [data-route="puentes"], [data-route="auditoria"], [data-route="procedimientos"],
+  [data-route="habilidades"], [data-route="configuracion"]) {
+  --cristal-panel: linear-gradient(145deg,
+    color-mix(in srgb, var(--ceqia-signal, #89ddff) 8%, #233454), #151e38 48%, #211b39);
+  --cristal-recess: linear-gradient(160deg, #0e172e, #101630 65%, #171b38);
+  --cristal-line: color-mix(in srgb, var(--ceqia-signal, #89ddff) 18%, #495a7d);
+  --cristal-lip: inset 0 1px #e1ecff45, inset 0 -1px #ad92fc30, 0 8px 16px #050a1a70;
+  --cristal-engraved: inset 0 2px 7px #050a1ba0, inset 0 -1px #9cbbff1b;
+}
+
+#ceqia-page-outlet[data-route="nucleo"] :is(.observatory-header, .volume-control-dock, .volume-inspector-rail),
+#ceqia-page-outlet[data-route="flujo"] :is(.flow-heading, .flow-legend, .neuro-inspector),
+#ceqia-page-outlet[data-route="estado"] :is(.state-header, .state-section, .neuro-inspector),
+#ceqia-page-outlet[data-route="planificador"] :is(.planner-header, .planner-queue, .task-registry),
+#ceqia-page-outlet[data-route="actividad"] :is(.timeline-summary, .timeline-inspector, .event-console),
+#ceqia-page-outlet[data-route="rostro"] :is(.face-device-tree, .face-telemetry, .face-channel-console),
+#ceqia-page-outlet[data-route="cuerpo"] :is(.body-device-panel, .body-solver-panel, .body-event-stream),
+#ceqia-page-outlet[data-route="avatar"] :is(.avatar-inspector, .avatar-control-dock, .avatar-expression-catalog, .avatar-boundaries > article),
+#ceqia-page-outlet[data-route="puentes"] :is(.bridge-workspace, .bridge-inspector, .permission-policy, .permission-ledger),
+#ceqia-page-outlet[data-route="auditoria"] :is(.native-audit-summary, .event-console, .diagnostic-groups, .native-audit),
+#ceqia-page-outlet[data-route="procedimientos"] :is(.skills-library, .skills-workbench, .procedure-evidence-summary, .skills-unavailable),
+#ceqia-page-outlet[data-route="habilidades"] :is(.skills-library, .skills-editor, .skills-simulation, .skills-governance, .skills-unavailable),
+#ceqia-page-outlet[data-route="configuracion"] :is(.settings-card) {
+  background: var(--cristal-panel);
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-radius);
+  box-shadow: var(--cristal-lip);
+}
+
+#ceqia-page-outlet[data-route="nucleo"] :is(.observatory-search input, .observatory-select select),
+#ceqia-page-outlet[data-route="estado"] :is(.state-retrieval-inspector),
+#ceqia-page-outlet[data-route="planificador"] :is(.task-composer),
+#ceqia-page-outlet[data-route="auditoria"] :is(.native-audit-path),
+#ceqia-page-outlet[data-route="procedimientos"] :is(.procedure-steps),
+#ceqia-page-outlet[data-route="habilidades"] :is(.skills-simulation-grid),
+#ceqia-page-outlet[data-route="configuracion"] :is(.settings-model-field select) {
+  background: var(--cristal-recess);
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-button-radius-compact);
+  box-shadow: var(--cristal-engraved);
+}
+
+#ceqia-page-outlet[data-route="nucleo"] :is(.volume-page-stage),
+#ceqia-page-outlet[data-route="flujo"] :is(.flow-viewport),
+#ceqia-page-outlet[data-route="actividad"] :is(.timeline-stage),
+#ceqia-page-outlet[data-route="rostro"] :is(.face-viewport),
+#ceqia-page-outlet[data-route="cuerpo"] :is(.body-viewport),
+#ceqia-page-outlet[data-route="avatar"] :is(.avatar-stage),
+#ceqia-page-outlet[data-route="puentes"] :is(.bridge-route) {
+  border-color: var(--cristal-line);
+  border-radius: var(--ceqia-radius);
+  box-shadow: var(--cristal-engraved);
+}

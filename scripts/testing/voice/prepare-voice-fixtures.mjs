@@ -5,7 +5,7 @@ const root = new URL("../../../", import.meta.url);
 const output = new URL("scripts/testing/voice/.fixtures/", root);
 const source = new URL("runtime/artifacts/conversation-session-2026-11-04/", root);
 const metadata = JSON.parse(await readFile(new URL("fixture-meta.json", source), "utf8"));
-const expected = ["Hola, Alice. Quiero mejorar tu forma de conversar.", "Me refiero a ti, Alice, a tus respuestas.", "Detén la conversación, Alice."];
+const expected = ["Hola, CEQIA. Quiero mejorar tu forma de conversar.", "Me refiero a ti, CEQIA, a tus respuestas.", "Detén la conversación, CEQIA."];
 if (!metadata.ready || metadata.timings?.length !== expected.length
     || metadata.timings.some((entry,index)=>entry.text !== expected[index])) {
   throw Error("Sólo se pueden preparar las tres frases sintéticas conocidas del piloto.");

@@ -1,11 +1,11 @@
 [package]
-name = "nyxia"
+name = "ceqia"
 version = "0.1.0"
-description = "Nyxia: plataforma local de memoria, cognición y presencia digital"
+description = "CEQIA: plataforma local de memoria, cognición y presencia digital"
 edition = "2021"
 
 [lib]
-name = "nyxia_lib"
+name = "ceqia_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -21,7 +21,12 @@ tauri-plugin-notification = "2.8"
 uuid = { version = "1", features = ["v4"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 dom_query = "0.27"
-tokio = { version = "1", features = ["net", "time"] }
+tokio = { version = "1", features = ["net", "time", "sync"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+subtle = "2.6"
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png"] }
 sysinfo = { version = "0.39.6", default-features = false, features = ["system", "disk", "network"] }
@@ -33,7 +38,7 @@ webkit2gtk = { version = "3", features = ["v2_40"] }
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = ["Media_Control", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Variant", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
-# Nyxia prioriza no acumular varios GB de artefactos incrementales reproducibles.
+# CEQIA prioriza no acumular varios GB de artefactos incrementales reproducibles.
 # Cargo conserva las dependencias compiladas, pero no el historial interno por edición.
 [profile.dev]
 incremental = false

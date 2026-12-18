@@ -162,7 +162,11 @@ export function createMemoryPageTransport() {
         const item = learningSnapshot().automaticMemory?.records.find(record => record.id === action.id);
         if (!item) break;
         let review: AutomaticMemoryReview;
-        if (action.decision === "correct" && typeof action.content === "string" && action.content.trim() && action.content.length <= 1000) {
+        if (action.decision === "delete") {
+          if (action.updatedAt !== item.updatedAt) throw new Error("El recuerdo cambió. Revisalo antes de borrar.");
+          if (!window.confirm("¿Borrar este recuerdo definitivamente?\n\nNo se podrá restaurar desde Memoria. Se borran su ficha y sus revisiones; no se borra el chat de origen ni los respaldos anteriores.")) return {};
+          review = { id: item.id, action: "delete", confirmed: true, expectedUpdatedAt: item.updatedAt };
+        } else if (action.decision === "correct" && typeof action.content === "string" && action.content.trim() && action.content.length <= 1000) {
           review = { id: item.id, action: "correct", content: action.content };
         } else if (action.decision === (item.active ? "withdraw" : "restore")) {
           review = { id: item.id, action: item.active ? "withdraw" : "restore" };
@@ -194,7 +198,7 @@ export function createMemoryPageTransport() {
       case "openDirectory": return { message: `Carpeta de memoria abierta: ${await openMemoryDirectory()}` };
       case "export": return { message: `Exportación creada en: ${await exportMemory()}` };
       case "restore": {
-        if (!window.confirm("¿Restaurar el respaldo anterior? Nyxia guardará primero la memoria actual en backups/records.pre-restore.json.")) return {};
+        if (!window.confirm("¿Restaurar el respaldo anterior? CEQIA guardará primero la memoria actual en backups/records.pre-restore.json.")) return {};
         const count = await restoreMemory();
         version = null;
         return { closeEdit: true, message: `Respaldo restaurado correctamente: ${count} recuerdos cargados.` };

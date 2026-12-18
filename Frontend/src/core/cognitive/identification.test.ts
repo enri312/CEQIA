@@ -73,7 +73,7 @@ describe("identification", () => {
       ...emptyInputs,
       lastUserMessage: "hola",
       observerEnabled: true,
-      foregroundContext: { processName: "Code", windowTitle: "Alice" },
+      foregroundContext: { processName: "Code", windowTitle: "CEQIA" },
     });
 
     expect(snapshot.fields.find((field) => field.label === "SPEAKER")?.value).toBe("USUARIO_LOCAL");

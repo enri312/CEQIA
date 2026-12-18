@@ -103,7 +103,7 @@ class LinuxMediaContractTests(unittest.TestCase):
     def test_play_sets_full_repeat_order_and_disables_autoplay_idempotently(self):
         for initial, native in ((n, native) for n in (0, 1, 2) for native in (False, True)):
             bridge = PlayerFixture(loop=initial, native=native)
-            with patch.dict(os.environ, ALICE_YOUTUBE_PLAYLIST_URL=URL):
+            with patch.dict(os.environ, CEQIA_YOUTUBE_PLAYLIST_URL=URL):
                 receipt = bridge.youtube('play', 'mi playlist', None)
                 self.assertTrue(bridge.playing)
                 self.assertEqual(bridge.mode, 1)
@@ -147,14 +147,14 @@ class LinuxMediaContractTests(unittest.TestCase):
 
     def test_playlist_url_alone_never_confirms_playback_or_repeat(self):
         for fixture in (PlayerFixture(panel=False), PlayerFixture(private=True)):
-            with patch.dict(os.environ, ALICE_YOUTUBE_PLAYLIST_URL=URL), self.assertRaises(RuntimeError):
+            with patch.dict(os.environ, CEQIA_YOUTUBE_PLAYLIST_URL=URL), self.assertRaises(RuntimeError):
                 fixture.youtube('play', 'mi playlist', None)
             self.assertFalse(fixture.actions)
             self.assertTrue(all(url == URL for url in fixture.opened))
 
     def test_other_music_is_rejected_before_any_browser_action(self):
         bridge = PlayerFixture()
-        with patch.dict(os.environ, ALICE_YOUTUBE_PLAYLIST_URL=URL), self.assertRaises(ValueError):
+        with patch.dict(os.environ, CEQIA_YOUTUBE_PLAYLIST_URL=URL), self.assertRaises(ValueError):
             bridge.youtube('play', 'unrelated song', None)
         self.assertFalse(bridge.opened)
         self.assertFalse(bridge.actions)

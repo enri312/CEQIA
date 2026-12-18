@@ -1,11 +1,11 @@
-"""Install per-user Ubuntu launchers and the Nyxia icon; no sudo."""
+"""Install per-user Ubuntu launchers and the CEQIA icon; no sudo."""
 import os
 from pathlib import Path
 import shutil
 import subprocess
 
 root = Path(__file__).resolve().parents[3]
-app_id = "com.carlosnunez.alicecognitivecore"
+app_id = "com.carlosnunez.ceqia"
 data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
 applications = data / "applications"
 icons = data / "icons/hicolor/256x256/apps"
@@ -24,10 +24,10 @@ def quoted(value):
 entry = applications / (app_id + ".desktop")
 entry.write_text(
     "[Desktop Entry]\nType=Application\nVersion=1.0\n"
-    "Name=Nyxia\nComment=Asistente personal con conversación y memoria local\n"
+    "Name=CEQIA\nComment=Asistente personal con conversación y memoria local\n"
     "Exec=/bin/bash " + quoted(root / "scripts/bootstrap/launch-ubuntu-desktop.sh") + "\n"
     "Icon=" + app_id + "\nTerminal=false\nStartupNotify=true\n"
-    "StartupWMClass=nyxia\nCategories=Utility;\nKeywords=Nyxia;Asistente;Voz;\n",
+    "StartupWMClass=ceqia\nCategories=Utility;\nKeywords=CEQIA;Asistente;Voz;\n",
     encoding="utf-8",
 )
 entry.chmod(0o755)
@@ -35,11 +35,11 @@ entry.chmod(0o755)
 # subsequent manual launches too. Existing custom user launchers are preserved.
 spotify_source = Path('/var/lib/snapd/desktop/applications/spotify_spotify.desktop')
 spotify_entry = applications / 'spotify_spotify.desktop'
-if spotify_source.is_file() and (not spotify_entry.exists() or 'X-Alice-Managed=true' in spotify_entry.read_text()):
+if spotify_source.is_file() and (not spotify_entry.exists() or any(line in ('X-CEQIA-Managed=true', 'X-Alice-Managed=true') for line in spotify_entry.read_text().splitlines())):
     spotify_text = spotify_source.read_text()
     if 'Exec=/snap/bin/spotify %U' in spotify_text:
         spotify_text = spotify_text.replace('Exec=/snap/bin/spotify %U', 'Exec=/snap/bin/spotify --force-renderer-accessibility %U')
-        spotify_text += '\nX-Alice-Managed=true\n'
+        spotify_text += '\nX-CEQIA-Managed=true\n'
         spotify_entry.write_text(spotify_text)
         subprocess.run(['desktop-file-validate', str(spotify_entry)], check=True)
 subprocess.run(["desktop-file-validate", str(entry)], check=True)
@@ -50,8 +50,8 @@ subprocess.run(["gtk-update-icon-cache", "--force", "--ignore-theme-index", str(
 result = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, check=True)
 desktop = Path(result.stdout.strip())
 if desktop.is_dir() and desktop != Path.home():
-    shortcut = desktop / "Nyxia.desktop"
+    shortcut = desktop / "CEQIA.desktop"
     shutil.copyfile(entry, shortcut)
     shortcut.chmod(0o755)
     subprocess.run(["gio", "set", str(shortcut), "metadata::trusted", "true"], check=False)
-print("Nyxia registrada en el menú de aplicaciones y en el escritorio.")
+print("CEQIA registrada en el menú de aplicaciones y en el escritorio.")

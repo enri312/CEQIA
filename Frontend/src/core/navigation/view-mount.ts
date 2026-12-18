@@ -41,7 +41,7 @@ export function mountRoute(host: HTMLElement, options: RouteOptions): MountedVie
   const notice = document.createElement("div");
   const target = document.createElement("div");
   const attribute = options.attribute ?? `data-${options.renderer}-renderer`;
-  target.id = `alice-${options.renderer}-${++nextView}`;
+  target.id = `ceqia-${options.renderer}-${++nextView}`;
   if (options.hostClass) wrapper.className = options.hostClass;
   wrapper.append(notice, target);
   // Nested Dioxus trees own their delegated events before they reach the frame.

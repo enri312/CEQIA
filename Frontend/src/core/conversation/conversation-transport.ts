@@ -106,16 +106,16 @@ export async function confirmConversationLearning(preview: ConversationLearningP
 }
 
 export async function previewVoiceOutput(exchangeId: string): Promise<VoiceOutputPreview> {
-  if (!isTauri()) throw new Error("La voz de Nyxia requiere la aplicación de escritorio.");
+  if (!isTauri()) throw new Error("La voz de CEQIA requiere la aplicación de escritorio.");
   const preview = parseVoiceOutputPreview(await invoke<unknown>("preview_voice_output", { input: { exchangeId } }));
-  recordEvent("OUTPUT", "VOICE_OUTPUT_PREVIEW", `${preview.characterCount}/${preview.characterLimit} caracteres · Fish Audio · sin audio persistente`);
+  recordEvent("OUTPUT", "VOICE_OUTPUT_PREVIEW", `${preview.characterCount}/${preview.characterLimit} caracteres · ${preview.localClip === "available" ? "copia local · sin envío a Fish" : preview.localClip === "eligible" ? "Fish Audio · frase reutilizable" : "Fish Audio · sin audio persistente"}`);
   return preview;
 }
 
 export async function confirmVoiceOutput(requestId: string): Promise<VoiceOutputResult> {
-  if (!isTauri()) throw new Error("La voz de Nyxia requiere la aplicación de escritorio.");
+  if (!isTauri()) throw new Error("La voz de CEQIA requiere la aplicación de escritorio.");
   const result = parseVoiceOutputResult(await invoke<unknown>("confirm_voice_output", { input: { requestId, confirmed: true } }));
-  recordEvent("OUTPUT", "VOICE_OUTPUT_COMPLETE", `${result.characterCount} caracteres · ${result.durationMs} ms · MP3 temporal · sin memoria ni archivo`);
+  recordEvent("OUTPUT", "VOICE_OUTPUT_COMPLETE", `${result.characterCount} caracteres · ${result.durationMs} ms · ${result.localClip === "reused" ? "MP3 local reutilizado · sin llamada a Fish" : result.localClip === "saved" ? "frase fija guardada localmente" : "MP3 temporal · sin memoria ni archivo"}`);
   return result;
 }
 

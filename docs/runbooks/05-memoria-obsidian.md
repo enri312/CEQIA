@@ -1,8 +1,8 @@
-# Memoria guardada de Alice en Obsidian
+# Memoria guardada de CEQIA en Obsidian
 
 La bóveda está en `<directorio de datos>/obsidian`. En esta instalación, el
-directorio predeterminado del lanzador es `D:\NYXIA\data`. El lanzador consulta
-`NYXIA_DATA_DIR` y luego `ALICE_DATA_DIR`. Cada checkout usa su propia carpeta
+directorio predeterminado del lanzador es `D:\CEQIA\data`. El lanzador consulta
+`CEQIA_DATA_DIR`. Cada checkout usa su propia carpeta
 `data/` si ambas variables están vacías.
 
 En Obsidian, elegir **Abrir carpeta como bóveda**, seleccionar esa carpeta y
@@ -17,7 +17,7 @@ preferencias y el espacio de trabajo en `.obsidian/`.
 ## Qué se sincroniza
 
 La fuente de los recuerdos es `<directorio de datos>/memory`, que en la
-instalación principal es `D:\NYXIA\data\memory`. El índice y el
+instalación principal es `D:\CEQIA\data\memory`. El índice y el
 **Mapa de la memoria** muestran esa ruta de forma explícita. La sincronización
 consulta los almacenes de datos; no lee módulos TypeScript para crear recuerdos.
 
@@ -30,7 +30,7 @@ consulta los almacenes de datos; no lee módulos TypeScript para crear recuerdos
 - Un mapa del almacenamiento real de `data/memory/`, con la función de cada fuente.
 
 `records.json` es el almacén de registros actual. `sessions.json` corresponde al
-formato anterior; Alice lo valida y migra sólo cuando falta `records.json`.
+formato anterior; CEQIA lo valida y migra sólo cuando falta `records.json`.
 La vista no importa ambos como recuerdos nuevos ni convierte auditorías,
 respaldos o revisiones en conocimiento adicional.
 
@@ -41,15 +41,15 @@ ni el historial completo de diálogos.
 
 Los recuerdos archivados, en conflicto, suprimidos, en reposo o retirados se
 identifican como tales en esta vista para el propietario. Su presencia en
-Obsidian no los habilita para la conversación de Alice.
+Obsidian no los habilita para la conversación de CEQIA.
 
 ## Actualización
 
 El servidor Vite que utiliza el lanzador inicia la sincronización y vuelve a
 comprobar las fuentes cada dos segundos. Al cerrar el servidor, se detiene.
-La vista puede tardar un ciclo en reflejar un cambio guardado por Alice.
+La vista puede tardar un ciclo en reflejar un cambio guardado por CEQIA.
 
-En una bóveda anterior, la primera sincronización migra `Alice (sincronizado)/`
+En una bóveda anterior, la primera sincronización migra `CEQIA (sincronizado)/`
 a `Memoria sincronizada/` y actualiza los enlaces de `Inicio.md`. Comprueba el
 marcador, el manifiesto y las huellas antes de mover la carpeta. Si coexisten
 ambas carpetas o hay una edición manual dentro de la proyección, la sincronización
@@ -71,12 +71,12 @@ Vite requiere ejecutar el comando de sincronización o el observador por separad
 También se pueden seleccionar explícitamente el proyecto y los datos:
 
 ```powershell
-node scripts/obsidian/sync.mjs --project-root "D:\NYXIA" --data-root "D:\NYXIA\data"
+node scripts/obsidian/sync.mjs --project-root "D:\CEQIA" --data-root "D:\CEQIA\data"
 ```
 
 ## Formateo manual con Python
 
-Con Alice y cualquier observador de Obsidian cerrados, desde la raíz:
+Con CEQIA y cualquier observador de Obsidian cerrados, desde la raíz:
 
 ```powershell
 npm run obsidian:sync:python
@@ -96,7 +96,7 @@ npm run obsidian:sync:python -- --data-root 'D:\Alice Prueba\data'
 ```
 
 Usa el Python de `runtime/venv/Scripts/python.exe` en Windows o
-`runtime/venv-linux/bin/python` en Linux. `ALICE_PYTHON_BIN` permite elegir otro
+`runtime/venv-linux/bin/python` en Linux. `CEQIA_PYTHON_BIN` permite elegir otro
 ejecutable mediante una ruta absoluta. El formateador no requiere PyMuPDF ni
 paquetes adicionales. La distribución de Python en instaladores sigue pendiente.
 
@@ -114,8 +114,8 @@ Ver [paridad, pruebas y mediciones](https://github.com/enri312/nyxia/blob/99e67b
 
 ## Ediciones y conflictos
 
-La sincronización es de **Alice hacia Obsidian**. Las correcciones operativas se
-hacen en Alice. Una nota nueva escrita en Obsidian aún no se importa a su memoria
+La sincronización es de **CEQIA hacia Obsidian**. Las correcciones operativas se
+hacen en CEQIA. Una nota nueva escrita en Obsidian aún no se importa a su memoria
 ni se usa automáticamente para responder.
 
 Las notas manuales se guardan fuera de `Memoria sincronizada/`. Los archivos
@@ -126,7 +126,7 @@ resolver el conflicto, la vista puede contener datos anteriores.
 
 No retirar el manifiesto o el marcador para forzar un reemplazo. Ante un error
 de lectura o un formato inválido, corregir la fuente mediante las herramientas
-de Alice y volver a ejecutar la sincronización. Consultar los mensajes del
+de CEQIA y volver a ejecutar la sincronización. Consultar los mensajes del
 lanzador o del comando; los errores no imprimen el texto de los recuerdos.
 
 La bóveda permanece excluida de Git junto con los demás datos privados. Incluirla

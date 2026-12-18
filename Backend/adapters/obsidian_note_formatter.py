@@ -26,11 +26,11 @@ def fence(content: str) -> str:
 
 
 def render_note(job: dict) -> str:
-    return (f"# {job['label']}\n\nCopia de consulta del proyecto. Editar esta nota no cambia la memoria de Alice.\n"
+    return (f"# {job['label']}\n\nCopia de consulta del proyecto. Editar esta nota no cambia la memoria de CEQIA.\n"
             "Los estados se conservan como datos; esta vista no incorpora recuerdos al contexto.\n\n"
             f"## Tema\n\n{fence(job['topic'])}\n"
             f"## Contenido\n\n{fence(job['content'])}\n"
-            f"## Estado en Alice\n\n{fence(chr(10).join(job['states']))}\n"
+            f"## Estado en CEQIA\n\n{fence(chr(10).join(job['states']))}\n"
             f"## Procedencia\n\n{fence(job['provenance'])}\n"
             f"## Fuente de almacenamiento\n\n{fence(job['storage'])}"
             f"\n## Registro tecnico\n\n{fence(job['technicalJson'])}")

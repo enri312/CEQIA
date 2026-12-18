@@ -101,7 +101,7 @@ pub fn page(props: PageProps) -> Element {
     rsx! {
         section { class: "settings-page", "aria-labelledby": "settings-title",
             header { class: "settings-heading",
-                div { p { class: "eyebrow", "CONFIGURACIÓN LOCAL · SISTEMA" } h2 { id: "settings-title", "Configuración de Nyxia" }
+                div { p { class: "eyebrow", "CONFIGURACIÓN LOCAL · SISTEMA" } h2 { id: "settings-title", "Configuración de CEQIA" }
                     p { "Las decisiones técnicas permanecen aquí para que Conversación se concentre únicamente en hablar, revisar permisos y enviar." } }
                 div { class: if count > 0 { "cloud-status ready" } else { "cloud-status offline" }, i {} "{status}" }
             }
@@ -123,7 +123,7 @@ pub fn page(props: PageProps) -> Element {
                 section { class: "settings-card", "aria-labelledby": "learning-settings-title",
                     header { div { h3 { id: "learning-settings-title", "Aprendizaje" } } }
                     for (id, field, title, detail, enabled) in [
-                        ("settings-self-study", "selfStudy", "Autoestudio al iniciar", "Programa un ciclo de estudio al activar esta opción y al abrir Nyxia.", settings.self_study_enabled),
+                        ("settings-self-study", "selfStudy", "Autoestudio al iniciar", "Programa un ciclo de estudio al activar esta opción y al abrir CEQIA.", settings.self_study_enabled),
                         ("settings-automatic-learning", "automatic", "Aprendizaje automático", "Evalúa las conversaciones nuevas para seleccionar recuerdos.", settings.automatic_learning_enabled),
                     ] {
                         label { key: "{id}", class: "context-toggle",

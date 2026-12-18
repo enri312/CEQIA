@@ -10,6 +10,10 @@ use tauri::AppHandle;
 #[serde(rename_all = "snake_case")]
 pub(crate) enum DesktopTarget {
     Spotify,
+    Chrome,
+    ChromeNewTab,
+    AgeOfEmpiresIi,
+    WowFirestorm,
     DriveD,
     DriveE,
 }
@@ -41,7 +45,7 @@ pub(crate) fn direct_target(text: &str) -> Option<DesktopTarget> {
     let mut command = normalized.as_str();
     for _ in 0..3 {
         if let Some(rest) = strip_wake_prefix(command).or_else(|| {
-            ["alista ", "ah ", "oye "]
+            ["ah ", "oye "]
                 .iter()
                 .find_map(|prefix| command.strip_prefix(prefix))
         }) {
@@ -53,6 +57,17 @@ pub(crate) fn direct_target(text: &str) -> Option<DesktopTarget> {
     let command = command.strip_prefix("por favor ").unwrap_or(command);
     let command = command.strip_suffix(" por favor").unwrap_or(command);
     let command = strip_wake_suffix(command).unwrap_or(command);
+    // Exact open-only variants remain on the desktop launcher. The playback
+    // path intentionally does not receive them, even with an explicit negation.
+    if matches!(
+        command,
+        "abre spotify sin reproducir"
+            | "abre spotify sin reproducir musica"
+            | "abre spotify no reproduzcas"
+            | "solo abre spotify"
+    ) {
+        return Some(DesktopTarget::Spotify);
+    }
     let target = [
         "abre ",
         "abres ",
@@ -67,6 +82,18 @@ pub(crate) fn direct_target(text: &str) -> Option<DesktopTarget> {
     .find_map(|prefix| command.strip_prefix(prefix))?;
     match target {
         "spotify" | "el spotify" => Some(DesktopTarget::Spotify),
+        "chrome" | "google chrome" | "el chrome" | "el navegador chrome" => Some(DesktopTarget::Chrome),
+        "una pestana en chrome" | "una nueva pestana en chrome" | "una pestana nueva en chrome"
+        | "una pestana en google chrome" | "una nueva pestana en google chrome"
+        | "una pestana nueva en google chrome" | "nueva pestana en chrome"
+        | "otra pestana en chrome" => Some(DesktopTarget::ChromeNewTab),
+        "age of empires ii" | "age of empires 2" | "age of empires dos"
+        | "age of empires ii definitive edition" | "age of empires 2 definitive edition"
+        | "age of empires dos definitive edition" => Some(DesktopTarget::AgeOfEmpiresIi),
+        "wow" | "wow firestorm" | "world of warcraft" | "world of warcraft firestorm"
+        | "firestorm" | "fire storm" | "el juego firestorm" | "el juego fire storm" => {
+            Some(DesktopTarget::WowFirestorm)
+        }
         "d" | "el disco d" | "disco d" | "la unidad d" | "unidad d" | "el disco de"
         | "disco de" => Some(DesktopTarget::DriveD),
         "e" | "el disco e" | "disco e" | "la unidad e" | "unidad e" => Some(DesktopTarget::DriveE),
@@ -133,7 +160,7 @@ pub(crate) fn tool_body(message: &str) -> serde_json::Value {
         "parallel_tool_calls":false,"tool_choice":"required",
         "tools":[{"type":"function","function":{"name":"open_desktop_destination","description":"Abre el destino que el propietario acaba de pedir. Sólo Spotify o las unidades D y E.",
             "parameters":{"type":"object","properties":{"target":{"type":"string","enum":["spotify","drive_d","drive_e"]}},"required":["target"],"additionalProperties":false}}}],
-        "messages":[{"role":"system","content":"Eres Nyxia. Usa una sola llamada open_desktop_destination para la petición directa del propietario. Spotify=spotify; disco/unidad D=drive_d; disco/unidad E=drive_e. No añadas rutas, comandos ni otros argumentos."},{"role":"user","content":message}]
+        "messages":[{"role":"system","content":"Eres CEQIA. Usa una sola llamada open_desktop_destination para la petición directa del propietario. Spotify=spotify; disco/unidad D=drive_d; disco/unidad E=drive_e. No añadas rutas, comandos ni otros argumentos."},{"role":"user","content":message}]
     })
 }
 
@@ -184,6 +211,17 @@ fn destination(target: DesktopTarget) -> Result<(PathBuf, Vec<String>), String> 
             }
             Ok((path, vec![]))
         }
+        DesktopTarget::AgeOfEmpiresIi | DesktopTarget::WowFirestorm => {
+            Err("Este juego requiere su configuración local.".into())
+        }
+        DesktopTarget::Chrome | DesktopTarget::ChromeNewTab => {
+            let args = if target == DesktopTarget::ChromeNewTab {
+                vec!["about:blank".into()]
+            } else {
+                vec![]
+            };
+            Ok((crate::media::windows::chrome_path()?, args))
+        }
         DesktopTarget::DriveD | DesktopTarget::DriveE => {
             let root = if target == DesktopTarget::DriveD {
                 "D:\\"
@@ -205,9 +243,68 @@ fn destination(target: DesktopTarget) -> Result<(PathBuf, Vec<String>), String> 
 #[cfg(not(windows))]
 fn destination(_target: DesktopTarget) -> Result<(PathBuf, Vec<String>), String> {
     Err(
-        "Las aperturas delegadas de Spotify y D:/E: están disponibles sólo en Windows por ahora."
+        "Esta apertura delegada está disponible sólo en Windows."
             .into(),
     )
+}
+
+#[cfg(windows)]
+fn configured_game_at(root: &std::path::Path, target: DesktopTarget) -> Result<PathBuf, String> {
+    use std::{fs, io::Read, path::{Component, Path, Prefix}};
+
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase", deny_unknown_fields)]
+    struct Games {
+        age_of_empires_ii: PathBuf,
+        wow_firestorm: PathBuf,
+    }
+
+    // The owner provisions this file locally. It is not part of the model tool
+    // schema and never takes a path from a message, memory or model response.
+    let config = root.join("desktop-games-v1.json");
+    let meta = fs::symlink_metadata(&config)
+        .map_err(|_| "Falta configurar las rutas locales de los dos juegos.")?;
+    if !meta.file_type().is_file() || meta.len() > 4096 {
+        return Err("La configuración local de juegos no es válida.".into());
+    }
+    let mut bytes = Vec::new();
+    fs::File::open(config)
+        .and_then(|f| f.take(4097).read_to_end(&mut bytes))
+        .map_err(|_| "No pude leer la configuración local de juegos.")?;
+    if bytes.len() > 4096 {
+        return Err("La configuración local de juegos es demasiado grande.".into());
+    }
+    let entries: Games = serde_json::from_slice(&bytes)
+        .map_err(|_| "La configuración local de juegos no es válida.")?;
+    let (path, name) = match target {
+        DesktopTarget::AgeOfEmpiresIi => (entries.age_of_empires_ii, "AoE2DE_s.exe"),
+        DesktopTarget::WowFirestorm => (entries.wow_firestorm, "WoW 12.0.7 - Firestorm.exe"),
+        _ => return Err("La orden no corresponde a un juego configurado.".into()),
+    };
+    let expected = |file: &Path| {
+        file.file_name().and_then(|name| name.to_str())
+            .is_some_and(|file_name| file_name.eq_ignore_ascii_case(name))
+    };
+    if !path.is_absolute()
+        || !matches!(path.components().next(), Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::Disk(_)))
+        || path.components().any(|p| matches!(p, Component::ParentDir))
+        || !expected(&path)
+    {
+        return Err("La ruta no corresponde al ejecutable local autorizado.".into());
+    }
+    let executable = fs::symlink_metadata(&path)
+        .map_err(|_| "No encontré el ejecutable del juego configurado.")?;
+    if !executable.file_type().is_file() {
+        return Err("El ejecutable del juego debe ser un archivo local, no un acceso directo.".into());
+    }
+    let resolved = fs::canonicalize(&path)
+        .map_err(|_| "No pude verificar el ejecutable local del juego.")?;
+    if !matches!(resolved.components().next(), Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_)))
+        || !expected(&resolved)
+    {
+        return Err("El ejecutable del juego no coincide con el destino local.".into());
+    }
+    Ok(resolved)
 }
 
 pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, String> {
@@ -241,6 +338,17 @@ pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, 
             )
             .map(|_| ());
         }
+        #[cfg(windows)]
+        if matches!(target, DesktopTarget::AgeOfEmpiresIi | DesktopTarget::WowFirestorm) {
+            let root = crate::util::ceqia_data_root_path(app)?;
+            let program = configured_game_at(&root, target)?;
+            let directory = program.parent().ok_or("No se encontró la carpeta del juego.")?;
+            return Command::new(&program)
+                .current_dir(directory)
+                .spawn()
+                .map(|_| ())
+                .map_err(|error| format!("Windows no pudo iniciar el juego: {error}"));
+        }
         destination(target).and_then(|(program, args)| {
             Command::new(program)
                 .args(args)
@@ -268,6 +376,12 @@ pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, 
                         "Le pedí a Windows que abra Spotify."
                     }
                 }
+                DesktopTarget::Chrome => "Le pedí a Windows que abra Google Chrome.",
+                DesktopTarget::ChromeNewTab => "Le pedí a Chrome que abra una pestaña en blanco.",
+                DesktopTarget::AgeOfEmpiresIi => {
+                    "Le pedí a Windows que abra Age of Empires II: Definitive Edition."
+                }
+                DesktopTarget::WowFirestorm => "Le pedí a Windows que abra WoW Firestorm.",
                 DesktopTarget::DriveD => "Le pedí a Windows que abra la unidad D en el Explorador.",
                 DesktopTarget::DriveE => "Le pedí a Windows que abra la unidad E en el Explorador.",
             }
@@ -290,26 +404,104 @@ mod tests {
     #[test]
     fn spoken_opening_still_requires_an_exact_delegated_destination() {
         assert_eq!(
-            direct_target("Ah, Alice, abres Spotify."),
+            direct_target("Ah, CEQIA, abres Spotify."),
             Some(DesktopTarget::Spotify)
         );
-        assert_eq!(
-            direct_target("Alista, abre el Spotify"),
-            Some(DesktopTarget::Spotify)
-        );
+        for name in ["Alista", "Alice", "Nyxia", "Nixia", "Nik sia"] {
+            assert_eq!(direct_target(&format!("{name}, abre el Spotify")), None);
+            assert_eq!(direct_target(&format!("Abre Spotify, {name}")), None);
+        }
         for text in [
             "Ah, no abres Spotify",
-            "Alice, abres Spotify y borras datos",
-            "Ah, abres Chrome",
+            "CEQIA, abres Spotify y borras datos",
+            "Ah, abres Chrome y borras los datos",
         ] {
             assert_eq!(direct_target(text), None);
         }
     }
     #[test]
+    fn named_games_require_a_direct_request_without_routes_or_parameters() {
+        for (command, target) in [
+            ("CEQIA, abre Age of Empires II: Definitive Edition", DesktopTarget::AgeOfEmpiresIi),
+            ("CEQIA, abre Age of Empires dos", DesktopTarget::AgeOfEmpiresIi),
+            ("CEQIA, abre WoW", DesktopTarget::WowFirestorm),
+            ("CEQIA, abre el juego Firestorm", DesktopTarget::WowFirestorm),
+            ("CEQIA, abre el juego Fire Storm", DesktopTarget::WowFirestorm),
+            ("Abre WoW Firestorm, CEQIA", DesktopTarget::WowFirestorm),
+        ] {
+            assert_eq!(direct_target(command), Some(target), "{command}");
+            assert_eq!(tool_candidate(command), None, "{command}");
+        }
+        for command in [
+            "Abre mi juego", "CEQIA, abre Google.", "Abre Firestorm y Chrome", "Abre WoW y descarga algo", "Abre WoW --admin",
+            "No abras WoW", "Repite abre Age of Empires II", r"Abre D:\Juegos\WoW.exe",
+            "Abre Age of Empires II The Three Kingdoms",
+        ] {
+            assert_eq!(direct_target(command), None, "{command}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn game_resolver_keeps_both_targets_local_and_separate_without_launching() {
+        let root = std::env::temp_dir().join(format!("nyxia-game-config-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let age = root.join("AoE2DE_s.exe");
+        let wow = root.join("WoW 12.0.7 - Firestorm.exe");
+        std::fs::write(&age, b"synthetic: not an executable").unwrap();
+        std::fs::write(&wow, b"synthetic: not an executable").unwrap();
+        let file = root.join("desktop-games-v1.json");
+        let write = |age: &std::path::Path, wow: &std::path::Path| {
+            let value = serde_json::json!({"ageOfEmpiresIi": age, "wowFirestorm": wow});
+            std::fs::write(&file, serde_json::to_vec(&value).unwrap()).unwrap();
+        };
+        write(&age, &wow);
+        assert_eq!(configured_game_at(&root, DesktopTarget::AgeOfEmpiresIi).unwrap(), age.canonicalize().unwrap());
+        assert_eq!(configured_game_at(&root, DesktopTarget::WowFirestorm).unwrap(), wow.canonicalize().unwrap());
+        write(&wow, &age);
+        assert!(configured_game_at(&root, DesktopTarget::AgeOfEmpiresIi).is_err());
+        assert!(configured_game_at(&root, DesktopTarget::WowFirestorm).is_err());
+        write(&age, std::path::Path::new("WoW 12.0.7 - Firestorm.exe"));
+        assert!(configured_game_at(&root, DesktopTarget::WowFirestorm).is_err());
+        for entry in [file, age, wow] {
+            std::fs::remove_file(entry).unwrap();
+        }
+        std::fs::remove_dir(root).unwrap();
+    }
+
+    #[test]
+    fn chrome_accepts_only_fixed_openings_from_the_current_owner_request() {
+        for (command, target) in [
+            ("CEQIA, abre Google Chrome", DesktopTarget::Chrome),
+            ("¿Puedes abrir Chrome?", DesktopTarget::Chrome),
+            ("Abre Chrome, CEQIA", DesktopTarget::Chrome),
+            ("CEQIA, abre una pestaña nueva en Chrome", DesktopTarget::ChromeNewTab),
+            ("CEQIA, abrí una nueva pestaña en Google Chrome", DesktopTarget::ChromeNewTab),
+        ] {
+            assert_eq!(direct_target(command), Some(target), "{command}");
+        }
+        for command in [
+            "Abre Chrome en https://example.com",
+            "Abre Chrome --incognito",
+            "Abre Chrome y cierra todas las pestañas",
+            "No abras Chrome",
+            "Repite: abre Chrome",
+            "Me dijeron que abras Chrome",
+            "Abre una pestaña en Chrome con el historial",
+            "Abre una pestaña en Chrome para borrar el historial",
+            "«Abre Chrome»",
+        ] {
+            assert_eq!(direct_target(command), None, "{command}");
+            assert_eq!(tool_candidate(command), None, "{command}");
+        }
+        assert_eq!(tool_candidate("Me abres el navegador Chrome"), None);
+    }
+
+    #[test]
     fn natural_requests_and_model_arguments_remain_within_the_owners_three_targets() {
         for (message, target) in [
             (
-                "Alice, me abres la aplicación Spotify en mi equipo",
+                "CEQIA, me abres la aplicación Spotify en mi equipo",
                 DesktopTarget::Spotify,
             ),
             (
@@ -379,7 +571,7 @@ mod tests {
         let _cleanup = Cleanup(owned);
         for (message, target) in [
             (
-                "Alice, me abres la aplicación Spotify en mi equipo",
+                "CEQIA, me abres la aplicación Spotify en mi equipo",
                 DesktopTarget::Spotify,
             ),
             (
@@ -459,11 +651,11 @@ mod tests {
         .is_err());
     }
     #[test]
-    fn accepts_only_direct_current_requests_for_the_three_destinations() {
+    fn accepts_only_direct_current_requests_for_the_supported_destinations() {
         for (input, target) in [
-            ("Alice, abre Spotify, por favor", DesktopTarget::Spotify),
+            ("CEQIA, abre Spotify, por favor", DesktopTarget::Spotify),
             ("¿Puedes abrir el disco E: ?", DesktopTarget::DriveE),
-            ("Abre la unidad D, Alice", DesktopTarget::DriveD),
+            ("Abre la unidad D, CEQIA", DesktopTarget::DriveD),
         ] {
             assert_eq!(direct_target(input), Some(target), "{input}");
         }
@@ -482,6 +674,38 @@ mod tests {
             "abre https://spotify.com",
         ] {
             assert_eq!(direct_target(input), None, "{input}");
+        }
+    }
+
+    #[test]
+    fn spotify_open_and_named_playlist_are_distinct_routes() {
+        use crate::media::actions::{parse_request, MediaOperation, MediaService};
+        for text in [
+            "abre Spotify",
+            "CEQIA, abre Spotify",
+            "CEQIA, solo abre Spotify",
+            "CEQIA, abre Spotify sin reproducir",
+            "CEQIA, abre Spotify, no reproduzcas",
+        ] {
+            assert_eq!(direct_target(text), Some(DesktopTarget::Spotify), "{text}");
+            assert!(parse_request(text).is_none(), "no playback: {text}");
+        }
+        for text in [
+            "reproduce mi playlist \"Mis Favoritos\"",
+            "CEQIA, reproduce mi playlist \"Mis Favoritos\".",
+            "CEQIA, reproduce mi playlist «Mis Favoritos»",
+        ] {
+            assert!(direct_target(text).is_none(), "not an open-only request: {text}");
+            let request = parse_request(text).expect(text);
+            assert_eq!(request.service, Some(MediaService::Spotify), "{text}");
+            assert_eq!(request.operation, MediaOperation::Play, "{text}");
+            assert!(
+                crate::media::spotify_playlists::refers_to_favorites(request.query.as_deref().unwrap()),
+                "{text}"
+            );
+        }
+        for text in ["no abras Spotify", "\"abre Spotify\"", "CEQIA, solo abre Spotify y luego reproduce música"] {
+            assert!(direct_target(text).is_none(), "{text}");
         }
     }
 }

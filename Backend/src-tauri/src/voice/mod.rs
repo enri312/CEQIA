@@ -1,3 +1,4 @@
+mod clip_cache;
 pub(crate) mod input;
 pub(crate) mod output;
 pub(crate) mod profile;

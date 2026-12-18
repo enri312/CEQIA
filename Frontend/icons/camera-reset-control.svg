@@ -1,39 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Restablecer vista" data-icon="reset" data-semantic="camera reset home-dock" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Restablecer vista" data-icon="reset" data-semantic="camera reset home-dock" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
   <title>Restablecer vista</title>
-  <desc>Una flecha de retorno abraza el símbolo de la posición inicial.</desc>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="reset"] .nx-signal { animation: alice-reset-glint 3.2s ease-in-out infinite; }
-    }
-    @keyframes alice-reset-glint { 0%,100% { opacity: 1; } 50% { opacity: .52; } }
-  </style>
   <defs>
-    <radialGradient id="alice-reset-ambient" cx=".47" cy=".42" r=".58"><stop stop-color="#d2c2ff" stop-opacity=".28"/><stop offset=".63" stop-color="#7999fb" stop-opacity=".17"/><stop offset="1" stop-color="#7999fb" stop-opacity="0"/></radialGradient>
-    <linearGradient id="alice-reset-glass" x2=".85" y2="1"><stop stop-color="#344863"/><stop offset=".38" stop-color="#182740"/><stop offset=".68" stop-color="#101a2d"/><stop offset="1" stop-color="#091120"/></linearGradient>
-    <linearGradient id="alice-reset-rim" x2="1" y2="1"><stop stop-color="#eff8ff" stop-opacity=".91"/><stop offset=".27" stop-color="#d2c2ff"/><stop offset=".53" stop-color="#617e9d"/><stop offset=".81" stop-color="#7999fb"/><stop offset="1" stop-color="#b3d8fa" stop-opacity=".58"/></linearGradient>
-    <linearGradient id="alice-reset-sheen" x2=".32" y2="1"><stop stop-color="#d9f9ff" stop-opacity=".22"/><stop offset=".45" stop-color="#9abdff" stop-opacity=".045"/><stop offset="1" stop-color="#9abdff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="alice-reset-steel" x1=".08" y1="0" x2=".58" y2="1"><stop stop-color="#edf8ff"/><stop offset=".18" stop-color="#91aecb"/><stop offset=".42" stop-color="#455c7b"/><stop offset=".53" stop-color="#273a53"/><stop offset=".8" stop-color="#102036"/><stop offset="1" stop-color="#526882"/></linearGradient>
-    <linearGradient id="alice-reset-signal" x1=".06" y1="0" x2=".82" y2="1"><stop stop-color="#effdff"/><stop offset=".28" stop-color="#d2c2ff"/><stop offset=".67" stop-color="#7999fb"/><stop offset="1" stop-color="#142345"/></linearGradient>
-    <radialGradient id="alice-reset-well" cx=".36" cy=".3" r=".76"><stop stop-color="#20314f"/><stop offset=".6" stop-color="#0c172a"/><stop offset="1" stop-color="#040818"/></radialGradient>
+    <linearGradient id="ceqia-reset-camera-glass" x2=".76" y2="1">
+      <stop stop-color="#3c557e"/><stop offset=".43" stop-color="#212c4e"/><stop offset=".83" stop-color="#111831"/><stop offset="1" stop-color="#332454"/>
+    </linearGradient>
+    <linearGradient id="ceqia-reset-camera-edge" x2=".8" y2="1">
+      <stop stop-color="#d1efff"/><stop offset=".33" stop-color="#79bde8"/><stop offset=".65" stop-color="#6866a0"/><stop offset="1" stop-color="#cb90de"/>
+    </linearGradient>
+    <linearGradient id="ceqia-reset-camera-mark" x2=".55" y2="1">
+      <stop stop-color="#f7fcff"/><stop offset=".57" stop-color="#e0f5ff"/><stop offset="1" stop-color="#ffd3a3"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="50" cy="50" rx="48" ry="47" fill="url(#alice-reset-ambient)"/>
-    <g data-part="return-home">
-      <circle cx="51" cy="51" r="35.4" fill="url(#alice-reset-glass)" stroke="url(#alice-reset-rim)" stroke-width="1.05"/>
-      <circle cx="51" cy="51" r="30" fill="url(#alice-reset-well)" stroke="#7999fb" stroke-width="0.8"/>
-      <circle cx="51" cy="51" r="26" fill="none" stroke="#7999fb" stroke-width="0.72" stroke-dasharray="1.4 3.6" opacity=".53"/>
-      <path d="M23 36C33 20 54 15 71 25C90 35 95 56 84 73C75 87 57 91 42 85" fill="none" stroke="#060b20" stroke-width="13"/>
-      <path d="M23 36C33 20 54 15 71 25C90 35 95 56 84 73C75 87 57 91 42 85" fill="none" stroke="#7999fb" stroke-width="8.5"/>
-      <path d="M26 33C40 17 60 19 72 27C87 38 89 56 85 66" fill="none" stroke="#eff1ff" stroke-width="2.15"/>
-      <path d="M17 19L15 44L39 38L27 32Z" fill="#d2c2ff" stroke="#fff" stroke-width="1.12"/>
-      <path d="M32 51L51 35L70 51H64V68H38V51Z" fill="url(#alice-reset-signal)" stroke="#f4f1ff" stroke-width="1.45"/>
-      <path d="M45 68V55H57V68Z" fill="url(#alice-reset-well)" stroke="#f4f1ff" stroke-width="1.15"/>
-      <path d="M41 49L51 41L61 49" fill="none" stroke="#fff" stroke-width="1.35" opacity=".85"/>
-      <g class="nx-signal">
-      <circle cx="50.9" cy="61.5" r="3.0749999999999997" fill="#d2c2ff" stroke="none" stroke-width="1" opacity=".15"/>
-      <circle cx="50.9" cy="61.5" r="1.5" fill="#0b1727" stroke="#d2c2ff" stroke-width="0.68"/>
-      <circle cx="50.9" cy="61.5" r="0.675" fill="#f5fcff" stroke="none" stroke-width="1"/>
-    </g>
-    </g>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-reset-camera-glass)" stroke="url(#ceqia-reset-camera-edge)" stroke-width="5.1"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".48" stroke="#ffd3a3" stroke-opacity=".24" stroke-width="2.1"/>
+  <path d="M31 49q0-21 21-21h40M116 168h31q21 0 21-21v-12" fill="none" stroke="url(#ceqia-reset-camera-edge)" stroke-width="3.2" stroke-linecap="round"/>
+  <g data-part="return-home" fill="none" stroke="url(#ceqia-reset-camera-mark)" stroke-width="7.1" stroke-linecap="round" stroke-linejoin="round">
+    <path data-feature="centered-frame" d="M50 78V52h26m48 0h26v26m0 44v26h-26m-48 0H50v-26" stroke-width="7.4"/>
+    <path d="m100 85 15 15-15 15-15-15z" fill="#ffd3a3" stroke="none"/>
   </g>
 </svg>

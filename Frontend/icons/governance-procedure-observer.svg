@@ -4,18 +4,18 @@
   <style>
     @media(prefers-reduced-motion:no-preference) {
       [data-icon="procedures"] .nx-instrument {
-        animation: alice-procedures-comparison-reader 7.4s ease-in-out infinite;
+        animation: ceqia-procedures-comparison-reader 7.4s ease-in-out infinite;
       }
-      [data-icon="procedures"] .nx-signal { animation: alice-procedures-glint 3.1s ease-in-out infinite; }
-      [data-icon="procedures"] .nx-detail-flow { animation: alice-procedures-trace 5.9s linear infinite; }
-      [data-icon="procedures"] .nx-detail-pulse { animation: alice-procedures-phase 5.9s ease-in-out infinite; }
+      [data-icon="procedures"] .nx-signal { animation: ceqia-procedures-glint 3.1s ease-in-out infinite; }
+      [data-icon="procedures"] .nx-detail-flow { animation: ceqia-procedures-trace 5.9s linear infinite; }
+      [data-icon="procedures"] .nx-detail-pulse { animation: ceqia-procedures-phase 5.9s ease-in-out infinite; }
       [data-icon="procedures"] .nx-detail-delay-1 { animation-delay: 1.12s; }
       [data-icon="procedures"] .nx-detail-delay-2 { animation-delay: 2.24s; }
     }
-    @keyframes alice-procedures-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
-    @keyframes alice-procedures-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
-    @keyframes alice-procedures-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
-    @keyframes alice-procedures-comparison-reader {
+    @keyframes ceqia-procedures-glint { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
+    @keyframes ceqia-procedures-trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+    @keyframes ceqia-procedures-phase { 0%, 48%, 100% { opacity: .44; } 24% { opacity: .92; } }
+    @keyframes ceqia-procedures-comparison-reader {
       0%, 100% { transform: translateX(0); opacity: .62; }
       25% { transform: translateX(3.7px); opacity: .92; }
       50% { transform: translateX(7.4px); opacity: .84; }
@@ -24,9 +24,9 @@
   </style>
   <style>
     @media(prefers-reduced-motion:no-preference) {
-      [data-icon="procedures"] .nx-component-accent { animation: alice-procedures-component-detail 9.9s ease-in-out infinite; }
+      [data-icon="procedures"] .nx-component-accent { animation: ceqia-procedures-component-detail 9.9s ease-in-out infinite; }
     }
-    @keyframes alice-procedures-component-detail {
+    @keyframes ceqia-procedures-component-detail {
       0%, 100% { transform: translateX(0); opacity: .56; }
       18%, 35%, 66%, 81% { transform: translateX(13px); opacity: .91; }
       47%, 53% { transform: translateX(26px); opacity: .87; }
@@ -37,10 +37,10 @@
       [data-icon="procedures"] .nx-module-drift {
         transform-box: fill-box;
         transform-origin: center;
-        animation: alice-procedures-module-drift 8.55s cubic-bezier(.38,.01,.31,1) infinite;
+        animation: ceqia-procedures-module-drift 8.55s cubic-bezier(.38,.01,.31,1) infinite;
       }
     }
-    @keyframes alice-procedures-module-drift {
+    @keyframes ceqia-procedures-module-drift {
       0%, 100% { transform: none; }
       26% { transform: translateX(2.65px); }
       51% { transform: translateX(4.35px) scaleY(.91); }
@@ -52,10 +52,10 @@
       [data-icon="procedures"] .nx-secondary-motion {
         transform-box: fill-box;
         transform-origin: center;
-        animation: alice-procedures-secondary-motion 7.4s cubic-bezier(.37,.05,.28,1) infinite;
+        animation: ceqia-procedures-secondary-motion 7.4s cubic-bezier(.37,.05,.28,1) infinite;
       }
     }
-    @keyframes alice-procedures-secondary-motion {
+    @keyframes ceqia-procedures-secondary-motion {
       0%, 100% { transform: none; }
       24% { transform: scaleY(1.17); }
       49% { transform: scaleY(.68) translateX(.38px); }
@@ -67,59 +67,62 @@
       [data-icon="procedures"] .nx-working-part {
         transform-box: fill-box;
         transform-origin: center;
-        animation: alice-procedures-step-pair-reader 9.3s ease-in-out infinite;
+        animation: ceqia-procedures-step-pair-reader 9.3s ease-in-out infinite;
       }
     }
-    @keyframes alice-procedures-step-pair-reader {
+    @keyframes ceqia-procedures-step-pair-reader {
       0%, 17%, 100% { transform: none; }
       31%, 47%, 84% { transform: translateX(13px); }
       61%, 72% { transform: translateX(26px); }
     }
   </style>
   <defs>
-<radialGradient id="alice-procedures-ambient" cx=".43" cy=".41" r=".58">
+<radialGradient id="ceqia-procedures-ambient" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#68c9ff" stop-opacity="0.31"/>
 <stop offset="0.53" stop-color="#e56bf4" stop-opacity="0.17"/>
 <stop offset="1" stop-color="#e56bf4" stop-opacity="0"/>
 </radialGradient>
-<linearGradient id="alice-procedures-glass" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-procedures-glass" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#384963"/>
 <stop offset="0.37" stop-color="#1a2740"/>
 <stop offset="0.73" stop-color="#101a31"/>
 <stop offset="1" stop-color="#080f22"/>
 </linearGradient>
-<linearGradient id="alice-procedures-rim" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-procedures-rim" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#edf8ff"/>
 <stop offset="0.23" stop-color="#68c9ff"/>
 <stop offset="0.51" stop-color="#4f648a"/>
 <stop offset="0.77" stop-color="#e56bf4"/>
 <stop offset="1" stop-color="#f9ac74"/>
 </linearGradient>
-<linearGradient id="alice-procedures-beam" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-procedures-beam" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#edf8ff"/>
 <stop offset="0.22" stop-color="#68c9ff"/>
 <stop offset="0.6" stop-color="#e56bf4"/>
 <stop offset="1" stop-color="#172f4c"/>
 </linearGradient>
-<radialGradient id="alice-procedures-well" cx=".43" cy=".41" r=".58">
+<radialGradient id="ceqia-procedures-well" cx=".43" cy=".41" r=".58">
 <stop offset="0" stop-color="#182843"/>
 <stop offset="0.65" stop-color="#0e1730"/>
 <stop offset="1" stop-color="#080f23"/>
 </radialGradient>
-<linearGradient id="alice-procedures-sheen" x1=".05" y1="0" x2=".87" y2="1">
+<linearGradient id="ceqia-procedures-sheen" x1=".05" y1="0" x2=".87" y2="1">
 <stop offset="0" stop-color="#edf8ff" stop-opacity="0.32"/>
 <stop offset="0.41" stop-color="#edf8ff" stop-opacity="0.07"/>
 <stop offset="0.63" stop-color="#e56bf4" stop-opacity="0.08"/>
 <stop offset="1" stop-color="#edf8ff" stop-opacity="0"/>
 </linearGradient>
-  </defs>
+  <linearGradient id="ceqia-procedures-relief-facet" x1="5%" y1="3%" x2="89%" y2="94%"><stop offset="0" stop-color="#fff8ff"/><stop offset=".18" stop-color="#debbf4"/><stop offset="0.306" stop-color="#e5c8f6"/><stop offset="0.465" stop-color="#644177"/><stop offset=".55" stop-color="#774d8a"/><stop offset="1" stop-color="#2c1f42"/></linearGradient>
+<linearGradient id="ceqia-procedures-relief-plate" x1="0%" y1="0%" x2="54%" y2="100%"><stop offset="0" stop-color="#ddb9f3"/><stop offset=".18" stop-color="#a27ab2"/><stop offset=".5" stop-color="#1a1633"/><stop offset="1" stop-color="#271a39"/></linearGradient>
+<linearGradient id="ceqia-procedures-relief-recess" x1="0%" y1="5%" x2="88%" y2="100%"><stop offset="0" stop-color="#58516f"/><stop offset=".21" stop-color="#1b1735"/><stop offset=".74" stop-color="#090c1d"/><stop offset="1" stop-color="#221834"/></linearGradient>
+</defs>
   <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-<ellipse cx="50" cy="49" rx="48" ry="48" fill="url(#alice-procedures-ambient)" stroke="none" stroke-width="0.65"/>
+<ellipse cx="50" cy="49" rx="48" ry="48" fill="url(#ceqia-procedures-ambient)" stroke="none" stroke-width="0.65"/>
 <g data-part="repeated-sequence">
 <rect x="8" y="9.8" width="31" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="8" y="8" width="31" height="8" rx="3.7" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="8" y="8" width="31" height="8" rx="3.7" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="8.95" y="8.95" width="29.1" height="6.1" rx="3.2" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="9.7" y="9.7" width="27.6" height="4.6" rx="2.4" fill="url(#alice-procedures-sheen)" stroke="#68c9ff" stroke-width="0.53" opacity=".65"/>
+<rect x="9.7" y="9.7" width="27.6" height="4.6" rx="2.4" fill="url(#ceqia-procedures-sheen)" stroke="#68c9ff" stroke-width="0.53" opacity=".65"/>
 <path d="M12.7 9.25h12.709999999999999" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M36 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#68c9ff" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="12" cy="12" rx="2.1" ry="2.1" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".17"/>
@@ -129,9 +132,9 @@
 <rect x="15.7" y="10.95" width="11.56" height="1.96" rx="0.8" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M16.2 11.23h10.445999999999998" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
 <rect x="43" y="9.8" width="33" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="43" y="8" width="33" height="8" rx="3.7" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="43" y="8" width="33" height="8" rx="3.7" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="43.95" y="8.95" width="31.1" height="6.1" rx="3.2" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="44.7" y="9.7" width="29.6" height="4.6" rx="2.4" fill="url(#alice-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
+<rect x="44.7" y="9.7" width="29.6" height="4.6" rx="2.4" fill="url(#ceqia-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
 <path d="M47.7 9.25h13.53" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M73 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#e56bf4" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="47" cy="12" rx="2.1" ry="2.1" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".17"/>
@@ -141,9 +144,9 @@
 <rect x="50.7" y="10.95" width="9.72" height="1.96" rx="0.8" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M51.2 11.23h8.629999999999999" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
 <rect x="80" y="9.8" width="13" height="8" rx="3.7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="80" y="8" width="13" height="8" rx="3.7" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="80" y="8" width="13" height="8" rx="3.7" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="80.95" y="8.95" width="11.1" height="6.1" rx="3.2" fill="#f9ac74" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="81.7" y="9.7" width="9.6" height="4.6" rx="2.4" fill="url(#alice-procedures-sheen)" stroke="#f9ac74" stroke-width="0.53" opacity=".65"/>
+<rect x="81.7" y="9.7" width="9.6" height="4.6" rx="2.4" fill="url(#ceqia-procedures-sheen)" stroke="#f9ac74" stroke-width="0.53" opacity=".65"/>
 <path d="M84.7 9.25h3.5999999999999996" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M90 10.3q-1 2.4050000000000002 -4.7 2.4050000000000002" fill="none" stroke="#f9ac74" stroke-width="0.66" opacity=".9"/>
 <ellipse cx="84" cy="12" rx="2.1" ry="2.1" fill="#f9ac74" stroke="none" stroke-width="0" opacity=".17"/>
@@ -158,9 +161,9 @@
 <path d="M25 16v8l8 5M74 16v9l9 9m-49 31v9l-8 5m54-19v17l-13 6" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
 <g data-part="observed-events">
 <rect x="6" y="22.8" width="59" height="48" rx="7" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="6" y="21" width="59" height="48" rx="7" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="6" y="21" width="59" height="48" rx="7" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="6.95" y="21.95" width="57.1" height="46.1" rx="6.5" fill="#68c9ff" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="7.7" y="22.7" width="55.6" height="44.6" rx="5.7" fill="url(#alice-procedures-sheen)" stroke="#68c9ff" stroke-width="0.53" opacity=".65"/>
+<rect x="7.7" y="22.7" width="55.6" height="44.6" rx="5.7" fill="url(#ceqia-procedures-sheen)" stroke="#68c9ff" stroke-width="0.53" opacity=".65"/>
 <path d="M14 22.25h24.189999999999998" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M62 60q-1 4.55 -8 4.55" fill="none" stroke="#68c9ff" stroke-width="0.66" opacity=".9"/>
 <rect x="12" y="25" width="34" height="3.5" rx="1.6" fill="#080f23" stroke="#e56bf4" stroke-width="0.53"/>
@@ -175,11 +178,11 @@
     <path d="M17 38.3h36" fill="none" stroke="#080f23" stroke-width="2.75"/>
     <path d="M17 38.3h36" fill="none" stroke="#68c9ff" stroke-width="0.85"/>
     <path d="M17 38.3h36" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1.1 4.7" opacity=".8"/>
-    <rect x="19.45" y="35.8" width="5.1" height="5.1" rx="1" fill="url(#alice-procedures-glass)" stroke="#68c9ff" stroke-width="0.88"/>
+    <rect x="19.45" y="35.8" width="5.1" height="5.1" rx="1" fill="url(#ceqia-procedures-glass)" stroke="#68c9ff" stroke-width="0.88"/>
     <path d="M20.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
-    <path d="M35 35.3l3 3l-3 3l-3 -3Z" fill="url(#alice-procedures-beam)" stroke="#68c9ff" stroke-width="0.8"/>
+    <path d="M35 35.3l3 3l-3 3l-3 -3Z" fill="url(#ceqia-procedures-beam)" stroke="#68c9ff" stroke-width="0.8"/>
     <path d="M33.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
-    <circle cx="48" cy="38.3" r="2.6" fill="url(#alice-procedures-glass)" stroke="#68c9ff" stroke-width="0.91"/>
+    <circle cx="48" cy="38.3" r="2.6" fill="url(#ceqia-procedures-glass)" stroke="#68c9ff" stroke-width="0.91"/>
     <path d="M46.95 41.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
   </g>
   <g data-part="repeated-evidence">
@@ -188,11 +191,11 @@
     <path d="M17 53.3h36" fill="none" stroke="#080f23" stroke-width="2.75"/>
     <path d="M17 53.3h36" fill="none" stroke="#e56bf4" stroke-width="0.85"/>
     <path d="M17 53.3h36" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1.1 4.7" opacity=".8"/>
-    <rect x="19.45" y="50.8" width="5.1" height="5.1" rx="1" fill="url(#alice-procedures-glass)" stroke="#e56bf4" stroke-width="0.88"/>
+    <rect x="19.45" y="50.8" width="5.1" height="5.1" rx="1" fill="url(#ceqia-procedures-glass)" stroke="#e56bf4" stroke-width="0.88"/>
     <path d="M20.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
-    <path d="M35 50.3l3 3l-3 3l-3 -3Z" fill="url(#alice-procedures-beam)" stroke="#e56bf4" stroke-width="0.8"/>
+    <path d="M35 50.3l3 3l-3 3l-3 -3Z" fill="url(#ceqia-procedures-beam)" stroke="#e56bf4" stroke-width="0.8"/>
     <path d="M33.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
-    <circle cx="48" cy="53.3" r="2.6" fill="url(#alice-procedures-glass)" stroke="#e56bf4" stroke-width="0.91"/>
+    <circle cx="48" cy="53.3" r="2.6" fill="url(#ceqia-procedures-glass)" stroke="#e56bf4" stroke-width="0.91"/>
     <path d="M46.95 56.7h2.1" fill="none" stroke="#edf8ff" stroke-width="0.47" opacity=".7"/>
   </g>
 <rect x="13" y="63" width="39" height="3.5" rx="1.6" fill="#080f23" stroke="#68c9ff" stroke-width="0.53"/>
@@ -227,13 +230,14 @@
         <path d="M21.05 34.38 22 35.7l.95-1.32m-1.9 22.22.95-1.32.95 1.32" fill="#eac198" stroke="#ffdbc0" stroke-width=".47"/>
       </g>
     </g>
-  </g>
+  <g data-part="comparison-pair-couplers" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 43h3.2m-3.2 5.3h3.2m9.8-5.3h3.2m-3.2 5.3h3.2m9.8-5.3h3.2m-3.2 5.3h3.2" fill="none" stroke="#ffd4a0" stroke-width=".45"/><path d="M22 44.4l1.05 1.1L22 46.6l-1.05-1.1Zm13 0 1.05 1.1L35 46.6l-1.05-1.1Zm13 0 1.05 1.1L48 46.6l-1.05-1.1Z" fill="#4d264a" stroke="#f9c98f" stroke-width=".46"/></g>
+</g>
 </g>
 <g data-part="sequence-matching">
 <ellipse cx="78" cy="36.1" rx="16" ry="16" fill="#080f23" stroke="none" stroke-width="0.65"/>
-<ellipse cx="78" cy="35" rx="15" ry="15" fill="url(#alice-procedures-rim)" stroke="#edf8ff" stroke-width="0.75"/>
-<ellipse cx="78" cy="35" rx="13.3" ry="13.3" fill="url(#alice-procedures-glass)" stroke="#e56bf4" stroke-width="0.73"/>
-<ellipse cx="78" cy="35" rx="11.8" ry="11.8" fill="url(#alice-procedures-well)" stroke="#e56bf4" stroke-width="0.46"/>
+<ellipse cx="78" cy="35" rx="15" ry="15" fill="url(#ceqia-procedures-rim)" stroke="#edf8ff" stroke-width="0.75"/>
+<ellipse cx="78" cy="35" rx="13.3" ry="13.3" fill="url(#ceqia-procedures-relief-facet)" stroke="#e56bf4" stroke-width="0.84"/>
+<ellipse cx="78" cy="35" rx="11.8" ry="11.8" fill="url(#ceqia-procedures-relief-recess)" stroke="#e56bf4" stroke-width="0.46"/>
 <g transform="rotate(0 78 35)">
 <path d="M78 21.2v2.4" fill="none" stroke="#edf8ff" stroke-width="0.56"/>
 </g>
@@ -283,15 +287,15 @@
 <path d="M78 21.2v1.15" fill="none" stroke="#e56bf4" stroke-width="0.56"/>
 </g>
 <path d="M68.25 29.3a11.25 11.25 0 0 1 12.9 -5.8500000000000005" fill="none" stroke="#edf8ff" stroke-width="0.53" opacity=".58"/>
-<path d="M73 34l4-3 6 4-6 4Z" fill="url(#alice-procedures-beam)" stroke="#f9ac74" stroke-width="0.72"/>
+<path d="M73 34l4-3 6 4-6 4Z" fill="url(#ceqia-procedures-beam)" stroke="#f9ac74" stroke-width="0.72"/>
 <path d="M69 42h5l2-2 3 2 5-3 3 2" fill="none" stroke="#68c9ff" stroke-width="0.83"/>
 <ellipse cx="77" cy="35" rx="2.4" ry="2.4" fill="#f9ac74" stroke="none" stroke-width="0" opacity=".17"/>
 <ellipse cx="77" cy="35" rx="1.2" ry="1.2" fill="#f9ac74" stroke="#080f23" stroke-width="0.42"/>
 <ellipse cx="76.85" cy="34.77" rx="0.35" ry="0.35" fill="#edf8ff" stroke="none" stroke-width="0.65"/>
 <rect x="68" y="53.8" width="25" height="16" rx="4.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="68" y="52" width="25" height="16" rx="4.6" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="68" y="52" width="25" height="16" rx="4.6" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="68.95" y="52.95" width="23.1" height="14.1" rx="4.1" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="69.7" y="53.7" width="21.6" height="12.6" rx="3.3" fill="url(#alice-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
+<rect x="69.7" y="53.7" width="21.6" height="12.6" rx="3.3" fill="url(#ceqia-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
 <path d="M73.6 53.25h10.25" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M90 61.4q-1 2.9899999999999998 -5.6 2.9899999999999998" fill="none" stroke="#e56bf4" stroke-width="0.66" opacity=".9"/>
 <rect x="72" y="56" width="17" height="3.5" rx="1.6" fill="#080f23" stroke="#68c9ff" stroke-width="0.53"/>
@@ -301,7 +305,8 @@
 <rect x="72.7" y="61.72" width="9.05" height="1.96" rx="0.8" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M73.2 62h7.932" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
   <g data-part="sequence-comparator">
-    <rect x="70.8" y="28" width="14.4" height="14" rx="3.25" fill="#080f23" stroke="#e56bf4" stroke-width="0.6"/>
+    <rect x="70.8" y="28" width="14.4" height="14" rx="3.25" fill="url(#ceqia-procedures-relief-recess)" stroke="#e56bf4" stroke-width=".85"/>
+<g data-part="focal-surface-relief" stroke-linecap="round"><path d="M72 39.5v-7.6q0-2.9 3.1-2.9h7.1" fill="none" stroke="url(#ceqia-procedures-relief-facet)" stroke-width=".92" opacity=".89"/><path d="M73.3 33.25h9.35m-9.35 5.7h9.35" fill="none" stroke="#120d2a" stroke-width=".94" opacity=".8"/></g>
     <path d="M73.1 32.2h9.8m-9.8 5.7h9.8" fill="none" stroke="#edf8ff" stroke-width="0.8"/>
     <circle cx="74.3" cy="32.2" r="0.86" fill="#68c9ff" stroke="#080f23" stroke-width="0.36"/>
     <circle cx="74.3" cy="37.9" r="0.86" fill="#e56bf4" stroke="#080f23" stroke-width="0.36"/>
@@ -331,35 +336,41 @@
           <path d="M74.28 34.44v1.12" stroke="#fff3df" stroke-width=".57"/>
         </g>
       </g>
-    </g>
+    <g data-engraving="comparator-clamp-edge" aria-hidden="true">
+  <path d="M68.55 31.45h1.35v1.9l-.52.69v-1.83Z" fill="#ffdab9" opacity=".43"/>
+  <path d="M68.65 37.75v1.42h1.85m14.99-.1h1.2v-1.47" fill="none" stroke="#071229" stroke-width="1.18" stroke-linecap="round" opacity=".78" transform="translate(0 0.40)"/>
+  <path d="M68.65 37.75v1.42h1.85m14.99-.1h1.2v-1.47" fill="none" stroke="#ffdab9" stroke-width="0.64" stroke-linecap="round" opacity=".84"/>
+</g>
+</g>
   </g>
 </g>
 <g data-part="owner-review">
 <rect x="11" y="75.8" width="78" height="17" rx="6.6" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="11" y="74" width="78" height="17" rx="6.6" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="11" y="74" width="78" height="17" rx="6.6" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="11.95" y="74.95" width="76.1" height="15.1" rx="6.1" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="12.7" y="75.7" width="74.6" height="13.6" rx="5.3" fill="url(#alice-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
+<rect x="12.7" y="75.7" width="74.6" height="13.6" rx="5.3" fill="url(#ceqia-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
 <path d="M18.6 75.25h31.979999999999997" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M86 82.4q-1 4.29 -7.6 4.29" fill="none" stroke="#e56bf4" stroke-width="0.66" opacity=".9"/>
 <g transform="translate(21 83) scale(0.9)">
 <path d="M-3 0v-2.2a3 3 0 0 1 6 0V0" fill="none" stroke="#edf8ff" stroke-width="1.3"/>
-<rect x="-4.8" y="0" width="9.6" height="6.7" rx="1.65" fill="url(#alice-procedures-well)" stroke="#f9ac74" stroke-width="0.85"/>
+<rect x="-4.8" y="0" width="9.6" height="6.7" rx="1.65" fill="url(#ceqia-procedures-well)" stroke="#f9ac74" stroke-width="0.85"/>
 <ellipse cx="0" cy="2.2" rx="1" ry="1" fill="#f9ac74" stroke="none" stroke-width="0.65"/>
 <path d="M0 3v1.7" fill="none" stroke="#edf8ff" stroke-width="0.72"/>
 </g>
 <rect x="30" y="79" width="25" height="8" rx="2.3" fill="#080f23" stroke="#68c9ff" stroke-width="0.55"/>
 <path d="M31.5 84.2h3.25l3 -2.4l2.5 3.12l3.5000000000000004 -4.88l3.5000000000000004 4.24h6.25" fill="none" stroke="#68c9ff" stroke-width="0.9"/>
 <rect x="60" y="79.8" width="22" height="10" rx="3" fill="#080f23" stroke="none" stroke-width="0" opacity=".77"/>
-<rect x="60" y="78" width="22" height="10" rx="3" fill="url(#alice-procedures-glass)" stroke="url(#alice-procedures-rim)" stroke-width="1.05"/>
+<rect x="60" y="78" width="22" height="10" rx="3" fill="url(#ceqia-procedures-glass)" stroke="url(#ceqia-procedures-rim)" stroke-width="1.05"/>
 <rect x="60.95" y="78.95" width="20.1" height="8.1" rx="2.5" fill="#e56bf4" stroke="none" stroke-width="0" opacity=".13"/>
-<rect x="61.7" y="79.7" width="18.6" height="6.6" rx="1.7" fill="url(#alice-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
+<rect x="61.7" y="79.7" width="18.6" height="6.6" rx="1.7" fill="url(#ceqia-procedures-sheen)" stroke="#e56bf4" stroke-width="0.53" opacity=".65"/>
 <path d="M64 79.25h9.02" fill="none" stroke="#edf8ff" stroke-width="0.74" opacity=".78"/>
 <path d="M79 83q-1 1.9500000000000002 -4 1.9500000000000002" fill="none" stroke="#e56bf4" stroke-width="0.66" opacity=".9"/>
-<path d="M66 80.75l2.25 2.25l-2.25 2.25l-2.25 -2.25Z" fill="url(#alice-procedures-beam)" stroke="#68c9ff" stroke-width="0.7"/>
+<path d="M66 80.75l2.25 2.25l-2.25 2.25l-2.25 -2.25Z" fill="url(#ceqia-procedures-beam)" stroke="#68c9ff" stroke-width="0.7"/>
 <path d="M63.75 83h4.5m-2.25 -2.25v4.5" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
 <rect x="71" y="81" width="8" height="3.5" rx="1.6" fill="#080f23" stroke="#f9ac74" stroke-width="0.53"/>
 <rect x="71.7" y="81.72" width="3.37" height="1.96" rx="0.8" fill="#f9ac74" stroke="none" stroke-width="0" opacity=".87"/>
 <path d="M72.2 82h2.2640000000000002" fill="none" stroke="#edf8ff" stroke-width="0.25" opacity=".8"/>
+<g data-part="review-evidence-margin" stroke-linecap="round" stroke-linejoin="round"><path d="M64 88h4l1.5-1.8h5L76 88h6" fill="none" stroke="#f4adff" stroke-width=".65"/><circle cx="65.2" cy="88" r=".52" fill="#f8cdff"/><circle cx="82" cy="88" r=".55" fill="#ffba8e"/></g>
 </g>
 </g>
 <g data-part="verification-bridge">
@@ -368,14 +379,14 @@
 <path d="M52 40h6l8-7h7M52 53h8l6-14" fill="none" stroke="#f9ac74" stroke-width="0.66"/>
 <path d="M52 40h6l8-7h7M52 53h8l6-14" fill="none" stroke="#edf8ff" stroke-width="0.35" stroke-dasharray="1 4" opacity=".7"/>
 <g transform="rotate(24 85 49)">
-<path d="M83 44h4v15h-4Z" fill="url(#alice-procedures-beam)" stroke="#edf8ff" stroke-width="0.53"/>
-<rect x="83.2" y="53" width="3.6" height="7" rx="1" fill="url(#alice-procedures-well)" stroke="#e56bf4" stroke-width="0.55"/>
+<path d="M83 44h4v15h-4Z" fill="url(#ceqia-procedures-beam)" stroke="#edf8ff" stroke-width="0.53"/>
+<rect x="83.2" y="53" width="3.6" height="7" rx="1" fill="url(#ceqia-procedures-well)" stroke="#e56bf4" stroke-width="0.55"/>
 </g>
-<path d="M51 70l1 1l-1 1l-1 -1Z" fill="url(#alice-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
+<path d="M51 70l1 1l-1 1l-1 -1Z" fill="url(#ceqia-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
 <path d="M50 71h2m-1 -1v2" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M53.8 68.7l1 1l-1 1l-1 -1Z" fill="url(#alice-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
+<path d="M53.8 68.7l1 1l-1 1l-1 -1Z" fill="url(#ceqia-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
 <path d="M52.8 69.7h2m-1 -1v2" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
-<path d="M56.6 67.4l1 1l-1 1l-1 -1Z" fill="url(#alice-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
+<path d="M56.6 67.4l1 1l-1 1l-1 -1Z" fill="url(#ceqia-procedures-beam)" stroke="#f9ac74" stroke-width="0.7"/>
 <path d="M55.6 68.4h2m-1 -1v2" fill="none" stroke="#edf8ff" stroke-width="0.42" opacity=".73"/>
 </g>
   </g>

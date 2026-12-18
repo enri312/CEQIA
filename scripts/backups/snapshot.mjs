@@ -11,16 +11,16 @@ import { protectPrivateDirectory } from './permissions.mjs';
 const exec = promisify(execFile);
 const PROJECT = fileURLToPath(new URL('../../', import.meta.url));
 const ENV_NAMES = [
-  'NYXIA_DATA_DIR', 'ALICE_DATA_DIR', 'ALICE_INFERENCE_HOME', 'ALICE_LLAMA_SERVER', 'ALICE_GEMMA_MODEL',
-  'ALICE_GEMMA_PROJECTOR', 'ALICE_WHISPER_BIN', 'ALICE_WHISPER_MODEL', 'ALICE_PYTHON_BIN',
-  'ALICE_GPU_LAYERS', 'FISH_API_KEY', 'ALICE_FISH_REFERENCE_ID', 'OPENAI_API_KEY',
+  'CEQIA_DATA_DIR', 'NYXIA_DATA_DIR', 'ALICE_DATA_DIR', 'CEQIA_INFERENCE_HOME', 'CEQIA_LLAMA_SERVER', 'CEQIA_GEMMA_MODEL',
+  'CEQIA_GEMMA_PROJECTOR', 'CEQIA_WHISPER_BIN', 'CEQIA_WHISPER_MODEL', 'CEQIA_PYTHON_BIN',
+  'CEQIA_GPU_LAYERS', 'FISH_API_KEY', 'CEQIA_FISH_REFERENCE_ID', 'OPENAI_API_KEY',
   'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'XAI_API_KEY', 'OPENROUTER_API_KEY',
-  'DEEPSEEK_API_KEY', 'ALICE_COMPATIBLE_API_KEY', 'ALICE_COMPATIBLE_BASE_URL',
-  'ALICE_YOUTUBE_PLAYLIST_URL', 'ALICE_YOUTUBE_PLAYLIST', 'ALICE_BACKUP_DIR', 'OLLAMA_MODELS',
+  'DEEPSEEK_API_KEY', 'CEQIA_COMPATIBLE_API_KEY', 'CEQIA_COMPATIBLE_BASE_URL',
+  'CEQIA_YOUTUBE_PLAYLIST_URL', 'CEQIA_YOUTUBE_PLAYLIST', 'CEQIA_BACKUP_DIR', 'OLLAMA_MODELS',
 ];
 const SNAPSHOT_NAME = /^snapshot-\d{4}-\d{2}-\d{2}T[\d-]+Z-[a-f0-9-]{36}$/;
 const EXCLUSIONS = [
-  'Pesos y motores externos (ALICE_INFERENCE_HOME y rutas equivalentes).',
+  'Pesos y motores externos (CEQIA_INFERENCE_HOME y rutas equivalentes).',
   'node_modules, dist, caches Rust, entornos Python y otros archivos ignorados por Git fuera de data/, fuentes de experiments/, runtime/assets/, runtime/archives/, runtime/drafts/, runtime/maintenance/ y configuracion seleccionada.',
   'Memoria RAM, audio y fotogramas efimeros, credenciales del sistema no presentes en el entorno del lanzador, Git reflogs y objetos sin referencias.',
 ];
@@ -49,9 +49,9 @@ export async function settings(options = {}) {
   const env = options.env ?? process.env;
   // Keep the default alongside the checkout, never implicitly on the Windows
   // system drive. A separate physical disk can be selected explicitly.
-  const destination = options.destination ?? env.ALICE_BACKUP_DIR ?? config.destinations?.[process.platform]
+  const destination = options.destination ?? env.CEQIA_BACKUP_DIR ?? env.ALICE_BACKUP_DIR ?? config.destinations?.[process.platform]
     ?? path.join(path.dirname(projectRoot), 'Alice Backups', path.basename(projectRoot));
-  const dataRoot = options.dataRoot ?? (env.NYXIA_DATA_DIR || env.ALICE_DATA_DIR || path.join(projectRoot, 'data'));
+  const dataRoot = options.dataRoot ?? (env.CEQIA_DATA_DIR || env.NYXIA_DATA_DIR || env.ALICE_DATA_DIR || path.join(projectRoot, 'data'));
   const intervalMinutes = options.intervalMinutes ?? config.intervalMinutes ?? 15;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 1440) fail('El intervalo debe ser de 1 a 1440 minutos.');
   if (typeof destination !== 'string' || !path.isAbsolute(destination) || !path.isAbsolute(dataRoot)) fail('Las rutas de datos y respaldos deben ser absolutas.');
@@ -112,7 +112,9 @@ async function inventory(config) {
   for (const relative of ['runtime/ubuntu.env', 'runtime/backup.json']) await put(relative, path.join(config.projectRoot, relative), 'configuration');
   // Windows does not load the Linux Fish file. Do not inspect its user home.
   if (process.platform !== 'win32' || config.env.XDG_CONFIG_HOME) {
-    const fish = path.join(config.env.XDG_CONFIG_HOME ?? os.homedir() + '/.config', 'alice-continuum/fish.env');
+    const home = config.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), '.config');
+    const canonical = path.join(home, 'ceqia/fish.env');
+    const fish = await exists(canonical) ? canonical : path.join(home, 'alice-continuum/fish.env');
     await put('runtime/recovered-settings/fish.env', fish, 'configuration');
   }
   const savedEnvironment = path.join(config.projectRoot, 'runtime/recovered-settings/environment.json');
@@ -125,8 +127,12 @@ async function inventory(config) {
     if (saved.schemaVersion !== 1 || !saved.variables || typeof saved.variables !== 'object') fail('La configuracion recuperada necesita revision.');
     savedVariables = saved.variables;
   }
-  const environment = Object.fromEntries(ENV_NAMES.filter(name => config.env[name] !== undefined || savedVariables[name] !== undefined)
-    .map(name => [name, config.env[name] ?? savedVariables[name]]));
+  const recover = name => {
+    const previous = name.startsWith('CEQIA_') ? name.replace(/^CEQIA_/, 'ALICE_') : name;
+    return config.env[name] ?? config.env[previous] ?? savedVariables[name] ?? savedVariables[previous];
+  };
+  const environment = Object.fromEntries(ENV_NAMES.filter(name => recover(name) !== undefined)
+    .map(name => [name, recover(name)]));
   if (Object.values(environment).some(value => typeof value !== 'string')) fail('La configuracion recuperada contiene valores no textuales.');
   const content = jsonBytes({ schemaVersion: 1, variables: environment });
   entries.set('runtime/recovered-settings/environment.json', {
@@ -316,7 +322,7 @@ export async function restoreSnapshot(snapshot, target) {
   await protectPrivateDirectory(target);
   // A failed restore remains explicitly marked for inspection; no recursive cleanup.
   const marker = path.join(target, '.alice-restore-incomplete');
-  await writeNew(marker, 'Restauracion incompleta: no iniciar Alice desde esta carpeta.\n');
+  await writeNew(marker, 'Restauracion incompleta: no iniciar CEQIA desde esta carpeta.\n');
   await git(target, ['init', '--quiet']);
   await git(target, ['fetch', '--quiet', '--update-head-ok', path.join(snapshot, 'project.bundle'), '+refs/*:refs/*', 'HEAD']);
   if (manifest.git.branch === 'HEAD') await git(target, ['update-ref', '--no-deref', 'HEAD', manifest.git.head]);

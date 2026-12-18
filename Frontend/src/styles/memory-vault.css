@@ -1,0 +1,200 @@
+
+/* Cristal Nocturno · Bóveda de Memoria */
+#ceqia-page-outlet[data-route="memoria"] .memory-page {
+  --vault-edge: #466485;
+  --vault-overline: #9fdef5;
+  --vault-panel: linear-gradient(145deg,#202f49,#172237 56%,#201e37);
+  --vault-rim: inset 0 1px #e7f5ff27,inset 0 -1px #060a1869,0 7px 21px #060b1946;
+  --vault-header: linear-gradient(105deg,#294560,#1a2940 53%,#292741);
+  min-width: 0;
+  padding: 13px 15px 15px;
+  background: linear-gradient(155deg,#17233a,#14182c 72%,#1c1932);
+  color-scheme: dark;
+
+  .memory-heading {
+    position: relative; overflow: hidden; min-height: 81px; margin: 0 0 9px;
+    padding: 10px 16px 10px 20px; border: 0; border-radius: 11px; gap: 10px;
+    background: radial-gradient(ellipse at 88% 0%,#6255a052,transparent 72%),linear-gradient(115deg,#29445e,#1d2c46 46%,#211e3b);
+    box-shadow: inset 0 1px #d2eaff48,inset 3px 0 #96e8ff,0 8px 24px #060c1b36;
+  }
+  .memory-heading::after {
+    inset: auto 12% -116px auto; width: 248px; height: 152px; border: 1px solid #b7b7f134;
+    border-radius: 28px; transform: rotate(-24deg); background: none;
+    box-shadow: 0 0 0 9px #86caff10,0 0 0 21px #a291ff0d;
+  }
+  .memory-heading h2 { font-size: clamp(24px,4vw,30px); letter-spacing: -.035em; line-height: 1.15; }
+  .memory-heading p:not(.eyebrow) { max-width: 94ch; margin-top: 4px; font-size: .82rem; }
+  .memory-side { z-index: 1; gap: 6px; }
+  .memory-count { min-height: 48px; border-radius: 9px; padding: 5px 8px; background: #142239; }
+  .memory-count strong { font-size: 1.35rem; }
+
+  .memory-section-nav { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border: 1px solid #394d70; border-radius: 12px; background: #101b2e; }
+  .memory-section-nav button { padding: 5px 11px; min-height: 36px; flex-direction: row; align-items: center; }
+  .memory-section-nav button strong { font-size: .82rem; }
+  .memory-section-nav button small,.vault-index .memory-search > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap;
+    clip-path: inset(50%); padding: 0; margin: 0; border: 0;
+  }
+  .memory-subsection-nav { padding: 7px 0 0; gap: 6px; border: 0; }
+  .memory-subsection-nav button { min-height: 30px; padding: 3px 9px; }
+  .memory-section-nav button:not([aria-current="page"]) { background: transparent; border-color: transparent; box-shadow: none; }
+  :is(.memory-section-nav,.memory-subsection-nav) button { border-radius: 8px; }
+  :is(.memory-section-nav,.memory-subsection-nav) button[aria-current="page"] {
+    border-color: #82b7d9; background: linear-gradient(130deg,#2c4e68,#2d2c4b); color: #f6fbff;
+    box-shadow: inset 0 1px #daedff49,inset 0 -2px #91e7fb,0 2px 6px #030b1977;
+  }
+  .memory-current-view { margin-top: 12px; }
+  .memory-current-view > .memory-view-panel { margin: 0; min-width: 0; }
+  :is(.vault-index,.vault-reader,.memory-current-view > .memory-view-panel,.learn-new > .automatic-memory-panel) {
+    min-width: 0; border: 1px solid var(--vault-edge); border-radius: 14px; background: var(--vault-panel); box-shadow: var(--vault-rim);
+  }
+
+  .vault-browser { display: grid; grid-template-columns: minmax(230px,29%) minmax(0,1fr); align-items: start; gap: 12px; }
+  :is(.vault-index,.vault-reader) > header { padding: 11px 14px; background: var(--vault-header); border-bottom: 1px solid #40577a; border-radius: 13px 13px 0 0; }
+  :is(.vault-index,.vault-reader,.learn-new) .eyebrow { color: var(--vault-overline); }
+  :is(.vault-index,.vault-reader) > header h3 { margin: 4px 0 0; font-size: 1.13rem; }
+  .vault-index .memory-toolbar { margin: 10px 12px 0; padding: 0; }
+  .vault-index .memory-search { width: 100%; }
+  .vault-index .memory-search input {
+    width: 100%; box-sizing: border-box; margin: 0; background: #0e192c; border: 1px solid #6081a4; border-radius: 9px;
+    color: #eff7ff; padding: 8px 10px; font-size: .83rem; box-shadow: inset 0 2px 5px #080e1e;
+  }
+  .vault-search-note { margin: 5px 13px 0; color: #c1d8ec; font-size: .74rem; }
+  .vault-items { display: grid; gap: 5px; padding: 6px 12px 11px; max-height: min(48vh,30rem); overflow-y: auto; }
+  .vault-items button {
+    min-width: 0; width: 100%; min-height: 46px; display: grid; gap: 3px; text-align: left; padding: 7px 10px;
+    overflow-wrap: anywhere; border: 1px solid #475f80; border-radius: 8px; box-shadow: none;
+    background: linear-gradient(117deg,#1d2c43,#1a2137); color: #edf5ff;
+  }
+  .vault-items button[aria-pressed="true"] { background: linear-gradient(117deg,#325a76,#242845); border-color: #82c3de; box-shadow: inset 3px 0 #9ae9ff,inset 0 1px #cdefff49,0 3px 10px #090e1c66; }
+  .vault-items button strong { font-size: .86rem; }
+  .vault-items button span { color: #b2ddfa; font: 650 .68rem/1.3 Consolas,monospace; }
+  .vault-index .memory-records-summary { margin: 0; border-top: 1px solid #374e72; padding: 8px 12px 11px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; border-radius: 0 0 13px 13px; }
+  .vault-index .memory-records-summary article { min-height: 0; min-width: 0; padding: 6px 7px; overflow-wrap: anywhere; }
+  .vault-index .memory-records-summary span { font-size: .62rem; }
+  .vault-index .memory-records-summary small { font-family: inherit; font-size: .71rem; line-height: 1.35; }
+  .vault-reader .memory-list { margin: 0; padding: 10px 12px 13px; }
+  .vault-reader .memory-empty,.vault-reader .memory-operation-message { margin: 12px; }
+  .vault-reader .memory-record { grid-template-columns: minmax(0,1fr); border: 1px solid #45638a; border-radius: 11px; background: linear-gradient(155deg,#192c44,#141f34 74%,#1d2039); box-shadow: inset 0 1px #c7dfff1b; }
+  .vault-reader .memory-meta { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 12px; gap: 5px; border-right: 0; border-bottom: 1px solid #4b658540; background: transparent; }
+  .vault-reader .memory-meta > div { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .vault-reader .memory-meta .memory-type { margin: 0; }
+  .vault-reader .memory-body { padding: 11px 13px 13px; }
+  .vault-reader .memory-body h3 { font-size: clamp(20px,3vw,28px); margin: 0 0 5px; line-height: 1.22; }
+  .vault-reader .memory-body > p:not(.next) { font-size: .95rem; line-height: 1.55; }
+  .vault-reader .memory-body .memory-evidence { display: grid; grid-template-columns: repeat(auto-fit,minmax(95px,1fr)); gap: 6px; margin: 13px 0 3px; padding: 0; background: none; border: 0; }
+  .vault-spec { display: grid; align-content: start; gap: 4px; min-width: 0; border: 1px solid #3c5676; border-radius: 8px; background: #111e31; padding: 7px 8px; overflow-wrap: anywhere; }
+  .vault-spec.vault-origin { grid-column: span 2; }
+  .vault-spec b { font: 650 .62rem/1.2 Consolas,monospace; letter-spacing: .06em; color: #a4c8e4; }
+  .vault-spec > span { border: 0; padding: 0; background: none; color: #edf6ff; font-family: inherit; font-size: .77rem; font-weight: 600; line-height: 1.35; }
+  .vault-reader .memory-actions { border-top: 1px solid #435579; padding-top: 9px; flex-wrap: wrap; }
+  .vault-reader .memory-review-proposal.state-review { border-radius: 9px; border-color: #756a9d; background: linear-gradient(108deg,#302a48,#21253d); box-shadow: inset 2px 0 #bea9ed; }
+  .vault-reader .memory-review-proposal.state-review strong { color: #f0e2ff; white-space: normal; }
+
+  .learn-new { display: block; padding: 0; }
+  .learn-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 12px; }
+  .learn-choice {
+    min-height: 62px; display: grid; grid-template-columns: 41px minmax(0,1fr); grid-template-rows: auto auto;
+    align-content: center; align-items: center; column-gap: 9px; text-align: left; color: #eaf4ff; padding: 9px 11px;
+    border: 1px solid #52688b; border-radius: 13px; background: linear-gradient(135deg,#263e56,#17243c 61%,#24243e);
+    box-shadow: inset 0 1px #ddf2ff26; overflow-wrap: anywhere;
+  }
+  .learn-choice:nth-child(2) { background: linear-gradient(135deg,#36334e,#1d2740 61%,#272341); }
+  .learn-choice[aria-pressed="true"] { border-color: #8cd5f3; box-shadow: inset 0 1px #c7efff57,inset 0 -2px #9ae7ff,0 4px 14px #07101e69; }
+  .learn-choice:nth-child(2)[aria-pressed="true"] { border-color: #b6a4fb; box-shadow: inset 0 1px #dccbff58,inset 0 -2px #d4b9ff,0 4px 14px #07101e69; }
+  .learn-choice strong { font-size: .99rem; }
+  .learn-choice small { font-size: .73rem; color: #bdd4eb; }
+  .learn-emblem { grid-row: span 2; width: 40px; height: 40px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+  .learn-emblem-study { background-image: url("../../icons/memory-self-study-sources.svg"); }
+  .learn-emblem-conversation { background-image: url("../../icons/memory-conversation-learning.svg"); }
+  .learn-new > .automatic-memory-panel { padding: 0; margin: 0; gap: 0; }
+  .learn-new > .automatic-memory-panel[hidden] { display: none; }
+  .learn-new .automatic-memory-panel > header {
+    background: var(--vault-header); border-radius: 13px 13px 0 0; border-bottom: 1px solid #486084;
+    padding: 13px 15px; align-items: center; gap: 10px;
+  }
+  .learn-new .automatic-memory-panel > header h3 { font-size: 1.37rem; line-height: 1.2; }
+  .learn-new .automatic-memory-panel > header p { max-width: 76ch; font-size: .81rem; }
+  .learn-new .automatic-memory-panel > header button { flex: 0 0 auto; }
+  .learn-layout { display: grid; grid-template-columns: minmax(215px,27%) minmax(0,1fr); align-items: start; gap: 11px; padding: 11px; }
+  .learn-column { display: grid; gap: 9px; min-width: 0; }
+  .learn-cell { min-width: 0; padding: 9px 10px; border: 1px solid #405881; border-radius: 11px; background: linear-gradient(144deg,#1a2c41,#121f33); box-shadow: inset 0 1px #deedff27; }
+  .learn-cell > h4 { font-size: .95rem; margin: 4px 0; }
+  .learn-new .automatic-memory-summary { display: grid; gap: 3px; }
+  .learn-new .automatic-memory-summary [role="status"] { color: #a6e9da; font-size: .76rem; }
+  .learn-cell p:not(.eyebrow) { font-size: .83rem; line-height: 1.5; }
+  .learn-new .automatic-memory-list article {
+    padding: 9px 12px; background: linear-gradient(130deg,#243d59,#17263e 68%,#222440);
+    border: 1px solid #4e688f; border-left: 2px solid #70aac6; border-radius: 10px;
+  }
+  .learn-new #memory-from-conversations .automatic-memory-list article { border-left-color: #a395ce; }
+  .learn-new .automatic-memory-list article.is-withdrawn { background: #1d2239; }
+  .learn-new .automatic-memory-list article header,.learn-new article footer { gap: 6px; flex-wrap: wrap; }
+  .learn-new .automatic-memory-list article code { overflow-wrap: anywhere; }
+  .learn-new details { border: 1px solid #476187; background: #141f35; border-radius: 8px; padding: 0; margin: 7px 0 0; }
+  .learn-new details > summary,.vault-drawer > summary { padding: 8px 10px; list-style: none; display: flex; align-items: center; gap: 8px; color: #d1e7fd; cursor: pointer; }
+  .learn-new details > summary::-webkit-details-marker,.vault-drawer > summary::-webkit-details-marker { display: none; }
+  .learn-new details > summary::after,.vault-drawer > summary::after { content: "+"; margin-left: auto; color: #b1eaff; }
+  .learn-new details[open] > summary,.vault-drawer[open] > summary { border-bottom: 1px solid #425b7b; }
+  .learn-new details[open] > summary::after,.vault-drawer[open] > summary::after { content: "−"; }
+  .learn-new details > :not(summary) { margin: 6px 9px; }
+  .learn-new article footer button.danger { margin-left: auto; }
+
+  .vault-dual { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 7px; margin: 0 13px 12px; }
+  .vault-drawer { min-width: 0; border: 1px solid #4a6283; border-radius: 9px; background: #172239; }
+  .vault-drawer[open] { grid-column: 1 / -1; }
+  .vault-drawer > summary {
+    min-height: 37px; font-weight: 650; font-size: .81rem; border-radius: 8px;
+    background: linear-gradient(120deg,#263e58,#1a2840 64%,#24253f); box-shadow: inset 0 1px #daf1ff30;
+  }
+  .vault-drawer[open] > summary { border-radius: 8px 8px 0 0; box-shadow: inset 0 1px #daf1ff30,inset 2px 0 #8bdcf5; }
+  .vault-drawer > section { min-width: 0; margin: 0; border: 0; }
+  .vault-drawer-number { color: #a2dbf7; white-space: nowrap; font: 700 .68rem Consolas,monospace; }
+  .memory-review-panel > .memory-layer-evidence { overflow-wrap: anywhere; flex-wrap: wrap; }
+  .memory-review-panel > .memory-layer-evidence code { min-width: 0; overflow-wrap: anywhere; }
+  .memory-review-panel .memory-lifecycle-grid article { border-radius: 9px; min-width: 0; }
+  .memory-review-panel .memory-lifecycle-boundary { border-radius: 9px; }
+  :is(button,a,summary,input):focus-visible { outline: 2px solid #a8e7ff; outline-offset: 2px; }
+
+
+  .memory-storage { border-radius: 100px; }
+  .vault-reader .memory-meta :is(.tag,.memory-type) {
+    border: 1px solid #4d729b; border-radius: 5px; padding: 3px 5px; background: #13243b; font-size: .65rem;
+  }
+  .vault-reader .memory-meta .version { border-color: #756a9d; background: #282845; }
+  .vault-reader :is(.memory-actions,.memory-review-proposal) button:not(.danger),
+  .learn-new > .automatic-memory-panel > header button {
+    min-height: 33px; padding: 5px 10px; border: 1px solid #6a88af; border-radius: 8px;
+    color: #edf7ff; font-family: inherit; font-size: .79rem; font-weight: 650; line-height: 1.3;
+    background: linear-gradient(135deg,#35577b,#2b2a46); box-shadow: inset 0 1px #dceaff25;
+  }
+  .vault-reader .memory-actions button.danger { min-height: 33px; border-radius: 8px; }
+  .vault-reader .memory-review-proposal.state-review :is(strong,span) { font-family: inherit; font-size: .8rem; }
+  .learn-new .automatic-memory-summary { margin: 4px 0 3px; }
+  .learn-new .automatic-memory-list article > header { display: flex; align-items: center; justify-content: space-between; }
+  .learn-new .automatic-memory-list article > header > span { padding: 3px 5px; border: 1px solid #57779f; border-radius: 5px; color: #b6eaff; background: #15243d; font: 700 .69rem Consolas,monospace; }
+  .learn-new .automatic-memory-list article > h4 { margin-block: 9px 3px; font-size: 1.05rem; }
+  .learn-new .automatic-memory-list article > p { margin-block: 3px 9px; }
+  .memory-review-panel .memory-lifecycle-grid article small { color: #b1c4dc; font-family: inherit; font-size: .72rem; }
+  .vault-drawer .memory-weakening-assessment .memory-accessibility-list { grid-template-columns: minmax(0,1fr); }
+
+  @media (min-width: 1050px) { .memory-review-panel > .memory-lifecycle-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+  @media (max-width: 760px) {
+    .vault-browser,.learn-layout,.vault-dual { grid-template-columns: minmax(0,1fr); }
+    .memory-heading { padding: 9px 12px; }
+    .memory-side { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+    .memory-storage { width: auto; }
+    .vault-items { max-height: 14rem; }
+  }
+  @media (max-width: 465px) {
+    padding: 8px;
+    .memory-section-nav button { padding: 4px 7px; }
+    .memory-section-nav button strong { font-size: .74rem; }
+    .learn-picker { gap: 6px; }
+    .learn-choice { min-height: 53px; padding: 6px; grid-template-columns: 29px minmax(0,1fr); column-gap: 5px; }
+    .learn-choice strong { font-size: .83rem; }
+    .learn-emblem { width: 29px; height: 29px; }
+    .vault-spec.vault-origin { grid-column: 1 / -1; }
+    .learn-new article footer button.danger { margin-left: 0; }
+  }
+}

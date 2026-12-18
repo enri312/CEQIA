@@ -42,7 +42,7 @@ if (check) {
   for (const directory of [cargoHome, privateRoot, path.join(privateRoot, "temp"), output]) mkdirSync(directory, { recursive: true });
   const env = { ...process.env, CARGO_HOME: cargoHome, CARGO_TARGET_DIR: path.join(privateRoot, "target"), TEMP: path.join(privateRoot, "temp"), TMP: path.join(privateRoot, "temp"), CARGO_BUILD_JOBS: "2" };
   for (const name of Object.keys(env)) {
-    if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name) || /^(ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_)/.test(name)) delete env[name];
+    if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name) || /^(CEQIA_|NYXIA_|ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_)/.test(name)) delete env[name];
   }
   if (rustRoot) { env.RUSTC = executable("rustc"); env.RUSTDOC = executable("rustdoc"); }
   function run(binary, parameters, capture = false) {
@@ -58,7 +58,7 @@ if (check) {
   if (!args.includes("--online")) buildArgs.push("--offline");
   if (!existsSync(path.join(crate, "Cargo.lock"))) throw Error("Falta Cargo.lock; generar y revisar antes de compilar.");
   run(executable("cargo"), buildArgs);
-  run(bindgen, [path.join(env.CARGO_TARGET_DIR, "wasm32-unknown-unknown/release/alice_dioxus_ui.wasm"), "--target", "web", "--out-name", "alice_state_controls", "--out-dir", output]);
+  run(bindgen, [path.join(env.CARGO_TARGET_DIR, "wasm32-unknown-unknown/release/ceqia_dioxus_ui.wasm"), "--target", "web", "--out-name", "ceqia_state_controls", "--out-dir", output]);
   writeFileSync(path.join(output, "build-manifest.json"), `${JSON.stringify({ schemaVersion: 1, sourceSHA256: sourceDigest(), rustVersion, bindgenVersion, artifacts: artifactDigests() }, null, 2)}\n`);
   console.log("Interfaz Dioxus: WASM generado desde las fuentes del principal.");
 }

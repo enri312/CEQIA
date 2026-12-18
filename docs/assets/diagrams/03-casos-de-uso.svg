@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" role="img" aria-labelledby="title desc">
-  <title id="title">Diagrama de casos de uso de Alice</title><desc id="desc">Carlos Nuñez inicia los casos principales y los proveedores externos participan solamente en la conversación autorizada.</desc>
+  <title id="title">Diagrama de casos de uso de CEQIA</title><desc id="desc">Carlos Nuñez inicia los casos principales y los proveedores externos participan solamente en la conversación autorizada.</desc>
   <rect width="960" height="590" rx="8" fill="#050d19"/><text x="34" y="38" fill="#f59e0b" font-family="Consolas,monospace" font-size="13" font-weight="700">D-03 · CASOS DE USO PRINCIPALES</text>
   <g stroke="#7dd3fc" fill="none" stroke-width="2"><circle cx="100" cy="160" r="23"/><path d="M100 183V250M64 207H136M100 250L68 300M100 250L132 300"/></g><text x="100" y="330" text-anchor="middle" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="800">CARLOS NUÑEZ</text>
   <g stroke="#f59e0b" fill="none" stroke-width="2"><circle cx="862" cy="213" r="21"/><path d="M862 234V292M830 255H894M862 292L835 336M862 292L889 336"/></g><text x="862" y="365" text-anchor="middle" fill="#fde68a" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="800">PROVEEDOR IA</text>

@@ -186,34 +186,32 @@
 }
 
 /*
- * Carcasa industrial común para todos los botones visibles de Alice.
+ * Carcasa industrial común para todos los botones visibles de CEQIA.
  * Replica el material de los iconos (metal oscuro, bisel especular y señal
  * neón), pero conserva la geometría y el color semántico de cada pantalla.
  * Los nodos de la línea temporal se excluyen: son puntos de un gráfico, no
  * superficies mecánicas, aunque mantienen foco de teclado propio.
  */
 :root {
-  --alice-button-metal-high: #34465a;
-  --alice-button-metal-mid: #172235;
-  --alice-button-metal-low: #070d17;
-  --alice-button-edge: #52677a;
+  --ceqia-button-metal-high: #34465a;
+  --ceqia-button-metal-mid: #172235;
+  --ceqia-button-metal-low: #070d17;
+  --ceqia-button-edge: #52677a;
 }
 
 .shell button:not(.timeline-node) {
-  --alice-button-accent: #38bdf8;
-  --alice-button-accent-rgb: 56 189 248;
+  --ceqia-button-accent: #38bdf8;
+  --ceqia-button-accent-rgb: 56 189 248;
   position: relative;
   border-style: solid;
-  border-color: color-mix(in srgb, var(--alice-button-accent) 24%, var(--alice-button-edge));
+  border-color: color-mix(in srgb, var(--ceqia-button-accent) 24%, var(--ceqia-button-edge));
   border-radius: 3px;
   background-image:
-    linear-gradient(135deg, transparent 0 5px, rgb(var(--alice-button-accent-rgb) / .5) 5px 6px, transparent 6px),
-    linear-gradient(315deg, transparent 0 5px, rgb(var(--alice-button-accent-rgb) / .34) 5px 6px, transparent 6px),
     linear-gradient(112deg, transparent 0 13%, rgba(248, 250, 252, .09) 15%, transparent 18% 67%, rgba(148, 163, 184, .055) 70%, transparent 74%),
     linear-gradient(180deg, rgba(71, 85, 105, .2), rgba(15, 23, 42, .08) 30%, rgba(2, 6, 23, .3) 100%);
-  background-position: top left, bottom right, center, center;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
-  background-size: 14px 14px, 14px 14px, 100% 100%, 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   background-clip: padding-box;
   color: inherit;
   box-shadow:
@@ -235,13 +233,13 @@
 .shell button:not(.timeline-node):hover:not(:disabled) {
   z-index: 2;
   transform: translateY(-1px);
-  border-color: var(--alice-button-accent);
+  border-color: var(--ceqia-button-accent);
   filter: brightness(1.1) saturate(1.08);
   box-shadow:
     inset 0 1px 0 rgba(248, 250, 252, .28),
     inset 0 -2px 0 rgba(2, 6, 23, .82),
     0 2px 0 #020409,
-    0 0 12px rgb(var(--alice-button-accent-rgb) / .22),
+    0 0 12px rgb(var(--ceqia-button-accent-rgb) / .22),
     0 7px 15px rgba(0, 0, 0, .3);
 }
 
@@ -250,7 +248,7 @@
   filter: brightness(.94);
   box-shadow:
     inset 0 3px 7px rgba(0, 0, 0, .62),
-    inset 0 0 0 1px rgb(var(--alice-button-accent-rgb) / .2),
+    inset 0 0 0 1px rgb(var(--ceqia-button-accent-rgb) / .2),
     0 1px 0 #020409;
 }
 
@@ -261,21 +259,19 @@
 }
 
 .shell button:not(.timeline-node):is(.selected, .active, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current="page"]) {
-  border-color: var(--alice-button-accent);
+  border-color: var(--ceqia-button-accent);
   background-image:
-    linear-gradient(135deg, transparent 0 5px, rgb(var(--alice-button-accent-rgb) / .95) 5px 6px, transparent 6px),
-    linear-gradient(315deg, transparent 0 5px, rgb(var(--alice-button-accent-rgb) / .7) 5px 6px, transparent 6px),
-    linear-gradient(112deg, transparent 0 13%, rgba(248, 250, 252, .15) 15%, transparent 18% 67%, rgb(var(--alice-button-accent-rgb) / .08) 70%, transparent 74%),
-    linear-gradient(180deg, rgb(var(--alice-button-accent-rgb) / .14), rgba(15, 23, 42, .06) 45%, rgb(var(--alice-button-accent-rgb) / .07));
-  background-position: top left, bottom right, center, center;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
-  background-size: 14px 14px, 14px 14px, 100% 100%, 100% 100%;
+    linear-gradient(112deg, transparent 0 13%, rgba(248, 250, 252, .15) 15%, transparent 18% 67%, rgb(var(--ceqia-button-accent-rgb) / .08) 70%, transparent 74%),
+    linear-gradient(180deg, rgb(var(--ceqia-button-accent-rgb) / .14), rgba(15, 23, 42, .06) 45%, rgb(var(--ceqia-button-accent-rgb) / .07));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   box-shadow:
     inset 0 1px 0 rgba(248, 250, 252, .28),
-    inset 0 -2px 0 rgb(var(--alice-button-accent-rgb) / .42),
-    inset 0 0 18px rgb(var(--alice-button-accent-rgb) / .1),
+    inset 0 -2px 0 rgb(var(--ceqia-button-accent-rgb) / .42),
+    inset 0 0 18px rgb(var(--ceqia-button-accent-rgb) / .1),
     0 2px 0 #020409,
-    0 0 11px rgb(var(--alice-button-accent-rgb) / .2);
+    0 0 11px rgb(var(--ceqia-button-accent-rgb) / .2);
 }
 
 .shell button:not(.timeline-node):disabled {
@@ -293,8 +289,8 @@
 
 /* Variantes de señal: el material permanece igual y sólo cambia el neón. */
 .shell button.primary {
-  --alice-button-accent: #22d3ee;
-  --alice-button-accent-rgb: 34 211 238;
+  --ceqia-button-accent: #22d3ee;
+  --ceqia-button-accent-rgb: 34 211 238;
   border-color: #22d3ee;
   background-color: #0a2634;
   color: #cffafe;
@@ -307,38 +303,38 @@
 }
 
 .shell button.secondary {
-  --alice-button-accent: #94a3b8;
-  --alice-button-accent-rgb: 148 163 184;
+  --ceqia-button-accent: #94a3b8;
+  --ceqia-button-accent-rgb: 148 163 184;
   color: #d7e8f2;
 }
 
 .shell button:is(.approve, .is-approve),
 .shell .procedure-choice button:not(.dismiss) {
-  --alice-button-accent: #2dd4bf;
-  --alice-button-accent-rgb: 45 212 191;
+  --ceqia-button-accent: #2dd4bf;
+  --ceqia-button-accent-rgb: 45 212 191;
   color: #ccfbf1;
 }
 
 .shell button:is(.danger, .is-danger, .is-deny, .dismiss) {
-  --alice-button-accent: #fb7185;
-  --alice-button-accent-rgb: 251 113 133;
+  --ceqia-button-accent: #fb7185;
+  --ceqia-button-accent-rgb: 251 113 133;
   color: #fecdd3;
 }
 
 .shell button:is(.warning, .is-warning, .observing, .restore, .avatar-gamepad) {
-  --alice-button-accent: #f59e0b;
-  --alice-button-accent-rgb: 245 158 11;
+  --ceqia-button-accent: #f59e0b;
+  --ceqia-button-accent-rgb: 245 158 11;
   color: #fde68a;
 }
 
 .shell button.avatar-gait-test {
-  --alice-button-accent: #a78bfa;
-  --alice-button-accent-rgb: 167 139 250;
+  --ceqia-button-accent: #a78bfa;
+  --ceqia-button-accent-rgb: 167 139 250;
 }
 
 .shell button.avatar-posture {
-  --alice-button-accent: #f472b6;
-  --alice-button-accent-rgb: 244 114 182;
+  --ceqia-button-accent: #f472b6;
+  --ceqia-button-accent-rgb: 244 114 182;
 }
 
 /* Pestañas con SVG: bisel tenue para que el icono siga siendo protagonista. */
@@ -642,9 +638,9 @@
  * Legibilidad, estados verificables y responsive sin ocultar información.
  */
 :root {
-  --alice-type-micro: .625rem;
-  --alice-type-label: .6875rem;
-  --alice-type-support: .75rem;
+  --ceqia-type-micro: .625rem;
+  --ceqia-type-label: .6875rem;
+  --ceqia-type-support: .75rem;
 }
 
 .shell button:not(.timeline-node):disabled {
@@ -688,7 +684,7 @@
   padding: 6px 9px;
   background: rgba(2, 8, 17, .72);
   color: #8ba3b5;
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -705,7 +701,7 @@
 .nucleus-page-header .neuro-live.is-loading i {
   background: #38bdf8;
   box-shadow: 0 0 9px #38bdf8;
-  animation: alice-status-pulse 1.35s ease-in-out infinite;
+  animation: ceqia-status-pulse 1.35s ease-in-out infinite;
 }
 
 .nucleus-page-header .neuro-live.is-ready {
@@ -791,32 +787,32 @@
 
 /* Entrada e identificación: cada control comunica su tipo. */
 .identification-telemetry dt {
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
 }
 
 .identification-telemetry dd {
-  font-size: var(--alice-type-label);
+  font-size: var(--ceqia-type-label);
 }
 
 .identification-controls button {
   min-height: 31px;
   padding: 7px 10px;
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
 }
 
 .shell .identification-controls .identification-control-mode {
-  --alice-button-accent: #38bdf8;
-  --alice-button-accent-rgb: 56 189 248;
+  --ceqia-button-accent: #38bdf8;
+  --ceqia-button-accent-rgb: 56 189 248;
 }
 
 .shell .identification-controls .identification-control-toggle {
-  --alice-button-accent: #2dd4bf;
-  --alice-button-accent-rgb: 45 212 191;
+  --ceqia-button-accent: #2dd4bf;
+  --ceqia-button-accent-rgb: 45 212 191;
 }
 
 .shell .identification-controls .identification-control-action {
-  --alice-button-accent: #94a3b8;
-  --alice-button-accent-rgb: 148 163 184;
+  --ceqia-button-accent: #94a3b8;
+  --ceqia-button-accent-rgb: 148 163 184;
 }
 
 .identification-failsafe {
@@ -847,12 +843,12 @@
 .identification-received small,
 .identification-token-count,
 .identification-injector > small {
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
 }
 
 .perception-vector dd strong,
 .identification-received strong {
-  font-size: var(--alice-type-label);
+  font-size: var(--ceqia-type-label);
 }
 
 .perception-vector dd strong,
@@ -895,14 +891,14 @@
 .state-header small,
 .state-records,
 .state-section-title small {
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
   line-height: 1.4;
 }
 
 .state-section-title {
   min-height: 38px;
   padding: 9px 11px;
-  font-size: var(--alice-type-label);
+  font-size: var(--ceqia-type-label);
 }
 
 .metric-grid,
@@ -945,7 +941,7 @@
 .state-item-name {
   min-width: 0;
   color: #c6d5df;
-  font: 700 var(--alice-type-label)/1.35 Consolas, monospace;
+  font: 700 var(--ceqia-type-label)/1.35 Consolas, monospace;
   overflow-wrap: anywhere;
 }
 
@@ -962,7 +958,7 @@
   border: 1px solid #3b5265;
   padding: 2px 4px;
   color: #8da1b1;
-  font: 900 var(--alice-type-micro)/1 Consolas, monospace;
+  font: 900 var(--ceqia-type-micro)/1 Consolas, monospace;
   letter-spacing: .035em;
   white-space: nowrap;
 }
@@ -1002,7 +998,7 @@
 
 .state-value-output {
   color: #b8c8d3;
-  font: 800 var(--alice-type-micro) Consolas, monospace;
+  font: 800 var(--ceqia-type-micro) Consolas, monospace;
   text-align: right;
 }
 
@@ -1138,7 +1134,7 @@
 
 .state-retrieval-status {
   color: #9fb2c1;
-  font: 700 var(--alice-type-micro)/1.5 Consolas, monospace;
+  font: 700 var(--ceqia-type-micro)/1.5 Consolas, monospace;
 }
 
 .state-retrieval-inspector dl {
@@ -1158,7 +1154,7 @@
 .body-diagnostic.body-diagnostic :is(small, dt, dd),
 .permission-gateway.permission-gateway :is(small, dt, dd),
 .skills-page.skills-page :is(small, dt, dd) {
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
   line-height: 1.4;
 }
 
@@ -1176,16 +1172,16 @@
 .skills-library section button strong,
 .skills-simulation article strong,
 .procedure-steps strong {
-  font-size: var(--alice-type-label);
+  font-size: var(--ceqia-type-label);
   line-height: 1.4;
 }
 
 .permission-gateway button,
 .skills-page button {
-  font-size: var(--alice-type-micro);
+  font-size: var(--ceqia-type-micro);
 }
 
-@keyframes alice-status-pulse {
+@keyframes ceqia-status-pulse {
   50% { opacity: .42; transform: scale(.8); }
 }
 
@@ -1212,7 +1208,7 @@
 
   .conversation-page.embedded .chat-column {
     border-right: 0;
-    border-bottom: 1px solid var(--alice-border);
+    border-bottom: 1px solid var(--ceqia-border);
   }
 }
 
@@ -1309,7 +1305,7 @@
     display: block;
     max-height: 82px;
     overflow: auto;
-    font-size: var(--alice-type-micro);
+    font-size: var(--ceqia-type-micro);
     line-height: 1.4;
     pointer-events: auto;
     scrollbar-width: thin;

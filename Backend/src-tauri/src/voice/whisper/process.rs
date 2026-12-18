@@ -287,19 +287,19 @@ pub(super) fn run(
         .ok_or_else(|| WhisperFailure::new(FailureKind::Resources))?;
     running.stdout = Some(
         std::thread::Builder::new()
-            .name("alice-whisper-out".into())
+            .name("ceqia-whisper-out".into())
             .spawn(move || drain(output, MAX_STDOUT))
             .map_err(|_| WhisperFailure::new(FailureKind::Resources))?,
     );
     running.stderr = Some(
         std::thread::Builder::new()
-            .name("alice-whisper-err".into())
+            .name("ceqia-whisper-err".into())
             .spawn(move || drain(diagnostic, MAX_STDERR))
             .map_err(|_| WhisperFailure::new(FailureKind::Resources))?,
     );
     running.writer = Some(
         std::thread::Builder::new()
-            .name("alice-whisper-in".into())
+            .name("ceqia-whisper-in".into())
             .spawn(move || input.write_all(&wav))
             .map_err(|_| WhisperFailure::new(FailureKind::Resources))?,
     );

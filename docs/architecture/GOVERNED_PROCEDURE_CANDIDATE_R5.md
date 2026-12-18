@@ -31,7 +31,7 @@ Cada ocurrencia conserva un `operationId` distinto y exactamente una referencia 
 
 ## Estado vacío verdadero
 
-Los eventos actuales de R4 son simulaciones y transiciones de gobierno, no ejecuciones de procedimientos. Por ello no satisfacen este contrato. Hasta implementar el detector y disponer de evidencia real válida, Alice debe informar cero candidatos.
+Los eventos actuales de R4 son simulaciones y transiciones de gobierno, no ejecuciones de procedimientos. Por ello no satisfacen este contrato. Hasta implementar el detector y disponer de evidencia real válida, CEQIA debe informar cero candidatos.
 
 ## Detector R5.2
 
@@ -69,7 +69,7 @@ El manifiesto resultante usa `draft`, versión 1 y `simulationOnly`; declara exa
 
 `procedure_draft_conversion_status` reconstruye conversiones únicamente desde borradores R4 verificados. Consultar es pasivo. La sonda canónica real produjo cero conversiones, ejecución falsa y aprobación automática falsa sin alterar el árbol de datos.
 
-Los eventos R3 de conversión siguen siendo gobierno del propietario: no activan regiones ni señal global del Núcleo. Crear un borrador no significa que Alice recordó, pensó o ejecutó el procedimiento.
+Los eventos R3 de conversión siguen siendo gobierno del propietario: no activan regiones ni señal global del Núcleo. Crear un borrador no significa que CEQIA recordó, pensó o ejecutó el procedimiento.
 
 ## Cierre y vigencia R5.5
 

@@ -1,3 +1,4 @@
+import { compatibleStorageKeys, readCompatibleStorage } from "../shared/storage-migration";
 import type { MicrophoneSensitivity } from "./noise-types";
 
 type MicrophonePreferences = {
@@ -7,17 +8,18 @@ type MicrophonePreferences = {
   duckSpotify: boolean;
 };
 
-const spotifyDuckingKey = "nyxia-voice-duck-spotify";
-const sensitivityKey = "nyxia-voice-input-sensitivity";
-const directSignalKey = "nyxia-voice-input-direct";
+const { duckSpotify, inputSensitivity, directInput } = compatibleStorageKeys;
+const spotifyDuckingKey = duckSpotify.current;
+const sensitivityKey = inputSensitivity.current;
+const directSignalKey = directInput.current;
 const preferences: MicrophonePreferences = {
   device: "", sensitivity: "soft", directSignal: false, duckSpotify: true,
 };
 
 try {
-  preferences.duckSpotify = localStorage.getItem(spotifyDuckingKey) !== "false";
-  preferences.sensitivity = localStorage.getItem(sensitivityKey) === "normal" ? "normal" : "soft";
-  preferences.directSignal = localStorage.getItem(directSignalKey) === "true";
+  preferences.duckSpotify = readCompatibleStorage(localStorage, duckSpotify, value => value === "true" || value === "false" ? value : undefined) !== "false";
+  preferences.sensitivity = readCompatibleStorage(localStorage, inputSensitivity, value => value === "normal" || value === "soft" ? value : undefined) === "normal" ? "normal" : "soft";
+  preferences.directSignal = readCompatibleStorage(localStorage, directInput, value => value === "true" || value === "false" ? value : undefined) === "true";
 }
 catch { /* Use the default if storage is unavailable. */ }
 

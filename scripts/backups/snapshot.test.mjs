@@ -76,8 +76,8 @@ test('full backup and offline restore preserve code, deletions, Git branches and
   assert.equal(result.changed, true);
   if (process.platform === 'win32') {
     const acl = JSON.parse((await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-      '$acl = ([IO.DirectoryInfo]::new($env:ALICE_TEST_BACKUP)).GetAccessControl(); @{ protected = $acl.AreAccessRulesProtected; rules = @($acl.Access | ForEach-Object { $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value }) } | ConvertTo-Json -Compress'],
-    { windowsHide: true, env: { ...process.env, ALICE_TEST_BACKUP: config.destination } })).stdout);
+      '$acl = ([IO.DirectoryInfo]::new($env:CEQIA_TEST_BACKUP)).GetAccessControl(); @{ protected = $acl.AreAccessRulesProtected; rules = @($acl.Access | ForEach-Object { $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value }) } | ConvertTo-Json -Compress'],
+    { windowsHide: true, env: { ...process.env, CEQIA_TEST_BACKUP: config.destination } })).stdout);
     assert.equal(acl.protected, true);
     assert.equal(acl.rules.length, 3);
     assert.ok(!acl.rules.includes('S-1-1-0'));
@@ -288,13 +288,15 @@ test('configuration resolves per-platform paths and rejects an invalid interval'
   const config = await fixture(t);
   const defaults = await settings({ projectRoot: config.projectRoot, env: config.env });
   assert.equal(defaults.destination, path.join(config.temporary, 'Alice Backups/project'));
+  const olderData = path.join(config.temporary, 'older data');
   const legacyData = path.join(config.temporary, 'legacy data');
-  const currentData = path.join(config.temporary, 'nyxia data');
-  const env = { ...config.env, ALICE_DATA_DIR: legacyData, NYXIA_DATA_DIR: currentData };
+  const currentData = path.join(config.temporary, 'ceqia data');
+  const env = { ...config.env, CEQIA_DATA_DIR: currentData, NYXIA_DATA_DIR: legacyData, ALICE_DATA_DIR: olderData };
   const withData = { projectRoot: config.projectRoot, env };
   assert.equal((await settings(withData)).dataRoot, currentData);
   assert.equal((await settings({ ...withData, dataRoot: legacyData })).dataRoot, legacyData);
-  assert.equal((await settings({ ...withData, env: { ...env, NYXIA_DATA_DIR: '' } })).dataRoot, legacyData);
+  assert.equal((await settings({ ...withData, env: { ...env, CEQIA_DATA_DIR: '' } })).dataRoot, legacyData);
+  assert.equal((await settings({ ...withData, env: { ...env, CEQIA_DATA_DIR: '', NYXIA_DATA_DIR: '' } })).dataRoot, olderData);
   await write(path.join(config.projectRoot, 'runtime/backup.json'), JSON.stringify({ schemaVersion: 1, intervalMinutes: 10, destinations: { [process.platform]: config.destination } }));
   const resolved = await settings({ projectRoot: config.projectRoot, env: config.env });
   assert.equal(resolved.destination, config.destination);
@@ -397,4 +399,16 @@ test('CLI supervises a synthetic child process and refuses an incomplete restore
   await write(path.join(config.projectRoot, '.alice-restore-incomplete'), 'fixture');
   await assert.rejects(exec(process.execPath, args, { windowsHide: true, env }), error => error.stderr.includes('restauracion incompleta'));
   await assert.rejects(fs.stat(path.join(config.projectRoot, 'data/child.json')), { code: 'ENOENT' });
+});
+
+test('CEQIA Fish configuration takes precedence over a previous installation', async t => {
+  const config = await fixture(t);
+  const oldPath = path.join(config.env.XDG_CONFIG_HOME, 'alice-continuum/fish.env');
+  await write(path.join(config.env.XDG_CONFIG_HOME, 'ceqia/fish.env'), 'CANONICAL_FIXTURE=1\n');
+  const result = await createSnapshot(config);
+  await verifySnapshot(result.snapshot);
+  const target = path.join(config.temporary, 'restored-ceqia');
+  await restoreSnapshot(result.snapshot, target);
+  assert.equal(await read(path.join(target, 'runtime/recovered-settings/fish.env')), 'CANONICAL_FIXTURE=1\n');
+  assert.equal(await read(oldPath), 'SYNTHETIC_FISH_FILE=1\n');
 });

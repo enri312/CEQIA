@@ -1,6 +1,6 @@
 use crate::conversation_model::{LearningCandidate, Payload, Review};
 use crate::conversation_tools_ui::{DocumentPanel, VisionPanel};
-use crate::conversation_voice_ui::{InputDiagnostics, VoiceControls, VoiceOutput};
+use crate::conversation_voice_ui::{InputDiagnostics, TranscriptionTest, VoiceControls, VoiceOutput};
 use dioxus::prelude::*;
 use futures_channel::mpsc::UnboundedReceiver;
 use futures_util::StreamExt;
@@ -25,7 +25,7 @@ impl PartialEq for PageProps {
 fn focus_review() {
     let element = web_sys::window()
         .and_then(|window| window.document())
-        .and_then(|document| document.get_element_by_id("alice-send-review"));
+        .and_then(|document| document.get_element_by_id("ceqia-send-review"));
     if let Some(element) = element {
         element.scroll_into_view();
         if let Ok(focus) = js_sys::Reflect::get(element.as_ref(), &JsValue::from_str("focus")) {
@@ -72,7 +72,7 @@ pub fn page(props: PageProps) -> Element {
         previous_messages.set(last);
         if let Some(stream) = web_sys::window()
             .and_then(|window| window.document())
-            .and_then(|document| document.get_element_by_id("alice-message-stream"))
+            .and_then(|document| document.get_element_by_id("ceqia-message-stream"))
         {
             stream.set_scroll_top(stream.scroll_height());
         }
@@ -96,31 +96,40 @@ pub fn page(props: PageProps) -> Element {
     rsx! {
         section { class: "conversation-home", "aria-labelledby": "conversation-home-title",
             header { class: "conversation-home-heading",
-                div { h2 { id: "conversation-home-title", "Conversación con Nyxia" } p { "Escribe o habla. Este es tu espacio para conversar." } }
-                span { class: "conversation-home-label", "TEXTO Y VOZ" }
-            }
-            div { class: "conversation-home-main",
-                section { class: "conversation-page embedded", "aria-label": "Conversación real con Nyxia",
+                div { h2 { id: "conversation-home-title", "Conversación con CEQIA" } p { "Escribe o habla. Este es tu espacio para conversar." } }
+                div { class: "conversation-header-actions",
+                    span { class: "conversation-home-label", "TEXTO Y VOZ" }
                     div { class: status_class, role: "status", "aria-live": "polite",
-                        i { "aria-hidden": "true" } strong { "{view.status_label}" }
+                        if view.status_label == "Micrófono apagado" {
+                            span { class: "conversation-mic-off", tabindex: "0", aria_label: "Estado del micrófono", aria_describedby: "ceqia-mic-off-tip",
+                                svg { view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.65", stroke_linecap: "round", stroke_linejoin: "round", "aria-hidden": "true",
+                                    path { d: "M9 9V6a3 3 0 0 1 6 0v3m0 4v.2A3 3 0 0 1 10.3 16M5 11v1a7 7 0 0 0 11.6 5.3M19 11v1c0 .7-.1 1.3-.3 1.9M12 19v3m-3 0h6M3 3l18 18" }
+                                }
+                                span { id: "ceqia-mic-off-tip", role: "tooltip", "Micrófono apagado" }
+                            }
+                        } else { i { "aria-hidden": "true" } strong { "{view.status_label}" } }
                         button { r#type: "button", class: "conversation-provider-link",
                             title: "Abrir Configuración de proveedor y modelo",
                             onclick: move |_| dispatch.call(json!({"type":"openSettings"})), "{status_provider}" }
                     }
-                    details { class: "conversation-vision-drawer", open: view.vision.camera || view.vision.desktop || view.vision.busy,
-                        summary { "Cámara y pantalla" }
-                        VisionPanel { view: view.vision.clone(), on_action: dispatch }
+                }
+            }
+            div { class: "conversation-home-main",
+                section { class: "conversation-page embedded", "aria-label": "Conversación real con CEQIA",
+                    if view.desktop_app && view.messages.iter().any(|message| message.exchange_id.is_some()) {
+                        p { class: "review-note", "Escuchar con Fish Audio envía solo el texto de la respuesta seleccionada si no hay un clip local. No envía imágenes ni audio del micrófono." }
                     }
+                    div { class: "conversation-workspace",
                     div { class: "conversation-layout conversation-layout-focused",
                         div { class: "chat-column",
-                            div { id: "alice-message-stream", class: if view.messages.is_empty() { "message-stream is-empty" } else { "message-stream has-messages" }, "aria-live": "polite",
+                            div { id: "ceqia-message-stream", class: if view.messages.is_empty() { "message-stream is-empty" } else { "message-stream has-messages" }, "aria-live": "polite",
                                 if view.messages.is_empty() {
                                     div { class: "chat-empty", span { "A" } h3 { "Estoy lista para conversar." } p { "Puedes escribir una pregunta o comenzar un turno de voz." } }
                                 }
                                 for message in &view.messages {
                                     article { key: "{message.id}", class: "chat-message {message.role}",
                                         div { class: "message-author",
-                                            if message.role == "user" { "CARLOS NUÑEZ" } else { "NYXIA" }
+                                            if message.role == "user" { "CARLOS NUÑEZ" } else { "CEQIA" }
                                             small { "{message.time}" }
                                         }
                                         p { "{message.text}" }
@@ -133,8 +142,9 @@ pub fn page(props: PageProps) -> Element {
                                                     div { class: "conversation-message-actions",
                                                         div { class: "conversation-voice-trigger",
                                                             button { r#type: "button", class: "secondary", disabled: !view.desktop_app || writing_disabled || view.voice_pending.is_some(),
-                                                                onclick: move |_| voice_dispatch.call(json!({"type":"preview","exchangeId":voice_id})),
-                                                                if view.voice_pending.as_deref() == Some("preview") { "Preparando voz…" } else { "Escuchar con la voz de Nyxia" }
+                                                                title: "Si no hay un clip local, envía a Fish Audio solo el texto de esta respuesta para generar la voz.",
+                                                                onclick: move |_| voice_dispatch.call(json!({"type":"play","exchangeId":voice_id})),
+                                                                "Escuchar con Fish Audio"
                                                             }
                                                         }
                                                         div { class: "conversation-learning-trigger",
@@ -157,8 +167,8 @@ pub fn page(props: PageProps) -> Element {
                                     let approve_id = approval.id.clone();
                                     let cancel_id = approval.id.clone();
                                     rsx! {
-                                        section { class: "conversation-learning-review", "aria-labelledby": "nyxia-workspace-approval",
-                                            h3 { id: "nyxia-workspace-approval", "Espacio de trabajo: {approval.label}" }
+                                        section { class: "conversation-learning-review", "aria-labelledby": "ceqia-workspace-approval",
+                                            h3 { id: "ceqia-workspace-approval", "Espacio de trabajo: {approval.label}" }
                                             p { "Solo en la carpeta de trabajo local. La autorización es de un solo uso y vence en un minuto." }
                                             pre { style: "max-height: 13rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;",
                                                 "{approval.details}"
@@ -182,52 +192,77 @@ pub fn page(props: PageProps) -> Element {
                             if !view.error.is_empty() && view.review.is_none() { p { class: "cloud-error", role: "alert", "{view.error}" } }
                             if view.review.is_none() { {context_protection_notice(&view.protection_notice)} }
                             div { class: "composer",
-                                if let Some(label) = &view.automatic_label {
-                                    div { class: "conversation-learning-status", span { i {} "{label}" }
-                                        button { r#type: "button", onclick: move |_| dispatch.call(json!({"type":"openMemory"})), "Ver memoria" }
-                                    }
-                                }
-                                label { r#for: "alice-message", "Tu mensaje" }
-                                VoiceControls { view: view.voice.clone(), on_action: voice_dispatch }
+                                label { r#for: "ceqia-message", "Tu mensaje" }
                                 textarea {
-                                    id: "alice-message",
+                                    id: "ceqia-message",
                                     disabled: writing_disabled,
                                     value: "{view.draft}",
                                     oninput: move |event| dispatch.call(json!({"type":"draft","value":event.value()})),
                                     placeholder: "Preguntá, explicá una idea o pedí ayuda…"
                                 }
-                                div { class: "composer-footer",
-                                    span {
-                                        if view.local_inference { "Revisa el contexto del mensaje. Las vistas activas toman una imagen al procesarlo." }
-                                        else { "Primero verás exactamente qué datos saldrán de tu PC." }
-                                    }
+                                VoiceControls {
+                                    view: view.voice.clone(), on_action: voice_dispatch,
+                                    review_control: rsx! {
                                     button { r#type: "button", class: "primary", disabled: !view.can_review,
                                         title: "Abre la previsualización de privacidad; todavía no procesa el mensaje",
                                         onclick: move |_| dispatch.call(json!({"type":"review"})),
                                         if view.local_inference { "Revisar mensaje " } else { "Ver qué se enviará " }
                                         span { "→" }
                                     }
+                                    },
+                                    composer_note: rsx! {
+                                        p { class: "conversation-composer-note",
+                                            if view.local_inference { "La revisión sigue antes de enviar. Fish Audio solo se usa para generar voz." }
+                                            else { "Primero verás exactamente qué datos saldrán de tu PC." }
+                                        }
+                                        if view.local_inference && (view.vision.camera || view.vision.desktop) {
+                                            p { class: "conversation-composer-note", "Las vistas activas toman una imagen al procesar el mensaje." }
+                                        }
+                                    },
+                                    review_note: rsx! {
+                                        if view.local_inference { p { "Revisa el contexto del mensaje. Las vistas activas toman una imagen al procesarlo." } }
+                                    },
+                                }
+                            }
+                            if let Some(review) = &view.review {
+                                {review_panel(&view, review, dispatch)}
+                            }
+                        }
+                    }
+                    aside { class: "conversation-session-tools", aria_labelledby: "conversation-session-tools-title",
+                        header { p { class: "eyebrow", "HERRAMIENTAS DE LA SESIÓN" } h3 { id: "conversation-session-tools-title", "Contexto y controles" } }
+                        {context(&view, draft_present, dispatch)}
+                        details { class: "conversation-vision-drawer", open: view.vision.camera || view.vision.desktop || view.vision.busy,
+                            summary { "Cámara y pantalla" }
+                            VisionPanel { view: view.vision.clone(), on_action: dispatch }
+                        }
+                        div { class: "conversation-transcription-tool",
+                            TranscriptionTest { view: view.voice.clone(), on_action: voice_dispatch }
+                        }
+                        details { class: "conversation-secondary-tools",
+                            summary { "Herramientas de conversación" }
+                            details { class: "conversation-secondary-panel",
+                                summary { "data-tool-index": "01", "Diagnóstico de entrada" span { "Ver cómo se analiza el mensaje" } }
+                                InputDiagnostics { view: view.identification.clone(), on_action: dispatch }
+                            }
+                            details { class: "conversation-secondary-panel",
+                                summary { "data-tool-index": "02", "Documentos locales" span { "Abrir una vista previa independiente del chat" } }
+                                DocumentPanel { view: view.document.clone(), on_action: dispatch }
+                            }
+                            {feedback(&view, dispatch)}
+                        }
+                        if let Some(label) = &view.automatic_label {
+                            footer { class: "conversation-session-learning",
+                                p { class: "session-tools-kicker", "Aprendizaje de la sesión" }
+                                div { class: "conversation-learning-status session-learning-status",
+                                    span { i {} "{label}" }
+                                    button { r#type: "button", onclick: move |_| dispatch.call(json!({"type":"openMemory"})), "Ver memoria" }
                                 }
                             }
                         }
-                        {context(&view, draft_present, dispatch)}
                     }
-                    if let Some(review) = &view.review {
-                        {review_panel(&view, review, dispatch)}
                     }
                 }
-            }
-            details { class: "conversation-secondary-tools",
-                summary { "Herramientas de conversación" }
-                details { class: "conversation-secondary-panel",
-                    summary { "Diagnóstico de entrada" span { "Ver cómo se analiza el mensaje" } }
-                    InputDiagnostics { view: view.identification.clone(), on_action: dispatch }
-                }
-                details { class: "conversation-secondary-panel",
-                    summary { "Documentos locales" span { "Abrir una vista previa independiente del chat" } }
-                    DocumentPanel { view: view.document.clone(), on_action: dispatch }
-                }
-                {feedback(&view, dispatch)}
             }
         }
     }
@@ -265,7 +300,7 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
                         onchange: move |event| dispatch.call(json!({"type":"history","included":event.checked()})) }
                     span { strong { "Historial reciente" }
                         small {
-                            if history_available { "{view.history_count} mensajes tuyos disponibles · respuestas previas de Nyxia no se reutilizan como hechos" }
+                            if history_available { "{view.history_count} mensajes tuyos disponibles · respuestas previas de CEQIA no se reutilizan como hechos" }
                             else { "seleccionado · todavía no hay mensajes guardados" }
                         }
                     }
@@ -282,7 +317,7 @@ fn context(view: &Payload, has_draft: bool, dispatch: EventHandler<Value>) -> El
                 }
                 if has_draft && !view.memory_matches.is_empty() && !view.include_memory {
                     p { class: "memory-authorization-warning", role: "status",
-                        "Nyxia encontró {view.memory_matches.len()} recuerdos, pero quedan fuera del contexto mientras esta casilla siga desmarcada."
+                        "CEQIA encontró {view.memory_matches.len()} recuerdos, pero quedan fuera del contexto mientras esta casilla siga desmarcada."
                     }
                 }
                 if has_draft {
@@ -338,7 +373,7 @@ fn context_protection_notice(notice: &str) -> Element {
 
 fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) -> Element {
     rsx! {
-        div { id: "alice-send-review", class: "send-review", tabindex: "-1", onmounted: move |_| focus_review(),
+        div { id: "ceqia-send-review", class: "send-review", tabindex: "-1", onmounted: move |_| focus_review(),
             div { class: "review-heading",
                 div { p { class: "eyebrow", "PREVISUALIZACIÓN OBLIGATORIA" }
                     h3 {
@@ -354,7 +389,7 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
             }
             {context_protection_notice(&view.protection_notice)}
             if review.public_web {
-                p { class: "review-note", "Nyxia solicitará la página indicada y mostrará el extracto en esta sesión." }
+                p { class: "review-note", "CEQIA solicitará la página indicada y mostrará el extracto en esta sesión." }
                 pre { "{review.payload}" }
             } else {
             div { class: "payload-budget", "aria-label": "Presupuesto del texto autorizado",
@@ -378,7 +413,7 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
             }
             if review.local {
                 p { class: "review-note",
-                    "Con Vista de Nyxia activa se agregan imágenes recientes al procesar. Gemma recibe hasta 700 caracteres finales de las referencias y el mensaje actual completo (hasta 1600 caracteres). El presupuesto de arriba corresponde al texto revisado antes de ese ajuste."
+                    "Con Vista de CEQIA activa se agregan imágenes recientes al procesar. Gemma recibe hasta 700 caracteres finales de las referencias y el mensaje actual completo (hasta 1600 caracteres). El presupuesto de arriba corresponde al texto revisado antes de ese ajuste."
                 }
             }
             details { class: "payload-detail",
@@ -387,7 +422,7 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
                 pre { "{review.payload}" }
             }
             p { class: "review-note",
-                "Además se incluye una política breve: responder en español, describir las acciones realizadas y pedir aprobación antes de acciones externas o costosas. La respuesta se guardará en el historial local de Nyxia."
+                "Además se incluye una política breve: responder en español, describir las acciones realizadas y pedir aprobación antes de acciones externas o costosas. La respuesta se guardará en el historial local de CEQIA."
             }
             }
             if !view.desktop_app {
@@ -398,7 +433,7 @@ fn review_panel(view: &Payload, review: &Review, dispatch: EventHandler<Value>) 
             }
             if view.desktop_app && !view.configured && !review.public_web {
                 p { class: "cloud-error",
-                    if review.local { "El motor local no está disponible. Verificá que esté instalado e iniciá Nyxia desde su lanzador." }
+                    if review.local { "El motor local no está disponible. Verificá que esté instalado e iniciá CEQIA desde su lanzador." }
                     else { "Configurá las variables de entorno de este proveedor para poder enviar la consulta." }
                 }
             }
@@ -499,20 +534,29 @@ fn learning_candidate(
 
 fn feedback(view: &Payload, dispatch: EventHandler<Value>) -> Element {
     let count = view.retrievals.len();
-    if count == 0 {
-        return rsx! {};
-    }
     rsx! {
-        details { class: "conversation-secondary-panel retrieval-outcome-review",
-            summary { "Evaluar recuerdos" span { if count == 1 { "1 pendiente" } else { "{count} pendientes" } } }
+        details { class: "conversation-secondary-panel retrieval-outcome-review session-recall",
+            summary {
+                "data-tool-index": "03", "Evaluar recuerdos"
+                span {
+                    if count == 0 { "Sin evaluaciones pendientes" }
+                    else if count == 1 { "1 pendiente" }
+                    else { "{count} pendientes" }
+                }
+            }
+            if count == 0 {
+                div { class: "session-tools-card",
+                    p { "Si CEQIA usa un recuerdo en una respuesta, acá podrás indicar si te fue útil." }
+                }
+            }
             for item in &view.retrievals {
                 {
                     let yes = item.key.clone();
                     let no = item.key.clone();
                     rsx! {
-                        article { key: "{item.key}",
+                        article { key: "{item.key}", class: "session-recall-card",
                             div { span { "¿ESTE RECUERDO AYUDÓ?" } strong { "{item.title}" } }
-                            div {
+                            div { class: "session-recall-actions",
                                 button { r#type: "button", class: "secondary", disabled: view.feedback_pending.is_some(),
                                     onclick: move |_| dispatch.call(json!({"type":"feedback","key":no,"value":"not-helpful"})), "No ayudó"
                                 }

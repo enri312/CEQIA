@@ -13,7 +13,7 @@ describe("frontera HTTP del servidor de desarrollo", () => {
   // Keep fixtures on the project's drive: Vite's Windows /@fs middleware resolves
   // its raw static root on that drive. A cross-drive URL can fall back to HTML.
   const fixtureParent = fileURLToPath(new URL("../../../node_modules/.cache/", import.meta.url));
-  const marker = "ALICE_SYNTHETIC_PRIVATE_FIXTURE";
+  const marker = "CEQIA_SYNTHETIC_PRIVATE_FIXTURE";
   const privateFiles = ["data/records.json", "runtime/assets/avatar.vrm", ".cargo-target/cache.txt", ".env", "credentials.key", ".npmrc"];
 
   beforeAll(async () => {
@@ -28,7 +28,7 @@ describe("frontera HTTP del servidor de desarrollo", () => {
     }
     await mkdir(path.join(root, "icons"));
     await writeFile(path.join(root, "icons/app.svg"), '<svg xmlns="http://www.w3.org/2000/svg"/>');
-    await writeFile(path.join(root, "index.html"), "<!doctype html><title>Alice fixture</title>");
+    await writeFile(path.join(root, "index.html"), "<!doctype html><title>CEQIA fixture</title>");
     server = await createServer({
       configFile: fileURLToPath(new URL("../../../Frontend/vite.config.ts", import.meta.url)),
       root, logLevel:"silent", server:{host:"127.0.0.1",port:0,watch:null,fs:{allow:[workspace]}},
@@ -67,7 +67,7 @@ describe("frontera HTTP del servidor de desarrollo", () => {
     expect(content).not.toContain(marker);
     // Case-sensitive filesystems have no DATA directory and may return the SPA
     // fallback (200). That must be the public fixture HTML, never private bytes.
-    if (response.status === 200) expect(content).toContain("<title>Alice fixture</title>");
+    if (response.status === 200) expect(content).toContain("<title>CEQIA fixture</title>");
     else expect([403,404]).toContain(response.status);
   });
   it("mantiene disponibles la interfaz y los iconos públicos del proyecto", async () => {

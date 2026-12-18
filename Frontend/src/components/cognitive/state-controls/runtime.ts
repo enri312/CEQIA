@@ -23,8 +23,8 @@ import initialize, {
   mount_volume_page, update_volume_page, unmount_volume_page,
   mount_memory_page, update_memory_page, unmount_memory_page,
   mount_embodiment, update_embodiment, unmount_embodiment,
-} from "../../../dioxus/dioxus-ui/pkg/alice_state_controls";
-import wasmUrl from "../../../dioxus/dioxus-ui/pkg/alice_state_controls_bg.wasm?url";
+} from "../../../dioxus/dioxus-ui/pkg/ceqia_state_controls";
+import wasmUrl from "../../../dioxus/dioxus-ui/pkg/ceqia_state_controls_bg.wasm?url";
 import type { StateControlsRuntime } from "./lifecycle";
 import { connectActivitySession } from "../../../core/cognitive/activity-session";
 import { connectConversationSession } from "../../../core/conversation/conversation-session";

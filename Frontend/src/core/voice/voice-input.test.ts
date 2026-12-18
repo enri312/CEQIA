@@ -3,8 +3,8 @@ import { bytesToBase64, parseVoiceTurnTranscript } from "./voice-input";
 
 describe("voice turn input", () => {
   it("accepts only an ephemeral unsubmitted transcript", () => {
-    const result = parseVoiceTurnTranscript({ text: "Hola Alice", noSpeech: false, model: "gemma", durationMs: 1200, ephemeralAudio: true, sentToConversation: false, persisted: false });
-    expect(result.text).toBe("Hola Alice");
+    const result = parseVoiceTurnTranscript({ text: "Hola CEQIA", noSpeech: false, model: "gemma", durationMs: 1200, ephemeralAudio: true, sentToConversation: false, persisted: false });
+    expect(result.text).toBe("Hola CEQIA");
     expect(() => parseVoiceTurnTranscript({ ...result, persisted: true })).toThrow(/privacidad/);
   });
 

@@ -5,7 +5,7 @@ Fecha: 2026-08-20
 
 ## Propósito
 
-La memoria de trabajo conserva únicamente el contexto conversacional reciente que Alice está usando durante el proceso actual. No es un recuerdo duradero, no declara aprendizaje y no modifica `records.json` ni `layer-index-v2.json`.
+La memoria de trabajo conserva únicamente el contexto conversacional reciente que CEQIA está usando durante el proceso actual. No es un recuerdo duradero, no declara aprendizaje y no modifica `records.json` ni `layer-index-v2.json`.
 
 ## Contrato vigente
 
@@ -17,7 +17,7 @@ La memoria de trabajo conserva únicamente el contexto conversacional reciente q
 | TTL desde la última respuesta | 2 horas |
 | Persistencia | Ninguna |
 
-Un intercambio entra al almacén sólo después de una respuesta real y satisfactoria del proveedor. Conserva texto de usuario, texto de Alice, fecha UTC, proveedor, modelo y procedencia `cloudConversation`. Al superar un límite se retira el intercambio completo más antiguo; nunca se trunca un mensaje.
+Un intercambio entra al almacén sólo después de una respuesta real y satisfactoria del proveedor. Conserva texto de usuario, texto de CEQIA, fecha UTC, proveedor, modelo y procedencia `cloudConversation`. Al superar un límite se retira el intercambio completo más antiguo; nunca se trunca un mensaje.
 
 ## Ciclo de vida
 

@@ -158,7 +158,7 @@ impl SpotifyVolumeGuard {
         let (stop, stopped) = mpsc::channel();
         let (ready, started) = mpsc::sync_channel(1);
         let worker = thread::Builder::new()
-            .name("alice-spotify-volume".into())
+            .name("ceqia-spotify-volume".into())
             .spawn(move || {
                 let Ok(_apartment) = Apartment::enter() else {
                     let _ = ready.send(false);

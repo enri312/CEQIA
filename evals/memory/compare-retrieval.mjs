@@ -35,11 +35,11 @@ function runBackend(command, args) {
 
 const rankNyxia = retrieve => Object.fromEntries(queries.map(query =>
   [query.id, retrieve(query.text, memories, 3).map(match => match.memory.id)]));
-const results = { 'NYXIA (árbol de trabajo)': rankNyxia(retrieveMemories) };
+const results = { 'CEQIA (árbol de trabajo)': rankNyxia(retrieveMemories) };
 if (options['nyxia-baseline']) {
   const baselineFile = resolve(options['nyxia-baseline'], 'Frontend/src/core/memory/memory-retrieval.ts');
   const baseline = await import(pathToFileURL(baselineFile).href);
-  results['NYXIA (referencia exportada)'] = rankNyxia(baseline.retrieveMemories);
+  results['CEQIA (referencia exportada)'] = rankNyxia(baseline.retrieveMemories);
 }
 if (options['openamika-root']) {
   results['OpenAmika CandidateF BM25'] = runBackend(options.python, [

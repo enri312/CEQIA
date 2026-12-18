@@ -1,0 +1,48 @@
+import type { BrainSnapshot } from "./brain";
+import { selfStudyTrackLabels, type SelfStudyPhase, type SelfStudySnapshot } from "../memory/self-study";
+
+type SourceStatus = "loading" | "ready" | "error" | "unavailable";
+type Tone = "quiet" | "active" | "attention";
+const clock = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const statuses: Record<SelfStudyPhase, [string, string, Tone]> = {
+  idle: ["En espera", "Todavía no hay un repaso en curso.", "quiet"],
+  studying: ["Autoestudio en curso", "El motor no informó una etapa más específica.", "active"],
+  preparing: ["Preparando un repaso", "CEQIA está preparando el ejercicio local.", "active"],
+  waiting: ["Esperando un turno libre", "Tu conversación y tu voz tienen prioridad.", "quiet"],
+  consulting: ["Consultando a Gemma", "El modelo local está resolviendo un ejercicio.", "active"],
+  checking: ["Verificando la respuesta", "CEQIA está comprobando el resultado con el currículo local.", "active"],
+  completed: ["En espera", "Terminó el repaso. Ahora no hay otro en curso.", "quiet"],
+  partial: ["En espera", "Terminó el repaso y todavía hay ejercicios pendientes.", "quiet"],
+  deferred: ["En espera", "El repaso se pospuso. No se calificó como un fallo.", "quiet"],
+  error: ["Repaso interrumpido", "El ciclo no terminó. Revisá el detalle en Autoestudio.", "attention"],
+  disabled: ["Autoestudio pausado", "CEQIA no inicia repasos mientras esté desactivado.", "quiet"],
+};
+
+/** A search match or a limited receipt cannot attest the fragments in a reply. */
+export function confirmedVolumeRecall(recall: BrainSnapshot["retrievedMemory"]): ReadonlySet<string> {
+  return new Set(recall.phase === "responded" && recall.contextMode === "full" && recall.responseId ? recall.ids : []);
+}
+
+export function projectVolumeLiveActivity(native: boolean, source: SourceStatus, study: SelfStudySnapshot | null, receipt: ReadonlySet<string>, recall: BrainSnapshot["retrievedMemory"]) {
+  const [label, detail, tone] = !native ? ["Solo vista previa", "El estado real está disponible en la aplicación de escritorio.", "quiet"]
+    : source === "error" || source === "unavailable" ? ["Estado no disponible", "No se pudo verificar qué está haciendo NYXIA.", "attention"]
+    : source !== "ready" || !study ? ["Leyendo el estado", "Todavía no llegó una lectura del autoestudio local.", "quiet"]
+    : statuses[study.enabled ? study.phase : "disabled"];
+  const end = study?.lastCompletedAt ? Date.parse(study.lastCompletedAt) : NaN;
+  // Records are the latest evaluated attempt per lesson. Don't attach a newer
+  // (possibly interrupted) attempt to the last completed cycle, or invent a
+  // single topic if the latest timestamp is tied across multiple lessons.
+  const records = (study?.records ?? []).filter(record => Date.parse(record.studiedAt) <= end)
+    .sort((a, b) => Date.parse(b.studiedAt) - Date.parse(a.studiedAt));
+  const record = records[0];
+  const latestExercise = record && (!records[1] || Date.parse(record.studiedAt) !== Date.parse(records[1].studiedAt))
+    ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (record.lastPassed && record.active ? "aprobado" : "requiere repaso")
+    : null;
+  const memory = receipt.size > 0 ? receipt.size === 1
+    ? "1 recuerdo se incluyó como contexto en la última respuesta. Su fibra está iluminada."
+    : receipt.size + " recuerdos se incluyeron como contexto en la última respuesta. Sus fibras están iluminadas."
+    : recall.phase === "sending" && recall.count > 0 ? "Hay recuerdos seleccionados. Falta confirmar si llegaron a la respuesta."
+      : recall.phase === "prepared" && recall.count > 0 ? "Hay coincidencias en la búsqueda. Todavía no se incluyeron en ninguna respuesta."
+        : null;
+  return { label, detail, tone, lastCompleted: native && Number.isFinite(end) ? clock.format(end) : null, latestExercise: native ? latestExercise : null, memory: native ? memory : null };
+}

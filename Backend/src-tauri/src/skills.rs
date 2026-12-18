@@ -4,7 +4,7 @@ use crate::capabilities::{
 };
 use crate::observation::ObservationStore;
 use crate::sensory::SensorLeaseStore;
-use crate::util::{alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
@@ -716,7 +716,7 @@ pub(crate) fn skill_draft_store_status(
 ) -> Result<SkillDraftStoreSnapshot, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = skill_store.lock()?;
-    skill_draft_store_status_at(&alice_data_root_path(&app)?, &registry)
+    skill_draft_store_status_at(&ceqia_data_root_path(&app)?, &registry)
 }
 
 #[tauri::command]
@@ -729,7 +729,7 @@ pub(crate) fn read_skill_draft(
 ) -> Result<SkillDraftRecord, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = skill_store.lock()?;
-    read_skill_draft_at(&alice_data_root_path(&app)?, &registry, &input.skill_id)
+    read_skill_draft_at(&ceqia_data_root_path(&app)?, &registry, &input.skill_id)
 }
 
 #[tauri::command]
@@ -741,7 +741,7 @@ pub(crate) fn save_skill_draft(
     input: SkillDraftSaveInput,
 ) -> Result<SkillDraftRecord, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
-    save_skill_draft_guarded_at(&skill_store, &alice_data_root_path(&app)?, &registry, input)
+    save_skill_draft_guarded_at(&skill_store, &ceqia_data_root_path(&app)?, &registry, input)
 }
 
 fn save_skill_draft_guarded_at(

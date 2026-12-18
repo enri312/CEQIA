@@ -1,27 +1,27 @@
-# Sistema de memoria de Alice
+# Sistema de memoria de CEQIA
 
 Estado: almacenamiento v1 vigente; ciclo R6.5-J; proyección por capas R6.6-A  
 Fecha: 2026-08-24
 
 ## Propósito
 
-La memoria de Alice conserva experiencias, conocimiento confirmado, procedimientos y contexto local para recuperarlos cuando corresponda. No es una carpeta de textos ni un entrenamiento oculto del modelo: implementa un ciclo explícito de codificación, candidatura, consolidación, recuperación, revisión y olvido funcional. No modifica los pesos del proveedor y no convierte automáticamente una salida de un modelo en conocimiento propio.
+La memoria de CEQIA conserva experiencias, conocimiento confirmado, procedimientos y contexto local para recuperarlos cuando corresponda. No es una carpeta de textos ni un entrenamiento oculto del modelo: implementa un ciclo explícito de codificación, candidatura, consolidación, recuperación, revisión y olvido funcional. No modifica los pesos del proveedor y no convierte automáticamente una salida de un modelo en conocimiento propio.
 
-El fundamento funcional y sus límites científicos están documentados en [Modelo funcional de memoria humana aplicable a Alice](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/research/HUMAN_MEMORY_FUNCTIONAL_MODEL_2026-08-21.md). La decisión de arquitectura vigente es [ADR-P-084](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-084-memoria-funcional-y-volumen-trazable.md).
+El fundamento funcional y sus límites científicos están documentados en [Modelo funcional de memoria humana aplicable a CEQIA](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/research/HUMAN_MEMORY_FUNCTIONAL_MODEL_2026-08-21.md). La decisión de arquitectura vigente es [ADR-P-084](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-084-memoria-funcional-y-volumen-trazable.md).
 
 ## Aprendizaje automático vigente — 2026-11-03
 
-Por delegación del propietario, Alice selecciona citas útiles de nuevas conversaciones
+Por delegación del propietario, CEQIA selecciona citas útiles de nuevas conversaciones
 Gemma y las conserva sin confirmación por recuerdo. Viven en `memory/automatic-v1.json`,
 con respaldo anterior, procedencia y estado reversible. Conversación y volumen combinan
 ese almacén con los recuerdos confirmados, distinguiendo la selección automática.
-**Memoria → Lo que Alice decide conservar** permite pausar, corregir y retirar.
+**Memoria → Lo que CEQIA decide conservar** permite pausar, corregir y retirar.
 Los contratos R6 siguientes siguen aplicándose a los archivos confirmados originales.
 Ver [ADR-P-101](https://github.com/enri312/nyxia/blob/99e67bf0b26136962f1b298b6449460dcdf7e4d8/docs/decisions/ADR-P-101-aprendizaje-autonomo-y-volumen-organico.md).
 
 ## Directorio de datos
 
-El iniciador define `ALICE_DATA_DIR=E:\Alice Cognitive Core\data`. Dentro de ese directorio Alice crea `memory/`, conserva el historial de diálogo en `conversation/` y la auditoría de proveedores en `cloud/`:
+El iniciador define `ALICE_DATA_DIR=E:\Alice Cognitive Core\data`. Dentro de ese directorio CEQIA crea `memory/`, conserva el historial de diálogo en `conversation/` y la auditoría de proveedores en `cloud/`:
 
 ```text
 conversation/
@@ -67,7 +67,7 @@ Si `ALICE_DATA_DIR` no está definida, Tauri conserva como fallback su directori
 
 ## Compatibilidad
 
-Si existe `memory/sessions.json` y todavía no existe `records.json`, Alice copia el contenido al formato vigente y conserva el archivo anterior. La migración no borra la fuente histórica.
+Si existe `memory/sessions.json` y todavía no existe `records.json`, CEQIA copia el contenido al formato vigente y conserva el archivo anterior. La migración no borra la fuente histórica.
 
 ## Registro v1
 
@@ -169,7 +169,7 @@ La cola de repaso acepta únicamente registros de clase `Enseñanza` que ya pose
 
 La próxima fecha se deriva de `finishedAt` o `lastReviewedAt`, el balance entre `successfulReviews` y `correctionCount`, y la importancia. Los intervalos base son 1, 3, 7, 14, 30, 60 y 120 días. Marcar **Sigue vigente** refuerza el indicador y extiende el intervalo; **Necesita corrección** reduce la fuerza y cambia el estado a `conflict` hasta guardar una corrección.
 
-El uso durante conversación se registra de manera independiente. Una enseñanza confirmada incluida en una consulta queda pendiente de evaluación sólo después de recibir una respuesta real. Alice modifica los contadores únicamente cuando Carlos confirma si el recuerdo ayudó. Cancelar, desmarcar memoria, recibir un error o simplemente obtener respuesta no produce evidencia ni refuerzo.
+El uso durante conversación se registra de manera independiente. Una enseñanza confirmada incluida en una consulta queda pendiente de evaluación sólo después de recibir una respuesta real. CEQIA modifica los contadores únicamente cuando Carlos confirma si el recuerdo ayudó. Cancelar, desmarcar memoria, recibir un error o simplemente obtener respuesta no produce evidencia ni refuerzo.
 
 No existe un proceso oculto ni una tarea en segundo plano. La cola se reconstruye al mostrar la memoria y todos sus datos continúan en `records.json`.
 

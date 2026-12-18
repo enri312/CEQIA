@@ -10,7 +10,7 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 function obsidianMemoryVault(): Plugin {
   let close = async () => {};
   return {
-    name: "alice-obsidian-memory",
+    name: "ceqia-obsidian-memory",
     apply: (config, environment) => environment.command === "serve" && config.mode !== "test" && !process.env.VITEST,
     configureServer(server) {
       const sync = startObsidianSync({ projectRoot });
@@ -25,7 +25,7 @@ export default defineConfig({
   root: frontendRoot,
   envDir: projectRoot,
   plugins: [obsidianMemoryVault(), {
-    name: "alice-private-development-files",
+    name: "ceqia-private-development-files",
     config(config) {
       const root = path.resolve(config.root ?? frontendRoot);
       // npm hoists dependencies to the repository. Private siblings must remain
@@ -40,7 +40,7 @@ export default defineConfig({
   }],
   worker: { format: "es" },
   test: {
-    exclude: [...configDefaults.exclude, "**/runtime/**", "**/local/**", "**/.cargo-target/**", "**/*.node.test.ts", "scripts/obsidian/**/*.test.mjs", "scripts/backups/**/*.test.mjs"],
+    exclude: [...configDefaults.exclude, "**/runtime/**", "**/local/**", "**/.cargo-target/**", "**/*.node.test.ts", "scripts/obsidian/**/*.test.mjs", "scripts/backups/**/*.test.mjs", "experiments/**"],
   },
   server: {
     host: "127.0.0.1",

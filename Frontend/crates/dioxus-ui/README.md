@@ -1,4 +1,4 @@
-# Interfaz Dioxus de Alice Continuum
+# Interfaz Dioxus de CEQIA
 
 Conversación y Auditoría y diagnóstico también se montan desde este crate.
 Rust renderiza las pantallas. Los adaptadores llaman a los comandos de Tauri
@@ -99,7 +99,7 @@ terminal: `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`.
 Después, indicar la ruta absoluta del navegador instalado y lanzar la sonda:
 
 ```powershell
-$env:ALICE_BROWSER_BIN = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+$env:CEQIA_BROWSER_BIN = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 node scripts/testing/desktop/dioxus-browser-smoke.mjs
 ```
 
@@ -109,7 +109,7 @@ Comprueba selección por clic/teclado, navegación entre Flujo y Estado, ausenci
 de duplicados y anchos de 1440/1000 px. Inyecta estados R3 ficticios sólo en
 una instancia de prueba de WASM y verifica el rechazo de una señal inválida.
 Bloquea la descarga de WASM para comprobar el respaldo y el reintento conservando
-la selección. `ALICE_PREVIEW_URL` admite otro preview HTTP de loopback.
+la selección. `CEQIA_PREVIEW_URL` admite otro preview HTTP de loopback.
 Requiere un build actual del proyecto; no valida Tauri, voz ni memoria personal.
 También simula IPC con cuatro relaciones ficticias y comprueba sus estados,
 bloqueos y títulos como texto. Seleccionar y cancelar no escriben; confirmar
@@ -133,7 +133,7 @@ estado de la sesión nueva.
 
 ## Aceptación nativa Windows después de cada migración
 
-Con Alice cerrada y el build actual servido por el preview de loopback anterior:
+Con CEQIA cerrada y el build actual servido por el preview de loopback anterior:
 
 ```powershell
 npm run test:dioxus:native
@@ -149,10 +149,10 @@ Comprueba la ventana, apertura de Conversación, navegación Estado/Flujo,
 inspector, lectura R3 del backend real y una relación entre dos episodios
 sintéticos: revisión, confirmación, cancelación de retirada y conservación al
 recargar. Verifica que las fuentes no cambien. No sustituye Tauri IPC por mocks.
-Cierra sólo la instancia que creó. Si Alice ya estaba abierta, se niega a iniciar.
+Cierra sólo la instancia que creó. Si CEQIA ya estaba abierta, se niega a iniciar.
 
 Utiliza diagnóstico de WebView2, habilitado sólo en el proceso de prueba mediante
 las [opciones oficiales de WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/webview2-idl?view=webview2-1.0.3967.48).
-La configuración habitual de Alice no recibe un puerto de depuración. Esta prueba
+La configuración habitual de CEQIA no recibe un puerto de depuración. Esta prueba
 comprueba arranque e interacción nativa con datos sintéticos; las pruebas con
 voz, motores externos y datos personales tienen un alcance separado.

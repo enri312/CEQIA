@@ -4,11 +4,12 @@ import { NoiseSignalTimeout } from "./noise-types";
 import type { AudioSignalSnapshot, MicrophoneOptions, NoiseFailureReason, NoiseStatus, ProcessedMicrophone } from "./noise-types";
 const MAX_SECONDS = 60;
 const MAX_BYTES = 8 * 1024 * 1024;
+const INTERRUPTION_PREROLL_MS = 400;
 const MIME_TYPE = "audio/webm;codecs=opus";
 
 function captureErrorMessage(cause: unknown): string {
   if (cause && typeof cause === "object" && "name" in cause && cause.name === "NotAllowedError") {
-    return "No se pudo acceder al micrófono: el permiso fue rechazado. Revisa los permisos de audio y vuelve a iniciar la escucha de Nyxia.";
+    return "No se pudo acceder al micrófono: el permiso fue rechazado. Revisa los permisos de audio y vuelve a iniciar la escucha de CEQIA.";
   }
   return String(cause);
 }
@@ -19,6 +20,7 @@ type CaptureEvents = {
   onRecorded: (take: Blob, seconds: number, transcribe: boolean, signal?: Readonly<AudioSignalSnapshot>) => void;
   onError: (message: string, reason?: NoiseFailureReason) => void;
   onQuiet?: () => void;
+  onInterruption?: () => void;
   onProcessed?: (status: NoiseStatus) => void;
 };
 
@@ -73,9 +75,11 @@ export class VoiceCapture {
       this.stream = stream;
       for (const track of stream.getTracks()) track.addEventListener("ended", this.onDisconnected);
       this.processing = new AbortController();
+      const interruption = this.automaticEndpoint && this.events.onInterruption;
+      const microphoneOptions = interruption ? { ...this.options, recordingDelayMs: INTERRUPTION_PREROLL_MS } : this.options;
       const processed = await this.environment.processMicrophone(stream, (message, reason) => {
         if (generation === this.generation) this.fail(message, reason);
-      }, this.processing.signal, this.options);
+      }, this.processing.signal, microphoneOptions);
       if (generation !== this.generation) { processed.close(); return; }
       this.processed = processed;
       if (this.automaticEndpoint) {
@@ -113,22 +117,33 @@ export class VoiceCapture {
         }
         else this.events.onError("No se recibió audio. Comprobá el micrófono y grabá otra toma.");
       };
-      this.startedAt = Date.now();
-      recorder.start(250);
+      const startRecorder = () => {
+        this.startedAt = Date.now();
+        recorder.start(250);
+      };
+      if (!interruption) startRecorder();
       this.timer = setInterval(() => {
-        const seconds = Math.min(MAX_SECONDS, Math.floor((Date.now() - this.startedAt) / 1000));
+        if (generation !== this.generation) return;
+        const recording = recorder.state === "recording";
+        const seconds = recording ? Math.min(MAX_SECONDS, Math.floor((Date.now() - this.startedAt) / 1000)) : 0;
         this.events.onElapsed(seconds);
         let evidence;
         try { evidence = this.processed!.read(); }
         catch (cause) { this.fail(String(cause), cause instanceof NoiseSignalTimeout ? cause.reason : undefined); return; }
         if (this.endpoint) {
           const endpoint = this.endpoint.update(evidence, Date.now());
+          if (interruption && !recording) {
+            if (!this.endpoint.hasSpeech) return;
+            try { startRecorder(); } catch (cause) { this.fail(String(cause)); return; }
+            interruption();
+            return;
+          }
           if (endpoint !== "listening") { this.finish(endpoint === "end"); return; }
         }
         // Manual capture keeps a revisable take at its limit. An active voice
         // session transcribes its shorter take automatically.
         if (seconds >= (this.automaticEndpoint ? 20 : MAX_SECONDS)) this.finish(this.automaticEndpoint);
-      }, 250);
+      }, interruption ? 50 : 250);
       this.events.onProcessed?.(processed.status);
       this.events.onStarted();
     } catch (cause) {

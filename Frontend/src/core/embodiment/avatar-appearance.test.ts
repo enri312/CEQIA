@@ -3,13 +3,24 @@ import * as THREE from "three";
 import { applyAvatarClothingSurfaceDetail, avatarClothingFinish } from "./avatar-appearance";
 
 describe("avatar clothing finish", () => {
-  it("clasifica las capas reales de la ropa de Alice", () => {
+  it("clasifica las capas reales de la ropa de CEQIA", () => {
     expect(avatarClothingFinish("N00_007_03_Tops_01_CLOTH_01 (Instance)")?.role).toBe("outerwear");
     expect(avatarClothingFinish("N00_005_01_Tops_01_CLOTH (Instance)")?.role).toBe("innerwear");
     expect(avatarClothingFinish("N00_002_04_Tops_01_CLOTH (Instance)")?.role).toBe("harness");
     expect(avatarClothingFinish("N00_010_01_Onepiece_00_CLOTH_01 (Instance)")?.role).toBe("onepiece");
     expect(avatarClothingFinish("N00_008_01_Shoes_01_CLOTH (Instance)")?.role).toBe("shoes");
     expect(avatarClothingFinish("N00_007_01_Accessory_Tie_01_CLOTH_01 (Instance)")?.role).toBe("accent");
+  });
+
+  it("coordinates jacket, dress, harness, boots and tie without flattening their material roles", () => {
+    const jacket = avatarClothingFinish("N00_007_03_Tops_01_CLOTH_01");
+    const dress = avatarClothingFinish("N00_010_01_Onepiece_00_CLOTH_01");
+    const harness = avatarClothingFinish("N00_002_04_Tops_01_CLOTH");
+    const boots = avatarClothingFinish("N00_008_01_Shoes_01_CLOTH");
+    const tie = avatarClothingFinish("N00_007_01_Accessory_Tie_01_CLOTH_01");
+    expect(jacket?.rim).toBeDefined();
+    expect([dress, harness, boots, tie].every((piece) => piece?.rim === jacket?.rim)).toBe(true);
+    expect(new Set([jacket?.tint, dress?.tint, harness?.tint, boots?.tint, tie?.tint]).size).toBe(5);
   });
 
   it("no modifica materiales de piel, ojos ni cabello", () => {

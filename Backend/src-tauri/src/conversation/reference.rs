@@ -195,7 +195,7 @@ mod tests {
     #[test]
     fn leaves_unsupported_or_ambiguous_language_to_the_conversation() {
         for input in [
-            "Hola, Alice, quiero seguir avanzando con tu mejora",
+            "Hola, CEQIA, quiero seguir avanzando con tu mejora",
             "Ana y Marta hablaron. Ella quiere aprender. ¿Quién?",
             "Luis le dijo a Ana y Marta: «Tu voz es clara». ¿De quién?",
             "Mi hermano me dijo «Tu hermana está bien». ¿De quién hablaba?",
@@ -212,7 +212,7 @@ mod tests {
             "Imagina que Ana me dijo «Tu voz es clara». ¿De quién?",
             "Ana me dijo «Tu voz es clara. ¿De quién?",
             "Personaje: Ana me dijo «Tu voz es clara». ¿De quién?",
-            "Alice, abre Spotify y reproduce Don't Stop Me Now",
+            "CEQIA, abre Spotify y reproduce Don't Stop Me Now",
         ] {
             assert_eq!(direct_reply(input), None, "{input}");
         }

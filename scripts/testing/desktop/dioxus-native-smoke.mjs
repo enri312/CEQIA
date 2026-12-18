@@ -12,7 +12,7 @@ import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 if (process.platform !== 'win32') throw Error('Esta aceptación nativa requiere Windows y WebView2.');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const preview = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
+const preview = new URL(process.env.CEQIA_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
 if (preview.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(preview.hostname)) throw Error('El preview debe ser HTTP de loopback.');
 assert.ok((await fetch(preview, { signal: AbortSignal.timeout(5000) })).ok, 'Preview disponible');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
@@ -56,29 +56,29 @@ const port = await new Promise((resolve, reject) => {
   const server = net.createServer(); server.once('error', reject);
   server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(error => error ? reject(error) : resolve(port)); });
 });
-const binary = path.join(root, '.cargo-target/debug/nyxia.exe');
+const binary = path.join(root, '.cargo-target/debug/ceqia.exe');
 const env = { ...process.env };
 for (const name of Object.keys(env)) {
   if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name)
-    || /^(ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_|WEBVIEW2_)/.test(name)) delete env[name];
+    || /^(CEQIA_|NYXIA_|ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_|WEBVIEW2_)/.test(name)) delete env[name];
 }
-Object.assign(env, { ALICE_PROJECT_ROOT: root, NYXIA_DATA_DIR: data, ALICE_DATA_DIR: data, ALICE_NATIVE_TEST_EXE: binary,
+Object.assign(env, { CEQIA_PROJECT_ROOT: root, CEQIA_DATA_DIR: data, CEQIA_NATIVE_TEST_EXE: binary,
   CARGO_TARGET_DIR: path.join(root, '.cargo-target'), TEMP: artifacts, TMP: artifacts,
   WEBVIEW2_USER_DATA_FOLDER: path.join(artifacts, 'webview'),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` });
 function processes() {
   const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-    "@(Get-Process -Name nyxia -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:ALICE_NATIVE_TEST_EXE } | ForEach-Object { [pscustomobject]@{ id=$_.Id; title=$_.MainWindowTitle; handle=$_.MainWindowHandle.ToInt64() } }) | ConvertTo-Json -Compress"],
+    "@(Get-Process -Name ceqia -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:CEQIA_NATIVE_TEST_EXE } | ForEach-Object { [pscustomobject]@{ id=$_.Id; title=$_.MainWindowTitle; handle=$_.MainWindowHandle.ToInt64() } }) | ConvertTo-Json -Compress"],
   { env, encoding: 'utf8', windowsHide: true });
   if (result.status !== 0) throw Error('No se pudo comprobar el proceso nativo.');
   if (!result.stdout.trim()) return [];
   const parsed = JSON.parse(result.stdout); return Array.isArray(parsed) ? parsed : [parsed];
 }
-assert.equal(processes().length, 0, 'Cierra Nyxia antes de la prueba para evitar dos instancias del mismo ejecutable.');
+assert.equal(processes().length, 0, 'Cierra CEQIA antes de la prueba para evitar dos instancias del mismo ejecutable.');
 preview.searchParams.delete('screen');
 const config = path.join(artifacts, 'tauri.json');
 await fs.writeFile(config, JSON.stringify({ build: { beforeDevCommand: '', devUrl: preview.href },
-  app: { windows: [{ label: 'main', title: 'Nyxia — PRUEBA AISLADA DIOXUS', width: 1000, height: 800, resizable: true }] } }));
+  app: { windows: [{ label: 'main', title: 'CEQIA — PRUEBA AISLADA DIOXUS', width: 1000, height: 800, resizable: true }] } }));
 const log = await fs.open(path.join(artifacts, 'tauri.log'), 'a');
 const child = spawn(process.execPath, [path.join(root, 'node_modules/@tauri-apps/cli/tauri.js'), 'dev', '--no-watch', '--config', config],
   { cwd: root, env, windowsHide: true, stdio: ['ignore', log.fd, log.fd] });
@@ -142,7 +142,7 @@ try {
   assert.ok(nativeReading.network.receivedBytesPerSecond >= 0 && nativeReading.network.transmittedBytesPerSecond >= 0);
   assert.equal(await evaluate('document.querySelectorAll(".dashboard-metric dd").length'), 6);
   await screenshot('dashboard-native.png');
-  assert.equal(await evaluate('document.querySelectorAll(".alice-dashboard textarea,.alice-dashboard form").length'), 0);
+  assert.equal(await evaluate('document.querySelectorAll(".ceqia-dashboard textarea,.ceqia-dashboard form").length'), 0);
   const dashboardDestinations = id => evaluate(`Array.from(document.querySelectorAll('[aria-labelledby="${id}"] [data-destination]'), button => button.dataset.destination)`);
   assert.deepEqual(await dashboardDestinations('dashboard-daily-title'), ['identificacion', 'planificador', 'memoria']);
   assert.deepEqual(await dashboardDestinations('dashboard-workspace-title'), ['nucleo', 'rostro', 'puentes']);
@@ -159,18 +159,18 @@ try {
     await until(() => evaluate('Boolean(document.querySelector(".dashboard-shortcut"))'), 'Regreso al Dashboard desde el área');
   }
   await evaluate('document.querySelector(".dashboard-shortcut").click()');
-  await until(() => evaluate('Boolean(document.querySelector(\'[data-conversation-renderer="dioxus"] #alice-message\'))'), 'Dashboard abre Conversación en Dioxus');
+  await until(() => evaluate('Boolean(document.querySelector(\'[data-conversation-renderer="dioxus"] #ceqia-message\'))'), 'Dashboard abre Conversación en Dioxus');
   await evaluate('document.querySelector(\'button[aria-label="Flujo cognitivo"]\').click()');
   await flowReady();
-  await evaluate('Array.from(document.querySelectorAll("button")).find(button=>button.getAttribute("aria-label")==="Conversación con Nyxia").click()');
-  await until(() => evaluate('Boolean(document.querySelector(".conversation-page #alice-message"))'), 'Conversación nativa abre con su entrada');
+  await evaluate('Array.from(document.querySelectorAll("button")).find(button=>button.getAttribute("aria-label")==="Conversación con CEQIA").click()');
+  await until(() => evaluate('Boolean(document.querySelector(".conversation-page #ceqia-message"))'), 'Conversación nativa abre con su entrada');
   await evaluate('document.fonts.ready');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-frame")).borderRadius'), '14px', 'Tema de consola cargado en Tauri');
   assert.equal(await evaluate('document.querySelectorAll(".screen-tab-icon svg").length'), 7, 'Iconos originales presentes');
   assert.equal(await evaluate('document.querySelectorAll(".screen-tabs button").length'), 7, 'Sin controles de navegación añadidos');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".core-system-heading"),"::before").content'), 'none', 'Sin aro decorativo');
   assert.equal(await evaluate('document.querySelectorAll(".conversation-secondary-panel[open]").length'), 0, 'Herramientas secundarias plegadas');
-  await evaluate('document.querySelector("#alice-message").select()');
+  await evaluate('document.querySelector("#ceqia-message").select()');
   await send('Input.insertText', { text: 'Prueba nativa de diseño sin enviar a un modelo.' });
   await evaluate('document.querySelector(".composer-footer button").click()');
   await until(() => evaluate('Boolean(document.querySelector(".send-review"))'), 'Revisión nativa del mensaje');
@@ -182,7 +182,7 @@ try {
   await evaluate('document.querySelector(".dashboard-entry").click()');
   await until(() => evaluate('Boolean(document.querySelector(".dashboard-shortcut"))'), 'Vuelve al Dashboard');
   await evaluate('document.querySelector(".dashboard-shortcut").click()');
-  await until(() => evaluate('document.querySelector("#alice-message")?.value==="Prueba nativa de diseño sin enviar a un modelo."'), 'El borrador queda en Conversación al volver del Dashboard');
+  await until(() => evaluate('document.querySelector("#ceqia-message")?.value==="Prueba nativa de diseño sin enviar a un modelo."'), 'El borrador queda en Conversación al volver del Dashboard');
   await evaluate('document.querySelector(\'.screen-tabs button[data-tooltip="Memoria"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-memory-renderer=dioxus] .memory-storage.storage-native"))'), 'Lectura de recuerdos locales en el panel Dioxus');
   const selectMemorySection = title => evaluate(`Array.from(document.querySelectorAll('.memory-section-nav button')).find(button=>button.querySelector('strong').textContent===${JSON.stringify(title)}).click()`);
@@ -206,10 +206,16 @@ try {
   await openDashboardDestination(evaluate, until, 'memoria');
   await until(() => evaluate('Boolean(document.querySelector(\'.screen-tabs [data-tooltip="Memoria"]\'))'), 'Núcleo cognitivo disponible');
   await until(() => evaluate('Boolean(document.querySelector(".memory-learning-view"))'), 'Lecciones y recuerdos siguen en Memoria');
+  assert.ok(await evaluate('document.querySelector("#memory-self-study").checkVisibility()'));
+  await evaluate('document.querySelector("[aria-controls=memory-from-conversations]").click()');
+  await until(() => evaluate('document.querySelector("#memory-from-conversations").checkVisibility() && document.querySelector("#memory-self-study").hidden'), 'Aprendizaje conserva el panel conversacional');
+  await evaluate('document.querySelector("[aria-controls=memory-self-study]").click()');
   await screenshot('learning-session-native.png');
   await selectMemorySection('Recuerdos');
-  await until(() => evaluate('document.querySelectorAll(".memory-record").length===2'), 'Dos recuerdos conservados en el archivo aislado');
-  assert.ok(await evaluate('document.querySelector(".memory-list").textContent.includes("Experiencia nativa A")'));
+  await until(() => evaluate('document.querySelectorAll(".vault-items button").length===2'), 'Dos recuerdos en el índice aislado');
+  assert.equal(await evaluate('document.querySelectorAll(".vault-reader .memory-record").length'),1);
+  await evaluate('[...document.querySelectorAll(".vault-items button")].find(button=>button.textContent.includes("Experiencia nativa A")).click()');
+  await until(() => evaluate('document.querySelector(".vault-reader .memory-list").textContent.includes("Experiencia nativa A")'), 'Índice abre la ficha seleccionada');
   await evaluate('document.querySelector(\'.memory-subsection-nav button[aria-label^="Perfil, 1"]\').click()');
   await until(() => evaluate('document.querySelector(".owner-profile-panel .memory-record h3")?.textContent==="Perfil cartográfico"'), 'perfil confirmado de una fuente con SHA-256');
   await selectMemorySection('En sesión');
@@ -283,11 +289,9 @@ try {
     await clickTaskButton('.avatar-pose');
     await until(()=>evaluate('document.querySelector(".avatar-pose")?.textContent==="Volver a postura de reposo"'), 'pose de referencia en el visor');
     await clickTaskButton('.avatar-pose');
-    await clickTaskButton('.avatar-gait-test');
-    await until(()=>evaluate('document.querySelector(".avatar-gamepad-status")?.textContent.includes("ENSAYO PROCEDURAL")'), 'ensayo corporal con telemetría activa');
-    await until(()=>evaluate('document.querySelector(".avatar-boundaries")?.textContent.includes("Telemetría manual R3")'), 'transición corporal auditada por Tauri');
-    await clickTaskButton('.avatar-gait-test');
-    await until(()=>evaluate('!document.querySelector(".avatar-gamepad-status")'), 'ensayo corporal detenido');
+    await until(()=>evaluate('!document.querySelector(".avatar-gait-test,.avatar-zephir-think") && !!document.querySelector(".avatar-brain")'), 'Avatar preparado para consulta real, sin acciones de ensayo');
+    const separated = await evaluate('(()=>{const view=document.querySelector(".avatar-viewer-viewport"), chat=document.querySelector(".avatar-brain"); chat.open=true;const form=chat.querySelector("form");const viewBottom=view.getBoundingClientRect().bottom;const formTop=form.getBoundingClientRect().top;chat.open=false;return !view.contains(chat) && formTop>=viewBottom;})()');
+    if (!separated) throw new Error('La conversación del avatar se superpone al visor.');
   } else {
     await until(()=>evaluate('document.querySelector(".avatar-unavailable")?.textContent.includes("No se encontró")'), 'estado sin archivo VRM');
   }
@@ -442,9 +446,7 @@ try {
   await until(() => evaluate('document.querySelectorAll(".memory-associations article").length===1'), 'relación conservada al recargar la ventana');
   await evaluate('document.querySelector(\'button[aria-label="Volumen cognitivo"]\').click()');
   await until(() => evaluate('Boolean(document.querySelector("[data-volume-renderer=dioxus] .volume-workbench"))'), 'Volumen nativo en Dioxus');
-  await until(() => evaluate('document.querySelectorAll(".volume-field-region").length===7'), 'la ventana nativa muestra las regiones del núcleo');
-  await evaluate('document.querySelector(".volume-memory-explorer > summary").click()');
-  await until(() => evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'), 'la ventana nativa dibuja el explorador de recuerdos');
+  await until(() => evaluate('(()=>{const canvas=document.querySelector(".traceable-volume canvas");return canvas?.width>300 && canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3]>0;})()'), 'la ventana nativa dibuja el volumen');
   await until(() => evaluate('Array.from(document.querySelectorAll(".volume-learning-metrics dt")).some(dt => dt.textContent === "Otros recuerdos" && dt.nextElementSibling?.textContent === "2")'), 'Volumen reconoce las dos fuentes episódicas después de recargar');
   await until(() => evaluate('document.querySelector(".volume-stats-growth")?.textContent.endsWith(" · 1 ASOCIACIÓN CONFIRMADA")'), 'Volumen proyecta la relación confirmada en Flujo');
   await evaluate('document.querySelector(".observatory-search summary").click()');
@@ -479,7 +481,7 @@ try {
   const clickMemory = async (title, selector = '.memory-page button') => {
     const button = `Array.from(document.querySelectorAll(${JSON.stringify(selector + ':enabled')})).find(button=>button.textContent.trim()===${JSON.stringify(title)})`;
     await until(() => evaluate(`Boolean(${button})`), title);
-    await evaluate(`${button}.click()`);
+    await evaluate(`{ const target=${button}; const drawer=target.closest(".vault-drawer"); if(drawer) drawer.open=true; target.click(); }`);
   };
   await selectMemorySection('Mantenimiento');
   await until(() => evaluate('Boolean(document.querySelector(".memory-review-panel .memory-lifecycle-grid"))'), 'Revisión y ciclo conserva su operación local');
@@ -506,7 +508,7 @@ try {
   await evaluate('document.querySelector(".memory-record .memory-actions button").click()');
   const enterMemoryText = async (selector, text) => {
     await until(() => evaluate(`Boolean(document.querySelector(${JSON.stringify(selector + ':enabled')}))`), 'campo disponible');
-    await evaluate(`document.querySelector(${JSON.stringify(selector)}).select()`);
+    await evaluate(`{ const field=document.querySelector(${JSON.stringify(selector)}); const drawer=field.closest(".vault-drawer"); if(drawer) drawer.open=true; field.select(); }`);
     await send('Input.insertText', { text });
     await until(() => evaluate(`document.querySelector(${JSON.stringify(selector)})?.value===${JSON.stringify(text)}`), 'borrador de versión escrito');
   };
@@ -646,7 +648,7 @@ try {
   await fs.writeFile(path.join(backups,sourceBackupFile),original);
   await fs.writeFile(sourcePath,projected);
   await fs.writeFile(receiptPath,JSON.stringify({schemaVersion:1,transactions:[{
-    transactionId:digest(`alice-consolidation-transaction:${sourceSha256}:${projectedSourceSha256}:${candidate.candidateId}:${candidate.recordIds[0]}`),
+    transactionId:digest(`ceqia-consolidation-transaction:${sourceSha256}:${projectedSourceSha256}:${candidate.candidateId}:${candidate.recordIds[0]}`),
     candidateId:candidate.candidateId, recordIds:candidate.recordIds, survivorRecordId:candidate.recordIds[0], duplicateRecordId:candidate.recordIds[1],
     sourceSha256, projectedSourceSha256, sourceBackupFile, state:'projected', createdAt:new Date().toISOString(), restoredAt:null,
   }]}));
@@ -749,8 +751,8 @@ try {
   }
   // Stop only this test's executable, checking the exact path and returned PID.
   if (native) spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-    'Get-Process -Id $env:ALICE_NATIVE_TEST_PID -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:ALICE_NATIVE_TEST_EXE } | Stop-Process'],
-  { env: { ...env, ALICE_NATIVE_TEST_PID: String(native.id) }, windowsHide: true, stdio: 'ignore' });
+    'Get-Process -Id $env:CEQIA_NATIVE_TEST_PID -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:CEQIA_NATIVE_TEST_EXE } | Stop-Process'],
+  { env: { ...env, CEQIA_NATIVE_TEST_PID: String(native.id) }, windowsHide: true, stdio: 'ignore' });
   if (child.exitCode === null) spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
   await log.close();
 }

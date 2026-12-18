@@ -51,7 +51,7 @@ describe("buildBrainSnapshot", () => {
   });
 
   it("representa una entrada actual como actividad temporal sin aprendizaje", () => {
-    const snapshot = buildBrainSnapshot({ ...emptyInputs, lastUserMessage: "Hola Alice" });
+    const snapshot = buildBrainSnapshot({ ...emptyInputs, lastUserMessage: "Hola CEQIA" });
 
     expect(snapshot.hasActivity).toBe(true);
     expect(snapshot.focusStatus).toBe("conversación activa");
@@ -121,7 +121,7 @@ describe("buildBrainSnapshot", () => {
     const inputs = { ...emptyInputs, memories: [memory], memoryRetrievalObservation: observation };
     const snapshot = buildBrainSnapshot(inputs);
     expect(snapshot.retrievedMemoryCount).toBe(1);
-    expect(snapshot.retrievedMemory.top).toMatchObject({ typeLabel: "EPISÓDICA", text: "USUARIO: Mi ejercicio de álgebra → Nyxia", score: 6.2 });
+    expect(snapshot.retrievedMemory.top).toMatchObject({ typeLabel: "EPISÓDICA", text: "USUARIO: Mi ejercicio de álgebra → CEQIA", score: 6.2 });
     expect(snapshot.memoryNodes[0].retrieved).toBe(true);
     const removed = buildBrainSnapshot({ ...inputs, memories: [{ ...memory, deletionStatus: "scheduled" }] });
     expect(removed.retrievedMemoryCount).toBe(0);

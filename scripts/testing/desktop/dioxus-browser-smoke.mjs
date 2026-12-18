@@ -10,9 +10,9 @@ import { discardBrowserProfile } from './browser-profile.mjs';
 import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const browser = process.env.ALICE_BROWSER_BIN;
-if (!browser || !path.isAbsolute(browser)) throw Error('Define ALICE_BROWSER_BIN con la ruta absoluta de Edge/Chromium.');
-const url = new URL(process.env.ALICE_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
+const browser = process.env.CEQIA_BROWSER_BIN;
+if (!browser || !path.isAbsolute(browser)) throw Error('Define CEQIA_BROWSER_BIN con la ruta absoluta de Edge/Chromium.');
+const url = new URL(process.env.CEQIA_PREVIEW_URL ?? 'http://127.0.0.1:4173/');
 if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) throw Error('El ensayo sólo admite un preview HTTP de loopback.');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/browser');
 await fs.mkdir(artifactRoot, { recursive: true });
@@ -130,18 +130,18 @@ try {
     const container = document.createElement('div'); container.id = 'dioxus-smoke-signal'; document.body.append(container);
     const payload = {nodes:[{id:'flow-input',label:'Entrada',value:'0',detail:'Ejemplo ficticio',group:'input',activation:0,availability:'ready',x:10,y:50}],links:[],selectedId:'flow-input',hasActivity:false,activity:{status:'loading',signalPresent:false,auditHealthy:null,windowEventCount:0,windowMs:60000,overallSignal:0,method:null}};
     const id = await new Promise(resolve => { const mounted = runtime.mount(container.id,JSON.stringify(payload),()=>{},()=>queueMicrotask(()=>resolve(mounted))); });
-    globalThis.__aliceSmoke = {runtime,id,payload};
+    globalThis.__ceqiaSmoke = {runtime,id,payload};
   })()`);
   const signalState = () => evaluate('document.querySelector("#dioxus-smoke-signal .neuro-live")?.dataset.activityState');
   await until(async () => await signalState() === 'loading', 'R3 cargando');
-  await evaluate("__aliceSmoke.payload.activity.status='ready'; __aliceSmoke.runtime.update(__aliceSmoke.id,JSON.stringify(__aliceSmoke.payload))");
+  await evaluate("__ceqiaSmoke.payload.activity.status='ready'; __ceqiaSmoke.runtime.update(__ceqiaSmoke.id,JSON.stringify(__ceqiaSmoke.payload))");
   await until(async () => await signalState() === 'idle', 'R3 sin actividad');
-  await evaluate("Object.assign(__aliceSmoke.payload.activity,{signalPresent:true,auditHealthy:false,windowEventCount:1,overallSignal:0.4,method:'r3-recency-motor-v2'}); __aliceSmoke.runtime.update(__aliceSmoke.id,JSON.stringify(__aliceSmoke.payload))");
+  await evaluate("Object.assign(__ceqiaSmoke.payload.activity,{signalPresent:true,auditHealthy:false,windowEventCount:1,overallSignal:0.4,method:'r3-recency-motor-v2'}); __ceqiaSmoke.runtime.update(__ceqiaSmoke.id,JSON.stringify(__ceqiaSmoke.payload))");
   await until(async () => await signalState() === 'ready', 'R3 con señal');
   assert.equal(await evaluate('document.querySelector("#dioxus-smoke-signal .core-activity-provenance")?.dataset.auditState'), 'degraded');
   assert.equal(await evaluate('document.querySelector("#dioxus-smoke-signal .core-activity-provenance")?.textContent.includes("1 EVENTO / 1 MIN · SEÑAL 0.400")'), true);
-  assert.equal(await evaluate(`(() => { const invalid=structuredClone(__aliceSmoke.payload); invalid.activity.overallSignal=2; try { __aliceSmoke.runtime.update(__aliceSmoke.id,JSON.stringify(invalid)); return false; } catch { return true; } })()`), true, 'Rechaza señales inválidas');
-  await evaluate("__aliceSmoke.runtime.unmount(__aliceSmoke.id); document.getElementById('dioxus-smoke-signal').remove(); delete globalThis.__aliceSmoke");
+  assert.equal(await evaluate(`(() => { const invalid=structuredClone(__ceqiaSmoke.payload); invalid.activity.overallSignal=2; try { __ceqiaSmoke.runtime.update(__ceqiaSmoke.id,JSON.stringify(invalid)); return false; } catch { return true; } })()`), true, 'Rechaza señales inválidas');
+  await evaluate("__ceqiaSmoke.runtime.unmount(__ceqiaSmoke.id); document.getElementById('dioxus-smoke-signal').remove(); delete globalThis.__ceqiaSmoke");
 
   // Timeline is a single Rust renderer; its fixture has no IPC or persistent stores.
   // Unmount Flow first, matching the app's one-page-at-a-time ownership of keyboard events.

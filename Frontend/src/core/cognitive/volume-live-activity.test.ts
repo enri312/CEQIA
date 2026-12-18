@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { confirmedVolumeRecall, projectVolumeLiveActivity } from "./volume-live-activity";
+import type { BrainSnapshot } from "./brain";
+import type { SelfStudyRecord, SelfStudySnapshot } from "../memory/self-study";
+
+const receipt: BrainSnapshot["retrievedMemory"] = { phase: "responded", contextMode: "full", responseId: "reply", count: 1, ids: ["a"], top: null };
+const stamp = (ss: string) => "2026-12-02T18:00:" + ss + "Z";
+const record = (track: SelfStudyRecord["track"], studiedAt: string, lastPassed: boolean, title: string): SelfStudyRecord => ({
+  id: "study:" + track, lessonId: track, track, domain: "mathematics", studiedAt, lastPassed, title,
+  active: lastPassed, attempts: 1, passes: Number(lastPassed), content: "Ejercicio de prueba",
+  sourceTitle: "Anexo de prueba", sourceUrl: "https://example.invalid", lessonSha256: "sha256:" + "a".repeat(64),
+});
+const study: SelfStudySnapshot = {
+  schemaVersion: 1, biblicalTradition: "catholic", enabled: true, phase: "consulting", lastStartedAt: stamp("10"), lastCompletedAt: stamp("05"),
+  lastError: null, records: [record("probability", stamp("04"), false, "Regla de probabilidad"), record("logic", stamp("12"), true, "Ejercicio del ciclo aún abierto")],
+};
+
+describe("actividad visible respaldada por fuentes nativas", () => {
+  it("separa una consulta, su comprobación y un turno que espera, sin perder el ciclo anterior", () => {
+    const view = (phase: SelfStudySnapshot["phase"]) => projectVolumeLiveActivity(true, "ready", { ...study, phase }, new Set(), receipt);
+    expect(view("consulting")).toMatchObject({ label: "Consultando a Gemma", tone: "active", latestExercise: "Probabilidad · Regla de probabilidad · requiere repaso" });
+    expect(view("checking").label).toBe("Verificando la respuesta");
+    expect(view("waiting").tone).toBe("quiet");
+    expect(view("partial").label).toBe("En espera");
+    expect(view("waiting").lastCompleted).toBe(view("consulting").lastCompleted);
+    expect(view("error").tone).toBe("attention");
+  });
+
+  it("no interpreta una lectura perdida o un repaso desactivado como trabajo", () => {
+    expect(projectVolumeLiveActivity(true, "error", study, new Set(), receipt)).toMatchObject({ label: "Estado no disponible", tone: "attention", lastCompleted: expect.any(String) });
+    expect(projectVolumeLiveActivity(true, "ready", { ...study, enabled: false }, new Set(), receipt).label).toBe("Autoestudio pausado");
+    expect(projectVolumeLiveActivity(false, "ready", study, confirmedVolumeRecall(receipt), receipt)).toMatchObject({ label: "Solo vista previa", lastCompleted: null, latestExercise: null, memory: null });
+    expect(projectVolumeLiveActivity(true, "loading", null, new Set(), receipt).lastCompleted).toBeNull();
+  });
+
+  it("no presenta un resultado sin hora de ciclo ni inventa cuál fue el último en caso de empate", () => {
+    const tied = { ...study, records: [study.records[0], record("logic", stamp("04"), true, "Otro ejercicio")] };
+    expect(projectVolumeLiveActivity(true, "ready", tied, new Set(), receipt).latestExercise).toBeNull();
+    expect(projectVolumeLiveActivity(true, "ready", { ...study, lastCompletedAt: null }, new Set(), receipt).latestExercise).toBeNull();
+  });
+
+  it("requiere un recibo completo y distingue una coincidencia de una inclusión", () => {
+    const prepared = { ...receipt, phase: "prepared" as const, contextMode: null, responseId: null };
+    expect([...confirmedVolumeRecall(receipt)]).toEqual(["a"]);
+    expect([...confirmedVolumeRecall(prepared)]).toEqual([]);
+    expect([...confirmedVolumeRecall({ ...receipt, phase: "sending" })]).toEqual([]);
+    expect([...confirmedVolumeRecall({ ...receipt, contextMode: "limited" })]).toEqual([]);
+    expect([...confirmedVolumeRecall({ ...receipt, responseId: null })]).toEqual([]);
+    expect(projectVolumeLiveActivity(true, "ready", study, confirmedVolumeRecall(prepared), prepared).memory).toContain("Todavía no se incluyeron");
+    expect(projectVolumeLiveActivity(true, "ready", study, confirmedVolumeRecall(receipt), receipt).memory).toContain("Su fibra está iluminada");
+  });
+});

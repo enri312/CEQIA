@@ -1,9 +1,9 @@
 ---
-name: nyxia-git-delivery
-description: Prepara commits de Nyxia y verifica publicaciones autorizadas en GitHub. Usala para cerrar cambios con Git, actualizar el README o comprobar qué llegó a master.
+name: ceqia-git-delivery
+description: Prepara commits de CEQIA y verifica publicaciones autorizadas en GitHub. Usala para cerrar cambios con Git, actualizar el README o comprobar qué llegó a master.
 ---
 
-# Entregar cambios de Nyxia en Git
+# Entregar cambios de CEQIA en Git
 
 - Empezá por `git status --short --branch`, los cambios preparados y la comparación con `origin/master`. El árbol puede contener iconos, adaptadores y pruebas locales de otras tareas. Prepará los archivos propios por ruta y revisá el diff antes del commit.
 - Actualizá el [README de la raíz](../../../README.md) cuando el cambio afecte uso, instalación o arquitectura. Tomá las versiones de insignias de manifiestos o archivos de bloqueo. Conservá el trabajo en `master` según el flujo del proyecto.

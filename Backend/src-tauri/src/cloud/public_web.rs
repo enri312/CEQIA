@@ -79,7 +79,7 @@ pub(super) async fn read(url: &Url) -> Result<String, String> {
     let client = Client::builder()
         .no_proxy()
         .redirect(Policy::none())
-        .user_agent(concat!("Nyxia/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("CEQIA/", env!("CARGO_PKG_VERSION")))
         .resolve_to_addrs(domain, &public)
         .timeout(Duration::from_secs(10))
         .build()

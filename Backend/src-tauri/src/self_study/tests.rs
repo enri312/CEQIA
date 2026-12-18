@@ -118,10 +118,9 @@ fn observed_phase_requires_a_current_worker_and_preserves_the_saved_progress() {
 
     let ticket = coordinator.ticket();
     coordinator.schedule.lock().unwrap().request(ticket, false);
-    assert_eq!(
-        observed_status_at(&store.0, &coordinator).unwrap().phase,
-        "studying"
-    );
+    assert!(["preparing", "waiting", "consulting", "checking"].contains(
+        &observed_status_at(&store.0, &coordinator).unwrap().phase.as_str()
+    ));
     coordinator.control(false);
     assert_eq!(
         observed_status_at(&store.0, &coordinator).unwrap().phase,
@@ -138,7 +137,7 @@ fn a_technical_failure_preserves_previously_approved_knowledge() {
         &store.0,
         &lesson,
         0,
-        Err(()),
+        Err(StudyRequestFailure::Other),
         "2026-11-11T12:00:00Z",
         || true,
     )
@@ -192,7 +191,7 @@ fn unevaluable_responses_preserve_results_and_do_not_copy_model_output_into_erro
 
 #[test]
 fn a_new_lesson_is_not_recorded_without_an_evaluable_answer() {
-    for response in [Err(()), Ok(serde_json::json!({"choices": []}))] {
+    for response in [Err(StudyRequestFailure::Other), Ok(serde_json::json!({"choices": []}))] {
         let store = Store::new();
         let lesson = curriculum().unwrap().remove(0);
         let outcome = persist_checked_attempt_at(
@@ -270,7 +269,7 @@ fn pause_and_cancel_guards_prevent_answer_or_error_publication() {
         &store.0,
         &lesson,
         0,
-        Err(()),
+        Err(StudyRequestFailure::Other),
         "2026-11-11T12:00:00Z",
         || calls.fetch_add(1, Ordering::AcqRel) == 0,
     )
@@ -436,7 +435,7 @@ fn repeated_failures_do_not_block_unseen_lessons_or_older_retries() {
 #[ignore = "Lee el registro real de autoestudio y muestra sólo el plan, sin iniciar Gemma ni escribir"]
 fn live_canonical_study_plan_is_read_only() {
     let root =
-        PathBuf::from(std::env::var_os("ALICE_LIVE_DATA_DIR").expect("authorized data root"));
+        PathBuf::from(std::env::var_os("CEQIA_LIVE_DATA_DIR").expect("authorized data root"));
     assert!(root.is_absolute());
     let file = root.join("memory").join(FILE);
     let before = fs::read(&file).unwrap();
@@ -560,6 +559,7 @@ fn a_disabled_startup_does_not_start_the_model_or_advance_any_lesson() {
         crate::voice::session::VoiceSessionStore::default(),
         |_| {},
         COORDINATOR.ticket(),
+        false,
     ))
     .unwrap();
     assert!(!result.enabled);
@@ -637,7 +637,7 @@ fn paused_then_resumed_cycle_cannot_commit_an_old_answer_or_phase() {
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
     let lesson = &curriculum().unwrap()[0];
     let outcome =
-        persist_checked_attempt_at(&store.0, lesson, 0, Err(()), "2026-11-11T12:00:00Z", || {
+        persist_checked_attempt_at(&store.0, lesson, 0, Err(StudyRequestFailure::Other), "2026-11-11T12:00:00Z", || {
             coordinator.current(old)
         })
         .unwrap();
@@ -656,14 +656,14 @@ fn paused_then_resumed_cycle_cannot_commit_an_old_answer_or_phase() {
 #[test]
 #[ignore = "starts installed Gemma; optionally resumes a read-only copy of a real study store"]
 fn live_self_study_checks_all_tracks_with_real_gemma() {
-    assert_eq!(std::env::var("ALICE_SELF_STUDY_LIVE").as_deref(), Ok("1"));
+    assert_eq!(std::env::var("CEQIA_SELF_STUDY_LIVE").as_deref(), Ok("1"));
     let runtime = crate::local_inference::runtime();
     assert!(
         !runtime.snapshot().unwrap().running,
         "The real probe must not take over an existing Gemma session"
     );
     let store = Store::new();
-    let source = std::env::var_os("ALICE_LIVE_DATA_DIR").map(|value| {
+    let source = std::env::var_os("CEQIA_LIVE_DATA_DIR").map(|value| {
         let root = PathBuf::from(value);
         assert!(root.is_absolute());
         let file = root.join("memory").join(FILE);
@@ -680,6 +680,7 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
         crate::voice::session::VoiceSessionStore::default(),
         |_| {},
         COORDINATOR.ticket(),
+        false,
     ));
     let stopped = runtime.stop();
     let state = result.unwrap();
@@ -744,4 +745,34 @@ fn live_self_study_checks_all_tracks_with_real_gemma() {
         selected.len(),
         newly_approved.join(",")
     );
+}
+
+#[test]
+fn review_claims_only_a_pending_lesson_and_respects_owner_pause_and_overlap() {
+    let store = Store::new();
+    let coordinator = Coordinator::new();
+    let lessons = curriculum().unwrap();
+    let mut state = StudySnapshot::default();
+    for lesson in &lessons {
+        apply_answer(&mut state, lesson, lesson.id != lessons[0].id, "2026-11-10T12:00:00Z").unwrap();
+    }
+    assert_eq!(next_review(&lessons, &state).unwrap().id, lessons[0].id);
+    write_at(&store.0, &state).unwrap();
+    let ticket = claim_review_at(&store.0, &coordinator).unwrap().unwrap();
+    assert_eq!(claim_review_at(&store.0, &coordinator).unwrap(), None);
+    coordinator.schedule.lock().unwrap().finish(ticket, true);
+    let file = store.0.join("memory").join(FILE);
+    let before = fs::read(&file).unwrap();
+    set_enabled_at(&store.0, false, &coordinator).unwrap();
+    assert_eq!(claim_review_at(&store.0, &coordinator).unwrap(), None);
+    assert!(read_at(&store.0).unwrap().records.iter().filter(|record| record.last_passed).count() == lessons.len() - 1);
+    assert!(!before.is_empty());
+
+    state.enabled = true;
+    apply_answer(&mut state, &lessons[0], true, "2026-11-10T12:01:00Z").unwrap();
+    assert!(next_review(&lessons, &state).is_none());
+    write_at(&store.0, &state).unwrap();
+    let before = fs::read(&file).unwrap();
+    assert_eq!(claim_review_at(&store.0, &Coordinator::new()).unwrap(), None);
+    assert_eq!(fs::read(file).unwrap(), before);
 }

@@ -42,7 +42,7 @@ def timed_out():
 
 view.connect("load-changed", loaded)
 GLib.timeout_add_seconds(20, timed_out)
-view.load_html("<!doctype html><title>Alice R9 API check</title>", "http://localhost/")
+view.load_html("<!doctype html><title>CEQIA R9 API check</title>", "http://localhost/")
 Gtk.main()
 window.destroy()
 print(json.dumps(result, ensure_ascii=False, indent=2))

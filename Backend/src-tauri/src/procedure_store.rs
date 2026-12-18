@@ -19,7 +19,7 @@ use crate::skills::{
     SkillStatus, SkillStep, SkillStepKind, SkillSuccessCheck, SkillSuccessCheckKind,
     SkillValueKind, SKILL_MANIFEST_SCHEMA_VERSION,
 };
-use crate::util::{alice_data_root_path, timestamp_ms};
+use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
@@ -248,7 +248,7 @@ pub(crate) fn procedure_candidate_store_status(
     store: State<ProcedureCandidateStore>,
     skill_store: State<SkillDraftStore>,
 ) -> Result<ProcedureCandidateStoreSnapshot, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (audit_healthy, events) = crate::audit::validated_visible_events_at(&data_root)?;
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let detection =
@@ -281,7 +281,7 @@ pub(crate) fn record_procedure_pattern_decision(
     store: State<ProcedureCandidateStore>,
     input: ProcedurePatternDecisionInput,
 ) -> Result<ProcedurePatternDecisionResult, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let (audit_healthy, events) = crate::audit::validated_visible_events_at(&data_root)?;
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let generated_at = current_utc_timestamp()?;
@@ -346,7 +346,7 @@ pub(crate) fn procedure_draft_conversion_status(
 ) -> Result<ProcedureDraftConversionSnapshot, String> {
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = procedure_store.lock()?;
-    procedure_draft_conversion_status_at(&alice_data_root_path(&app)?, &registry, &skill_store)
+    procedure_draft_conversion_status_at(&ceqia_data_root_path(&app)?, &registry, &skill_store)
 }
 
 #[tauri::command]
@@ -358,7 +358,7 @@ pub(crate) fn convert_procedure_candidate_to_draft(
     skill_store: State<SkillDraftStore>,
     input: ProcedureDraftConversionInput,
 ) -> Result<ProcedureDraftConversionResult, String> {
-    let data_root = alice_data_root_path(&app)?;
+    let data_root = ceqia_data_root_path(&app)?;
     let registry = current_capability_registry(&app, &observation_store, &sensor_store)?;
     let _guard = procedure_store.lock()?;
     let (audit_healthy, events) = crate::audit::validated_visible_events_at(&data_root)?;
@@ -1267,11 +1267,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_store_status_is_read_only() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(PathBuf::from)
-            .expect("ALICE_LIVE_DATA_DIR");
+            .expect("CEQIA_LIVE_DATA_DIR");
         let path = procedure_store_path(&root);
         let parent_existed = path.parent().is_some_and(Path::exists);
         let before = fs::read(&path).ok();
@@ -1297,11 +1297,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requiere ALICE_LIVE_DATA_DIR apuntando a los datos canónicos"]
+    #[ignore = "requiere CEQIA_LIVE_DATA_DIR apuntando a los datos canónicos"]
     fn live_canonical_conversion_status_is_read_only() {
-        let root = std::env::var_os("ALICE_LIVE_DATA_DIR")
+        let root = std::env::var_os("CEQIA_LIVE_DATA_DIR")
             .map(PathBuf::from)
-            .expect("ALICE_LIVE_DATA_DIR");
+            .expect("CEQIA_LIVE_DATA_DIR");
         let before = tree_snapshot(&root);
         let probes = CapabilityProbeSnapshot::collect(
             &root,

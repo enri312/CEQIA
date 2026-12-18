@@ -47,7 +47,7 @@ Un recordatorio sólo puede usar `localNotification` y no referencia una capacid
 - error técnico controlado cuando el documento es inválido;
 - `automaticExecution=false` de forma invariable.
 
-La capacidad R1 `tasks.registry.inspect` registra esta consulta como lectura local de bajo riesgo. `tasks.registry.write` representa únicamente la escritura gobernada R7.2-A y exige confirmación nativa; ninguna de las dos implica que Alice pueda notificar o ejecutar.
+La capacidad R1 `tasks.registry.inspect` registra esta consulta como lectura local de bajo riesgo. `tasks.registry.write` representa únicamente la escritura gobernada R7.2-A y exige confirmación nativa; ninguna de las dos implica que CEQIA pueda notificar o ejecutar.
 
 ## Transacción R7.2-A
 
@@ -64,7 +64,7 @@ La cancelación conserva el registro, cambia su estado a `cancelled`, retira `ne
 
 ## Interfaz R7.2-B
 
-El bloque **R7 · Control del propietario** vive en la pantalla Planificador, pero está separado del plan cognitivo descriptivo. La ubicación reúne intención y control temporal sin presentar la escritura como una decisión autónoma de Alice ni añadir una pestaña de Memoria.
+El bloque **R7 · Control del propietario** vive en la pantalla Planificador, pero está separado del plan cognitivo descriptivo. La ubicación reúne intención y control temporal sin presentar la escritura como una decisión autónoma de CEQIA ni añadir una pestaña de Memoria.
 
 La interfaz:
 

@@ -7,14 +7,16 @@ import { prepareNoteJob, renderNotesWithPython } from "./python-renderer.mjs";
 
 const OWNER = "alice-continuum-obsidian-sync";
 const MANAGED = "Memoria sincronizada";
-const LEGACY_MANAGED = "Alice (sincronizado)";
+const LEGACY_MANAGED = "CEQIA (sincronizado)";
 const MARKER = ".alice-obsidian-owner";
 const MANIFEST = ".alice-obsidian-manifest.json";
 const SOURCE_LIMIT = 8 * 1024 * 1024;
 const NOTE_LIMIT = 512 * 1024;
 const SOURCE_LABELS = ["recuerdos confirmados", "recuerdos automaticos", "perfil"];
-const STUDY_TRACKS = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics"];
-const STUDY_LABELS = { arithmetic: "Aritmética", algebra: "Álgebra", geometry: "Geometría", trigonometry: "Trigonometría", calculus: "Cálculo", "linear-algebra": "Álgebra lineal", probability: "Probabilidad", statistics: "Estadística", logic: "Lógica", "biblical-history": "Historia bíblica católica", "emotional-intelligence": "Psicología e inteligencia emocional", empathy: "Empatía", solidarity: "Solidaridad", humility: "Humildad", "critical-thinking": "Pensamiento crítico", ethics: "Ética" };
+const STUDY_TRACKS = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics", "ethics-specializations"];
+const STUDY_LABELS = { arithmetic: "Aritmética", algebra: "Álgebra", geometry: "Geometría", trigonometry: "Trigonometría", calculus: "Cálculo", "linear-algebra": "Álgebra lineal", probability: "Probabilidad", statistics: "Estadística", logic: "Lógica", "biblical-history": "Historia bíblica católica", "emotional-intelligence": "Psicología e inteligencia emocional", empathy: "Empatía", solidarity: "Solidaridad", humility: "Humildad", "critical-thinking": "Pensamiento crítico", ethics: "Ética", "ethics-specializations": "Especializaciones en ética" };
+const studyDomain = (track) => STUDY_TRACKS.indexOf(track) < 9 ? "mathematics"
+  : track === "ethics-specializations" ? "ethics" : track;
 const STUDY_PHASES = { idle: "Preparado para estudiar", studying: "Estudiando", completed: "Ciclo aprobado", partial: "Ciclo con ejercicios para repasar", deferred: "Estudio aplazado", error: "Requiere revisar el motor o los datos", disabled: "Pausado" };
 const inFlight = new Map();
 class SyncError extends Error {}
@@ -139,10 +141,10 @@ function validateStudy(value) {
     || !["idle", "studying", "completed", "partial", "deferred", "error", "disabled"].includes(value.phase)
     || ![value.lastStartedAt, value.lastCompletedAt].every(item => item === null || date(item))
     || !(value.lastError === null || bounded(value.lastError, 2000))) fail("Documento de autoestudio no valido.");
-  const list = records(value.records, 48, "autoestudio", ["lessonId", "track", "domain", "title", "content", "sourceUrl", "sourceTitle", "lessonSha256", "studiedAt"]);
+  const list = records(value.records, STUDY_TRACKS.length * 3, "autoestudio", ["lessonId", "track", "domain", "title", "content", "sourceUrl", "sourceTitle", "lessonSha256", "studiedAt"]);
   for (const record of list) {
     if (!exactKeys(record, recordKeys) || !/^[a-z0-9-]{1,96}$/.test(record.lessonId) || record.id !== `study:${record.lessonId}`
-      || !STUDY_TRACKS.includes(record.track) || record.domain !== (STUDY_TRACKS.indexOf(record.track) < 9 ? "mathematics" : record.track)
+      || !STUDY_TRACKS.includes(record.track) || record.domain !== studyDomain(record.track)
       || !bounded(record.title, 240) || !bounded(record.content, 8000) || !bounded(record.sourceTitle, 300) || !source(record.sourceUrl)
       || !/^sha256:[a-f0-9]{64}$/i.test(record.lessonSha256) || !date(record.studiedAt)
       || !uint(record.attempts) || !uint(record.passes) || record.attempts < 1 || record.passes > record.attempts
@@ -182,11 +184,11 @@ function recordNote(label, source, record) {
     states.push(`Uso automatico: ${record.active ? "activo" : "retirado del contexto"}`);
     states.push(`Correccion del propietario: ${record.ownerCorrected ? "si" : "no"}`);
   }
-  return `# ${label}\n\nCopia de consulta del proyecto. Editar esta nota no cambia la memoria de Alice.\n`
+  return `# ${label}\n\nCopia de consulta del proyecto. Editar esta nota no cambia la memoria de CEQIA.\n`
     + `Los estados se conservan como datos; esta vista no incorpora recuerdos al contexto.\n\n`
     + `## Tema\n\n${fence(record.intention ?? record.content)}\n`
     + `## Contenido\n\n${fence(record.summary ?? record.content ?? "Sin resumen guardado.")}\n`
-    + `## Estado en Alice\n\n${fence(states.join("\n"))}\n`
+    + `## Estado en CEQIA\n\n${fence(states.join("\n"))}\n`
     + `## Procedencia\n\n${fence(record.source ?? record.sourceExchangeId ?? "Ver registro tecnico.")}\n`
     + `## Fuente de almacenamiento\n\n${fence(source)}\n## Registro tecnico\n\n${fence(JSON.stringify(record, null, 2))}`;
 }
@@ -236,7 +238,7 @@ async function prepare(dataRoot, options) {
     caseNames.add(key);
     files.set(relative, content);
   };
-  const index = ["# Recuerdos sincronizados", "", "Vista privada de los datos del proyecto. La sincronizacion es de Alice hacia Obsidian.",
+  const index = ["# Recuerdos sincronizados", "", "Vista privada de los datos del proyecto. La sincronizacion es de CEQIA hacia Obsidian.",
     "", "## Origen de los recuerdos", "", fence(memory),
     `- ${wiki("Mapa de la memoria.md", "Mapa de la memoria guardada")}`, "",
     "Editar una copia genera un conflicto; mover la nota fuera de esta carpeta permite conservarla como nota manual.",
@@ -268,7 +270,7 @@ async function prepare(dataRoot, options) {
   for (const record of [...study].sort((a, b) => a.id.localeCompare(b.id))) {
     const relative = `Autoestudio/${hash(record.id)}.md`;
     const eligible = record.active && record.lastPassed && record.passes > 0;
-    add(relative, `# Leccion de autoestudio\n\nCopia de consulta. Editar esta nota no cambia el aprendizaje de Alice.\n\n`
+    add(relative, `# Leccion de autoestudio\n\nCopia de consulta. Editar esta nota no cambia el aprendizaje de CEQIA.\n\n`
       + `Estado para conversacion: ${eligible ? "activa; ultimo ejercicio aprobado" : "fuera del contexto; retirada o ultimo ejercicio no aprobado"}.\n`
       + "Aprobar un ejercicio no demuestra dominio general ni verifica todos los hechos de la fuente.\n\n"
       + `## Tema\n\n${fence(record.title)}\n## Contenido\n\n${fence(record.content)}\n## Fuente\n\n${fence(`${record.sourceTitle}\n${record.sourceUrl}\n${record.lessonSha256}`)}\n`
@@ -295,8 +297,8 @@ async function prepare(dataRoot, options) {
     + `| self-study-v1.json | Lecciones e intentos de autoestudio | ${study.length} |\n`
     + `| notes/ | Fuentes Markdown existentes | ${legacy.length} |\n\n`
     + "Los respaldos, revisiones, auditorias e indices conservan sus funciones en la carpeta original. No se vuelven a importar como recuerdos nuevos.\n\n"
-    + (legacySessions ? "Existe sessions.json de una version anterior y todavia falta records.json. Abre Alice para validar la migracion; esta vista no duplica ni migra esos datos por su cuenta.\n\n"
-      : "sessions.json y sus respaldos pertenecen al formato anterior. Alice migra sessions.json solo cuando records.json no existe, conservando la fuente.\n\n")
+    + (legacySessions ? "Existe sessions.json de una version anterior y todavia falta records.json. Abre CEQIA para validar la migracion; esta vista no duplica ni migra esos datos por su cuenta.\n\n"
+      : "sessions.json y sus respaldos pertenecen al formato anterior. CEQIA migra sessions.json solo cuando records.json no existe, conservando la fuente.\n\n")
     + `${wiki("Recuerdos sincronizados.md", "Consultar recuerdos y fuentes")}\n`);
   index.push(`## Fuentes existentes (${legacy.length})`, "", ...legacy.map(([relative]) => `- ${wiki(`Fuentes existentes/${relative}`, path.posix.basename(relative, ".md"))}`), "");
   add("Recuerdos sincronizados.md", index.join("\n"));
@@ -336,7 +338,7 @@ async function atomicWrite(file, content) {
 
 async function seedVault(vaultPath) {
   for (const [relative, content] of [
-    ["Inicio.md", `# Memoria de Nyxia\n\nBóveda privada de la memoria guardada en data/memory.\n\n- ${wiki("Recuerdos sincronizados.md", "Recuerdos sincronizados")}\n- ${wiki("Mapa de la memoria.md", "Mapa de la memoria guardada")}\n\nLa sincronización va desde Nyxia hacia Obsidian. Los JSON siguen siendo la fuente de la aplicación.\nEditar las copias no cambia los recuerdos. Guardá las notas manuales fuera de ${MANAGED}.\n`],
+    ["Inicio.md", `# Memoria de Nyxia\n\nBóveda privada de la memoria guardada en data/memory.\n\n- ${wiki("Recuerdos sincronizados.md", "Recuerdos sincronizados")}\n- ${wiki("Mapa de la memoria.md", "Mapa de la memoria guardada")}\n\nLa sincronización va desde CEQIA hacia Obsidian. Los JSON siguen siendo la fuente de la aplicación.\nEditar las copias no cambia los recuerdos. Guardá las notas manuales fuera de ${MANAGED}.\n`],
     [".obsidian/app.json", "{}\n"],
   ]) {
     const file = path.join(vaultPath, ...relative.split("/"));
@@ -360,7 +362,7 @@ async function seedVault(vaultPath) {
 
 function dataRootFor(options) {
   const projectRoot = options?.projectRoot ?? ".";
-  return path.resolve(options?.dataRoot ?? (process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || path.join(projectRoot, "data")));
+  return path.resolve(options?.dataRoot ?? (process.env.CEQIA_DATA_DIR || process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || path.join(projectRoot, "data")));
 }
 
 async function synchronize(options, dataRoot) {

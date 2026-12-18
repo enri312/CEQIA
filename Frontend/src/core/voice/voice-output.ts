@@ -12,6 +12,7 @@ export type VoiceOutputPreview = {
   configuration: VoiceConfiguration;
   canConfirm: boolean;
   ephemeral: true;
+  localClip?: "available" | "eligible";
 };
 
 export type VoiceOutputResult = {
@@ -21,6 +22,7 @@ export type VoiceOutputResult = {
   characterCount: number;
   durationMs: number;
   ephemeral: true;
+  localClip?: "reused" | "saved";
 };
 
 const previewKeys = ["spokenText", "requestId", "exchangeId", "textSha256", "characterCount", "characterLimit", "provider", "model", "configuration", "canConfirm", "ephemeral"];
@@ -65,7 +67,9 @@ function text(value: unknown, field: string) {
 
 export function parseVoiceOutputPreview(value: unknown): VoiceOutputPreview {
   const input = object(value);
-  exactKeys(input, previewKeys);
+  const localClip = input.localClip;
+  exactKeys(input, Object.hasOwn(input, "localClip") ? [...previewKeys, "localClip"] : previewKeys);
+  if (Object.hasOwn(input, "localClip") && localClip !== "available" && localClip !== "eligible") fail("estado del audio local desconocido");
   const configuration = input.configuration;
   if (configuration !== "ready" && configuration !== "missingApiKey" && configuration !== "missingVoiceProfile") fail("configuration es desconocida");
   if (input.provider !== "fish-audio" || input.ephemeral !== true || typeof input.canConfirm !== "boolean") fail("las garantías no coinciden");
@@ -85,12 +89,15 @@ export function parseVoiceOutputPreview(value: unknown): VoiceOutputPreview {
     configuration,
     canConfirm: input.canConfirm,
     ephemeral: true,
+    ...(localClip === "available" || localClip === "eligible" ? { localClip } : {}),
   };
 }
 
 export function parseVoiceOutputResult(value: unknown): VoiceOutputResult {
   const input = object(value);
-  exactKeys(input, resultKeys);
+  const localClip = input.localClip;
+  exactKeys(input, Object.hasOwn(input, "localClip") ? [...resultKeys, "localClip"] : resultKeys);
+  if (Object.hasOwn(input, "localClip") && localClip !== "reused" && localClip !== "saved") fail("resultado del audio local desconocido");
   if (input.mimeType !== "audio/mpeg" || input.ephemeral !== true) fail("el resultado no respeta el descarte temporal");
   const audioBase64 = text(input.audioBase64, "audioBase64");
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(audioBase64)) fail("audioBase64 no tiene formato válido");
@@ -101,5 +108,6 @@ export function parseVoiceOutputResult(value: unknown): VoiceOutputResult {
     characterCount: positiveInteger(input.characterCount, "characterCount"),
     durationMs: nonNegativeInteger(input.durationMs, "durationMs"),
     ephemeral: true,
+    ...(localClip === "reused" || localClip === "saved" ? { localClip } : {}),
   };
 }

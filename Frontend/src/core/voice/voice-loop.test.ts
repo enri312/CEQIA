@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { VoiceLoop, type VoiceLoopPorts } from "./voice-loop";
 
-function fixture(text = "Hola, Alice") {
+function fixture(text = "Hola, CEQIA") {
   const captures: {
     quiet: () => void;
     error: Parameters<VoiceLoopPorts["capture"]>[2];
@@ -26,6 +26,107 @@ function fixture(text = "Hola, Alice") {
   return { loop: new VoiceLoop(ports), ports, captures, record: (metadata?: { recordedSeconds?: number }) => recorded(new Blob(["fixture"]), metadata), quiet: () => quiet() };
 }
 async function flush() { for (let i = 0; i < 16; i++) await Promise.resolve(); }
+
+describe("interrupción de voz", () => {
+  function interruptible(text = "Esperá, resumilo.") {
+    const f = fixture();
+    const interruption: { record: (take: Blob) => void; speech: () => void; error: () => void; cancel: ReturnType<typeof vi.fn> }[] = [];
+    f.ports.captureInterruption = (record, speech, error) => {
+      const cancel = vi.fn();
+      interruption.push({ record, speech, error: () => error("audio no disponible"), cancel });
+      return { start: async () => {}, finish: vi.fn(), cancel };
+    };
+    let end!: () => void;
+    vi.mocked(f.ports.play).mockImplementationOnce((_audio, started) => {
+      started?.();
+      return new Promise<void>(resolve => { end = resolve; });
+    });
+    vi.mocked(f.ports.transcribe).mockImplementationOnce(async () => ({
+      text: "CEQIA, explicame el tema.", noSpeech: false, model: "Whisper", durationMs: 1,
+      ephemeralAudio: true, sentToConversation: false, persisted: false,
+    })).mockImplementationOnce(async () => ({
+      text, noSpeech: false, model: "Whisper", durationMs: 1,
+      ephemeralAudio: true, sentToConversation: false, persisted: false,
+    }));
+    return { ...f, interruption, end: () => end() };
+  }
+
+  it("corta solo la respuesta, conserva la toma y descarta el fin tardío del audio anterior", async () => {
+    const f = interruptible();
+    const take = new Blob(["Esperá, resumilo."]);
+    try {
+      await f.loop.start();
+      f.record();
+      await flush();
+      const first = f.interruption[0];
+      expect(f.ports.onState).toHaveBeenLastCalledWith("speaking");
+      first.speech();
+      first.speech();
+      expect(f.ports.stopPlayback).toHaveBeenCalledOnce();
+      expect(vi.mocked(f.ports.play).mock.calls[0][2]?.aborted).toBe(true);
+      expect(f.ports.onState).toHaveBeenLastCalledWith("interrupting");
+      first.record(take);
+      first.record(take);
+      await flush();
+      f.end();
+      await flush();
+      expect(f.ports.authorize).toHaveBeenCalledOnce();
+      expect(f.ports.revoke).not.toHaveBeenCalled();
+      expect(f.ports.transcribe).toHaveBeenCalledTimes(2);
+      expect(f.ports.transcribe).toHaveBeenLastCalledWith(take, "session-1");
+      expect(f.ports.respond).toHaveBeenLastCalledWith("Esperá, resumilo.", "session-1");
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+    } finally { f.loop.stop(); }
+  });
+
+  it("termina el audio sin interrupción cuando no se detecta habla", async () => {
+    const f = interruptible();
+    try {
+      await f.loop.start();
+      f.record();
+      await flush();
+      f.end();
+      await flush();
+      expect(f.interruption[0].cancel).toHaveBeenCalledOnce();
+      f.interruption[0].speech();
+      f.interruption[0].record(new Blob(["tardío"]));
+      expect(f.ports.stopPlayback).not.toHaveBeenCalled();
+      expect(f.ports.transcribe).toHaveBeenCalledOnce();
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+    } finally { f.loop.stop(); }
+  });
+
+  it.each(["Esperá, abre Spotify.", "CEQIA, abre Spotify."])("no ejecuta una orden que se solapó con la voz: %s", async text => {
+    const f = interruptible(text);
+    try {
+      await f.loop.start();
+      f.record();
+      await flush();
+      f.interruption[0].speech();
+      f.interruption[0].record(new Blob(["una orden no dirigida"]));
+      f.end();
+      await flush();
+      expect(f.ports.respond).toHaveBeenCalledOnce();
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+    } finally { f.loop.stop(); }
+  });
+
+  it("libera el micrófono y rechaza eventos tardíos cuando el usuario termina la sesión", async () => {
+    const f = interruptible();
+    await f.loop.start();
+    f.record();
+    await flush();
+    f.loop.stop();
+    expect(f.interruption[0].cancel).toHaveBeenCalledOnce();
+    expect(f.ports.revoke).toHaveBeenCalledExactlyOnceWith("session-1");
+    f.interruption[0].speech();
+    f.interruption[0].record(new Blob(["tardío"]));
+    f.end();
+    await flush();
+    expect(f.ports.transcribe).toHaveBeenCalledOnce();
+    expect(f.ports.onState).toHaveBeenLastCalledWith("idle", undefined);
+  });
+});
 
 describe("sesión de voz automática", () => {
   it("envía una sola toma confirmada aunque la transcripción no incluya el nombre", async () => {
@@ -234,7 +335,7 @@ describe("sesión de voz automática", () => {
     const f = fixture(); await f.loop.start(); f.record(); await flush();
     expect(f.ports.authorize).toHaveBeenCalledTimes(1);
     expect(f.ports.transcribe).toHaveBeenCalledTimes(1);
-    expect(f.ports.respond).toHaveBeenCalledWith("Hola, Alice", "session-1");
+    expect(f.ports.respond).toHaveBeenCalledWith("Hola, CEQIA", "session-1");
     expect(f.ports.synthesize).toHaveBeenCalledWith({ exchangeId: "exchange-1" }, "session-1");
     expect(f.ports.play).toHaveBeenCalledTimes(1);
     expect(f.ports.capture).toHaveBeenCalledTimes(2);
@@ -248,7 +349,7 @@ describe("sesión de voz automática", () => {
   });
   it("vuelve a espera al detener la conversación sin generar respuesta, guardar turno ni llamar a Fish", async () => {
     const f = fixture();
-    f.ports.transcribe = vi.fn(async () => ({ text: "Detén la conversación, Alice.", noSpeech: false, model: "Gemma", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false } as const));
+    f.ports.transcribe = vi.fn(async () => ({ text: "Detén la conversación, CEQIA.", noSpeech: false, model: "Gemma", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false } as const));
     await f.loop.start(); f.record(); await flush();
     expect(f.ports.revoke).not.toHaveBeenCalled();
     expect(f.ports.respond).not.toHaveBeenCalled();
@@ -260,7 +361,7 @@ describe("sesión de voz automática", () => {
   });
   it("no detiene por una mención explicativa de la orden", async () => {
     const f = fixture();
-    f.ports.transcribe = vi.fn(async () => ({ text: "Alice, ¿qué pasa si digo detén la conversación?", noSpeech: false, model: "Gemma", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false } as const));
+    f.ports.transcribe = vi.fn(async () => ({ text: "CEQIA, ¿qué pasa si digo detén la conversación?", noSpeech: false, model: "Gemma", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false } as const));
     await f.loop.start(); f.record(); await flush();
     expect(f.ports.respond).toHaveBeenCalledOnce();
     expect(f.ports.revoke).not.toHaveBeenCalled();
@@ -302,7 +403,7 @@ describe("sesión de voz automática", () => {
   it("mantiene la parada de voz aun con el filtro de dirección activado", async () => {
     const f = fixture();
     f.ports.acceptTranscript = () => false;
-    f.ports.transcribe = vi.fn(async () => ({ text: "Detén la conversación, Alice", noSpeech: false } as never));
+    f.ports.transcribe = vi.fn(async () => ({ text: "Detén la conversación, CEQIA", noSpeech: false } as never));
     await f.loop.start(); f.record(); await flush();
     expect(f.ports.revoke).not.toHaveBeenCalled();
     expect(f.ports.respond).not.toHaveBeenCalled();
@@ -338,14 +439,14 @@ describe("sesión de voz automática", () => {
     f.ports.synthesize = async (...args) => { const value = await synthesize(...args); clock = 1400; return value; };
     f.ports.play = async (_audio, onStarted) => { clock = 1500; onStarted?.(); clock = 3000; };
     await f.loop.start(); f.record(); await flush();
-    expect(f.ports.onTurnObserved).toHaveBeenLastCalledWith({ transcript:"Hola, Alice", transcriptionModel:"Gemma", captureMs:null, transcriptionMs:250, responseMs:750,
+    expect(f.ports.onTurnObserved).toHaveBeenLastCalledWith({ transcript:"Hola, CEQIA", transcriptionModel:"Gemma", captureMs:null, transcriptionMs:250, responseMs:750,
       synthesisMs:400, untilPlaybackMs:1500, totalMs:3000, outcome:"completed" });
     f.loop.stop();
   });
   it("conserva el modelo ASR devuelto y los segundos reales de la captura sin sumarlos al procesamiento", async () => {
     const f = fixture();
     f.ports.onTurnObserved = vi.fn();
-    f.ports.transcribe = vi.fn(async () => ({ text: "Alice, hola", noSpeech: false, model: "Whisper small · local CPU" } as never));
+    f.ports.transcribe = vi.fn(async () => ({ text: "CEQIA, hola", noSpeech: false, model: "Whisper small · local CPU" } as never));
     f.ports.now = () => 100;
     await f.loop.start(); f.record({ recordedSeconds: 4.375 }); await flush();
     expect(f.ports.onTurnObserved).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -362,7 +463,7 @@ describe("sesión de voz automática", () => {
   it("no mezcla metadatos del turno anterior ni publica los de una captura revocada", async () => {
     const f = fixture(); f.ports.onTurnObserved = vi.fn();
     await f.loop.start(); f.record({ recordedSeconds: 2 }); await flush();
-    f.ports.transcribe = vi.fn(async () => ({ text: "Hola, Alice", noSpeech: false, model: "Whisper base · local CPU" } as never));
+    f.ports.transcribe = vi.fn(async () => ({ text: "Hola, CEQIA", noSpeech: false, model: "Whisper base · local CPU" } as never));
     f.record(); await flush();
     expect(f.ports.onTurnObserved).toHaveBeenLastCalledWith(expect.objectContaining({ captureMs: null, transcriptionModel: "Whisper base · local CPU" }));
     const stale = f.captures.at(-1)!;
@@ -378,14 +479,10 @@ describe("sesión de voz automática", () => {
   });
 
   it.each([
-    ["A list reproduce Spotify.", "Nyxia, reproduce Spotify."],
-    ["A list, reproduce Spotify", "Nyxia, reproduce Spotify."],
-    ["Alista pausa spotify", "Nyxia, pausa Spotify."],
-    ["Alista, reproduce Spotify.", "Nyxia, reproduce Spotify."],
-    ["Mix reanuda Spotify.  ", "Nyxia, reanuda Spotify."],
-    ["Mixia pausa Spotify", "Nyxia, pausa Spotify."],
-    ["Mixier anuda Spotify  ", "Nyxia, reanuda Spotify."],
-    ["Nixia, reanud de Spotify.", "Nyxia, reanuda Spotify."],
+    ["CEQIA, pausa Spotify", "CEQIA, pausa Spotify."],
+    ["CEQIA, continúa la música", "CEQIA, reanuda Spotify."],
+    ["Asistente, escucha mi voz. Abre Spotify", "CEQIA, abre Spotify."],
+    ['Asistente, escucha mi voz. Reproduce mi playlist "Mis Favoritos".', "CEQIA, reproduce la playlist Mis Favoritos en Spotify."],
   ])("recupera una orden completa de Spotify y conserva la transcripción: %s", async (text, command) => {
     const f = fixture(text);
     f.ports.onTurnObserved = vi.fn();
@@ -398,6 +495,8 @@ describe("sesión de voz automática", () => {
   });
 
   it.each([
+    "Asistente, abre Spotify", "Otro nombre, abre Spotify", "Nixia, reanud de Spotify.",
+    "A list reproduce Spotify.", "Alista pausa Spotify", "Mixier anuda Spotify.",
     "A list", "A list no reproduce Spotify", "Alista Spotify", "Reproduce Spotify",
     "A list reproduce YouTube", "A list reproduce Spotify y abre otra aplicación",
     "A list reproduce\nSpotify", '«A list reproduce Spotify»', "Dijo A list reproduce Spotify",
@@ -483,7 +582,7 @@ describe("sesión de voz automática", () => {
       expect(f.ports.onIgnoredTakeObserved).toHaveBeenLastCalledWith(expect.objectContaining({ reason: "notAddressed", transcript: "Abre Spotify", captureMs: null }));
       f.record(); await flush();
       expect(f.ports.onIgnoredTakeObserved).toHaveBeenLastCalledWith(null);
-      expect(f.ports.respond).toHaveBeenCalledExactlyOnceWith("Hola, Alice", "session-1");
+      expect(f.ports.respond).toHaveBeenCalledExactlyOnceWith("Hola, CEQIA", "session-1");
       expect(f.ports.onIgnoredTakeObserved).toHaveBeenCalledTimes(3);
     } finally { f.loop.stop(); }
   });
@@ -564,7 +663,7 @@ describe("sesión de voz automática", () => {
     f.ports.onIgnoredTakeObserved = vi.fn();
     try {
       await f.loop.start(); f.quiet(); await flush();
-      vi.mocked(f.ports.transcribe).mockResolvedValueOnce({ text: "Detén la conversación, Alice", noSpeech: false, model: "Whisper small", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false });
+      vi.mocked(f.ports.transcribe).mockResolvedValueOnce({ text: "Detén la conversación, CEQIA", noSpeech: false, model: "Whisper small", durationMs: 10, ephemeralAudio: true, sentToConversation: false, persisted: false });
       f.record(); await flush();
       expect(f.ports.onIgnoredTakeObserved).toHaveBeenLastCalledWith(null);
       expect(f.ports.onNotice).toHaveBeenLastCalledWith(expect.stringContaining("Conversación detenida"));
@@ -575,7 +674,7 @@ describe("sesión de voz automática", () => {
   });
   it("completa diez turnos seguidos y detiene el siguiente por voz con una sola autorización", async () => {
     const f = fixture(); let turn = 0;
-    f.ports.transcribe = vi.fn(async()=>({text:++turn<=10?`Alice, mensaje ${turn}`:"Apaga el micrófono Alice",noSpeech:false} as never));
+    f.ports.transcribe = vi.fn(async()=>({text:++turn<=10?`CEQIA, mensaje ${turn}`:"Apaga el micrófono CEQIA",noSpeech:false} as never));
     await f.loop.start();
     for(let i=0;i<11;i++){f.record();await flush();}
     expect(f.ports.authorize).toHaveBeenCalledOnce();
@@ -587,7 +686,7 @@ describe("sesión de voz automática", () => {
 
   it("ignora ambiente, atiende llamadas directas y reanuda después de Detend con una sola autorización", async () => {
     const f = fixture();
-    const phrases = ["Voy a preparar café", "Alice es una asistente", "Marta le dijo a Alice que abra Spotify", "Hola, Alice, ¿me escuchas?", "Detend la conversación, Alice.", "Ahora pon música", "¿Me ayudas, Alice?", "Apaga el micrófono, Alice"];
+    const phrases = ["Voy a preparar café", "CEQIA es una asistente", "Marta le dijo a CEQIA que abra Spotify", "Hola, CEQIA, ¿me escuchas?", "Detend la conversación, CEQIA.", "Ahora pon música", "¿Me ayudas, CEQIA?", "Apaga el micrófono, CEQIA"];
     let index = 0;
     f.ports.transcribe = vi.fn(async () => ({text:phrases[index++],noSpeech:false} as never));
     f.ports.onTurnObserved = vi.fn();
@@ -608,7 +707,7 @@ describe("sesión de voz automática", () => {
     vi.useFakeTimers();
     const f = fixture();
     try {
-      f.ports.transcribe = vi.fn(async()=>({text:"Detend la conversación Alice",noSpeech:false} as never));
+      f.ports.transcribe = vi.fn(async()=>({text:"Detend la conversación CEQIA",noSpeech:false} as never));
       await f.loop.start();
       await vi.advanceTimersByTimeAsync(119*60*1000);
       f.record(); await flush();

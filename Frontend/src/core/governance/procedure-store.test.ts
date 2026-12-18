@@ -26,7 +26,7 @@ describe("almacén separado de decisiones R5", () => {
   it("acepta una decisión retain cerrada y sin ejecución", () => {
     const parsed = parseProcedureCandidateStoreSnapshot({
       schemaVersion: 1,
-      storagePath: "E:\\AliceData\\procedures\\candidate-decisions-v1.json",
+      storagePath: "E:\\CeqiaData\\procedures\\candidate-decisions-v1.json",
       existed: true,
       decisions: [retainedDecision()],
       auditHealthy: true,
@@ -46,7 +46,7 @@ describe("almacén separado de decisiones R5", () => {
     const parsed = parseProcedurePatternDecisionResult({
       operationId: "33333333-3333-4333-8333-333333333333",
       decision: dismissed,
-      storagePath: "E:\\AliceData\\procedures\\candidate-decisions-v1.json",
+      storagePath: "E:\\CeqiaData\\procedures\\candidate-decisions-v1.json",
       executionEnabled: false,
       skillDraftCreated: false,
     });

@@ -12,7 +12,6 @@ export type CognitiveMemoryInput = {
   studyDomain?: string;
   studyState?: CognitiveMemoryStudyState | null;
   studyPasses?: number;
-  studyAttempts?: number;
   automaticLearning?: boolean;
   conversationExchangeId?: string;
   ownerReviewed?: boolean;
@@ -48,7 +47,6 @@ export type CognitiveMemoryNode = {
   recordedAtKind: CognitiveMemoryRecordedAtKind | null;
   studyState: CognitiveMemoryStudyState | null;
   studyPasses: number | null;
-  studyAttempts: number | null;
   layer: CognitiveMemoryLayer;
   status: CognitiveMemoryStatus;
   accessibility: "notAssessed" | "accessible" | "dormant";
@@ -104,19 +102,15 @@ function memoryProvenance(memory: CognitiveMemoryInput): Pick<CognitiveMemoryNod
     : origin === "study" ? "study" : origin === "automatic" ? "created" : "session" };
 }
 
-function studyMetadata(memory: CognitiveMemoryInput): Pick<CognitiveMemoryNode, "studyState" | "studyPasses" | "studyAttempts"> {
-  if (!memory.studyLearning) return { studyState: null, studyPasses: null, studyAttempts: null };
+function studyMetadata(memory: CognitiveMemoryInput): Pick<CognitiveMemoryNode, "studyState" | "studyPasses"> {
+  if (!memory.studyLearning) return { studyState: null, studyPasses: null };
   // The earlier conversational projection only emitted approved, active lessons.
   // The full visual projection always supplies the explicit new metadata.
-  if (memory.studyState === undefined && memory.studyPasses === undefined) {
-    return { studyState: "available", studyPasses: null, studyAttempts: null };
-  }
+  if (memory.studyState === undefined && memory.studyPasses === undefined) return { studyState: "available", studyPasses: null };
   const studyPasses = Number.isSafeInteger(memory.studyPasses) && (memory.studyPasses ?? -1) >= 0 ? memory.studyPasses! : null;
-  const attempts = memory.studyAttempts;
-  const studyAttempts = attempts !== undefined && Number.isSafeInteger(attempts) && attempts >= 0 ? attempts : null;
   const studyState = memory.studyState === "withdrawn" ? "withdrawn"
     : memory.studyState === "available" && (studyPasses ?? 0) > 0 ? "available" : "review";
-  return { studyState, studyPasses, studyAttempts };
+  return { studyState, studyPasses };
 }
 
 export function resolveCognitiveMemoryLayer(memory: CognitiveMemoryInput): CognitiveMemoryLayer {

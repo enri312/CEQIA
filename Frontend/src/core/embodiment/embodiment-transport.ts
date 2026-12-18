@@ -8,6 +8,7 @@ import { startSerializedPolling } from "../shared/polling";
 import { parseFaceReadinessStatus, type FaceReadinessStatus } from "./face-readiness";
 import type { AvatarAnimationId, AvatarAnimationUrls } from "./avatar-animation";
 import type { AvatarSceneState, mountAvatarScene } from "./avatar-scene";
+import type { ZephirAssets } from "./avatar-zephir";
 
 export type EmbodimentView = "face" | "body" | "avatar";
 type AvatarFile = { available: boolean; path: string; fileName: string; sizeBytes: number };
@@ -68,7 +69,7 @@ export function createEmbodimentTransport(view: EmbodimentView, sceneId: string)
     try {
       if (command === "prepare") {
         request = parsePreparedPermissionRequest(await invoke("prepare_permission_request", {
-          input: createFaceLandmarkPreparation(`face-${crypto.randomUUID()}`, "Derivar movimiento facial efímero para controlar expresiones de Nyxia.", 60),
+          input: createFaceLandmarkPreparation(`face-${crypto.randomUUID()}`, "Derivar movimiento facial efímero para controlar expresiones de CEQIA.", 60),
         }));
         permissionText = "Solicitud preparada · cámara cerrada · decisión requerida";
       } else if (command === "cancel" && pending) {
@@ -140,10 +141,12 @@ export function createEmbodimentTransport(view: EmbodimentView, sceneId: string)
     if (!(host instanceof HTMLDivElement) || !sourceUrl || attaching || scene) return;
     attaching = true;
     try {
-      const { mountAvatarScene } = await import("./avatar-scene");
+      const [{ mountAvatarScene }, zephirAssets] = await Promise.all([import("./avatar-scene"),
+        invoke<ZephirAssets>("avatar_zephir_clips").catch(() => ({})),
+      ]);
       if (disposed || !host.isConnected) return;
       scene = mountAvatarScene(host, {
-        sourceUrl, animationUrls,
+        sourceUrl, animationUrls, zephirAssets,
         publish: (patch: Partial<AvatarSceneState>) => reply?.({ type: "viewer", patch }),
         onTelemetry: telemetry => reply?.({ type: "avatarTelemetry", telemetry }),
         onMotorTransition: input => {
@@ -172,7 +175,7 @@ export function createEmbodimentTransport(view: EmbodimentView, sceneId: string)
         switch (action?.type) {
           case "attach": void attach(); break;
           case "gamepad": scene?.toggleManual("gamepad"); break;
-          case "diagnostic": scene?.toggleManual("diagnostic"); break;
+          case "diagnostic": break; // Legacy UI event: the avatar no longer runs gait demos.
           case "pose": scene?.togglePose(); break;
           case "posture": scene?.togglePosture(); break;
           case "reset": scene?.resetCamera(); break;

@@ -70,7 +70,7 @@ describe("evolución observable de conocimiento en el volumen", () => {
     const automatic = (date: string, summary = "Declaración conservada") => buildCognitiveMemoryNodes([{
       id: "automatic", intention: "Declaración", summary, automaticLearning: true, memoryType: "semantic",
       startedAt: "2026-11-10T10:00:00Z",
-      source: `Selección automática de Alice · declaración literal de Carlos · ${date} · intercambio abc123`,
+      source: `Selección automática de CEQIA · declaración literal de Carlos · ${date} · intercambio abc123`,
     }])[0];
     const before = checkpoint([automatic("2026-11-10T10:00:00Z")]);
     expect(diffVolumeLearningCheckpoints(before, checkpoint([automatic("2026-11-11T11:00:00Z")])).changedIds).toEqual([]);

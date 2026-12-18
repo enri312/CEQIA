@@ -95,7 +95,7 @@ fn spawn_nod(python: &Path, args: &[&str], stdin_bytes: Option<&[u8]>) -> Result
     }
     let mut child = command
         .spawn()
-        .map_err(|_| "Falta el entorno Python runtime/venv o ALICE_PYTHON_BIN")?;
+        .map_err(|_| "Falta el entorno Python runtime/venv o CEQIA_PYTHON_BIN")?;
 
     let writer = stdin_bytes.map(|bytes| {
         let payload = bytes.to_vec();
@@ -275,7 +275,7 @@ pub(crate) async fn execute_nod_read(
             "La herramienta '{tool}' requiere aprobación mediante execute_nod_tool_grant"
         ));
     }
-    let data_root = crate::util::alice_data_root_path(&app)?;
+    let data_root = crate::util::ceqia_data_root_path(&app)?;
     let python = python_path()?;
     tauri::async_runtime::spawn_blocking(move || {
         execute_read_only_tool(&data_root, &python, &tool, &args)
@@ -362,7 +362,7 @@ fn build_gemma_workspace_body(message: &str, schema: &Value) -> Value {
         "messages": [
             {
                 "role": "system",
-                "content": "Eres Nyxia operando sobre la carpeta de trabajo local dedicada del propietario (.md, .txt, .json). Nunca accedes a memoria canónica ni a Obsidian. Usa como máximo una herramienta por turno cuando sea necesario."
+                "content": "Eres CEQIA operando sobre la carpeta de trabajo local dedicada del propietario (.md, .txt, .json). Nunca accedes a memoria canónica ni a Obsidian. Usa como máximo una herramienta por turno cuando sea necesario."
             },
             {
                 "role": "user",
@@ -444,7 +444,7 @@ pub(crate) async fn run_nod_workspace_turn(
         });
     }
 
-    let data_root = crate::util::alice_data_root_path(&app)?;
+    let data_root = crate::util::ceqia_data_root_path(&app)?;
     let tool_for_exec = tool.clone();
     let args_for_exec = args.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
@@ -593,7 +593,7 @@ mod tests {
         assert!(workspace_turn_candidate("Lista los archivos del workspace"));
         assert!(workspace_turn_candidate("Lee nota.md de la carpeta de trabajo"));
         assert!(workspace_turn_candidate("Que hay en mi espacio de trabajo?"));
-        assert!(!workspace_turn_candidate("Hola Nyxia, como estas?"));
+        assert!(!workspace_turn_candidate("Hola CEQIA, como estas?"));
         assert!(!workspace_turn_candidate(""));
     }
 
@@ -650,7 +650,7 @@ mod tests {
             &data_root,
             &python,
             "write_file",
-            &json!({ "subpath": "nota.md", "content": "Hola Nyxia" }),
+            &json!({ "subpath": "nota.md", "content": "Hola CEQIA" }),
             Some("write_file"),
         )
         .unwrap();
@@ -664,7 +664,7 @@ mod tests {
             None,
         )
         .unwrap();
-        assert_eq!(read["file"]["content"], "Hola Nyxia");
+        assert_eq!(read["file"]["content"], "Hola CEQIA");
         assert!(data_root.join("audit/events-v1.jsonl").exists());
         assert!(!data_root.join("memory").exists());
         assert!(!data_root.join("obsidian").exists());

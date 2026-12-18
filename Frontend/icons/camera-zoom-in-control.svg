@@ -1,42 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Acercar vista" data-icon="zoom-in" data-semantic="camera optical zoom-in" data-visual-style="cristal-nocturno" data-motion="indicator" shape-rendering="geometricPrecision">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Acercar vista" data-icon="zoom-in" data-semantic="camera optical zoom-in" data-visual-style="cristal-nocturno" data-motion="static" shape-rendering="geometricPrecision">
   <title>Acercar vista</title>
-  <desc>Lupa de cristal con un signo más de alto contraste y una empuñadura óptica.</desc>
-  <style>
-    @media(prefers-reduced-motion:no-preference) {
-      [data-icon="zoom-in"] .nx-signal { animation: alice-zoom-in-glint 3.2s ease-in-out infinite; }
-    }
-    @keyframes alice-zoom-in-glint { 0%,100% { opacity: 1; } 50% { opacity: .52; } }
-  </style>
   <defs>
-    <radialGradient id="alice-zoom-in-ambient" cx=".47" cy=".42" r=".58"><stop stop-color="#83ffda" stop-opacity=".28"/><stop offset=".63" stop-color="#42bde8" stop-opacity=".17"/><stop offset="1" stop-color="#42bde8" stop-opacity="0"/></radialGradient>
-    <linearGradient id="alice-zoom-in-glass" x2=".85" y2="1"><stop stop-color="#344863"/><stop offset=".38" stop-color="#182740"/><stop offset=".68" stop-color="#101a2d"/><stop offset="1" stop-color="#091120"/></linearGradient>
-    <linearGradient id="alice-zoom-in-rim" x2="1" y2="1"><stop stop-color="#eff8ff" stop-opacity=".91"/><stop offset=".27" stop-color="#83ffda"/><stop offset=".53" stop-color="#617e9d"/><stop offset=".81" stop-color="#42bde8"/><stop offset="1" stop-color="#b3d8fa" stop-opacity=".58"/></linearGradient>
-    <linearGradient id="alice-zoom-in-sheen" x2=".32" y2="1"><stop stop-color="#d9f9ff" stop-opacity=".22"/><stop offset=".45" stop-color="#9abdff" stop-opacity=".045"/><stop offset="1" stop-color="#9abdff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="alice-zoom-in-steel" x1=".08" y1="0" x2=".58" y2="1"><stop stop-color="#edf8ff"/><stop offset=".18" stop-color="#91aecb"/><stop offset=".42" stop-color="#455c7b"/><stop offset=".53" stop-color="#273a53"/><stop offset=".8" stop-color="#102036"/><stop offset="1" stop-color="#526882"/></linearGradient>
-    <linearGradient id="alice-zoom-in-signal" x1=".06" y1="0" x2=".82" y2="1"><stop stop-color="#effdff"/><stop offset=".28" stop-color="#83ffda"/><stop offset=".67" stop-color="#42bde8"/><stop offset="1" stop-color="#142345"/></linearGradient>
-    <radialGradient id="alice-zoom-in-well" cx=".36" cy=".3" r=".76"><stop stop-color="#20314f"/><stop offset=".6" stop-color="#0c172a"/><stop offset="1" stop-color="#040818"/></radialGradient>
+    <linearGradient id="ceqia-zoom-in-camera-glass" x2=".76" y2="1">
+      <stop stop-color="#3c557e"/><stop offset=".43" stop-color="#212c4e"/><stop offset=".83" stop-color="#111831"/><stop offset="1" stop-color="#332454"/>
+    </linearGradient>
+    <linearGradient id="ceqia-zoom-in-camera-edge" x2=".8" y2="1">
+      <stop stop-color="#d1efff"/><stop offset=".33" stop-color="#79bde8"/><stop offset=".65" stop-color="#6866a0"/><stop offset="1" stop-color="#cb90de"/>
+    </linearGradient>
+    <linearGradient id="ceqia-zoom-in-camera-mark" x2=".55" y2="1">
+      <stop stop-color="#f7fcff"/><stop offset=".57" stop-color="#e0f5ff"/><stop offset="1" stop-color="#9ee9ff"/>
+    </linearGradient>
   </defs>
-  <g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="50" cy="50" rx="48" ry="47" fill="url(#alice-zoom-in-ambient)"/>
-    <g data-part="magnify">
-      <path d="M60 60L87 87" fill="none" stroke="#050b1b" stroke-width="12.2"/>
-      <path d="M60 60L87 87" fill="none" stroke="url(#alice-zoom-in-signal)" stroke-width="8.6"/>
-      <path d="M64 62l4 4l-5 5l-4-4z" fill="url(#alice-zoom-in-steel)" stroke="#d2fff3" stroke-width="0.8"/>
-      <path d="M70 72l15 15" fill="none" stroke="#d6fff4" stroke-width="2.7" opacity=".9"/>
-      <circle cx="40" cy="42.7" r="29.6" fill="#030916" stroke="none" stroke-width="1" opacity=".7"/>
-      <circle cx="40" cy="40" r="29.2" fill="url(#alice-zoom-in-glass)" stroke="url(#alice-zoom-in-rim)" stroke-width="2.1"/>
-      <circle cx="40" cy="40" r="27.3" fill="url(#alice-zoom-in-sheen)" stroke="#e9fff9" stroke-width="0.72" stroke-opacity=".56"/>
-      <circle cx="40" cy="40" r="24.1" fill="url(#alice-zoom-in-well)" stroke="#42bde8" stroke-width="0.93"/>
-      <circle cx="40" cy="40" r="22.6" fill="none" stroke="#83ffda" stroke-width="0.58" stroke-dasharray="1.4 3.8" opacity=".49"/>
-      <path d="M20.7 30a21.5 21.5 0 0 1 28.6-10.4" fill="none" stroke="#edffff" stroke-width="1.67" opacity=".69"/>
-      <path d="M27.5 40h25M40 27.5v25" fill="none" stroke="#83ffda" stroke-width="11" opacity=".22"/>
-      <path d="M27.5 40h25M40 27.5v25" fill="none" stroke="#83ffda" stroke-width="7.7"/>
-      <path d="M27.5 40h25M40 27.5v25" fill="none" stroke="#f5fffc" stroke-width="5.3"/>
-      <g class="nx-signal">
-      <circle cx="57" cy="52" r="1.9064999999999999" fill="#42bde8" stroke="none" stroke-width="1" opacity=".15"/>
-      <circle cx="57" cy="52" r="0.93" fill="#0b1727" stroke="#42bde8" stroke-width="0.68"/>
-      <circle cx="57" cy="52" r="0.41850000000000004" fill="#f5fcff" stroke="none" stroke-width="1"/>
-    </g>
-    </g>
+  <rect x="10" y="14" width="180" height="180" rx="42" fill="#070c20" opacity=".85"/>
+  <rect x="10" y="8" width="180" height="180" rx="42" fill="url(#ceqia-zoom-in-camera-glass)" stroke="url(#ceqia-zoom-in-camera-edge)" stroke-width="5.1"/>
+  <rect x="21" y="19" width="158" height="158" rx="32" fill="#11182f" fill-opacity=".48" stroke="#9ee9ff" stroke-opacity=".24" stroke-width="2.1"/>
+  <path d="M31 49q0-21 21-21h40M116 168h31q21 0 21-21v-12" fill="none" stroke="url(#ceqia-zoom-in-camera-edge)" stroke-width="3.2" stroke-linecap="round"/>
+  <g data-part="magnify" fill="none" stroke="url(#ceqia-zoom-in-camera-mark)" stroke-width="7.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="88" cy="85" r="39"/><path d="m116 114 29 29M69 85h38M88 66v38"/>
   </g>
 </svg>

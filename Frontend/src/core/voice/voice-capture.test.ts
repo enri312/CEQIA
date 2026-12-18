@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceCapture, type CaptureEnvironment } from "./voice-capture";
 import { NoiseSignalTimeout, type AudioSignalSnapshot, type MicrophoneOptions } from "./noise-types";
 
-function fixture(automatic = false, options: MicrophoneOptions = {}) {
+function fixture(automatic = false, options: MicrophoneOptions = {}, onInterruption?: () => void) {
   const track = Object.assign(new EventTarget(), { stop: vi.fn() });
   const stream = { getTracks: () => [track] } as unknown as MediaStream;
   const recorder = {
@@ -10,7 +10,7 @@ function fixture(automatic = false, options: MicrophoneOptions = {}) {
     start: vi.fn(() => { recorder.state = "recording"; }),
     stop: vi.fn(() => { recorder.state = "inactive"; }),
   };
-  const events = { onStarted: vi.fn(), onElapsed: vi.fn(), onRecorded: vi.fn(), onError: vi.fn(), onQuiet: vi.fn() };
+  const events = { onStarted: vi.fn(), onElapsed: vi.fn(), onRecorded: vi.fn(), onError: vi.fn(), onQuiet: vi.fn(), onInterruption };
   const filteredStream = { getTracks: () => [] } as unknown as MediaStream;
   const monitor = { read: vi.fn(() => ({ rms: 0, probability: 0, voicedMs: 0 })), close: vi.fn(), stream: filteredStream,
     getSignalSnapshot: undefined as (() => Readonly<AudioSignalSnapshot> | undefined) | undefined,
@@ -36,6 +36,26 @@ function signalSnapshot(): AudioSignalSnapshot {
 describe("captura efímera por turnos", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it("no graba durante el silencio y empieza una sola toma con pre-roll al detectar la interrupción", async () => {
+    const started = vi.fn();
+    const f = fixture(true, {}, started);
+    await f.capture.start();
+    expect(f.environment.processMicrophone).toHaveBeenCalledWith(f.stream, expect.any(Function), expect.any(AbortSignal), { recordingDelayMs: 400 });
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(f.recorder.start).not.toHaveBeenCalled();
+    expect(f.events.onQuiet).not.toHaveBeenCalled();
+    f.monitor.read.mockReturnValue({ rms: 0.03, probability: 0.9, voicedMs: 50 });
+    await vi.advanceTimersByTimeAsync(150);
+    expect(started).toHaveBeenCalledOnce();
+    expect(f.recorder.start).toHaveBeenCalledOnce();
+    f.emit("ondataavailable", { data: new Blob(["toma corta"]) });
+    f.monitor.read.mockReturnValue({ rms: 0, probability: 0, voicedMs: 0 });
+    await vi.advanceTimersByTimeAsync(1000);
+    f.emit("onstop");
+    expect(f.events.onRecorded).toHaveBeenCalledOnce();
+    expect(f.track.stop).toHaveBeenCalledOnce();
+  });
 
   it("copia el diagnóstico antes de detener y cerrar el filtro sin conservar su objeto mutable", async () => {
     const f = fixture();

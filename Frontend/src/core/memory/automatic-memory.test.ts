@@ -15,6 +15,20 @@ const record = {
 const snapshot: AutomaticMemorySnapshot = {schemaVersion:1,enabled:true,records:[record],lastOutcome:"saved",activeCount:1};
 
 describe("memoria automática y su recorrido hasta RAG y volumen", () => {
+  it("recupera una enseñanza recargada sin historial y conserva la procedencia", () => {
+    const content = "Yo dejé la copia de seguridad del portátil en el disco Verde.";
+    const serializedSnapshot = JSON.stringify({ ...snapshot, records: [{ ...record, content, evidence: content }] });
+    const reloadedMemories = automaticMemoryForConversation(parseAutomaticMemorySnapshot(JSON.parse(serializedSnapshot)));
+    const draft = "¿En qué unidad puse el respaldo de la notebook?";
+    const matches = retrieveMemories(draft, reloadedMemories);
+    expect(matches.map(match => match.memory.id)).toEqual([record.id]);
+    const payload = buildCloudPayload({ draft, includeMemory: true, memories: matches.map(match => match.memory),
+      includeHistory: false, recentHistory: [], includeWindow: false, observationEnabled: false, foregroundContext: null });
+    expect(payload).toContain(content);
+    expect(payload).toContain("el «yo» de la cita es de Carlos, no de CEQIA");
+    expect(payload).toContain(record.sourceExchangeId);
+  });
+
   it("recupera una selección literal sin llamarla conocimiento confirmado por el propietario", () => {
     const memories = automaticMemoryForConversation(parseAutomaticMemorySnapshot(snapshot));
     const matches = retrieveMemories("astronomía programación",memories,3);
