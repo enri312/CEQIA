@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+- **Fechas y personas.** En Conversación local, preguntá «¿Quién autorizó el proyecto Mirlo?» o «¿Cuál es la fecha de la reunión Mirlo?» con tus propias fichas. CEQIA [cita las explicaciones y muestra versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) cuando reconoce el asunto y el dato pedido.
+
 - **Verificación local de identificadores.** Con Gemma y citas activas, Rust comprueba el código contra la ficha. Si la relación es dudosa, puede pedir una [segunda opinión a Qwen 3.5 4B en CPU](docs/architecture/AUXILIAR_GEMMA_02.md#verificador-en-conversación). Requiere el modelo local y telemetría NVIDIA.
 
 - **Asociaciones aprobadas.** En el chat local con memoria habilitada, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra.

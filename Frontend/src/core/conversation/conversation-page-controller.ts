@@ -251,6 +251,7 @@ export function createConversationPage(
     const completeMatches = includeMemory ? matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index)) : [];
     return {
       request: {
+        ...(payload.localVersions ? { localVersions: payload.localVersions } : {}),
         ...(avatarText ? { avatarText: true as const } : {}),
         message: input.draft.trim(), payload: payload.payload, provider: input.provider, model: input.model,
         historyCount: includeHistory ? history.filter(item => item.role === "user").length : 0,
@@ -379,6 +380,7 @@ export function createConversationPage(
       const current = prepare(inputs);
       return prepared.request.provider === inputs.provider && prepared.request.model === inputs.model
         && prepared.request.message === current.request.message && prepared.request.payload === current.request.payload
+        && JSON.stringify(prepared.request.localVersions) === JSON.stringify(current.request.localVersions)
         && prepared.protectionNotice === current.protectionNotice
         && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds)
         && JSON.stringify(prepared.retrieval.references) === JSON.stringify(current.retrieval.references);

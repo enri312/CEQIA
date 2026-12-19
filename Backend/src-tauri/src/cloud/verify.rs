@@ -25,7 +25,7 @@ fn withheld(audit: &'static str) -> Review {
     }
 }
 
-fn cards(payload: &str, count: usize) -> Option<Vec<(String, String)>> {
+pub(super) fn cards(payload: &str, count: usize) -> Option<Vec<(String, String)>> {
     let section = crate::conversation::attribution::memory_section(payload)?;
     if !(1..=4).contains(&count)
         || section.contains("(referencia recortada)")
@@ -47,7 +47,7 @@ fn cards(payload: &str, count: usize) -> Option<Vec<(String, String)>> {
     (cards.len() == count).then_some(cards)
 }
 
-fn words(s: &str) -> Vec<String> {
+pub(super) fn words(s: &str) -> Vec<String> {
     s.split(|c: char| !c.is_alphanumeric())
         .filter(|w| !w.is_empty())
         .map(str::to_lowercase)
@@ -167,6 +167,11 @@ pub(super) async fn check(
             },
             audit: "LOCAL_IDENTIFIER_AGREED",
         },
+        Some(_) if fact.len() <= 240 && !fact.contains(['[',']','\n','\r','«','»'])
+            && CODE.find_iter(fact).count()==1 => Review {
+            text: format!("La ficha dice «{fact}» [F{}]. No consta que ese código corresponda al dato solicitado.",idx+1),
+            audit:"LOCAL_IDENTIFIER_DISAGREEMENT",
+        },
         Some(_) => withheld("LOCAL_IDENTIFIER_DISAGREEMENT"),
         None => withheld("LOCAL_IDENTIFIER_UNAVAILABLE"),
     })
@@ -177,7 +182,7 @@ mod tests {
     use super::*;
     fn fixture(question: &str, facts: &[&str]) -> CloudRequest {
         let entries=facts.iter().enumerate().map(|(i,fact)|format!("- [F{}] \"Proyecto Mirlo\" [HECHO ENSEÑADO Y CONFIRMADO] \"Proyecto Mirlo\": \"{fact}\"",i+1)).collect::<Vec<_>>().join("\n");
-        CloudRequest{avatar_text:false,behavior:None,vision:None,voice_session_id:None,
+        CloudRequest{local_versions:vec![],avatar_text:false,behavior:None,vision:None,voice_session_id:None,
         message:question.into(),payload:format!("RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita la ficha con su marca exacta [F1] o [F2].\n{entries}\n\nMENSAJE ACTUAL\n{question}"),provider:"llamacpp".into(),model:crate::local_inference::GEMMA_MODEL.into(),history_count:0,memory_count:facts.len()}
     }
     fn run(r: &CloudRequest, answer: &str) -> Option<Review> {
@@ -328,7 +333,11 @@ mod tests {
             if expected == "LOCAL_IDENTIFIER_AGREED" {
                 assert!(rendered.contains("JADE-39") && rendered.contains("ficha 2"));
             } else {
-                assert!(!rendered.contains("BRUMA-73"));
+                assert!(
+                    rendered.contains("anticipo")
+                        && rendered.contains("ficha 1")
+                        && rendered.contains("No consta")
+                );
             }
             if actual.trim() != proposed {
                 let checked = run(r, &actual);
@@ -345,5 +354,19 @@ mod tests {
             }
         }
         assert!(!generate(&good).is_empty());
+        for (i, request) in super::super::facts::fixtures().iter().take(4).enumerate() {
+            let original = generate(request);
+            assert!(!original.is_empty());
+            let review = super::super::facts::check(request).unwrap();
+            println!("Caso {} Gemma {original:?} -> {}", i + 1, review.text);
+            assert_eq!(
+                review.audit,
+                if i < 2 {
+                    "LOCAL_FACT_SUPPORTED"
+                } else {
+                    "LOCAL_FACT_CONFLICT"
+                }
+            );
+        }
     }
 }

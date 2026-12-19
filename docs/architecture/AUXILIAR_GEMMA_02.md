@@ -91,3 +91,47 @@ En la notebook de referencia, 504 pruebas de biblioteca aprobadas, 42 omitidas e
 | Código del pedido frente al código de envío | Qwen confirmó JADE-39 [F2] en 10,45 s en el control. En la respuesta real Gemma omitió la cita. Rust recuperó [F2] con una revisión independiente y se comprobó la referencia a la ficha 2. |
 
 Los tiempos son de dos revisiones de control, no percentiles. Se probaron el cuerpo de solicitud de Conversación, la inferencia, la verificación y el formato de cita. Un intento con el servidor compartido se interrumpió al dejar de responder Gemma. La repetición aislada evita esa dependencia. No se validaron la interacción gráfica, la persistencia del intercambio ni el ensayo prolongado P18. La tasa del conjunto anterior no se extrapola a estos dos casos.
+
+## Fechas, personas y contradicciones
+
+Ampliación del 19 de diciembre de 2026 para preguntas de texto con Gemma local, memoria habilitada y citas completas. El resultado se reconstruye a partir de las fichas. Por eso puede incluir una explicación respaldada que Gemma omitió. Esta revisión es determinista y no inicia Qwen para comparar fechas o nombres.
+
+1. La interfaz compara el asunto del título y de la frase pertinente. Para versiones actuales en conflicto envía al backend local el número de ficha, el título y el valor extraído en `localVersions`. Los valores ocultos siguen fuera del mensaje de inferencia. Antes del envío se vuelve a comprobar que estas referencias sigan iguales. No se consulta el archivo personal desde el verificador.
+2. Rust identifica el asunto por su nombre, por ejemplo «reunión Mirlo» o «proyecto Mirlo». Valida el calendario y compara año, mes y día aunque las fechas estén en formato ISO, día/mes/año o escritas con el nombre del mes. Distingue quién autorizó, aprobó, firmó, revisó, solicitó o entregó algo. Requiere frases simples con nombre explícito. Conserva la cláusula que respalda la respuesta, incluida la explicación si figura allí.
+3. Ante versiones incompatibles se comprueban el índice, título, marca de conflicto y formato del valor. Se presentan las versiones con sus fuentes y se pide una corrección o evidencia de vigencia. También se reconocen conflictos marcados de sala, modelo y archivo de respaldo con códigos. Estos controles comprueban la coherencia con la selección de la interfaz. No verifican la verdad de una ficha por fuera del proyecto.
+4. Si Qwen discrepa sobre un identificador, puede conservarse como cita el resumen breve de una sola referencia con un único código. En la prueba del anticipo se conserva qué justificaba el recibo y se aclara que no acredita el dato solicitado. Esto mejora la abstención breve de la prueba anterior.
+5. La auditoría registra `LOCAL_FACT_SUPPORTED`, `LOCAL_FACT_CONFLICT` o `LOCAL_FACT_PENDING`. Las respuestas verificadas quedan fuera del aprendizaje automático. Se mantienen los mecanismos previos de cronología histórica, correcciones, consultas con varias preguntas, voz y visión.
+
+### Pruebas reproducibles
+
+Desde la raíz, con las dependencias del proyecto instaladas, ejecutar en PowerShell:
+
+~~~powershell
+node --import ./evals/memory/resolve-ts.mjs evals/inference/verificar-fichas.mjs
+node_modules/.bin/tsc.cmd --noEmit -p Frontend/tsconfig.app.json
+node_modules/.bin/vitest.cmd run --config Frontend/vite.config.ts --root . Frontend/src/core/conversation/
+Set-Location Backend/src-tauri
+cargo test --lib --locked -- --test-threads=3
+$env:CEQIA_TEST_START_GEMMA = '1'
+cargo test --lib --locked notebook_qwen -- --ignored --nocapture
+~~~
+
+El último comando requiere el puerto 18089 libre y los modelos locales. El [generador](../../evals/inference/verificar-fichas.mjs) compara las solicitudes de la interfaz con [13 ejemplos sintéticos](../../evals/fixtures/verificar-fichas.json). Sólo se usa `--actualizar` al cambiar deliberadamente el conjunto. Las pruebas incluyen un día bisiesto inválido, una negación, actores con funciones distintas, tres versiones, referencias alteradas y una fecha de pago que debe quedar fuera de la consulta sobre una reunión.
+
+### Resultados en la notebook
+
+Pasaron 507 pruebas del backend, con 42 omitidas en la suite habitual, 103 de Conversación en la interfaz, la comprobación de tipos y las dos de privacidad. La prueba adicional con modelos reales duró 64,24 segundos en la repetición final. El monitor externo registró 469 muestras desde el inicio del comando, incluida la espera por compilación. El máximo de VRAM total observado fue de 3047 MiB sobre 4096 MiB. No quedaron procesos de inferencia de prueba.
+
+| Caso sintético | Respuesta comprobada |
+|---|---|
+| Fecha de la reunión | Se reconoció que 29/02/2024 y 29 de febrero de 2024 coinciden. Se citó el motivo documentado de disponibilidad del salón. |
+| Persona responsable | Se citó a Ana Ríos por la autorización y el motivo dado en la ficha 2. Mario Ruiz sólo revisó el proyecto. |
+| Fechas en disputa | Gemma se abstuvo. Rust mostró 2024-02-29 y 2024-03-01 con sus dos fichas y pidió aclaración. |
+| Personas en disputa | Se mostraron Eva Ruiz y Ana Ríos con su fuente, sin confirmar ninguna. |
+| Controles de identificador con Qwen | El anticipo conservó la cita sin atribuirla al pago final. Se recuperó la referencia omitida de JADE-39 en la segunda ficha. Los dos controles tardaron 11,17 s y 13,70 s. |
+
+Los cuatro primeros casos se ejecutaron con el cuerpo de solicitud de Gemma y el verificador de Rust sobre los mismos ejemplos. Qwen sólo se consultó en los controles de identificadores. El ensayo no mide la precisión general del modelo.
+
+### Alcance pendiente
+
+Las preguntas compuestas, nombres implícitos, paráfrasis libres, fichas recortadas y explicaciones repartidas entre varias frases pueden necesitar aclaración o conservar el recorrido anterior. Los ejemplos prueban el ensamblado del mensaje y las funciones del backend, no la interacción en la ventana, la recuperación desde datos personales ni el funcionamiento de voz y visor durante 30 minutos. La ampliación refuerza P07. P13 y P18 permanecen abiertos.

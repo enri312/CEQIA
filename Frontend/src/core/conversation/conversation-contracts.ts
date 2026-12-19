@@ -1,7 +1,7 @@
 import type { WorkingMemorySnapshot } from "../memory/working-memory";
 import type { ConversationHistorySnapshot } from "./conversation-history";
 import type { ConversationBehaviorSettings } from "./behavior-settings";
-import type { PayloadWindow } from "./cloud-payload";
+import type { LocalVersion, PayloadWindow } from "./cloud-payload";
 
 export const PUBLIC_WEB_RESPONSE_PREFIX = "public-web:";
 
@@ -25,6 +25,7 @@ export type CloudStatus = {
 export type CloudProvider = { id: string; label: string; configured: boolean; defaultModel: string; protocol: string; retentionMode: string };
 
 export type CloudRequest = {
+  localVersions?: LocalVersion[];
   avatarText?: true;
   behavior?: ConversationBehaviorSettings;
   voiceSessionId?: string;

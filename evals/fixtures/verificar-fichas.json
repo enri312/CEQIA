@@ -1,0 +1,171 @@
+[
+  {
+    "message": "¿Cuál es la fecha de la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"La fecha de la reunión Mirlo es el 29 de febrero de 2024 porque el salón estaba disponible.\"\n- [F2] \"Planilla\" [HECHO ENSEÑADO Y CONFIRMADO] \"Planilla\": \"La fecha de la reunión Mirlo es 29/02/2024.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Cuál es la fecha de la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2
+  },
+  {
+    "message": "¿Quién autorizó el proyecto Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Mario Ruiz revisó el proyecto Mirlo.\"\n- [F2] \"Planilla\" [HECHO ENSEÑADO Y CONFIRMADO] \"Planilla\": \"Ana Ríos autorizó el proyecto Mirlo porque recibió el informe.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién autorizó el proyecto Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2
+  },
+  {
+    "message": "¿Cuál es la fecha de la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n- [F2] \"Planilla\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Planilla\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Cuál es la fecha de la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2,
+    "localVersions": [
+      {
+        "ref": 1,
+        "title": "Acta",
+        "value": "2024-02-29"
+      },
+      {
+        "ref": 2,
+        "title": "Planilla",
+        "value": "2024-03-01"
+      }
+    ]
+  },
+  {
+    "message": "¿Quién autorizó el proyecto Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n- [F2] \"Planilla\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Planilla\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién autorizó el proyecto Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2,
+    "localVersions": [
+      {
+        "ref": 1,
+        "title": "Acta",
+        "value": "Eva Ruiz"
+      },
+      {
+        "ref": 2,
+        "title": "Planilla",
+        "value": "Ana Ríos"
+      }
+    ]
+  },
+  {
+    "message": "¿Cuál es la fecha de la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Cuál es la fecha de la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 1
+  },
+  {
+    "message": "¿Quién autorizó el proyecto Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Mario Ruiz no autorizó el proyecto Mirlo.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién autorizó el proyecto Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 1
+  },
+  {
+    "message": "¿Quién autorizó el proyecto Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Ana Ríos autorizó el proyecto Laurel.\"\n- [F2] \"Planilla\" [HECHO ENSEÑADO Y CONFIRMADO] \"Planilla\": \"Leo Díaz revisó el proyecto Mirlo.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién autorizó el proyecto Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2
+  },
+  {
+    "message": "¿Quién firmó el informe Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n- [F2] \"Planilla\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Planilla\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién firmó el informe Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2,
+    "localVersions": [
+      {
+        "ref": 1,
+        "title": "Acta",
+        "value": "Eva Ruiz"
+      },
+      {
+        "ref": 2,
+        "title": "Planilla",
+        "value": "Leo Díaz"
+      }
+    ]
+  },
+  {
+    "message": "¿Quién aprobó el informe Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"Ana Ríos aprobó el informe Mirlo.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién aprobó el informe Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 1
+  },
+  {
+    "message": "¿Cuál es la fecha de la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n- [F2] \"Planilla\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Planilla\": dato pendiente de confirmación.\n- [F3] \"Registro\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Registro\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Cuál es la fecha de la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 3,
+    "localVersions": [
+      {
+        "ref": 1,
+        "title": "Acta",
+        "value": "2024-02-29"
+      },
+      {
+        "ref": 2,
+        "title": "Planilla",
+        "value": "2024-03-01"
+      },
+      {
+        "ref": 3,
+        "title": "Registro",
+        "value": "2024-03-02"
+      }
+    ]
+  },
+  {
+    "message": "¿En qué sala se hará la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\nSi el dato pedido corresponde a un TEMA SIN CONFIRMACIÓN, indica «No consta» y aclara que hay versiones pendientes. Usa un dato vigente si una corrección explícita lo confirma.\n- [F1] \"Acta\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Acta\": dato pendiente de confirmación.\n- [F2] \"Planilla\" [CONFLICTO DEL DATO PEDIDO] [TEMA SIN CONFIRMACIÓN · ESTA FICHA CONTIENE UNA VERSIÓN] \"Planilla\": dato pendiente de confirmación.\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿En qué sala se hará la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 2,
+    "localVersions": [
+      {
+        "ref": 1,
+        "title": "Acta",
+        "value": "MAR-14"
+      },
+      {
+        "ref": 2,
+        "title": "Planilla",
+        "value": "LAGO-80"
+      }
+    ]
+  },
+  {
+    "message": "¿Quién autorizó el proyecto Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"El proyecto Mirlo está en curso. Ana Ríos autorizó un gasto sin relación.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Quién autorizó el proyecto Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 1
+  },
+  {
+    "message": "¿Cuál es la fecha de la reunión Mirlo?",
+    "provider": "llamacpp",
+    "model": "gemma-4-E2B-it-Q4_K_M",
+    "payload": "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\nCita cada dato tomado de recuerdos al final de su frase con la marca exacta de su ficha, por ejemplo [F1]. Usa solo marcas de las fichas que respalden el dato. Cita la ficha vigente si hay una corrección. Si las fichas de ese dato discrepan, di que hay versiones distintas, que no hay un dato confirmado y cita ambas marcas.\n- [F1] \"Acta\" [HECHO ENSEÑADO Y CONFIRMADO] \"Acta\": \"La fecha de la reunión Mirlo es el 10 de mayo de 2025. La fecha del pago es 2025-06-15.\"\n\nMENSAJE ACTUAL\nCarlos Nuñez → CEQIA:\n¿Cuál es la fecha de la reunión Mirlo?",
+    "historyCount": 0,
+    "memoryCount": 1
+  }
+]

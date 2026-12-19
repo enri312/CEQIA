@@ -17,6 +17,7 @@ use std::io::Write;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, State};
 
+mod facts;
 mod public_web;
 mod qwen_cpu;
 mod verify;
@@ -178,6 +179,8 @@ struct CloudProvider {
 pub(crate) struct CloudRequest {
     #[serde(default)]
     avatar_text: bool,
+    #[serde(default)]
+    local_versions: Vec<facts::Version>,
     #[serde(default)]
     behavior: Option<ConversationBehavior>,
     #[serde(default)]
@@ -710,7 +713,14 @@ pub(crate) async fn send_cloud_message(
                 && request.voice_session_id.is_none()
                 && !response.response_id.starts_with("desktop:")
                 && crate::conversation::attribution::has_historical_comparison(&request.payload);
-            let attribution_withheld = !historical_comparison
+            let fact_review = if !historical_comparison && !uses_local_answer
+                && request.provider == "llamacpp" && request.voice_session_id.is_none()
+                && request.vision.is_none() && response.memory_context_mode == MemoryContextMode::Full
+                && !response.response_id.starts_with("desktop:") && !response.response_id.starts_with("workspace:")
+            {
+                facts::check(&request)
+            } else { None };
+            let attribution_withheld = fact_review.is_none() && !historical_comparison
                 && !uses_local_answer
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
@@ -721,7 +731,10 @@ pub(crate) async fn send_cloud_message(
                     &request.payload,
                     &response.text,
                 );
-            let review = if uses_local_answer || historical_comparison || attribution_withheld {
+            let rendered_facts = fact_review.is_some();
+            let review = if rendered_facts {
+                fact_review
+            } else if uses_local_answer || historical_comparison || attribution_withheld {
                 None
             } else {
                 verify::check(&request, response.memory_context_mode, &response.response_id, &response.text).await
@@ -732,7 +745,7 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
-            } else if !linked && !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
+            } else if !rendered_facts && !linked && !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
                 && response.memory_context_mode != MemoryContextMode::None))
             {
                 response.text = crate::conversation::attribution::render_memory_citations(
@@ -1527,6 +1540,7 @@ mod tests {
     fn valid_cloud_request(provider: &str) -> CloudRequest {
         CloudRequest {
             avatar_text: false,
+            local_versions: vec![],
             behavior: None,
             vision: None,
             voice_session_id: None,

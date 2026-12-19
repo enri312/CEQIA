@@ -50,7 +50,10 @@ export type CloudPayloadBudget = {
   totalUtf8Bytes: number;
 };
 
+// Only the local Rust verifier sees these disputed values. Never add them to the model prompt.
+export type LocalVersion = { ref: number; title: string; value: string };
 export type CloudPayloadReview = {
+  localVersions?: LocalVersion[];
   payload: string;
   causeFollowup?: { scope: string };
   budget: CloudPayloadBudget;
@@ -126,6 +129,10 @@ function effectiveDay(clause: string, cue: RegExp) {
 
 function collectFactEvidence(draft: string, memories: PayloadMemory[], history: boolean) {
   const facts = crossTitleFacts.filter(rule => rule.field.test(draft));
+  const action = !history && /^¿?qui[eé]n (aprobó|revisó|firmó|solicitó|entregó)(?!\p{L})/iu.exec(draft.trim())?.[1];
+  if (action) {
+    facts.push({ field: new RegExp(action, "iu"), value: new RegExp(String.raw`^(?:Corrección (?:confirmada|aprobada):\s*)?(\p{Lu}\p{L}+(?: \p{Lu}\p{L}+){0,2})\s+${action}(?!\p{L})`, "u") });
+  }
   const subjects = namedSubjects(draft);
   if (facts.length !== 1 || subjects.size !== 1) return undefined;
   const [subject] = subjects;
@@ -143,6 +150,9 @@ function collectFactEvidence(draft: string, memories: PayloadMemory[], history: 
         ? splitFactCause(original, clauses[i + 1] ?? "")
         : { fact: original, cause: undefined };
       if (!field.test(clause) && !field.test(title)) return [];
+      // A second sentence can describe a different action or deadline.
+      if (!history && (rule.dateValue || /^¿?qui[eé]n /iu.test(draft.trim()))
+        && !namedSubjects([title, clause].join(" ")).has(subject)) return [];
       if (negatedFact.test(clause)) return [];
       const values = new Map([...clause.matchAll(new RegExp(rule.value, rule.value.flags + "g"))].map(match => {
         const display = rule.dateValue ? normalizeCalendarDate(match[1]) : match[1];
@@ -188,7 +198,7 @@ type HistoricalDate = { day: string; factQuestion: string };
 function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: HistoricalDate) {
   const labels = new Map<number, "conflict" | "replaced" | "future" | "historical-gap">();
   const chosen = new Map<number, string>();
-  const result: { labels: typeof labels; chosen: typeof chosen; historicalDay?: string; historicalGap?: boolean; value?: string } = { labels, chosen };
+  const result: { labels: typeof labels; chosen: typeof chosen; versions?: FactEvidence[]; historicalDay?: string; historicalGap?: boolean; value?: string } = { labels, chosen };
   if ((!date && !draft.trimEnd().endsWith("?")) || draft.split("?").length > 2
     || /\b(?:y|o)\s+(?:a\s+|en\s+)?(?:qu[eé]|cu[aá]l|qui[eé]n|cu[aá]ndo|d[oó]nde|cu[aá]nt[oa])\b/iu.test(draft)) return result;
   const today = localCalendarDay(new Date());
@@ -256,6 +266,7 @@ function compareMemoryFacts(draft: string, memories: PayloadMemory[], date?: His
       }
     }
   }
+  result.versions = comparable.filter(entry => labels.get(entry.index) === "conflict");
   return result;
 }
 
@@ -505,7 +516,15 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
   const clarification = followup && (followup.evidenceChanged
     ? { status: "stale" }
     : matches?.length === 1 ? { status: "matched", ...matches[0] } : { status: "pending" });
-  const { labels: factLabels, chosen, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
+  const { labels: factLabels, chosen, versions, historicalDay, historicalGap } = compareMemoryFacts(comparison ? "" : input.draft, authorizedMemories);
+  // Never recover values hidden by a correction, historical scope or a trimmed reference.
+  const localVersions = input.citeMemories && !comparison && historicalDay === undefined
+    ? versions?.flatMap(entry => {
+        const memory = authorizedMemories[entry.index]!;
+        if (!entry.display || promptReferencePrefix(memory.intention) !== memory.intention
+          || promptReferencePrefix(memory.summary ?? "") !== memory.summary) return [];
+        return [{ ref: entry.index + 1, title: memory.intention, value: entry.display }];
+      }) : undefined;
   const reviewPoints = (points: HistoricalPoint[]) => JSON.stringify(points.map(({ day, state, value, refs, cause }) => ({
     day, state, value, refs: refs.map(index => index + 1),
     cause: cause && {
@@ -604,6 +623,7 @@ export function buildCloudPayloadReview(input: CloudPayloadInput): CloudPayloadR
 
   return {
     payload,
+    ...(localVersions?.length ? { localVersions } : {}),
     ...(pendingReviews.length && (!clarification || clarification.status === "pending") ? { causeFollowup: { scope } } : {}),
     trimmedSources: [...trimmedSources],
     trimmedMemoryIndexes: [...trimmedMemoryIndexes],
