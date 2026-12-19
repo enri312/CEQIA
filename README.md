@@ -24,7 +24,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-- **Prueba de segunda opinión.** [Comparación de Qwen 3.5 en CPU](docs/architecture/AUXILIAR_GEMMA_02.md) con Gemma 4 E2B en una notebook de 4 GB de VRAM. El auxiliar sigue en evaluación y permanece fuera del chat.
+- **Verificación local de identificadores.** Con Gemma y citas activas, Rust comprueba el código contra la ficha. Si la relación es dudosa, puede pedir una [segunda opinión a Qwen 3.5 4B en CPU](docs/architecture/AUXILIAR_GEMMA_02.md#verificador-en-conversación). Requiere el modelo local y telemetría NVIDIA.
 
 - **Asociaciones aprobadas.** En el chat local con memoria habilitada, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra.
 - **Apoyo a Gemma 4 E2B.** En varianza, el primer intento se hace sin pistas numéricas. Ante un error de cálculo, Rust señala el primer paso incorrecto y permite una segunda respuesta con guía. Se califica el ejercicio una sola vez.

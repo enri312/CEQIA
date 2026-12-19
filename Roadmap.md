@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 19 de diciembre de 2026
 
-[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Antes de activar Qwen, medir qué aporta frente al filtro de citas por sí solo y repetir la prueba con voz y visor.
+[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores en consultas de texto y solicita una revisión local bajo demanda. Próximo paso para P18, medir durante 30 minutos voz, visor y Gemma con consultas intermitentes a Qwen.
 
 [Arquitectura del núcleo, diagnóstico y plan verificable](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 

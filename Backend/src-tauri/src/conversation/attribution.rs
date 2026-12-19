@@ -47,7 +47,7 @@ pub(crate) fn reviewed_episode_titles(payload: &str) -> Vec<String> {
     titles
 }
 
-fn memory_section(payload: &str) -> Option<&str> {
+pub(crate) fn memory_section(payload: &str) -> Option<&str> {
     payload
         .split("\n\n")
         .take_while(|section| !section.starts_with("MENSAJE ACTUAL\n"))

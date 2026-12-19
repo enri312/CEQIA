@@ -27,7 +27,7 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P11 · Autoestudio con comprobación independiente de pasos y conservación del historial de intentos. Ver [pruebas](../../Backend/src-tauri/src/self_study/tests.rs).
 - [ ] P12 · Conseguir al menos 8/10 en ejercicios de transferencia sin pistas, con dos conjuntos inéditos y sin aceptar pasos incorrectos.
 - [ ] P13 · En Tauri, aprobar una relación, reiniciar, consultarla en chat y visor, retirarla y confirmar que dejó de citarse. Repetir con una fuente modificada y con memoria desactivada.
-- [x] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas. [Ensayo independiente](AUXILIAR_GEMMA_02.md) del 19 de diciembre de 2026 con recuperación de CEQIA y Qwen 4B en CPU, 20/20 y cero atribuciones excluidas. Gemma solo obtuvo 17/20. Integración pendiente.
+- [x] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas. [Ensayo independiente](AUXILIAR_GEMMA_02.md) del 19 de diciembre de 2026 con recuperación de CEQIA y Qwen 4B en CPU, 20/20 y cero atribuciones excluidas. Gemma solo obtuvo 17/20. [Verificador de identificadores integrado](AUXILIAR_GEMMA_02.md#verificador-en-conversación). El 20/20 corresponde al auxiliar directo. La integración parcial no cierra P18 y el avance se mantiene en 13/20.
 
 ### Presencia y operación
 

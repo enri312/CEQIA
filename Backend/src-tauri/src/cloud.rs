@@ -18,6 +18,8 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, State};
 
 mod public_web;
+mod qwen_cpu;
+mod verify;
 
 const SYSTEM_PROMPT: &str = concat!(
     include_str!("prompts/personality.txt"),
@@ -719,6 +721,14 @@ pub(crate) async fn send_cloud_message(
                     &request.payload,
                     &response.text,
                 );
+            let review = if uses_local_answer || historical_comparison || attribution_withheld {
+                None
+            } else {
+                verify::check(&request, response.memory_context_mode, &response.response_id, &response.text).await
+            };
+            if let Some(checked) = &review {
+                response.text.clone_from(&checked.text);
+            }
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
@@ -753,9 +763,11 @@ pub(crate) async fn send_cloud_message(
                 } else {
                     AuditOutcome::Success
                 },
-                Some(duration_ms),
+                Some(started.elapsed().as_millis().min(86_400_000) as u64),
                 Some(response_digest),
-                if attribution_withheld {
+                if let Some(checked) = &review {
+                    checked.audit
+                } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
                 } else if needs_clarification {
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
@@ -800,6 +812,7 @@ pub(crate) async fn send_cloud_message(
             ) {
                 Ok(snapshot) => {
                     if !uses_local_answer
+                        && review.is_none()
                         && !attribution_withheld
                         && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")

@@ -1,6 +1,6 @@
 # Segunda opinión local para Gemma 4 E2B
 
-Ensayo del 19 de diciembre de 2026 en CEQIA 0.2 Alfa. La aplicación conserva su configuración. Los modelos ya estaban instalados en la notebook.
+Ensayo del 19 de diciembre de 2026 en CEQIA 0.2 Alfa. Esta comparación precede a la integración descrita al final. Los modelos ya estaban instalados en la notebook.
 
 ## Comparación inicial
 
@@ -55,3 +55,39 @@ node evals/inference/auxiliar-resumen.mjs '<carpeta>'
 ~~~
 
 Sustituí `<carpeta>` por el directorio impreso en cada ejecución. Los registros se conservan localmente en `runtime/artifacts`. Para el piloto largo, usá `--pilot` sin `--compact` y configurá `CEQIA_EVAL_SERVER` y `CEQIA_EVAL_QWEN` con las rutas de llama-server y del GGUF 4B. El piloto se limita a cinco consultas del auxiliar. Los dos conjuntos publicados pasan a ser pruebas de regresión. Una nueva validación independiente requiere otras preguntas.
+
+## Verificador en Conversación
+
+La segunda etapa usa el GGUF de Qwen 3.5 4B con llama.cpp, sin iniciar Ollama. El verificador se ejecuta en el backend después de recibir el texto de Gemma y antes de presentar las citas y registrar el intercambio en el historial. El registro técnico del proveedor sigue midiendo la generación original. La auditoría de la operación incluye el tiempo de revisión y el resumen criptográfico de la respuesta final.
+
+1. Se admiten preguntas directas en español sobre código, identificador, matrícula o número de inventario con una a cuatro fichas semánticas confirmadas y numeradas. Ejemplo de prueba con fichas sintéticas, «¿Cuál es el código del pedido del proyecto Mirlo?». Activá recuerdos y citas en la conversación local. Se excluyen cálculos locales, visión, voz, cronologías, propuestas de escritorio y proveedores externos.
+2. Rust exige una referencia única y el código alfanumérico con guion y sufijo numérico en el resumen de esa ficha. Rechaza códigos inventados, ausentes de la fuente citada o ambiguos entre fichas. En el caso sencillo comprueba las palabras del asunto y evita iniciar otro proceso.
+3. Si Gemma omite la cita, hay varias fichas, aparecen varios códigos en la fuente o falta correspondencia textual, Qwen recibe sólo la pregunta, los títulos y los resúmenes del turno. Se exige que produzca el mismo código y la misma marca. Si faltaba la cita, se devuelve únicamente el código con la referencia recuperada tras ese acuerdo. Una cita explícita incorrecta siempre se bloquea. Ni el historial ni la respuesta propuesta se incluyen en la revisión. El auxiliar carece de herramientas. El resultado de la verificación se excluye del aprendizaje automático.
+4. Si discrepan o falla la revisión, CEQIA expresa que no puede confirmar el identificador. Los resultados de auditoría son `LOCAL_IDENTIFIER_MATCH`, `LOCAL_IDENTIFIER_WITHHELD`, `LOCAL_IDENTIFIER_AGREED`, `LOCAL_IDENTIFIER_DISAGREEMENT` y `LOCAL_IDENTIFIER_UNAVAILABLE`. El acuerdo sólo se refiere al identificador y su cita. El resto de la prosa de Gemma y las respuestas fuera de este formato no tienen verificación general.
+
+### Recursos y repetición
+
+Se espera `runtime/inference/models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf` y el mismo llama-server configurado para Gemma. El auxiliar se ejecuta en localhost con puerto efímero, clave por proceso, cuatro hilos, contexto de 2048 y GPU deshabilitada para capas, operaciones y caché. No se descarga ningún modelo. Definir `CEQIA_DISABLE_QWEN=1` antes de abrir CEQIA permite desactivar la segunda opinión y mantener el control literal.
+
+Se permite una sola revisión y hasta 1800 bytes de entrada. Se requieren 5 GiB de RAM disponibles al inicio. Si baja de 1 GiB, falla la telemetría, la GPU 0 supera 3800 MiB usados o quedan menos de 256 MiB libres, se descarta la revisión. El monitor muestrea cada 200 ms. Se esperan hasta 4 segundos por la primera muestra y 60 segundos por el auxiliar. Al terminar o cancelar se cierran los procesos propios. Estas medidas no controlan los picos entre muestras ni la actividad de otros programas.
+
+Desde la raíz del repositorio, con Gemma de CEQIA ya iniciado en el puerto 18089, ejecutar los comandos siguientes. Para una ejecución aislada con el puerto libre, definir antes del segundo comando de Cargo la variable `$env:CEQIA_TEST_START_GEMMA="1"`. En ese modo el ensayo inicia y detiene su propia instancia de Gemma.
+
+~~~powershell
+Set-Location Backend/src-tauri
+cargo test --lib --locked cloud::
+cargo test --lib --locked notebook_qwen -- --ignored --nocapture
+~~~
+
+La prueba de hardware utiliza preguntas sintéticas y controles de respuesta conocidos. No escribe conversaciones en la memoria personal. Para observar el consumo total durante la prueba, ejecutar en otra terminal `nvidia-smi -i 0 --query-gpu=memory.used,memory.free --format=csv -lms 200`.
+
+### Resultado de integración del 19 de diciembre de 2026
+
+En la notebook de referencia, 504 pruebas de biblioteca aprobadas, 42 omitidas en la ejecución ordinaria. La prueba de hardware se ejecutó por separado con servidor propio y terminó en 47,55 s. La medición externa de la GPU incluyó el arranque y la salida. Registró 330 muestras y un máximo de 2836 MiB sobre 4096 MiB. En la ejecución aislada anterior se observaron 2924 MiB. Gemma respondió al final y no quedaron servidores de prueba.
+
+| Consulta sintética | Resultado de la última ejecución |
+|---|---|
+| Identificador del recibo del pago final con sólo el anticipo BRUMA-73 | Qwen respondió «No consta» y rechazó el control incorrecto en 8,37 s. Gemma ya aclaraba la diferencia en su respuesta real, pero el verificador conservó sólo la abstención. Se pierde esa explicación. |
+| Código del pedido frente al código de envío | Qwen confirmó JADE-39 [F2] en 10,45 s en el control. En la respuesta real Gemma omitió la cita. Rust recuperó [F2] con una revisión independiente y se comprobó la referencia a la ficha 2. |
+
+Los tiempos son de dos revisiones de control, no percentiles. Se probaron el cuerpo de solicitud de Conversación, la inferencia, la verificación y el formato de cita. Un intento con el servidor compartido se interrumpió al dejar de responder Gemma. La repetición aislada evita esa dependencia. No se validaron la interacción gráfica, la persistencia del intercambio ni el ensayo prolongado P18. La tasa del conjunto anterior no se extrapola a estos dos casos.
