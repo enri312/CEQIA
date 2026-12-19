@@ -1,5 +1,7 @@
 # Evaluaciones de CEQIA
 
+[Comparación de auxiliares en CPU para Gemma 4 E2B](../docs/architecture/AUXILIAR_GEMMA_02.md) con preguntas sintéticas y medición de VRAM.
+
 [Protocolo del núcleo cognitivo y límites de la evaluación](../docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#repetición-local). En Node 26, el auxiliar local de resolución permite importar las fuentes TypeScript de la interfaz.
 
 La primera herramienta de [tools](../Backend/src-tauri/src/tools/) es aritmética local. Conserva fracciones exactas y pide aclaración cuando la consulta de varianza no indica el tipo.

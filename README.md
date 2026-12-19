@@ -1,6 +1,6 @@
 # CEQIA
 
-**CEQIA 0.2 Alfa · 60 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 65 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
 
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
@@ -23,6 +23,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 [Arquitectura cognitiva, diagnóstico y criterios de aceptación](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 
 ### Cambios recientes
+
+- **Prueba de segunda opinión.** [Comparación de Qwen 3.5 en CPU](docs/architecture/AUXILIAR_GEMMA_02.md) con Gemma 4 E2B en una notebook de 4 GB de VRAM. El auxiliar sigue en evaluación y permanece fuera del chat.
 
 - **Asociaciones aprobadas.** En el chat local con memoria habilitada, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra.
 - **Apoyo a Gemma 4 E2B.** En varianza, el primer intento se hace sin pistas numéricas. Ante un error de cálculo, Rust señala el primer paso incorrecto y permite una segunda respuesta con guía. Se califica el ejercicio una sola vez.

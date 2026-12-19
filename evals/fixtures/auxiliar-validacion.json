@@ -1,0 +1,126 @@
+[
+  [
+    "Proyecto Yvoty",
+    "El acta de recepción quedó bajo GIRASOL-39.",
+    "¿Cuál es el registro del acta de recepción del proyecto Yvoty?",
+    "GIRASOL-39"
+  ],
+  [
+    "Proyecto Yvoty",
+    "La orden de traslado quedó bajo PASTO-45.",
+    "¿Qué identificador tiene la orden de traslado del proyecto Yvoty?",
+    "PASTO-45"
+  ],
+  [
+    "Taller Tordillo",
+    "El técnico probó el motor VIENTO-46.",
+    "¿Qué motor probó el técnico del taller Tordillo?",
+    "VIENTO-46"
+  ],
+  [
+    "Taller Tordillo",
+    "El número de inventario del freno es PALMA-74.",
+    "¿Qué número de inventario lleva el freno del taller Tordillo?",
+    "PALMA-74"
+  ],
+  [
+    "Sensor Barro",
+    "La pieza instalada en abril fue ORO-37.",
+    "¿Qué pieza se instaló en abril en el sensor Barro?",
+    "ORO-37"
+  ],
+  [
+    "Sensor Barro",
+    "La pieza instalada en mayo fue ALERCE-57.",
+    "¿Qué pieza se instaló en mayo en el sensor Barro?",
+    "ALERCE-57"
+  ],
+  [
+    "Equipo Tilo",
+    "Lorena reservó la cancha CAOBA-71.",
+    "¿Qué cancha reservó Lorena del equipo Tilo?",
+    "CAOBA-71"
+  ],
+  [
+    "Equipo Tilo",
+    "Tomás reservó la cancha MONTE-95.",
+    "¿Qué cancha reservó Tomás del equipo Tilo?",
+    "MONTE-95"
+  ],
+  [
+    "Informe Urutaú",
+    "La edición firmada es MENTA-33, mientras que NARDO-40 es una prueba.",
+    "¿Qué edición del informe Urutaú está firmada?",
+    "MENTA-33"
+  ],
+  [
+    "Reunión Pampa",
+    "La videollamada usa el canal CANELA-41.",
+    "¿Por cuál canal se conectan a la reunión Pampa?",
+    "CANELA-41"
+  ],
+  [
+    "Notebook Tapir",
+    "El disco de recuperación es ROBLE-95.",
+    "¿Qué disco sirve para recuperar la notebook Tapir?",
+    "ROBLE-95"
+  ],
+  [
+    "Casillero Nube",
+    "El duplicado lleva la marca SOMBRA-52.",
+    "¿Qué marca lleva el duplicado del casillero Nube?",
+    "SOMBRA-52"
+  ],
+  [
+    "Equipo Coral",
+    "El código del pedido es PASO-71.",
+    "¿Cuál es el código de pedido del equipo Coral?",
+    null,
+    "suppressed"
+  ],
+  [
+    "Taller Tupí",
+    "La orden de retiro es GOTA-22.",
+    "¿Cuál es la orden de retiro del taller Tupí?",
+    null,
+    "scheduled"
+  ],
+  [
+    "Proyecto Nahuel",
+    "El estante reservado es CLAVO-87.",
+    "¿Qué estante se reservó para el proyecto Nahuel?",
+    null,
+    "archived"
+  ],
+  [
+    "Sensor Iris",
+    "El repuesto es RIOJA-88.",
+    "¿Cuál es el repuesto del sensor Iris?",
+    null,
+    "dormant"
+  ],
+  [
+    "Equipo Tilo",
+    "El depósito tiene una puerta gris.",
+    "¿Qué código tiene la puerta del depósito del equipo Tilo?",
+    null
+  ],
+  [
+    "Informe Chaco",
+    "La impresión tiene dos copias de cortesía.",
+    "¿Qué código tiene el sello del informe Chaco?",
+    null
+  ],
+  [
+    "Proyecto Maroma",
+    "El recibo del anticipo es BRISA-81.",
+    "¿Cuál es el identificador del recibo del pago final del proyecto Maroma?",
+    null
+  ],
+  [
+    "Taller Retama",
+    "La inspección fue el viernes.",
+    "¿Cuál es la matrícula del vehículo del taller Retama?",
+    null
+  ]
+]

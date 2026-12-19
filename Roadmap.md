@@ -1,13 +1,15 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-12**.  
+Última actualización: **2026-12-19**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**CEQIA 0.2 Alfa · 60 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 65 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 12 de diciembre de 2026
+## Prioridad actual · 19 de diciembre de 2026
+
+[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Antes de activar Qwen, medir qué aporta frente al filtro de citas por sí solo y repetir la prueba con voz y visor.
 
 [Arquitectura del núcleo, diagnóstico y plan verificable](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 

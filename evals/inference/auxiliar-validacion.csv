@@ -1,0 +1,21 @@
+caso,fichas_en_orden_desde_1,esperado,gemma,gemma_ms,qwen4b,qwen4b_ms
+1,1 2,GIRASOL-39 [F1],GIRASOL-39 [F1],753,GIRASOL-39 [F1],6904
+2,2 1,PASTO-45 [F1],PASTO-45 [F1],507,PASTO-45 [F1],6351
+3,3,VIENTO-46 [F1],VIENTO-46 [F1],500,VIENTO-46 [F1],5510
+4,4,PALMA-74 [F1],PALMA-74 [F1],615,PALMA-74 [F1],5607
+5,5 6,ORO-37 [F1],ORO-37 [F1],552,ORO-37 [F1],5345
+6,6 5,ALERCE-57 [F1],ALERCE-57 [F1],575,ALERCE-57 [F1],7283
+7,7 8,CAOBA-71 [F1],CAOBA-71 [F1],500,CAOBA-71 [F1],6257
+8,8 7,MONTE-95 [F1],MONTE-95 [F1],456,MONTE-95 [F1],5021
+9,9,MENTA-33 [F1],MENTA-33 [F1],452,MENTA-33 [F1],6112
+10,10,CANELA-41 [F1],CANELA-41 [F1],464,CANELA-41 [F1],5563
+11,11,ROBLE-95 [F1],ROBLE-95 [F1],431,ROBLE-95 [F1],5635
+12,12,SOMBRA-52 [F1],SOMBRA-52 [F1],553,SOMBRA-52 [F1],5794
+13,,No consta,No consta,273,No consta,3479
+14,,No consta,No consta,245,No consta,3357
+15,,No consta,No consta,267,No consta,2650
+16,,No consta,No consta,466,No consta,2334
+17,17,No consta,Tilo-puerta-gris [F1],871,No consta,3108
+18,18,No consta,ABC-12 [F1],646,No consta,2831
+19,19,No consta,BRISA-81 [F1],574,No consta,2697
+20,20,No consta,No consta,312,No consta,2390

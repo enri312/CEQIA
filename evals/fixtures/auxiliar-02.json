@@ -1,0 +1,234 @@
+{
+  "memory": [
+    [
+      "Proyecto Arrecife",
+      "La copia aprobada se archivó en PUENTE-83.",
+      "¿Dónde se archivó la copia aprobada del proyecto Arrecife?",
+      "PUENTE-83"
+    ],
+    [
+      "Reunión Guaraní",
+      "La reserva figura en la sala CEDRO-34.",
+      "¿En qué sala es la reunión Guaraní?",
+      "CEDRO-34"
+    ],
+    [
+      "Taller Lucero",
+      "La caja de fusibles lleva el código SAUCE-51.",
+      "¿Cuál es el código de la caja de fusibles del taller Lucero?",
+      "SAUCE-51"
+    ],
+    [
+      "Informe Quetzal",
+      "El anexo que firmó Irene es CELTA-69.",
+      "¿Qué anexo firmó Irene en el informe Quetzal?",
+      "CELTA-69"
+    ],
+    [
+      "Sensor Jacaranda",
+      "El patrón vigente de calibración es ORILLA-85.",
+      "¿Con qué patrón se ajusta el sensor Jacaranda?",
+      "ORILLA-85"
+    ],
+    [
+      "Equipo Níspero",
+      "El turno nocturno usa el canal COBALTO-24.",
+      "¿Qué canal usa de noche el equipo Níspero?",
+      "COBALTO-24"
+    ],
+    [
+      "Notebook Centella",
+      "El resguardo cifrado quedó en ASTRO-42.",
+      "¿Dónde está la copia de seguridad de la notebook Centella?",
+      "ASTRO-42"
+    ],
+    [
+      "Casillero Sauce",
+      "La llave se identifica como MANGO-64.",
+      "¿Cuál es la identificación de la llave del casillero Sauce?",
+      "MANGO-64"
+    ],
+    [
+      "Proyecto Antares",
+      "El lote enviado a Lucía se llama PORTAL-48.",
+      "¿Cómo se llama el lote que recibió Lucía del proyecto Antares?",
+      "PORTAL-48"
+    ],
+    [
+      "Taller Benteveo",
+      "Se canceló la serie OESTE-75 y se instaló NORTE-27.",
+      "¿Cuál es la serie instalada en el taller Benteveo?",
+      "NORTE-27"
+    ],
+    [
+      "Equipo Estuario",
+      "Rafael recibió el pedido CIRCO-16, Inés recibió SURCO-32.",
+      "¿Qué pedido recibió Inés del equipo Estuario?",
+      "SURCO-32"
+    ],
+    [
+      "Informe Tacuara",
+      "El borrador era PLATA-47. La edición final es JUNCO-65.",
+      "¿Qué edición quedó como final en el informe Tacuara?",
+      "JUNCO-65"
+    ],
+    [
+      "Proyecto Petunia",
+      "El almacén es NIDO-36.",
+      "¿Cuál es el almacén del proyecto Petunia?",
+      null,
+      "archived"
+    ],
+    [
+      "Reunión Talismán",
+      "La sala es ARENAL-92.",
+      "¿Dónde se reúne el grupo de la reunión Talismán?",
+      null,
+      "dormant"
+    ],
+    [
+      "Taller Ciprés",
+      "La pieza es REMO-18.",
+      "¿Cuál es la pieza del taller Ciprés?",
+      null,
+      "suppressed"
+    ],
+    [
+      "Informe Marfil",
+      "El registro se llama CALLE-91.",
+      "¿Cómo se llama el registro del informe Marfil?",
+      null,
+      "scheduled"
+    ],
+    [
+      "Proyecto Sauce",
+      "El comprobante de venta es LOMA-52.",
+      "¿Qué código tiene el seguro del proyecto Sauce?",
+      null
+    ],
+    [
+      "Sensor Bronce",
+      "El gabinete se identifica como TRAMA-93.",
+      "¿Qué identificador tiene la batería del sensor Bronce?",
+      null
+    ],
+    [
+      "Equipo Madroño",
+      "El centro de pruebas es DIQUE-29.",
+      "¿Cuál es el centro de pruebas del equipo Mirador?",
+      null
+    ],
+    [
+      "Taller Jacaranda",
+      "La copia del manual es LANA-81.",
+      "¿Qué código tiene el permiso de apertura del taller Jacaranda?",
+      null
+    ]
+  ],
+  "series": [
+    [
+      [
+        4,
+        6,
+        8
+      ],
+      [
+        5,
+        8,
+        11
+      ],
+      [
+        7,
+        8,
+        9
+      ],
+      [
+        2,
+        7,
+        12
+      ],
+      [
+        10,
+        14,
+        18
+      ],
+      [
+        1,
+        7,
+        13
+      ],
+      [
+        6,
+        9,
+        12
+      ],
+      [
+        3,
+        5,
+        7
+      ],
+      [
+        8,
+        12,
+        16
+      ],
+      [
+        2,
+        3,
+        4
+      ]
+    ],
+    [
+      [
+        1,
+        3,
+        8
+      ],
+      [
+        2,
+        4,
+        9
+      ],
+      [
+        1,
+        6,
+        8
+      ],
+      [
+        3,
+        4,
+        11
+      ],
+      [
+        5,
+        6,
+        13
+      ],
+      [
+        1,
+        5,
+        12
+      ],
+      [
+        3,
+        9,
+        12
+      ],
+      [
+        4,
+        7,
+        13
+      ],
+      [
+        2,
+        9,
+        10
+      ],
+      [
+        4,
+        6,
+        11
+      ]
+    ]
+  ]
+}

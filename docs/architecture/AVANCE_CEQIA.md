@@ -1,4 +1,4 @@
-# CEQIA 0.2 Alfa · 60 % del plan para 1.0
+# CEQIA 0.2 Alfa · 65 % del plan para 1.0
 
 El porcentaje mide hitos de producto con evidencia. Los 20 hitos tienen el mismo peso, cinco puntos por hito. No mide inteligencia, horas invertidas ni probabilidad de éxito. Es una primera estimación de ingeniería para esta hoja de ruta. Revisar el alcance al cambiar los objetivos. Una regresión reabre su hito.
 
@@ -27,7 +27,7 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P11 · Autoestudio con comprobación independiente de pasos y conservación del historial de intentos. Ver [pruebas](../../Backend/src-tauri/src/self_study/tests.rs).
 - [ ] P12 · Conseguir al menos 8/10 en ejercicios de transferencia sin pistas, con dos conjuntos inéditos y sin aceptar pasos incorrectos.
 - [ ] P13 · En Tauri, aprobar una relación, reiniciar, consultarla en chat y visor, retirarla y confirmar que dejó de citarse. Repetir con una fuente modificada y con memoria desactivada.
-- [ ] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas.
+- [x] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas. [Ensayo independiente](AUXILIAR_GEMMA_02.md) del 19 de diciembre de 2026 con recuperación de CEQIA y Qwen 4B en CPU, 20/20 y cero atribuciones excluidas. Gemma solo obtuvo 17/20. Integración pendiente.
 
 ### Presencia y operación
 
