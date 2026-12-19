@@ -2,6 +2,8 @@
 
 Decisión del 12 de diciembre de 2026. El objetivo es mantener un asistente local útil en una notebook con 4 GB de VRAM. El orden de trabajo es proteger la base, mejorar el aprendizaje y la memoria, probar la continuidad y medir el coste antes de sustituir el avatar.
 
+[Avance global, versión y requisitos para Beta](AVANCE_CEQIA.md)
+
 ## Arquitectura acordada
 
 El diagrama muestra responsabilidades. Las flechas hacia personalidad, voz y expresión corporal describen también conexiones que quedan por completar.
@@ -62,9 +64,29 @@ La evaluación automática reconoce expresiones concretas de abstención. Revisa
 
 ### Cómo se evalúa la varianza
 
-Para la lección `statistics-3`, la cantidad de intentos selecciona una de cuatro muestras. Después del primer intento se presenta el desarrollo anterior. La guía proporciona las diferencias respecto del centro y plantea la suma sin dar el resultado actual. Gemma devuelve media, suma de cuadrados, divisor y varianza. Rust calcula esos cuatro valores independientemente y exige que todos coincidan. Una respuesta técnicamente inválida conserva el progreso. Un cálculo válido pero incorrecto cuenta como fallo. Se conserva el identificador y la huella de la lección.
+En CEQIA 0.2 Alfa, cada ejercicio de `statistics-3` rota entre ocho ternas de media y varianza enteras. Gemma devuelve la media, suma de cuadrados, divisor y varianza. La primera petición incluye la regla general sin operaciones específicas resueltas. Rust calcula los cuatro valores de forma independiente.
 
-Este ensayo mide resolución guiada. Queda probar problemas sin pistas, con diferente cantidad de datos, fracciones y muestras asimétricas. El verificador actual usa enteros y sólo se aplica a las ternas previstas.
+Si la respuesta falla, se indica el primer paso incorrecto o se solicita otro JSON cuando el formato o el rango numérico impiden evaluarla. Sólo se permite una segunda respuesta pedagógica. Para ternas simétricas la guía indica las diferencias, y para las asimétricas también descompone cada cuadrado. Gemma tiene que completar los resultados. El ejercicio se califica una sola vez. Si la respuesta final es inválida se conserva el avance previo. Un resultado evaluable pero incorrecto cuenta como fallo. El historial contiene el resultado final sin separar todavía los aprobados con ayuda. La prueba `live_variance_tutor` sí distingue las dos vías.
+
+La lección conserva su identidad y su huella. Este mecanismo no entrena los pesos ni crea un segundo proceso de inferencia. Las tareas de fondo respetan la pausa de estudio y ceden el motor a la voz. La herramienta de cálculo de Conversación sigue funcionando por separado. Quedan pendientes las fracciones, las longitudes variables y un banco de prueba independiente.
+
+#### Evidencia de CEQIA 0.2 Alfa
+
+Prueba local con Gemma 4 E2B Q4_K_M, llama.cpp, contexto de 4.096 tokens, 16 capas de GPU, cuatro hilos y una sola secuencia. Se usó un servidor de prueba independiente de la aplicación. Las ocho muestras forman parte del material de desarrollo.
+
+| Muestras | Primer intento correcto | Corregidas con ayuda | Correctas al terminar |
+|---|---:|---:|---:|
+| Cuatro equidistantes | 2 | 2 | 4 |
+| Cuatro asimétricas | 0 | 2 | 2 |
+| Total | 2/8 | 4/6 | 6/8 |
+
+El verificador rechazó las respuestas finales para [2, 3, 7] y [3, 7, 8]. La comprobación en vivo exige cuatro aciertos finales en las muestras simétricas. Las asimétricas se informan por separado. La prueba independiente de transferencia continúa abierta. El historial de uso personal no se utiliza para las pruebas. Los resultados no se extrapolan a otros temas.
+
+### Cómo se consultan las asociaciones persistentes
+
+En Memoria, revisar y aprobar la relación entre dos episodios. En Conversación o en el visor, con Gemma local y los recuerdos habilitados, escribir «¿Qué vínculos confirmados tengo sobre Rust?». Se admite un tema de una palabra. La consulta usa las fichas autorizadas visibles en el turno. Si el recuperador sólo presenta una, la respuesta pide dos episodios completos. No se adjunta un vecino del grafo en secreto.
+
+Rust vuelve a leer el registro de revisiones y verifica las versiones, los fragmentos citados y la vigencia de ambas fuentes. El tema debe aparecer como palabra en al menos uno de los títulos. Se rechazan títulos duplicados y referencias recortadas. El vínculo aprobado identifica una relación entre episodios, sin certificar los hechos narrados. Si se retira la relación o cambian los originales, deja de poder citarse por esta vía. Esta pregunta local no llama al modelo ni programa una nueva extracción automática. El ensayo de escritorio y la creación de relaciones desde el propio chat siguen abiertos.
 
 ### Cómo se propone una asociación
 
@@ -112,7 +134,7 @@ Para evaluar respuestas hace falta un servidor local compatible con llama.cpp en
 
 ```powershell
 $env:CEQIA_QUIZ_PORT = '18089'
-cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --lib live_variance_steps -- --ignored --nocapture
+cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --lib live_variance_tutor -- --ignored --nocapture
 node --import ./evals/memory/resolve-ts.mjs evals/memory/brain-benchmark.mjs --port 18089
 ```
 

@@ -1,10 +1,11 @@
 {
   "name": "ceqia",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "workspaces": ["Frontend"],
   "scripts": {
+    "avance": "node scripts/testing/repository/avance.mjs",
     "dev": "npm run dev --workspace=Frontend --",
     "dioxus:build": "node scripts/dioxus/build-state-controls.mjs",
     "dioxus:check": "node scripts/dioxus/build-state-controls.mjs --check",

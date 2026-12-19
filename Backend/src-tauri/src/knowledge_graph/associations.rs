@@ -204,6 +204,42 @@ pub(super) fn active_edges(root: &Path, content: &str) -> Result<Vec<KnowledgeGr
         .collect())
 }
 
+/// A confirmed edge only authorizes a link between two episodes already
+/// included in this turn. Never pull in another episode or a model summary.
+pub(crate) fn reviewed_links(root: &Path, titles: &[String], topic: &str) -> Result<Vec<String>, String> {
+    if !(2..=4).contains(&titles.len()) || topic.is_empty() {
+        return Ok(Vec::new());
+    }
+    let content = source(root)?;
+    let records: serde_json::Value = serde_json::from_str(&content).map_err(|_| "Fuente inválida")?;
+    let records = records.as_array().ok_or("Fuente inválida")?;
+    let mut visible = BTreeMap::new();
+    for title in titles {
+        let mut matches = records.iter().filter(|r| r["intention"].as_str() == Some(title));
+        if let Some(row) = matches.next() {
+            if matches.next().is_none() && row["kind"] == "Conversación" {
+                if let Some(id) = row["id"].as_str() {
+                    visible.insert(id, title);
+                }
+            }
+        }
+    }
+    let mut replies = Vec::new();
+    for edge in active_edges(root, &content)? {
+        let [first, second] = edge.evidence.as_slice() else { continue };
+        let (Some(a), Some(b)) = (visible.get(first.record_id.as_str()), visible.get(second.record_id.as_str())) else { continue };
+        let has_topic = |title: &str| title.to_lowercase().split(|c: char| !c.is_alphanumeric())
+            .any(|word| word == topic);
+        if !has_topic(a) && !has_topic(b) { continue; }
+        let quote = |title: &str, e: &ValidatedEvidence| {
+            let span = &title[e.start_byte..e.end_byte];
+            format!("ficha «{}» (cita «{}»)", title.replace(['\r','\n'], " "), span.replace(['\r','\n'], " "))
+        };
+        replies.push(format!("Vínculo aprobado entre la {} y la {}.", quote(a, first), quote(b, second)));
+    }
+    Ok(replies)
+}
+
 struct WriterLock {
     path: PathBuf,
     file: Option<File>,
@@ -431,6 +467,28 @@ mod tests {
             fs::remove_dir_all(&self.0).unwrap();
         }
     }
+    #[test]
+    fn reviewed_links_require_both_current_episodes_and_honor_revocation() {
+        let f = Fixture::new();
+        let titles = vec!["Me interesa aprender Rust".to_string(), "Estoy estudiando Rust".to_string()];
+        let read = || reviewed_links(&f.0, &titles, "rust").unwrap();
+        assert!(read().is_empty());
+        let id = change_at(&f.0, Some(f.evidence()), None, 0, true).unwrap().associations[0].id.clone();
+        let links = read();
+        assert_eq!(links.len(), 1);
+        assert!(titles.iter().all(|title| links[0].contains(title)));
+        assert!(!links[0].contains("respuesta del modelo"));
+        assert!(reviewed_links(&f.0, &titles[..1], "rust").unwrap().is_empty());
+        assert!(reviewed_links(&f.0, &titles, "python").unwrap().is_empty());
+        change_at(&f.0, None, Some((id.clone(), true)), 1, true).unwrap();
+        assert!(read().is_empty());
+        change_at(&f.0, None, Some((id, false)), 2, true).unwrap();
+        assert_eq!(read(), links);
+        let updated = source(&f.0).unwrap().replace("Estoy estudiando", "Estoy aprendiendo");
+        fs::write(f.0.join(SOURCE_FILE), updated).unwrap();
+        assert!(read().is_empty());
+    }
+
     #[test]
     fn confirm_withdraw_restore_survive_reload_without_modifying_sources() {
         let f = Fixture::new();

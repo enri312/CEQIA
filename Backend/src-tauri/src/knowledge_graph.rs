@@ -8,6 +8,7 @@ use std::path::Path;
 use tauri::AppHandle;
 
 mod associations;
+pub(crate) use associations::reviewed_links;
 pub(crate) use associations::{
     confirm_knowledge_graph_association, knowledge_graph_associations,
     set_knowledge_graph_association_withdrawn,

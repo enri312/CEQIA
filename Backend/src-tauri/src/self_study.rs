@@ -11,7 +11,9 @@ use coordinator::Coordinator;
 use crate::local_inference::StudyRequestFailure;
 use domain::{apply_answer, curriculum, plan, TRACKS};
 pub(crate) use model::{SetStudyEnabled, StudySnapshot};
-use prompts::{checked_answer, quiz_body};
+use prompts::checked_answer;
+#[cfg(test)]
+use prompts::quiz_body;
 use std::path::Path;
 use std::sync::{atomic::{AtomicU8, Ordering}, Arc};
 use std::time::{Duration, Instant};
@@ -254,6 +256,7 @@ async fn study_selected_lessons(
             usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3
         };
         let mut retries_remaining = 1;
+        let mut hint = None;
         let response = loop {
             if Instant::now() >= deadline
                 || !COORDINATOR.current(ticket)
@@ -272,14 +275,23 @@ async fn study_selected_lessons(
             let emit_status = emit.clone();
             let status_root = root.to_owned();
             match crate::local_inference::gemma_background_chat(
-                quiz_body(lesson, offset),
+                prompts::study_request(lesson, offset, hint),
                 generation,
                 move || !COORDINATOR.current(ticket) || current_voice.is_active(),
                 move || publish_stage(&status_root, ticket, StudyStage::Consulting, &emit_status),
             )
             .await
             {
-                Ok(Some(value)) => break Ok(value),
+                Ok(Some(value)) => {
+                    if hint.is_none() {
+                        hint = prompts::variance_feedback(&value, lesson, offset);
+                        if hint.is_some() {
+                            publish_stage(root, ticket, StudyStage::Checking, &emit);
+                            continue;
+                        }
+                    }
+                    break Ok(value);
+                }
                 Ok(None) => {
                     publish_stage(root, ticket, StudyStage::Waiting, &emit);
                     yield_turn().await;

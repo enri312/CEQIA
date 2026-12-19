@@ -84,6 +84,33 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
     })
 }
 
+fn direct_confirmed_links(request: &CloudRequest, root: impl FnOnce() -> Result<std::path::PathBuf, String>) -> Option<CloudResponse> {
+    if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
+        return None;
+    }
+    static QUESTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
+    });
+    let topic = QUESTION.captures(request.message.trim())?[1].to_lowercase();
+    let titles = crate::conversation::attribution::reviewed_episode_titles(&request.payload);
+    let mut mode = MemoryContextMode::None;
+    let text = if titles.len() < 2 || titles.len() > request.memory_count {
+        "Para comprobar un vínculo necesito dos episodios completos y autorizados en este turno.".into()
+    } else {
+        match root().and_then(|path| crate::knowledge_graph::reviewed_links(&path, &titles, &topic)) {
+            Ok(links) if !links.is_empty() => {
+                mode = MemoryContextMode::Full;
+                format!("{} La aprobación vincula los episodios. Su contenido sigue siendo un testimonio.", links.join("\n"))
+            }
+            Ok(_) => "No consta un vínculo aprobado y vigente entre las fichas consultadas para ese tema.".into(),
+            Err(_) => "No pude verificar el registro local de vínculos. La relación queda sin confirmar.".into(),
+        }
+    };
+    let mut response = local_conversation_response(text, "Memoria local", "Asociaciones revisadas", "memory-links");
+    response.memory_context_mode = mode;
+    Some(response)
+}
+
 fn direct_memory_timeline(request: &CloudRequest) -> Option<CloudResponse> {
     if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
         return None;
@@ -583,9 +610,11 @@ pub(crate) async fn send_cloud_message(
 
     let timeline = direct_memory_timeline(&request);
     let timeline_rendered = timeline.is_some();
-    let calculation = if timeline_rendered { None } else { direct_calculation_response(&request) };
+    let links = direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app));
+    let linked = links.is_some();
+    let calculation = if timeline_rendered || linked { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
-    let uses_local_answer = calculated || timeline_rendered;
+    let uses_local_answer = calculated || timeline_rendered || linked;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
         response.response_id.starts_with("calculation-clarification:")
     });
@@ -650,6 +679,8 @@ pub(crate) async fn send_cloud_message(
             "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
         } else if calculated {
             "LOCAL_CALCULATION_ACCEPTED"
+        } else if linked {
+            "LOCAL_MEMORY_LINKS_ACCEPTED"
         } else if timeline_rendered {
             "LOCAL_MEMORY_TIMELINE_ACCEPTED"
         } else {
@@ -658,7 +689,7 @@ pub(crate) async fn send_cloud_message(
     )?;
 
     let started = Instant::now();
-    let result = match timeline.or(calculation) {
+    let result = match links.or(timeline).or(calculation) {
         Some(response) => Ok(response),
         None => send_cloud_message_inner(&app, &request).await,
     };
@@ -691,7 +722,7 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
-            } else if !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
+            } else if !linked && !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
                 && response.memory_context_mode != MemoryContextMode::None))
             {
                 response.text = crate::conversation::attribution::render_memory_citations(
@@ -730,6 +761,8 @@ pub(crate) async fn send_cloud_message(
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {
                     "LOCAL_CALCULATION_VERIFIED"
+                } else if linked {
+                    "LOCAL_MEMORY_LINKS_RETURNED"
                 } else if timeline_rendered {
                     "LOCAL_MEMORY_TIMELINE_RETURNED"
                 } else {
@@ -766,8 +799,7 @@ pub(crate) async fn send_cloud_message(
                 },
             ) {
                 Ok(snapshot) => {
-                    if !calculated
-                        && !timeline_rendered
+                    if !uses_local_answer
                         && !attribution_withheld
                         && request.provider == "llamacpp"
                         && !response.response_id.starts_with("desktop:")
@@ -1496,6 +1528,23 @@ mod tests {
             history_count: 0,
             memory_count: 0,
         }
+    }
+
+    #[test]
+    fn approved_links_are_local_and_require_authorized_evidence() {
+        let mut r = valid_cloud_request("llamacpp");
+        r.message = "¿Qué vínculos confirmados tengo sobre Rust?".into();
+        for avatar in [true, false] {
+            r.avatar_text = avatar;
+            let answer = direct_confirmed_links(&r, || panic!("no memory access")).unwrap();
+            assert!(answer.text.contains("dos episodios"));
+        }
+        r.payload = "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n- [F1] \"Primera\" [EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO] texto\n- [F2] \"Segunda\" [EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO] texto".into();
+        r.memory_count = 2;
+        let answer = direct_confirmed_links(&r, || Err("private error".into())).unwrap();
+        assert!(answer.text.contains("sin confirmar"));
+        r.provider = "google".into();
+        assert!(direct_confirmed_links(&r, || panic!()).is_none());
     }
 
     #[test]

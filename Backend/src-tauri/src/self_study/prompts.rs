@@ -61,7 +61,16 @@ pub(super) fn checked_answer(
 
 // Rotate open exercises without changing the canonical lesson or its digest.
 fn sample(attempt: usize) -> [i32; 3] {
-    const SETS: [[i32; 3]; 4] = [[2, 4, 6], [3, 6, 9], [6, 7, 8], [1, 5, 9]];
+    const SETS: [[i32; 3]; 8] = [
+        [2, 4, 6],
+        [3, 6, 9],
+        [6, 7, 8],
+        [1, 5, 9],
+        [2, 3, 7],
+        [3, 7, 8],
+        [0, 1, 8],
+        [2, 6, 13],
+    ];
     SETS[attempt % SETS.len()]
 }
 
@@ -89,10 +98,68 @@ fn variance_solution(attempt: usize) -> VarianceWork {
     }
 }
 
+// Preserve the normal quiz for other subjects. A verified failure earns
+// a single hint about the first incorrect step, never the correct value.
+pub(super) fn variance_feedback(
+    value: &serde_json::Value,
+    lesson: &Lesson,
+    attempt: usize,
+) -> Option<&'static str> {
+    if lesson.id != "statistics-3" {
+        return None;
+    }
+    match checked_answer(value, lesson, attempt) {
+        Ok(true) => return None,
+        Err(_) => return Some("Repetí el ejercicio en JSON completo con lessonId y los cuatro valores enteros, sin fórmulas ni decimales."),
+        Ok(false) => {}
+    }
+    let answer: VarianceWork =
+        serde_json::from_str(value.pointer("/choices/0/message/content")?.as_str()?).ok()?;
+    let expected = variance_solution(attempt);
+    Some(if answer.media != expected.media {
+        "Revisá la media. Sumá todos los valores y dividí por la cantidad de datos."
+    } else if answer.suma_cuadrados != expected.suma_cuadrados {
+        "Revisá la suma de cuadrados. Elevá cada diferencia al cuadrado antes de sumar."
+    } else if answer.divisor != expected.divisor {
+        "Revisá el divisor. Es una muestra, descontá un grado de libertad."
+    } else {
+        "Revisá el cociente final. Dividí la suma de cuadrados por el divisor."
+    })
+}
+
+pub(super) fn study_request(
+    lesson: &Lesson,
+    attempt: usize,
+    hint: Option<&str>,
+) -> serde_json::Value {
+    if lesson.id != "statistics-3" {
+        return quiz_body(lesson, attempt);
+    }
+    let mut body = variance_quiz(lesson, attempt);
+    if let Some(hint) = hint {
+        let question = body["messages"][1]["content"].as_str().unwrap();
+        body["messages"][1]["content"] = format!("{question}\n{hint}").into();
+    } else {
+        body["messages"][1]["content"] = format!(
+            "Ejercicio {}. Calcula la varianza muestral de {:?}. Devuelve todos los pasos solicitados.",
+            lesson.id, sample(attempt)
+        ).into();
+    }
+    body
+}
+
 fn variance_quiz(lesson: &Lesson, attempt: usize) -> serde_json::Value {
     let [a, b, c] = sample(attempt);
     let mut guidance = String::new();
     let step = b - a;
+    let guide = if c - b == step {
+        format!("Son tres valores equidistantes. Halla la media. Las diferencias son -{step}, 0 y +{step}. Calcula sumaCuadrados = ({step} × {step}) + 0 + ({step} × {step}).")
+    } else {
+        let mean = (a + b + c) / 3;
+        let deltas = [a - mean, b - mean, c - mean];
+        let [x, y, z] = deltas.map(|d| d * d);
+        format!("Calcula media = ({a} + {b} + {c}) / 3. Las diferencias son {deltas:?}. Sus cuadrados son {x}, {y} y {z}. Calcula sumaCuadrados = {x} + {y} + {z}.")
+    };
     if attempt > 0 {
         let previous = variance_solution(attempt - 1);
         let prior = sample(attempt - 1);
@@ -102,7 +169,7 @@ fn variance_quiz(lesson: &Lesson, attempt: usize) -> serde_json::Value {
         "model": crate::local_inference::GEMMA_MODEL, "temperature": 0, "max_tokens": 192,
         "messages": [
             {"role":"system","content":"Calcula la varianza MUESTRAL. Devuelve solo JSON. media es el promedio. sumaCuadrados es la suma de las diferencias con la media elevadas al cuadrado. divisor es el número de datos menos uno. varianza es sumaCuadrados dividida por divisor."},
-            {"role":"user","content":format!("{}\n{}\nEjercicio {}: calcula la varianza muestral de [{a}, {b}, {c}]. Son tres valores equidistantes. Halla la media. Las diferencias son -{step}, 0 y +{step}. Calcula sumaCuadrados = ({step} × {step}) + 0 + ({step} × {step}). El divisor es n - 1. Divide la suma por el divisor para obtener varianza.", lesson.content, guidance, lesson.id)}
+            {"role":"user","content":format!("{}\n{}\nEjercicio {}: calcula la varianza muestral de [{a}, {b}, {c}]. {guide} El divisor es n - 1. Divide la suma por el divisor para obtener varianza.", lesson.content, guidance, lesson.id)}
         ],
         "response_format":{"type":"json_schema","json_schema":{"name":"variance_check","strict":true,"schema":{
             "type":"object","properties":{"lessonId":{"type":"string","enum":[lesson.id]},
@@ -125,11 +192,48 @@ mod tests {
     }
 
     #[test]
+    fn tutor_checks_the_first_error_and_does_not_grade_malformed_work() {
+        let lesson = lesson();
+        let unassisted = study_request(&lesson, 0, None);
+        assert!(!unassisted.to_string().contains("Las diferencias son"));
+        let mut work = variance_solution(0);
+        let feedback = |w: &VarianceWork| {
+            let reply = serde_json::json!({"choices":[{"message":{"content":serde_json::to_string(w).unwrap()}}]});
+            variance_feedback(&reply, &lesson, 0)
+        };
+        assert!(feedback(&work).is_none());
+        assert!(variance_feedback(&serde_json::json!({}), &lesson, 0)
+            .unwrap()
+            .contains("JSON completo"));
+        work.varianza = 0;
+        assert!(feedback(&work).unwrap().contains("cociente"));
+        work.divisor = 3;
+        assert!(feedback(&work).unwrap().contains("divisor"));
+        work.suma_cuadrados = 0;
+        assert!(feedback(&work).unwrap().contains("suma"));
+        work.media = 0;
+        let hint = feedback(&work).unwrap();
+        assert!(hint.contains("media"));
+        assert!(study_request(&lesson, 0, Some(hint))
+            .to_string()
+            .contains(hint));
+    }
+
+    #[test]
     fn variance_requires_all_steps_and_changes_examples() {
         let lesson = lesson();
-        for (i, (mean, squares, variance)) in [(4, 8, 4), (6, 18, 9), (7, 2, 1), (5, 32, 16)]
-            .into_iter()
-            .enumerate()
+        for (i, (mean, squares, variance)) in [
+            (4, 8, 4),
+            (6, 18, 9),
+            (7, 2, 1),
+            (5, 32, 16),
+            (4, 14, 7),
+            (6, 14, 7),
+            (3, 38, 19),
+            (7, 62, 31),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let work = serde_json::json!({"lessonId":"statistics-3","media":mean,"sumaCuadrados":squares,"divisor":2,"varianza":variance});
             let grade = |w: &serde_json::Value| {
@@ -155,6 +259,75 @@ mod tests {
                 Ok(false)
             );
         }
+    }
+
+    #[test]
+    #[ignore = "requiere Gemma local con CEQIA_QUIZ_PORT"]
+    fn live_variance_tutor() {
+        let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
+        let lesson = lesson();
+        tauri::async_runtime::block_on(async {
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(std::time::Duration::from_secs(60))
+                .build()
+                .unwrap();
+            let ask = |body: serde_json::Value| {
+                let req = client
+                    .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+                    .json(&body);
+                async move {
+                    req.send()
+                        .await
+                        .unwrap()
+                        .error_for_status()
+                        .unwrap()
+                        .json::<serde_json::Value>()
+                        .await
+                        .unwrap()
+                }
+            };
+            let mut direct = 0;
+            let mut assisted = 0;
+            for attempt in 112..116 {
+                let first = ask(study_request(&lesson, attempt, None)).await;
+                println!(
+                    "inicial {:?}: {}",
+                    sample(attempt),
+                    first["choices"][0]["message"]["content"]
+                );
+                if checked_answer(&first, &lesson, attempt) == Ok(true) {
+                    direct += 1;
+                } else {
+                    let hint = variance_feedback(&first, &lesson, attempt).unwrap();
+                    let second = ask(study_request(&lesson, attempt, Some(hint))).await;
+                    let pass = checked_answer(&second, &lesson, attempt) == Ok(true);
+                    println!("muestra {:?}: {hint} corregida={pass}", sample(attempt));
+                    assisted += usize::from(pass);
+                }
+            }
+            let mut transfer = 0;
+            let mut supported = 0;
+            for attempt in 116..120 {
+                let first = ask(study_request(&lesson, attempt, None)).await;
+                let direct_pass = checked_answer(&first, &lesson, attempt) == Ok(true);
+                transfer += usize::from(direct_pass);
+                let pass = if let Some(hint) = variance_feedback(&first, &lesson, attempt) {
+                    let second = ask(study_request(&lesson, attempt, Some(hint))).await;
+                    checked_answer(&second, &lesson, attempt) == Ok(true)
+                } else {
+                    direct_pass
+                };
+                println!(
+                    "asimétrica {:?}: directa={direct_pass} final={pass}",
+                    sample(attempt)
+                );
+                supported += usize::from(pass);
+            }
+            println!("directas={direct}/4 corregidas={assisted} asimétricas={transfer}/4 con apoyo={supported}/4");
+            assert_eq!(direct + assisted, 4);
+        });
     }
 
     #[test]

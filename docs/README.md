@@ -4,6 +4,7 @@ Para la primera instalación, seguí la guía de tu sistema. Cuando abra el Dash
 
 | Quiero… | Dónde empezar |
 |---|---|
+| Consultar la versión, el avance global y los requisitos para Beta | [Hitos verificables](architecture/AVANCE_CEQIA.md) |
 | Revisar el diagnóstico y la evolución del cerebro | [Arquitectura cognitiva y criterios de aceptación](architecture/ARQUITECTURA_COGNITIVA_CEQIA.md) |
 | Instalar y abrir CEQIA | [Windows](../README.md#instalar-y-arrancar) · [Ubuntu](runbooks/04-ubuntu.md) |
 | Entender las pantallas o resolver un problema | [Manual de uso](MANUAL_DE_USO.md) · [Problemas frecuentes](MANUAL_DE_USO.md#9-problemas-frecuentes) |

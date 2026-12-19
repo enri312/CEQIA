@@ -34,6 +34,19 @@ fn citation_index(token: &str) -> Option<usize> {
     (index < CITATION_LIMIT).then_some(index)
 }
 
+pub(crate) fn reviewed_episode_titles(payload: &str) -> Vec<String> {
+    let mut titles = Vec::new();
+    for line in memory_section(payload).unwrap_or_default().lines() {
+        let Some(entry) = CITATION_ENTRY.captures(line) else { continue };
+        if !line[entry.get(0).unwrap().end()..].starts_with("[EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO]")
+            || line.contains("(referencia recortada)") { continue; }
+        if let Ok(title) = serde_json::from_str::<String>(&entry[2]) {
+            titles.push(title);
+        }
+    }
+    titles
+}
+
 fn memory_section(payload: &str) -> Option<&str> {
     payload
         .split("\n\n")

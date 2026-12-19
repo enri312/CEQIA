@@ -1,5 +1,7 @@
 # CEQIA
 
+**CEQIA 0.2 Alfa · 60 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
 **Asistente personal de escritorio con IA local y memoria revisable.**
@@ -22,7 +24,10 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-- **Autoestudio.** CEQIA alterna cuatro muestras de varianza y verifica media, suma de cuadrados, divisor y resultado antes de aprobar el ejercicio.
+- **Asociaciones aprobadas.** En el chat local con memoria habilitada, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra.
+- **Apoyo a Gemma 4 E2B.** En varianza, el primer intento se hace sin pistas numéricas. Ante un error de cálculo, Rust señala el primer paso incorrecto y permite una segunda respuesta con guía. Se califica el ejercicio una sola vez.
+
+- **Autoestudio.** CEQIA alterna ocho muestras de varianza y verifica media, suma de cuadrados, divisor y resultado antes de aprobar el ejercicio.
 - **Memoria asociativa.** En el chat local, pedí «¿Qué fichas relacionadas hay con el proyecto Delta?». Si dos fichas elegibles comparten un identificador inequívoco, CEQIA puede citar ambas como posible vínculo sin guardarlo automáticamente.
 
 - **Interfaz.** El Dashboard distingue Conversación, Planificador y Memoria de las áreas de trabajo. El emblema, la navegación y los controles del Volumen cognitivo se actualizaron.
@@ -384,4 +389,4 @@ a cargo de Vite, npm y el arranque de desarrollo. [Reparto de responsabilidades]
 
 </details>
 
-**Versión del producto** 0.1.0 · **Documento maestro** 0.66 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/Proyecto_Ceqia.html).
+**Versión del producto** 0.2.0 · **Documento maestro** 0.67 · **Rama de trabajo** `master`. [Especificación ilustrada](docs/Proyecto_Ceqia.html).

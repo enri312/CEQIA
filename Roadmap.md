@@ -2,8 +2,10 @@
 
 Autor y propietario: Carlos Nuñez  
 Última actualización: **2026-12-12**.  
-Producto: **0.1.0** · documento maestro: **0.66**.  
+Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
+
+**CEQIA 0.2 Alfa · 60 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
 ## Prioridad actual · 12 de diciembre de 2026
 

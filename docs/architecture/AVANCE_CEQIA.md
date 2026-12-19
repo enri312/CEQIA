@@ -1,0 +1,47 @@
+# CEQIA 0.2 Alfa · 60 % del plan para 1.0
+
+El porcentaje mide hitos de producto con evidencia. Los 20 hitos tienen el mismo peso, cinco puntos por hito. No mide inteligencia, horas invertidas ni probabilidad de éxito. Es una primera estimación de ingeniería para esta hoja de ruta. Revisar el alcance al cambiar los objetivos. Una regresión reabre su hito.
+
+La versión pública usa dos números. El tercer número técnico identifica correcciones. La versión de la documentación es independiente. El avance se muestra en el README y en este documento para mantener despejada la interfaz de uso diario.
+
+## Lista de aceptación
+
+### Base y protección
+
+- [x] P01 · Historia consolidada y exclusión de datos privados. Ver commit `2f409df` y `npm run test:privacy`.
+- [x] P02 · Interfaz reproducible en una copia limpia con dependencias bloqueadas. Ver `npm ci`, `npm run build` y `npm run dioxus:check`.
+- [x] P03 · Respaldo, restauración fuera del origen y rechazo de copias corruptas en pruebas. Ver `npm run test:backup`.
+- [ ] P04 · Instalar en un segundo entorno Windows y comprobar que una actualización y una reversión conservan la memoria.
+
+### Conversación y razonamiento
+
+- [x] P05 · Inferencia local en el equipo de referencia. Ver [pruebas de Gemma](ARQUITECTURA_COGNITIVA_CEQIA.md#verificación-en-windows).
+- [x] P06 · Aritmética local con distinción de varianza muestral, poblacional y ambigua. Ver [pruebas de Conversación](../../Backend/src-tauri/src/cloud.rs).
+- [x] P07 · Resolución temporal y citas bajo prueba, incluidos conflictos de causa. Ver [atribución](../../Backend/src-tauri/src/conversation/attribution.rs) y [casos](../../evals/fixtures/).
+- [ ] P08 · Encadenar dos herramientas, validar unidades y rechazar resultados sin respaldo en diez problemas nuevos. Exigir diez decisiones correctas y cero acciones fuera de alcance.
+
+### Memoria y aprendizaje
+
+- [x] P09 · Recuperación de 14/14 fichas del conjunto conocido y exclusión de fichas retiradas. Ver [evaluación](../../evals/memory/brain-benchmark.mjs).
+- [x] P10 · Persistencia, retiro, restauración e invalidación de asociaciones aprobadas en pruebas de disco aisladas. Ver [registro](../../Backend/src-tauri/src/knowledge_graph/associations.rs).
+- [x] P11 · Autoestudio con comprobación independiente de pasos y conservación del historial de intentos. Ver [pruebas](../../Backend/src-tauri/src/self_study/tests.rs).
+- [ ] P12 · Conseguir al menos 8/10 en ejercicios de transferencia sin pistas, con dos conjuntos inéditos y sin aceptar pasos incorrectos.
+- [ ] P13 · En Tauri, aprobar una relación, reiniciar, consultarla en chat y visor, retirarla y confirmar que dejó de citarse. Repetir con una fuente modificada y con memoria desactivada.
+- [ ] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas.
+
+### Presencia y operación
+
+- [x] P15 · Historial, borrador y citas compartidos entre Conversación y visor actual en el ensayo nativo previo. Ver [controlador compartido](../../Frontend/src/core/conversation/conversation-app.ts) y [prueba de integración](../../Frontend/src/core/embodiment/avatar-conversation.test.ts).
+- [x] P16 · Proyección de memorias y autoestudio sin sobrescribir los originales. Ver `npm run test:obsidian`.
+- [x] P17 · Pruebas de permisos y auditoría de capacidades del escritorio. Ver [capacidades](../../Backend/src-tauri/src/capabilities.rs) y [auditoría](../../Backend/src-tauri/src/audit.rs).
+- [ ] P18 · Mantener voz, visor y modelo activos 30 minutos en 4 GB de VRAM. Publicar RAM, VRAM máxima, latencia p50/p95, fluidez y fallos. Exigir cero cierres y cero errores de memoria.
+- [ ] P19 · Validar el nuevo VRM en copia y obtener aprobación del autor sobre cuerpo, expresiones, ojos, físicas y acciones antes de sustituir el actual.
+- [ ] P20 · Completar siete días de uso cotidiano con reinstalación, corrección de preferencias, pruebas de recuperación y sin incidencias críticas abiertas.
+
+## Cuándo cambiar la fase
+
+La fase Alfa admite cambios de arquitectura y pruebas de laboratorio. Para pasar a Beta deben estar cerrados todos los hitos salvo P19 y P20, con pruebas de escritorio y sin errores críticos de permisos, integridad o pérdida de datos. La versión 1.0 exige los 20 hitos y aceptación del autor. El cambio de fase se revisa explícitamente.
+
+Para actualizar el indicador, revisar la evidencia, marcar o reabrir hitos y ejecutar `npm run avance -- --actualizar`. El comando `npm run avance` verifica el cálculo, el nombre de fase y las versiones de los manifiestos. La comprobación automática no sustituye revisar las pruebas.
+
+[Arquitectura y plan técnico](ARQUITECTURA_COGNITIVA_CEQIA.md) · [Roadmap](../../Roadmap.md)
