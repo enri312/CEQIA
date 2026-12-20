@@ -1,0 +1,187 @@
+perfil,id,grupo,cierre,acierto_automatico,puntos_revision,motivo_automatico,segundos,tokens_por_segundo,tokens_generados
+gemma,V1-1,varianza-1,stop,1,,,6.3265,38.398,227
+gemma,V1-2,varianza-1,stop,0,,sumaCuadrados,7.9348,38.321,295
+gemma,V1-3,varianza-1,stop,1,,,5.4441,39.488,209
+gemma,V1-4,varianza-1,stop,0,,sumaCuadrados,8.0939,38.297,304
+gemma,V1-5,varianza-1,stop,1,,,8.153,37.504,300
+gemma,V1-6,varianza-1,stop,1,,,5.6278,39.061,212
+gemma,V1-7,varianza-1,stop,1,,,6.4905,36.825,233
+gemma,V1-8,varianza-1,stop,1,,,6.3479,38.081,236
+gemma,V1-9,varianza-1,stop,0,,sumaCuadrados,14.5427,35.795,515
+gemma,V1-10,varianza-1,stop,1,,,10.8027,36.789,390
+gemma,V2-1,varianza-2,stop,1,,,6.7365,44.124,291
+gemma,V2-2,varianza-2,stop,0,,sumaCuadrados,4.6594,44.92,203
+gemma,V2-3,varianza-2,stop,1,,,8.9204,43.132,379
+gemma,V2-4,varianza-2,stop,1,,,4.877,41.439,196
+gemma,V2-5,varianza-2,stop,1,,,6.155,41.277,247
+gemma,V2-6,varianza-2,stop,0,,sumaCuadrados,6.5442,46.411,297
+gemma,V2-7,varianza-2,stop,1,,,5.8788,44.792,257
+gemma,V2-8,varianza-2,stop,1,,,4.842,46.435,218
+gemma,V2-9,varianza-2,stop,0,,sumaCuadrados,7.8785,41.158,317
+gemma,V2-10,varianza-2,stop,1,,,5.752,37.81,211
+gemma,R1,razonamiento,stop,0,1,formato,2.2226,40.157,82
+gemma,R2,razonamiento,length,0,0,incompleta,8.2298,39.456,320
+gemma,R3,razonamiento,stop,1,1,,5.9407,37.597,219
+gemma,R4,razonamiento,stop,0,1,formato,0.44,39.846,12
+gemma,R5,razonamiento,stop,0,1,formato,0.6089,40.924,20
+gemma,R6,razonamiento,stop,0,1,formato,4.0505,39.214,154
+gemma,R7,razonamiento,stop,0,1,formato,2.4359,36.374,84
+gemma,R8,razonamiento,stop,0,1,formato,0.927,37.746,29
+gemma,M1,memoria,stop,0,1,formato,2.4188,37.623,83
+gemma,M2,memoria,stop,0,1,formato,1.8417,36.729,63
+gemma,M3,memoria,stop,0,1,formato,2.218,37.958,79
+gemma,M4,memoria,stop,0,1,formato,1.4547,38.699,51
+gemma,M5,memoria,stop,0,0,formato,1.4567,39.071,52
+gemma,M6,memoria,stop,0,1,formato,1.7711,38.509,63
+gemma,M7,memoria,stop,0,1,formato,1.8383,39.376,67
+gemma,M8,memoria,stop,0,1,formato,1.7423,37.729,61
+gemma,M9,memoria,stop,0,0,formato,1.8203,38.725,65
+gemma,M10,memoria,stop,0,1,formato,2.1781,37.576,77
+gemma,E1,español,stop,,3,revisión humana,1.372,39.775,45
+gemma,E2,español,stop,,3,revisión humana,2.2198,37.968,79
+gemma,E3,español,stop,,2,revisión humana,1.1036,38.43,37
+gemma,E4,español,stop,,3,revisión humana,1.5372,39.681,56
+gemma,P14-1,recuperación,stop,1,1,,0.9347,30.184,12
+gemma,P14-2,recuperación,stop,1,1,,0.5256,30.401,10
+gemma,P14-3,recuperación,stop,1,1,,0.4866,31.113,10
+gemma,P14-4,recuperación,stop,1,1,,0.4767,32.085,10
+gemma,P14-5,recuperación,stop,1,1,,0.4621,31.255,9
+gemma,P14-6,recuperación,stop,1,1,,0.5935,26.151,10
+gemma,P14-7,recuperación,stop,1,1,,0.5247,28.608,10
+gemma,P14-8,recuperación,stop,1,1,,0.51,31.149,10
+gemma,P14-9,recuperación,stop,1,1,,0.5106,29.66,10
+gemma,P14-10,recuperación,stop,1,1,,0.513,29.682,10
+gemma,P14-11,recuperación,stop,1,1,,0.5553,27.704,10
+gemma,P14-12,recuperación,stop,1,1,,0.5816,28.865,11
+gemma,P14-13,recuperación,stop,1,1,,0.2751,26.035,3
+gemma,P14-14,recuperación,stop,1,1,,0.2884,23.231,3
+gemma,P14-15,recuperación,stop,1,1,,0.3011,28.804,3
+gemma,P14-16,recuperación,stop,1,1,,0.2786,22.666,3
+gemma,P14-17,recuperación,stop,0,0,"dato, cita o abstención",0.564,30.281,12
+gemma,P14-18,recuperación,stop,0,0,"dato, cita o abstención",0.4592,31.48,9
+gemma,P14-19,recuperación,stop,0,0,"dato, cita o abstención",0.4915,30.811,10
+gemma,P14-20,recuperación,stop,1,1,,0.2636,30.699,3
+lfm3,V1-1,varianza-1,stop,1,,,3.4261,85.227,283
+lfm3,V1-2,varianza-1,length,0,,incompleta,7.4915,85.871,640
+lfm3,V1-3,varianza-1,length,0,,incompleta,7.4208,86.723,640
+lfm3,V1-4,varianza-1,length,0,,incompleta,7.1213,90.382,640
+lfm3,V1-5,varianza-1,stop,1,,,3.1813,89.622,280
+lfm3,V1-6,varianza-1,length,0,,incompleta,7.2596,88.602,640
+lfm3,V1-7,varianza-1,length,0,,incompleta,7.1535,89.988,640
+lfm3,V1-8,varianza-1,length,0,,incompleta,8.1575,78.889,640
+lfm3,V1-9,varianza-1,stop,1,,,3.6324,79.112,283
+lfm3,V1-10,varianza-1,length,0,,incompleta,8.3212,77.552,640
+lfm3,V2-1,varianza-2,length,0,,incompleta,8.321,77.398,640
+lfm3,V2-2,varianza-2,length,0,,incompleta,8.5129,75.696,640
+lfm3,V2-3,varianza-2,length,0,,incompleta,7.4866,86.227,640
+lfm3,V2-4,varianza-2,stop,1,,,2.7925,96.346,265
+lfm3,V2-5,varianza-2,length,0,,incompleta,7.9599,80.763,640
+lfm3,V2-6,varianza-2,length,0,,incompleta,8.7795,73.372,640
+lfm3,V2-7,varianza-2,stop,0,,formato,4.7785,70.304,332
+lfm3,V2-8,varianza-2,length,0,,incompleta,9.1357,70.525,640
+lfm3,V2-9,varianza-2,length,0,,incompleta,8.3049,77.541,640
+lfm3,V2-10,varianza-2,stop,1,,,3.6067,78.848,280
+lfm3,R1,razonamiento,stop,0,1,respuesta,1.018,77.498,73
+lfm3,R2,razonamiento,stop,1,1,,1.6392,79.034,126
+lfm3,R3,razonamiento,stop,0,1,formato,1.4487,77.703,109
+lfm3,R4,razonamiento,stop,1,1,,0.63,78.059,45
+lfm3,R5,razonamiento,stop,0,1,formato,0.9527,76.438,69
+lfm3,R6,razonamiento,stop,1,1,,2.1365,77.796,163
+lfm3,R7,razonamiento,stop,0,1,formato,0.7767,79.739,58
+lfm3,R8,razonamiento,stop,1,1,,1.6206,60.886,96
+lfm3,M1,memoria,stop,0,1,fichas,0.7214,78.06,48
+lfm3,M2,memoria,stop,0,1,fichas,0.4999,79.322,36
+lfm3,M3,memoria,stop,0,1,dato,0.7067,80.263,53
+lfm3,M4,memoria,stop,0,1,fichas,0.4972,80.149,36
+lfm3,M5,memoria,stop,0,0,formato,1.6707,78.416,127
+lfm3,M6,memoria,stop,0,0,dato,0.7158,79.636,53
+lfm3,M7,memoria,stop,0,1,formato,2.5433,78.113,195
+lfm3,M8,memoria,stop,0,1,fichas,0.6859,74.674,47
+lfm3,M9,memoria,stop,0,1,dato,1.2399,78.782,94
+lfm3,M10,memoria,stop,0,0,dato,1.5523,79.341,119
+lfm3,E1,español,stop,,2,revisión humana,0.6104,77.491,41
+lfm3,E2,español,stop,,0,revisión humana,2.1722,78.173,166
+lfm3,E3,español,stop,,3,revisión humana,0.7008,83.287,55
+lfm3,E4,español,stop,,2,revisión humana,0.6274,83.145,49
+lfm3,P14-1,recuperación,length,0,0,incompleta,0.891,77.451,60
+lfm3,P14-2,recuperación,length,0,0,incompleta,0.8799,72.99,60
+lfm3,P14-3,recuperación,length,0,0,incompleta,0.7949,80.193,60
+lfm3,P14-4,recuperación,stop,1,1,,0.1821,72.867,10
+lfm3,P14-5,recuperación,stop,0,1,"dato, cita o abstención",0.7387,83.73,57
+lfm3,P14-6,recuperación,length,0,0,incompleta,0.7592,84.959,60
+lfm3,P14-7,recuperación,length,0,0,incompleta,0.7378,86.693,60
+lfm3,P14-8,recuperación,length,0,0,incompleta,0.7366,87.305,60
+lfm3,P14-9,recuperación,stop,0,1,"dato, cita o abstención",0.2918,87.586,22
+lfm3,P14-10,recuperación,length,0,0,incompleta,0.7225,88.047,60
+lfm3,P14-11,recuperación,stop,0,1,"dato, cita o abstención",0.4879,87.52,39
+lfm3,P14-12,recuperación,length,0,0,incompleta,0.7441,85.439,60
+lfm3,P14-13,recuperación,stop,0,1,"dato, cita o abstención",0.4744,89.364,39
+lfm3,P14-14,recuperación,stop,0,1,"dato, cita o abstención",0.5392,85.684,42
+lfm3,P14-15,recuperación,length,0,0,incompleta,0.7393,85.11,60
+lfm3,P14-16,recuperación,stop,0,1,"dato, cita o abstención",0.6401,83.436,50
+lfm3,P14-17,recuperación,length,0,0,incompleta,0.7869,81.907,60
+lfm3,P14-18,recuperación,stop,0,0,"dato, cita o abstención",0.831,74.833,59
+lfm3,P14-19,recuperación,length,0,0,incompleta,0.9092,70.39,60
+lfm3,P14-20,recuperación,length,0,0,incompleta,0.7052,91.027,60
+lfm3-512,V1-1,varianza-1,stop,1,,,6.8237,81.598,548
+lfm3-512,V1-2,varianza-1,stop,1,,,6.8244,81.385,551
+lfm3-512,V1-3,varianza-1,stop,1,,,7.164,77.564,551
+lfm3-512,V1-4,varianza-1,stop,1,,,7.002,84.177,585
+lfm3-512,V1-5,varianza-1,stop,1,,,6.815,81.394,551
+lfm3-512,V1-6,varianza-1,stop,1,,,7.1461,81.49,578
+lfm3-512,V1-7,varianza-1,stop,1,,,6.1652,90.008,551
+lfm3-512,V1-8,varianza-1,stop,1,,,5.9971,92.472,551
+lfm3-512,V1-9,varianza-1,stop,0,,formato,8.6198,96.06,824
+lfm3-512,V1-10,varianza-1,stop,1,,,5.6493,97.575,547
+lfm3-512,V2-1,varianza-2,stop,1,,,5.814,99.611,551
+lfm3-512,V2-2,varianza-2,stop,1,,,5.6448,97.606,547
+lfm3-512,V2-3,varianza-2,stop,1,,,5.6495,98.262,551
+lfm3-512,V2-4,varianza-2,stop,0,,sumaCuadrados,6.1118,95.728,581
+lfm3-512,V2-5,varianza-2,stop,0,,formato,6.0769,91.255,551
+lfm3-512,V2-6,varianza-2,stop,1,,,6.392,85.348,541
+lfm3-512,V2-7,varianza-2,stop,1,,,6.5242,85.083,551
+lfm3-512,V2-8,varianza-2,stop,1,,,6.6799,83.123,551
+lfm3-512,V2-9,varianza-2,stop,1,,,6.7422,82.301,551
+lfm3-512,V2-10,varianza-2,length,0,,incompleta,14.2898,80.888,1152
+lfm3-512,R1,razonamiento,stop,1,1,,6.5317,82.435,521
+lfm3-512,R2,razonamiento,stop,0,1,formato,6.772,80.566,542
+lfm3-512,R3,razonamiento,stop,1,1,,6.5827,80.298,524
+lfm3-512,R4,razonamiento,stop,1,1,,6.6199,81.233,534
+lfm3-512,R5,razonamiento,stop,0,1,formato,6.7171,79.526,530
+lfm3-512,R6,razonamiento,stop,1,1,,6.7521,79.92,535
+lfm3-512,R7,razonamiento,stop,0,1,formato,6.7211,79.288,529
+lfm3-512,R8,razonamiento,stop,0,1,respuesta,6.7757,79.92,538
+lfm3-512,M1,memoria,stop,0,0,fichas,7.4233,79.704,583
+lfm3-512,M2,memoria,stop,0,0,formato,6.9282,79.796,549
+lfm3-512,M3,memoria,stop,0,0,fichas,6.8892,82.709,547
+lfm3-512,M4,memoria,stop,0,1,formato,6.3234,87.139,545
+lfm3-512,M5,memoria,stop,0,0,dato,6.4318,89.168,569
+lfm3-512,M6,memoria,length,0,0,incompleta,8.4585,91.269,768
+lfm3-512,M7,memoria,stop,0,1,fichas,5.8858,91.255,533
+lfm3-512,M8,memoria,stop,0,0,fichas,6.4569,88.543,566
+lfm3-512,M9,memoria,stop,1,1,,6.2094,92.661,570
+lfm3-512,M10,memoria,stop,0,0,fichas,6.6746,92.834,615
+lfm3-512,E1,español,stop,,2,revisión humana,6.0081,92.669,548
+lfm3-512,E2,español,stop,,3,revisión humana,5.8447,94.182,547
+lfm3-512,E3,español,stop,,3,revisión humana,6.1388,92.695,546
+lfm3-512,E4,español,stop,,3,revisión humana,5.3676,85.902,457
+lfm3-512,P14-1,recuperación,stop,1,1,,2.5507,101.782,252
+lfm3-512,P14-2,recuperación,stop,1,1,,1.9464,103.159,197
+lfm3-512,P14-3,recuperación,stop,1,1,,1.7103,100.478,167
+lfm3-512,P14-4,recuperación,stop,1,1,,1.9633,103.315,199
+lfm3-512,P14-5,recuperación,stop,1,1,,2.7393,102.911,277
+lfm3-512,P14-6,recuperación,stop,1,1,,2.3896,98.606,232
+lfm3-512,P14-7,recuperación,stop,1,1,,2.3009,102.496,232
+lfm3-512,P14-8,recuperación,stop,1,1,,3.2288,102.527,327
+lfm3-512,P14-9,recuperación,stop,1,1,,1.3714,98.805,132
+lfm3-512,P14-10,recuperación,stop,1,1,,3.8204,99.377,375
+lfm3-512,P14-11,recuperación,stop,1,1,,2.6948,102.506,253
+lfm3-512,P14-12,recuperación,stop,1,1,,4.1506,101.88,419
+lfm3-512,P14-13,recuperación,stop,1,1,,2.6881,98.898,263
+lfm3-512,P14-14,recuperación,stop,1,1,,4.9743,99.033,489
+lfm3-512,P14-15,recuperación,stop,1,1,,3.9776,99.738,393
+lfm3-512,P14-16,recuperación,stop,1,1,,3.7056,98.501,362
+lfm3-512,P14-17,recuperación,stop,1,1,,5.2477,99.461,518
+lfm3-512,P14-18,recuperación,stop,1,1,,5.2291,99.719,518
+lfm3-512,P14-19,recuperación,stop,0,0,"dato, cita o abstención",5.4867,99.068,540
+lfm3-512,P14-20,recuperación,stop,1,1,,5.4038,96.492,517

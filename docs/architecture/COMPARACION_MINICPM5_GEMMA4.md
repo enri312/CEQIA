@@ -78,7 +78,7 @@ Fuente: [He creado mi propio JARVIS LOCAL y sin suscripción, AlehandoroVR](http
 
 La arquitectura por módulos es técnicamente plausible. [Home Assistant documenta una canalización local con Whisper para reconocimiento y Piper para síntesis](https://www.home-assistant.io/voice_control/voice_remote_local_assistant). CEQIA ya dispone de un modelo principal, un auxiliar bajo demanda, reconocimiento local de voz y Fish Audio para la voz elegida. La ejecución simultánea de varios LLM completos en GPU es una hipótesis distinta, que requeriría medir la suma de sus pesos, cachés y espacios de trabajo en los 4 GiB. Se puede usar CPU para funciones pequeñas y cargar el modelo especialista cuando sea necesario. El núcleo Rust y la memoria deben conservar una identidad compartida.
 
-LFM3-1.7B es otro candidato concreto que merece una evaluación local. El [GGUF oficial](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) Q4_K_M ocupa 1 099 627 808 bytes y la ficha declara compatibilidad a partir de llama.cpp b11960. El b10809 instalado para el laboratorio de CEQIA es anterior. Haría falta ensayar un motor actualizado por separado. El modelo está diseñado para texto y agentes ligeros. La variante LFM3-VL-2B se muestra en el video como demostración de visión. Fish Audio seguirá a cargo de la voz de CEQIA según la preferencia del usuario.
+Actualización posterior. La [comparación local de LFM3-1.7B y Gemma](COMPARACION_LFM3_GEMMA4.md) utiliza un motor nuevo en paralelo con el anterior. En el momento de este primer ensayo, LFM3-1.7B quedaba pendiente. El [GGUF oficial](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) Q4_K_M ocupa 1 099 627 808 bytes y la ficha declara compatibilidad a partir de llama.cpp b11960. La compilación b10809 usada para MiniCPM es anterior. El modelo está diseñado para texto y agentes ligeros. La variante LFM3-VL-2B se muestra en el video como demostración de visión. Fish Audio seguirá a cargo de la voz de CEQIA según la preferencia del usuario.
 
 La inspección visual se realizó sobre el MP4 suministrado. Como el reproductor de revisión no ofreció audio perceptible al agente, se transcribieron localmente los fragmentos pertinentes con Whisper Small en CPU. Los archivos de transcripción y audio permanecen en `runtime/artifacts/atlas-video-analysis` y fuera del repositorio.
 
@@ -120,8 +120,9 @@ Con los modelos verificados en el área de evaluación, desde la raíz de CEQIA:
 
 ```powershell
 $env:CEQIA_INFERENCE_HOME='D:/CEQIA-model-evaluation'
-python -X utf8 evals/inference/compare-local-models-es.py --minicpm-thinking --minicpm-layers 99
-python -X utf8 evals/inference/compare-local-models-es.py --minicpm-thinking --minicpm-layers 99 --clarified --ids V1-1 V1-2 V1-3 V1-4 V1-6 V2-1
+$motorAnterior=Join-Path $env:CEQIA_INFERENCE_HOME 'runtimes/llama-b10809/bin/llama-server.exe'
+python -X utf8 evals/inference/compare-local-models-es.py --server $motorAnterior --minicpm-thinking --minicpm-layers 99
+python -X utf8 evals/inference/compare-local-models-es.py --server $motorAnterior --minicpm-thinking --minicpm-layers 99 --clarified --ids V1-1 V1-2 V1-3 V1-4 V1-6 V2-1
 ```
 
 Las dos ejecuciones crean directorios independientes bajo `runtime/artifacts`. La prueba sintética verificó los 42 casos y el contrato del verificador, incluyendo truncamientos, tipos incorrectos, texto posterior y conclusiones múltiples. Se comprobó también que los procesos de prueba finalizaron y liberaron los recursos gráficos. Los pesos, el video, las transcripciones y los informes originales permanecen locales.

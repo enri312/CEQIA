@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch] $RuntimeOnly)
+$ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $inference = $env:CEQIA_INFERENCE_HOME
 if (-not $inference) { $inference = $env:ALICE_INFERENCE_HOME }
@@ -11,13 +12,13 @@ if ($inference -notmatch '^(?:[A-Za-z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+)') {
     throw 'CEQIA_INFERENCE_HOME debe contener una ruta absoluta.'
 }
 $inference = [IO.Path]::GetFullPath($inference).TrimEnd('\') + '\'
-$runtime = Join-Path $inference 'runtimes\llama-b10809'
+$runtime = Join-Path $inference 'runtimes\llama-b13368'
 $bin = Join-Path $runtime 'bin'
 $model = Join-Path $inference 'models\gemma4-e2b\gemma-4-E2B-it-Q4_K_M.gguf'
-$release = 'https://github.com/ggml-org/llama.cpp/releases/download/b10809'
+$release = 'https://github.com/ggml-org/llama.cpp/releases/download/b13368'
 $modelUrl = 'https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf'
 $packages = @(
-    @{ Name = 'llama-b10809-bin-win-cuda-12.4-x64.zip'; Size = 253938543; Hash = 'c77bfcd9ed8d91e8721a2d6a290b907fddd4fa5412a47b21c6fa1709116b85f9' },
+    @{ Name = 'llama-b13368-bin-win-cuda-12.4-x64.zip'; Size = 389543210; Hash = '3295675782a69300436556f588fc56c3bd09200c6c9a259aca1114c0bcd56654' },
     @{ Name = 'cudart-llama-bin-win-cuda-12.4-x64.zip'; Size = 391443627; Hash = '8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6' }
 )
 $requiredFiles = @('llama-server.exe', 'llama-server-impl.dll', 'llama.dll', 'ggml.dll', 'ggml-base.dll',
@@ -67,8 +68,10 @@ try {
     if (-not $locked) { throw 'Otra preparación de Gemma ya está usando esta carpeta.' }
     Write-Host "[CEQIA] Gemma Solo texto (Windows x64, CUDA 12.4) en $inference"
     [IO.Directory]::CreateDirectory($runtime) | Out-Null
-    [IO.Directory]::CreateDirectory((Split-Path -Parent $model)) | Out-Null
-    Receive-VerifiedFile $model $modelUrl 3106738272 '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'
+    if (-not $RuntimeOnly) {
+        [IO.Directory]::CreateDirectory((Split-Path -Parent $model)) | Out-Null
+        Receive-VerifiedFile $model $modelUrl 3106738272 '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'
+    }
     if (Test-Path -LiteralPath $bin) {
         Assert-EngineFiles $bin
         Write-Host '[CEQIA] Motor existente completo.'
@@ -94,6 +97,7 @@ try {
         }
         Write-Host '[CEQIA] Motor CUDA instalado desde paquetes verificados.'
     }
+    if ($RuntimeOnly) { return }
     Write-Host '[CEQIA] Listo. Abrí CEQIA y elegí Configuración → Iniciar solo texto.'
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }

@@ -13,7 +13,7 @@ if ($evalInferenceHome -notmatch $absoluteWindowsPath) {
 }
 
 $evalResources = @{
-    CEQIA_LLAMA_SERVER = 'runtimes/llama-b10809/bin/llama-server.exe'
+    CEQIA_LLAMA_SERVER = 'runtimes/llama-b13368/bin/llama-server.exe'
     CEQIA_GEMMA_MODEL = 'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'
     CEQIA_GEMMA_PROJECTOR = 'models/gemma4-e2b/mmproj-F16.gguf'
 }

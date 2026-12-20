@@ -23,7 +23,20 @@ pausa ante un fallo para que puedas leerlo.
 
 ## Preparar Gemma Solo texto
 
-En Windows x64 con GPU NVIDIA compatible con CUDA 12.4, ejecutá `& '.\Iniciar Ceqia.cmd' --prepare-gemma`. La preparación instala Gemma 4 E2B Q4_K_M y llama.cpp en la carpeta de inferencia. Si se interrumpe una descarga, repetí el comando. Se conserva el archivo parcial y se comprueba SHA-256 antes de publicar cada descarga. Reservá unos 5 GB libres para el modelo, los paquetes y el motor extraído.
+En Windows x64 con GPU NVIDIA compatible con CUDA 12.4, ejecutá `& '.\Iniciar Ceqia.cmd' --prepare-gemma`. La preparación instala Gemma 4 E2B Q4_K_M y llama.cpp en la carpeta de inferencia. Si se interrumpe una descarga, repetí el comando. Se conserva el archivo parcial y se comprueba SHA-256 antes de publicar cada descarga. Reservá 6 GB libres para una instalación inicial o 2,3 GB adicionales para actualizar solo el motor si ya tenés Gemma.
+
+El instalador prepara [llama.cpp v1.2.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0), compilación [b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368), en `runtimes/llama-b13368/bin`. Cerrá CEQIA antes de volver a abrirla con el motor actualizado. El backend de Windows prefiere ese ejecutable y reconoce b10809 si todavía falta el nuevo. Las carpetas de modelos, memoria y voz se conservan. Las evaluaciones apuntan a b13368 de forma predeterminada.
+
+Para probar una reversión temporal con una instalación anterior, cerrá CEQIA y usá una nueva ventana de PowerShell. Indicá la carpeta real de inferencia en la primera línea. La variable se aplica solo a esa sesión. Al cerrarla se recupera la selección habitual.
+
+```powershell
+$homeInferencia = 'D:/CEQIA-model-evaluation'
+$env:CEQIA_LLAMA_SERVER = Join-Path $homeInferencia 'runtimes/llama-b10809/bin/llama-server.exe'
+if (-not (Test-Path -LiteralPath $env:CEQIA_LLAMA_SERVER -PathType Leaf)) { throw 'Falta el motor anterior' }
+& '.\Iniciar Ceqia.cmd'
+```
+
+Una ruta explícita en `CEQIA_LLAMA_SERVER` tiene prioridad. Si la configuraste antes, comprobá que apunte al motor deseado. LFM3 requiere el motor nuevo y queda reservado para las evaluaciones.
 
 Se usa la ruta absoluta de `CEQIA_INFERENCE_HOME` cuando está configurada. Si ya existe la instalación de evaluación en D:, se usa esa misma carpeta. En una instalación nueva se usa `runtime/inference/`. Para usar los archivos preparados, abrí CEQIA y elegí **Configuración → Iniciar solo texto**. El modo de visión y audio requiere instalar el proyector por separado.
 

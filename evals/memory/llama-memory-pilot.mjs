@@ -53,7 +53,7 @@ try { await fetch('http://127.0.0.1:18089/health', { signal: AbortSignal.timeout
 catch (error) { if (error.message === 'Pilot port already occupied') throw error; }
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const log = fs.openSync(path.join(path.dirname(out), 'memory-pilot-server.log'), 'w');
-const server = backend === 'gemma' ? spawn('D:/CEQIA-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe', [
+const server = backend === 'gemma' ? spawn('D:/CEQIA-model-evaluation/runtimes/llama-b13368/bin/llama-server.exe', [
   '-m', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf',
   '--mmproj', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/mmproj-F16.gguf',
   '--host', '127.0.0.1', '--port', '18089', '-c', '4096', '-np', '1', '-ngl', '24',

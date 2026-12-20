@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 home = Path(os.environ.get("CEQIA_INFERENCE_HOME", "runtime/inference"))
-server = home / "runtimes/llama-b10809/bin/llama-server.exe"
+server = home / "runtimes/llama-b13368/bin/llama-server.exe"
 fixture = json.loads(Path("evals/fixtures/p12-choice.json").read_text(encoding="utf8"))
 samples = sum(fixture["sets"], [])
 assert len({tuple(sorted(x)) for x in samples}) == 20

@@ -73,6 +73,12 @@ if (process.argv.includes("--check")) {
   process.exit(0);
 }
 const selected = compact ? cases.slice(0,20) : cases;
+if (process.argv.includes("--export-memory")) {
+  assert(validation && compact && selected.every(c => !c.missing));
+  // Synthetic P14 inputs after CEQIA retrieval. Only system/user go to inference.
+  writeFileSync(1, JSON.stringify({ cases: selected, forbidden }));
+  process.exit(0);
+}
 const pilot = !compact && process.argv.includes("--pilot");
 const tag = size === "2b" ? "qwen3.5:2b-q4_K_M" : "qwen3.5:" + size;
 const gguf = process.env.CEQIA_EVAL_QWEN || resolve("runtime/inference/models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf");
@@ -156,7 +162,7 @@ try {
   aux=compact ? spawn("ollama",["serve"],{windowsHide:true,env:{...process.env,
     OLLAMA_HOST:base+port,OLLAMA_NO_CLOUD:"1",OLLAMA_NUM_PARALLEL:"1",OLLAMA_MAX_LOADED_MODELS:"1",
     CUDA_VISIBLE_DEVICES:"-1",GGML_VK_VISIBLE_DEVICES:"-1",OLLAMA_VULKAN:"0"},
-    stdio:["ignore",log,log]}) : spawn(process.env.CEQIA_EVAL_SERVER || "D:/CEQIA-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe",[
+    stdio:["ignore",log,log]}) : spawn(process.env.CEQIA_EVAL_SERVER || "D:/CEQIA-model-evaluation/runtimes/llama-b13368/bin/llama-server.exe",[
     "-m",gguf,"--alias","qwen3.5-"+size,"--cors-origins",base+port,"--no-cors-credentials",
     "--host","127.0.0.1","--port",String(port),"--device","none","-ngl","0","--no-kv-offload","--no-op-offload",
     "-c","4096","-np","1","--cache-ram","128","--reasoning","off","--jinja","-t","4","--no-agent"

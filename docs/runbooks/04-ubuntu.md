@@ -147,7 +147,7 @@ La variable absoluta `CEQIA_WHISPER_MODEL` tiene prioridad. Esta selección no
 descarga archivos ni acredita una prueba acústica nueva en Ubuntu.
 
 Utiliza llama.cpp compatible con Gemma 4 y los parámetros del motor evaluado
-(referencia Windows: b10809), y whisper.cpp v1.9.2. Consulta las instrucciones
+(referencia actual de Windows b13368, ejemplo de Ubuntu con b10809), y whisper.cpp v1.9.2. Consulta las instrucciones
 Linux de [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md)
 y [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Sus ejecutables deben
 tener permiso de ejecución. CEQIA no descarga ni instala modelos al iniciarse.

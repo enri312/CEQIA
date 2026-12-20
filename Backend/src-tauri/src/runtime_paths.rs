@@ -63,15 +63,23 @@ fn resolve_inference_home<'a>(
     Ok(portable)
 }
 
+fn windows_llama_server(home: &Path) -> PathBuf {
+    let current = home.join("runtimes/llama-b13368/bin/llama-server.exe");
+    let previous = home.join("runtimes/llama-b10809/bin/llama-server.exe");
+    if !current.is_file() && previous.is_file() {
+        return previous;
+    }
+    current
+}
+
 pub(crate) fn llama_server() -> Result<PathBuf, String> {
-    resource(
-        "CEQIA_LLAMA_SERVER",
-        inference_home()?.join(if cfg!(windows) {
-            "runtimes/llama-b10809/bin/llama-server.exe"
-        } else {
-            "runtimes/llama/bin/llama-server"
-        }),
-    )
+    let home = inference_home()?;
+    let default = if cfg!(windows) {
+        windows_llama_server(&home)
+    } else {
+        home.join("runtimes/llama/bin/llama-server")
+    };
+    resource("CEQIA_LLAMA_SERVER", default)
 }
 
 pub(crate) fn gemma_model() -> Result<PathBuf, String> {
@@ -156,6 +164,22 @@ pub(crate) fn gpu_layers() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_llama_upgrade_keeps_previous_installation_until_ready() {
+        let home = std::env::temp_dir().join(format!("ceqia-llama-{}", uuid::Uuid::new_v4()));
+        let previous = home.join("runtimes/llama-b10809/bin/llama-server.exe");
+        let current = home.join("runtimes/llama-b13368/bin/llama-server.exe");
+        assert_eq!(windows_llama_server(&home), current);
+        for file in [&previous, &current] {
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, b"fixture").unwrap();
+            assert_eq!(windows_llama_server(&home), *file);
+        }
+        assert!(previous.is_file());
+        std::fs::remove_dir_all(home).unwrap();
+    }
+
     #[test]
     fn inference_root_preserves_existing_windows_installations_and_new_defaults() {
         let root =

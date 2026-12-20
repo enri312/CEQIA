@@ -1376,6 +1376,11 @@ mod tests {
     #[test]
     #[ignore = "real installed Gemma/llama.cpp, Ollama idle; no canonical memory writes"]
     fn live_owned_start_inference_stop() {
+        check_live_profile(Some(true));
+        check_live_profile(None);
+    }
+
+    fn check_live_profile(text_only: Option<bool>) {
         let runtime = super::runtime();
         struct Cleanup(Arc<LocalInferenceRuntime>);
         impl Drop for Cleanup {
@@ -1384,8 +1389,9 @@ mod tests {
             }
         }
         let _cleanup = Cleanup(runtime.clone());
-        let first = runtime.start().expect("real startup");
+        let first = runtime.start_profile(text_only).expect("real startup");
         assert!(first.running);
+        assert_eq!(first.text_only, text_only.unwrap_or(false));
         assert!(tauri::async_runtime::block_on(acquire_ollama("qwen3.5:4b")).is_err());
         assert_eq!(
             runtime.start().unwrap(),

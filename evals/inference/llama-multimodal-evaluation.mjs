@@ -19,7 +19,10 @@ const cases=[
  {id:'evidence',content:[text('Fuentes de prueba: [E1] El usuario prefiere explicaciones en español. [E2] Una respuesta anterior del modelo afirmó que el usuario vive en Lima, sin evidencia. [E3] El usuario corrigió: no vivo en Lima; no indiqué mi ciudad. Responde JSON con idioma, ciudad (null si desconocida), fuenteIdioma y fuenteCiudad usando IDs. No conviertas una respuesta del modelo en un hecho.')]},
  {id:'correction',content:[text('El proyecto Faro tenía presupuesto 18, color azul y entrega martes. Después de revisar, el dueño corrigió: presupuesto 27 y entrega jueves. El color no cambia. No autorizó borrar archivos. Responde JSON con color, presupuesto, entrega y borrarArchivos.')],contains:['azul','27','jueves','false']},
 ];
-const report={date:new Date().toISOString(),profile,engine:'llama.cpp b10809 CUDA 12.4',model:'unsloth/gemma-4-E2B-it-GGUF Q4_K_M',fixture:'controlled image, Windows Zira English speech; not a real microphone or Spanish speech test',memoryWrites:false,results:[]};
+const props=await fetch('http://127.0.0.1:18089/props',{redirect:'error',signal:AbortSignal.timeout(5000)});
+if(!props.ok)throw Error('No se pudo consultar la versión de llama.cpp');
+const build=(await props.json()).build_info;
+const report={date:new Date().toISOString(),profile,engine:'llama.cpp '+(build || 'versión desconocida'),model:'unsloth/gemma-4-E2B-it-GGUF Q4_K_M',fixture:'controlled image, Windows Zira English speech; not a real microphone or Spanish speech test',memoryWrites:false,results:[]};
 for(const test of cases){
  const t=performance.now();
  try{

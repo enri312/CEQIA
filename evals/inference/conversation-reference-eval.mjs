@@ -103,7 +103,7 @@ for (const [variant, prompts] of variants) {
 }
 const log = fs.openSync(path.join(output, candidate ? 'candidate-eval.log' : 'gemma-eval.log'), 'w');
 const startupStarted = performance.now();
-const engine = runtimePid ? null : spawn(path.join(inferenceHome, 'runtimes/llama-b10809/bin/llama-server.exe'), [
+const engine = runtimePid ? null : spawn(path.join(inferenceHome, 'runtimes/llama-b13368/bin/llama-server.exe'), [
   '-m', modelPath,
   ...(projector ? ['--mmproj', projector, '--mmproj-offload'] : []),
   '--host', '127.0.0.1', '--port', '18089', '-c', '4096', '-np', '1', '-ngl', String(gpuLayers),

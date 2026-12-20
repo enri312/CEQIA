@@ -90,7 +90,7 @@ function shutdown() {
 server.requestTimeout = 30000;
 server.on('error', e => { console.error(e.message); shutdown(); });
 await new Promise((resolve, reject) => { server.once('error', reject); server.listen(18090, '127.0.0.1', resolve); });
-engine = spawn('D:/CEQIA-model-evaluation/runtimes/llama-b10809/bin/llama-server.exe', [
+engine = spawn('D:/CEQIA-model-evaluation/runtimes/llama-b13368/bin/llama-server.exe', [
   '-m', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf',
   '--mmproj', 'D:/CEQIA-model-evaluation/models/gemma4-e2b/mmproj-F16.gguf', '--host', '127.0.0.1', '--port', '18089',
   '-c', '4096', '-np', '1', '-ngl', '24', '--mmproj-offload', '--reasoning', 'off', '--jinja', '-t', '8',

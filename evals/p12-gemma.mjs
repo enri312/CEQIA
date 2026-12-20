@@ -21,7 +21,7 @@ const url = 'http://127.0.0.1:'+port;
 await mkdir('runtime/artifacts',{recursive:true});
 const dir=await mkdtemp('runtime/artifacts/p12-gemma-');
 console.log(dir);
-const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b10809/bin/llama-server.exe'),
+const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b13368/bin/llama-server.exe'),
   ['-m',path.join(home,'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'),'--host','127.0.0.1','--port',String(port),
    '-c','4096','-np','1','-ngl',independentWork || procedureRevision ? '24' : memoryTransfer ? '12' : '0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
   {windowsHide:true,stdio:'ignore'});
