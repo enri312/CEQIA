@@ -3,7 +3,8 @@ export type SelfStudyTrack = typeof selfStudyTracks[number];
 export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-intelligence" | "empathy" | "solidarity" | "humility" | "critical-thinking" | "ethics";
 export type SelfStudyPhase = "idle" | "studying" | "preparing" | "waiting" | "consulting" | "checking" | "completed" | "partial" | "deferred" | "error" | "disabled";
 const steps = { format: "formato", mean: "media", squares: "suma de cuadrados", divisor: "divisor", quotient: "cociente" };
-type Practice = { firstError: keyof typeof steps | null; passed: boolean };
+type Procedure = { sample: number[]; mean: number; squares: number; divisor: number; variance: number };
+type Practice = { firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
 export type SelfStudyRecord = {
   practice?: Practice[];
   id: string;
@@ -52,12 +53,24 @@ function validSource(value: unknown) {
   catch { return false; }
 }
 
+function validProcedure(value: unknown) {
+  if (!object(value) || !exactKeys(value, ["sample", "mean", "squares", "divisor", "variance"])) return false;
+  const xs = value.sample;
+  if (!Array.isArray(xs) || xs.length !== 3 || !xs.every(x => Number.isInteger(x) && Math.abs(x) <= 1000000)) return false;
+  const mean = (xs[0] + xs[1] + xs[2]) / 3;
+  const squares = xs.reduce((sum,x) => sum + (x - mean) ** 2, 0);
+  return Number.isInteger(mean) && value.mean === mean && value.squares === squares
+    && value.divisor === 2 && value.variance === squares / 2;
+}
+
 function validPractice(r: Record<string, unknown>) {
   if (!Object.hasOwn(r, "practice")) return exactKeys(r, recordKeys);
   const list = r.practice;
   return exactKeys(r, [...recordKeys, "practice"]) && r.lessonId === "statistics-3"
     && Array.isArray(list) && list.length > 0 && list.length <= 16 && uint(r.attempts) && list.length <= (r.attempts as number)
-    && list.every(p => object(p) && exactKeys(p, ["firstError", "passed"]) && typeof p.passed === "boolean"
+    && list.every(p => object(p) && typeof p.passed === "boolean"
+      && (exactKeys(p, ["firstError", "passed"]) ||
+        (p.passed && exactKeys(p, ["firstError", "passed", "procedure"]) && validProcedure(p.procedure)))
       && (p.firstError === null ? p.passed : typeof p.firstError === "string" && Object.hasOwn(steps, p.firstError)))
     && list.at(-1).passed === r.lastPassed && uint(r.passes) && list.filter(p => p.passed).length <= (r.passes as number);
 }
@@ -120,6 +133,7 @@ export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) 
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.practice?.length
       ? record.content + "\nÚltimo intento · " + practiceDetail(record)
         + ". Aciertos al primer intento en el historial reciente · " + record.practice.filter(p => !p.firstError).length + "/" + record.practice.length
+        + (record.practice.at(-1)?.procedure ? ". Procedimiento verificado · media, suma de cuadrados, divisor y varianza." : "")
       : record.content,
     memoryType: "semantic" as const, finishedAt: record.studiedAt,
     source: `${record.sourceTitle} · ${record.sourceUrl} · ${record.lessonSha256} · estudiado ${record.studiedAt}`,

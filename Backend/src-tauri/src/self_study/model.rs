@@ -85,5 +85,18 @@ pub(super) enum Step { Format, Mean, Squares, Divisor, Quotient }
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Practice {
     pub(super) first_error: Option<Step>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) procedure: Option<VarianceProof>,
     pub(super) passed: bool,
+}
+
+/// Only typed values from a successfully checked curriculum exercise are retained.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct VarianceProof {
+    pub(super) sample: [i32; 3],
+    pub(super) mean: i32,
+    pub(super) squares: i32,
+    pub(super) divisor: i32,
+    pub(super) variance: i32,
 }

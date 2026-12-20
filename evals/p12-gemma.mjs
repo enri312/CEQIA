@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import net from 'node:net';
-const sets = JSON.parse(await readFile(new URL(process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
+const sets = JSON.parse(await readFile(new URL(process.argv.includes('--procedures') ? './fixtures/p12-procedures.json' : process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
 assert.deepEqual(sets.map(s=>s.length),[10,10]);
 assert.equal(new Set(sets.flat().map(a=>[...a].sort((x,y)=>x-y).join())).size,20);
 const home = process.env.CEQIA_INFERENCE_HOME ?? 'runtime/inference';

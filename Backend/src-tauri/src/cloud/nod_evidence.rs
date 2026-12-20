@@ -22,6 +22,8 @@ pub(super) fn requested(message: &str) -> bool {
 fn natural_intent(lower: &str) -> bool {
     let text = lower.trim_start_matches('¿');
     [
+        "qué serie ",
+        "que serie ",
         "cuál es ",
         "cual es ",
         "qué valor ",
@@ -142,12 +144,60 @@ fn field<'a>(text: &'a str, key: &str) -> Result<(usize, &'a str, &'a str), Stri
     Ok(hit)
 }
 
+fn comparison(message: &str) -> Result<Option<(String, Vec<String>, bool)>, String> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    let lower = message.trim().trim_start_matches('¿').to_lowercase();
+    if !lower.starts_with("qué serie ") && !lower.starts_with("que serie ") {
+        return Ok(None);
+    }
+    static FORM: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"(?i)^¿?qu[eé] serie (es m[aá]s estable|var[ií]a menos|var[ií]a m[aá]s|tiene mayor dispersi[oó]n) entre ([\p{L}\d _.,-]+) en ([\p{L}\d _./-]+\.(?:md|txt))[?]?$"
+    ).unwrap()
+    });
+    let usage="Indicá de dos a seis campos distintos. Ejemplo: ¿Qué serie es más estable entre Norte y Sur en datos.md?";
+    let m = FORM.captures(message.trim()).ok_or(usage)?;
+    let path = m[3].to_lowercase();
+    let group = m[2].to_lowercase();
+    let mut keys = Vec::new();
+    if path.contains(" y ")
+        || path.contains(" o ")
+        || group.contains(" o ")
+        || group.contains(" en ")
+        || [".md", ".txt"]
+            .iter()
+            .any(|x| path.rsplit_once('.').unwrap().0.contains(x) || group.contains(x))
+    {
+        return Err(usage.into());
+    }
+    for key in group.replace(" y ", ",").split(',').map(str::trim) {
+        if !name_valid(key) || keys.iter().any(|k| k == key) {
+            return Err(usage.into());
+        }
+        keys.push(key.to_owned());
+    }
+    if !(2..=6).contains(&keys.len()) {
+        return Err(usage.into());
+    }
+    let goal = m[1].to_lowercase();
+    Ok(Some((
+        m[3].to_string(),
+        keys,
+        goal.contains("mayor") || goal.ends_with("más") || goal.ends_with("mas"),
+    )))
+}
+
 pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
     }
+    let plan = comparison(message)?;
     let normalized;
-    let message = if message.trim().to_lowercase().starts_with(PREFIX) {
+    let message = if let Some((path, keys, _)) = &plan {
+        normalized = format!("{PREFIX}: {path} | {}", keys[0]);
+        &normalized
+    } else if message.trim().to_lowercase().starts_with(PREFIX) {
         message
     } else {
         normalized = natural(message)?;
@@ -176,18 +226,33 @@ pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
     let read = || execute_read_only_tool(root, &python, "read_file", &json!({"subpath":path}));
     let first = read()?;
     let (text, hash) = checked(&first, path)?;
-    let (line, quote, value) = field(text, key)?;
-    let answer = match tail {
-        [] => String::new(),
-        [task] => format!("{}\n", transfer::apply(root, task, value)?),
-        _ => return Err(USAGE.into()),
+    let answer = if let Some((_, keys, highest)) = &plan {
+        let mut inputs = Vec::new();
+        let mut citations = Vec::new();
+        for key in keys {
+            let (line, quote, value) = field(text, key)?;
+            let label = quote.split_once(':').unwrap().0.trim();
+            inputs.push((label, value));
+            citations.push(format!("Fuente: {path}, línea {line}. «{quote}»"));
+        }
+        format!(
+            "{}\n{}",
+            transfer::compare(root, &inputs, *highest)?,
+            citations.join("\n")
+        )
+    } else {
+        let (line, quote, value) = field(text, key)?;
+        let result = match tail {
+            [] => String::new(),
+            [task] => format!("{}\n", transfer::apply(root, task, value)?),
+            _ => return Err(USAGE.into()),
+        };
+        format!("{result}Fuente: {path}, línea {line}.\nCita literal: «{quote}»")
     };
     if checked(&read()?, path)?.1 != hash {
         return Err(CHANGED.into());
     }
-    Ok(format!(
-        "{answer}Fuente: {path}, línea {line}.\nCita literal: «{quote}»\nSHA-256: {hash}"
-    ))
+    Ok(format!("{answer}\nSHA-256: {hash}"))
 }
 
 #[cfg(test)]

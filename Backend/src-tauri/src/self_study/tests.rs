@@ -864,10 +864,46 @@ fn live_adaptive_practice() {
             let saved = read_at(&store.0).unwrap();
             let trial = saved.records[0].practice.last().unwrap();
             assert_eq!((trial.first_error,trial.passed),(fault,passed));
+            assert_eq!(trial.procedure.is_some(), passed);
+            let replay = transfer::compare(&store.0, &[("A","[1,3]"),("B","[4,4,4,4]")],false);
+            if passed {
+                assert!(replay.unwrap().starts_with("Menor dispersión: B."));
+            } else {
+                assert!(replay.is_err());
+            }
             direct += usize::from(passed && fault.is_none());
             corrected += usize::from(passed && fault.is_some());
             println!("ejercicio={offset} refuerzo={focused} error={fault:?} aprobado={passed}");
         }
         println!("primer intento={direct}/6 corregidos={corrected} aprobados={}/6",direct+corrected);
     });
+}
+
+#[test]
+fn verified_procedure_survives_reload_and_rejects_tampering_or_withdrawal() {
+    let store = Store::new();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    let now = "2026-12-20T00:00:00Z";
+    let answer = serde_json::json!({"lessonId":lesson.id, "media":4, "sumaCuadrados":8, "divisor":2, "varianza":4});
+    let response = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
+    let inputs = [("A","[1,2]"),("B","[7,7,7,7]"),("C","[-1,0]")];
+    assert!(transfer::compare(&store.0,&inputs,true).is_err());
+    save_attempt(&store.0,&lesson,0,Ok(response.clone()),Some(model::Step::Mean),now,||true).unwrap();
+    let file = store.0.join("memory").join(FILE);
+    let before = fs::read(&file).unwrap();
+    let winner = transfer::compare(&store.0,&inputs,true).unwrap();
+    assert!(winner.starts_with("Mayor dispersión (empate): A, C."));
+    assert!(winner.contains("varianza 1/2.") && winner.contains("aprobado con ayuda"));
+    assert!(transfer::compare(&store.0,&inputs,false).unwrap().starts_with("Menor dispersión: B."));
+    assert!(transfer::compare(&store.0,&[("A","[1]"),("B","[1,2]")],false).is_err());
+    assert_eq!(before,fs::read(&file).unwrap());
+    for field in ["mean","divisor","squares","variance"] {
+        let mut changed: serde_json::Value=serde_json::from_slice(&before).unwrap();
+        changed["records"][0]["practice"][0]["procedure"][field]=serde_json::json!(123);
+        fs::write(&file,serde_json::to_vec(&changed).unwrap()).unwrap();
+        assert!(transfer::compare(&store.0,&inputs,false).is_err());
+    }
+    fs::write(&file,before).unwrap();
+    save_attempt(&store.0,&lesson,1,Ok(response),None,now,||true).unwrap();
+    assert!(transfer::compare(&store.0,&inputs,true).is_err());
 }

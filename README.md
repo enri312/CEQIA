@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Comparar series con el procedimiento de Autoestudio** · Después de un nuevo repaso aprobado de varianza muestral, preguntá «¿Qué serie es más estable entre Norte y Sur en datos.md?». CEQIA recupera el ejemplo, contrasta los cálculos y cita las dos líneas. Usá series con la misma unidad. [Ejemplo y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md#procedimientos-verificados).
+
 **Preguntas sobre archivos y repaso adaptativo** · En Conversación probá «¿Qué valor queda en el centro al ordenar Producción en informe.md?». CEQIA elige la mediana, verifica los datos y cita la fuente. En Volumen Cognitivo, la ficha de varianza distingue un acierto inicial de una corrección con ayuda. [Alcance y resultados de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md#repaso-adaptativo-y-volumen-cognitivo).
 
 **Consultar y comprobar documentos con NOD** · En Conversación con Gemma local, escribí `Consulta en el espacio de trabajo: informe.md | Producción | mediana` para una línea como `Producción: [8, 2, 11, 4]`. CEQIA comprueba la aprobación de la lección, calcula la mediana y cita la línea. Omití `| mediana` para leer el dato literal. [Uso, pruebas y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md).

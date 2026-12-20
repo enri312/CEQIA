@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso](docs/architecture/P12_TRANSFERENCIA_NOD.md#repaso-adaptativo-y-volumen-cognitivo) · El tutor recuerda el primer fallo y prioriza errores repetidos. Volumen muestra cuándo hizo falta ayuda. La selección local de herramientas reconoce preguntas sobre campos de documentos. Gemma solo volvió a obtener 0/10 en cada serie nueva al exigir todos los pasos correctos. El próximo ensayo debe medir el aprendizaje con dos nuevas series reservadas, sin pistas ni reintentos.
+[P12 en curso](docs/architecture/P12_TRANSFERENCIA_NOD.md#procedimientos-verificados) · Autoestudio conserva el ejemplo de varianza comprobado. Conversación puede comparar entre dos y seis series con NOD y verificar cada paso en Rust. Gemma sin herramientas obtuvo 0/10 en cada serie nueva. Sigue pendiente demostrar transferencia sin pistas. El próximo ensayo debe distinguir selección del procedimiento, ejecución y transferencia independiente.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 

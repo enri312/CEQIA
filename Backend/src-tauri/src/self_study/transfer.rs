@@ -6,6 +6,14 @@ use std::path::Path;
 const CHECK: &str = "No pude comprobar todos los pasos. No confirmo el resultado.";
 const DATA: &str = "Necesito una lista JSON de 2 a 64 enteros entre −1000000 y 1000000.";
 
+fn readings(data: &str) -> Result<Vec<i128>, String> {
+    let values = serde_json::from_str::<Vec<i64>>(data).map_err(|_| DATA)?;
+    if !(2..=64).contains(&values.len()) || values.iter().any(|v| v.unsigned_abs() > 1_000_000) {
+        return Err(DATA.into());
+    }
+    Ok(values.into_iter().map(i128::from).collect())
+}
+
 pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, String> {
     let id = match task.to_lowercase().as_str() {
         "media" | "promedio" | "media aritmética" => "statistics-1",
@@ -13,16 +21,13 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
         "varianza muestral" => "statistics-3",
         _ => return Err("Elegí media, mediana o varianza muestral.".into()),
     };
-    let values = serde_json::from_str::<Vec<i64>>(data).map_err(|_| DATA)?;
-    if !(2..=64).contains(&values.len()) || values.iter().any(|v| v.unsigned_abs() > 1_000_000) {
-        return Err(DATA.into());
-    }
+    let xs = readings(data)?;
     let lesson = read_at(root)?
         .records
         .into_iter()
         .find(|r| r.lesson_id == id && r.active && r.last_passed)
         .ok_or("La lección solicitada no tiene una aprobación vigente en Autoestudio.")?;
-    let xs: Vec<i128> = values.into_iter().map(i128::from).collect();
+
     let n = xs.len() as i128;
     let sum: i128 = xs.iter().sum();
     let result = match id {
@@ -99,6 +104,91 @@ impl Variance {
             && self.squares == n * pairs(xs)
             && self.numerator == self.squares
     }
+}
+
+// The plan has one verified branch per series. Its final comparison uses exact
+// cross products, including ties and lists of different lengths.
+pub(crate) fn compare(
+    root: &Path,
+    inputs: &[(&str, &str)],
+    highest: bool,
+) -> Result<String, String> {
+    if !(2..=6).contains(&inputs.len()) {
+        return Err("Necesito entre dos y seis series.".into());
+    }
+    let lesson = read_at(root)?
+        .records
+        .into_iter()
+        .find(|r| r.lesson_id == "statistics-3" && r.active && r.last_passed)
+        .ok_or("La lección de varianza muestral no tiene una aprobación vigente.")?;
+    let trial = lesson.practice.last().filter(|t| t.passed).ok_or(
+        "Necesito un nuevo repaso aprobado de varianza muestral para recuperar el procedimiento.",
+    )?;
+    let proof = trial.procedure.as_ref().ok_or(
+        "Necesito un nuevo repaso aprobado de varianza muestral para recuperar el procedimiento.",
+    )?;
+    let example = proof.sample.map(i128::from);
+    let reference = Variance::compute(&example);
+    if !reference.valid(&example)
+        || reference.sum != 3 * i128::from(proof.mean)
+        || reference.squares != 9 * i128::from(proof.squares)
+        || reference.divisor != i128::from(proof.divisor)
+        || reference.numerator != 9 * reference.divisor * i128::from(proof.variance)
+    {
+        return Err(CHECK.into());
+    }
+    let correction = example.len() as i128 - reference.divisor;
+    let mut scores = Vec::new();
+    let mut steps = Vec::new();
+    for &(label, data) in inputs {
+        let xs = readings(data)?;
+        let n = xs.len() as i128;
+        let work = Variance::compute(&xs);
+        if !work.valid(&xs) || work.divisor != n - correction {
+            return Err(CHECK.into());
+        }
+        let denominator = n * n * work.divisor;
+        let independent = pairs(&xs);
+        steps.push(format!(
+            "{label}: media {}, suma de cuadrados {}, divisor {}, varianza {}.",
+            fraction(work.sum, n),
+            fraction(work.squares, n * n),
+            work.divisor,
+            fraction(work.numerator, denominator)
+        ));
+        scores.push((label, work.numerator, denominator, independent, n * (n - 1)));
+    }
+    let mut best = &scores[0];
+    for entry in &scores[1..] {
+        let order = (entry.1 * best.2).cmp(&(best.1 * entry.2));
+        if (highest && order.is_gt()) || (!highest && order.is_lt()) {
+            best = entry;
+        }
+    }
+    let mut winners = Vec::new();
+    for entry in &scores {
+        let order = (entry.1 * best.2).cmp(&(best.1 * entry.2));
+        let check = (entry.3 * best.4).cmp(&(best.3 * entry.4));
+        if order != check || (highest && check.is_gt()) || (!highest && check.is_lt()) {
+            return Err(CHECK.into());
+        }
+        if order.is_eq() {
+            winners.push(entry.0);
+        }
+    }
+    let criterion = if highest {
+        "Mayor dispersión"
+    } else {
+        "Menor dispersión"
+    };
+    let tie = if winners.len() > 1 { " (empate)" } else { "" };
+    let support = if trial.first_error.is_some() {
+        "con ayuda"
+    } else {
+        "al primer intento"
+    };
+    Ok(format!("{criterion}{tie}: {}.\nPlan: comprobar el ejemplo de Autoestudio, calcular {} varianzas muestrales y contrastar el orden por diferencias entre pares.\n{}\nProcedimiento: {} (statistics-3), aprobado {support}. Ejemplo {:?}, varianza {}. {}.",
+        winners.join(", "),inputs.len(),steps.join("\n"),lesson.title,proof.sample,proof.variance,lesson.source_title))
 }
 
 #[cfg(test)]

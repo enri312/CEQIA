@@ -188,3 +188,13 @@ it("muestra el error inicial en Volumen sin crear otro recuerdo ni llevarlo al c
   expect(selfStudyForConversation(failed)).toHaveLength(0);
   expect(selfStudyForCognitiveVolume(failed)[0].studyState).toBe("review");
 });
+
+it("valida un procedimiento sin agregarlo al contexto conversacional", () => {
+  const procedure = { sample:[2,4,6], mean:4, squares:8, divisor:2, variance:4 };
+  const lesson = { ...record, id:"study:statistics-3", lessonId:"statistics-3", track:"statistics", practice:[{firstError:null,passed:true,procedure}] };
+  const data = parseSelfStudySnapshot({...snapshot,records:[lesson]});
+  expect(selfStudyForCognitiveVolume(data)[0].summary).toContain("Procedimiento verificado");
+  expect(selfStudyForConversation(data)[0].summary).toBe(record.content);
+  procedure.divisor = 3;
+  expect(() => parseSelfStudySnapshot({...snapshot,records:[lesson]})).toThrow();
+});

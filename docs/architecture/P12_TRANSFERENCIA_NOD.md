@@ -116,3 +116,58 @@ npm run test:p12:nod
 ```
 
 El primer comando devuelve código 1 si alguna serie queda por debajo del umbral. El segundo verifica que se pueda calificar, guardar y releer cada respuesta del modelo, e informa los aciertos pedagógicos por separado. El tercero comprueba la respuesta visible y el historial en escritorio, además de ambos estados de Volumen. Las capturas y los datos de ejecución permanecen fuera de Git.
+
+## Procedimientos verificados
+
+Tercera medición del 20 de diciembre de 2026. La memoria de procedimientos se limita a la varianza muestral. CEQIA conserva una resolución comprobada y reutiliza el método programado en Rust. El modelo no genera código ni define herramientas nuevas.
+
+### Ejemplo reproducible
+
+En un archivo `datos.md` del espacio de trabajo, con mediciones en las mismas unidades y escalas, escribí estas líneas.
+
+```text
+Norte: [2, 4, 6]
+Sur: [3, 4, 5, 4]
+Este: [10, 12, 14]
+```
+
+En Conversación con Gemma local, después de aprobar un nuevo repaso de varianza muestral, probá estas preguntas.
+
+- «¿Qué serie es más estable entre Norte y Sur en datos.md?» selecciona Sur. Su varianza es 2/3 y la de Norte es 4.
+- «¿Qué serie varía más entre Norte, Sur y Este en datos.md?» conserva el empate entre Norte y Este.
+- «¿Qué serie varía menos entre Norte y Este en datos.md?» también informa el empate.
+
+Se interpreta estabilidad como menor varianza muestral absoluta. La herramienta no comprueba si dos series tienen unidades comparables ni deduce una tendencia temporal. Se admiten entre dos y seis etiquetas distintas del mismo documento, con listas JSON de 2 a 64 enteros cada una. Los límites de lectura y permisos de NOD se conservan.
+
+### Qué se guarda y cómo se aplica
+
+1. [Autoestudio](../../Backend/src-tauri/src/self_study.rs) contrasta la respuesta final de Gemma con el resultado esperado en los cuatro campos. Solo si todos coinciden almacena una copia normalizada del ejemplo en `practice[].procedure` con los tres valores de entrada, media, suma de cuadrados, divisor y varianza. La ficha indica si hizo falta ayuda. El historial sigue acotado a 16 ejercicios.
+2. Al recargar, [el validador](../../Backend/src-tauri/src/self_study/domain.rs) compara el ejemplo con el ejercicio correspondiente al contador persistido. Un ejemplo alterado invalida la lectura del avance hasta recuperar una copia correcta. Los registros anteriores sin ese campo siguen siendo legibles. Para comparar se exige un nuevo intento aprobado con ejemplo. Una respuesta fallida posterior bloquea el uso del ejemplo previo.
+3. [El selector](../../Backend/src-tauri/src/cloud/nod_evidence.rs) identifica mínimo o máximo y el conjunto de campos. Solo permite búsquedas y lecturas. Una etiqueta ausente, repetida o inválida cancela la comparación completa.
+4. [El plan de cálculo](../../Backend/src-tauri/src/self_study/transfer.rs) vuelve a comprobar el ejemplo y la corrección del divisor. Calcula cada media, suma de cuadrados y varianza con enteros y fracciones exactas. Comprueba que la suma de desviaciones sea cero y valida la suma de cuadrados con las diferencias entre pares. Compara los cocientes mediante productos cruzados y verifica el orden otra vez por pares. Una serie de cuatro valores usa divisor tres aunque el ejercicio guardado tuviera tres valores y divisor dos.
+5. La respuesta incluye resultados intermedios, el ejemplo aprobado, las citas de las líneas y la huella del archivo releído. La consulta no modifica el avance. Volumen indica la disponibilidad del procedimiento en el detalle de la misma ficha. El ejemplo no se añade al contexto general del modelo.
+
+La versión anterior con validación estricta puede rechazar el nuevo campo al retroceder de versión. Conservá una copia previa de `memory/self-study-v1.json` para una reversión y preservá aparte los avances nuevos. Las pruebas de desarrollo utilizaron almacenes aislados.
+
+### Pruebas del procedimiento
+
+Se reservaron [dos series adicionales](../../evals/fixtures/p12-procedures.json) antes de implementar la comparación. Una prueba comprueba que ninguna terna se repita, incluso al ordenar, respecto de las dos evaluaciones anteriores, el repaso inicial y las 1024 prácticas. Quedan disponibles como regresión. La próxima aceptación necesita otros datos.
+
+| Prueba | Evidencia de esta ejecución |
+| --- | --- |
+| Gemma 4 E2B Q4_K_M, CPU, sin pistas ni herramientas | 0/10 y 0/10. Acertó 11 medias, una suma de cuadrados, dos divisores y ninguna varianza. |
+| Procedimiento en Tauri con las mismas 20 ternas | Diez preguntas de comparación, diez decisiones correctas y 20 cálculos correctos. Se contrastaron los pasos, citas, ejemplo y huella. |
+| Ejemplo de control | Las series [18, 12, 15] y [10, 16, 1] dieron varianzas 9 y 57. CEQIA seleccionó la primera como la más estable. |
+| Escritorio completo con datos sintéticos | 49 consultas, 38 respuestas verificadas y 11 abstenciones. Se preservó un empate con tres series. La auditoría registró 127 llamadas de búsqueda o lectura. |
+| Regresión de la copia local | 518 pruebas Rust aprobadas y 43 omitidas por defecto. Vitest registró 1026 aprobadas y dos omitidas. La compilación de la interfaz terminó correctamente. |
+
+La prueba de escritorio usa un ejemplo aprobado sintético en un perfil temporal. Las pruebas de Rust guardan y recargan la ficha, alteran por separado los cuatro valores del procedimiento y comprueban la desactivación tras un fallo. El ensayo con Gemma real ejecuta el tutor sobre seis repasos conocidos y comprueba la recuperación en disco con un problema distinto después de cada intento. En esta ejecución se aprobaron dos al primer intento y tres con corrección, y se recuperó el procedimiento desde disco las cinco veces. El sexto ejercicio falló y bloqueó la comparación.
+
+```powershell
+npm run test:p12:gemma -- --procedures
+npm run test:p12:gemma -- --tutor
+npm run test:p12:nod
+npm run avance
+```
+
+La primera orden devuelve código 1 mientras el modelo no alcance ambos umbrales. La segunda depende del modelo instalado y de la ruta de inferencia configurada. Las dos pruebas usan CPU y un servidor temporal local. La tercera abre la aplicación de escritorio y verifica el historial visible. Las modificaciones previas del lector documental y del panel local permanecieron en la copia de prueba. P12 sigue abierto y el avance global permanece en 15 de 20 hitos.

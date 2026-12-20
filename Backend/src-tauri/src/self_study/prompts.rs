@@ -100,6 +100,14 @@ struct VarianceWork {
     varianza: i32,
 }
 
+pub(super) fn variance_proof(attempt: usize) -> super::model::VarianceProof {
+    let work = variance_solution(attempt);
+    super::model::VarianceProof {
+        sample: sample(attempt), mean: work.media, squares: work.suma_cuadrados,
+        divisor: work.divisor, variance: work.varianza,
+    }
+}
+
 fn variance_solution(attempt: usize) -> VarianceWork {
     let values = sample(attempt);
     let n = values.len() as i32;
@@ -248,7 +256,10 @@ mod tests {
         let fresh: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
             "../../../../evals/fixtures/p12-independent.json"
         )).unwrap();
-        for mut xs in sets.into_iter().chain(fresh).flatten() {
+        let next: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-procedures.json"
+        )).unwrap();
+        for mut xs in sets.into_iter().chain(fresh).chain(next).flatten() {
             xs.sort_unstable();
             assert!(seen.insert(xs));
         }
