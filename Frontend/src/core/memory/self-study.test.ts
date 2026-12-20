@@ -198,3 +198,21 @@ it("valida un procedimiento sin agregarlo al contexto conversacional", () => {
   procedure.divisor = 3;
   expect(() => parseSelfStudySnapshot({...snapshot,records:[lesson]})).toThrow();
 });
+
+
+it("distingue recuperación procedimental, transferencia independiente e historial previo", () => {
+  const lesson = { ...record, id: "study:statistics-3", lessonId: "statistics-3",
+    track: "statistics", attempts: 4, passes: 3, practice: [
+      { firstError: null, passed: true },
+      { firstMode: "recall", firstError: null, passed: true },
+      { firstMode: "independent", firstError: "squares", passed: false },
+      { firstMode: "independent", firstError: null, passed: true }
+    ] };
+  const data = parseSelfStudySnapshot({ ...snapshot, records: [lesson] });
+  const summary = selfStudyForCognitiveVolume(data)[0].summary;
+  expect(summary).toContain("Con memoria · 1/1");
+  expect(summary).toContain("Transferencia sin ayuda · 1/2");
+  expect(selfStudyForConversation(data)[0].summary).toBe(lesson.content);
+  lesson.practice[1].firstMode = "unknown";
+  expect(() => parseSelfStudySnapshot({ ...snapshot, records: [lesson] })).toThrow();
+});

@@ -81,9 +81,15 @@ pub(crate) struct SetStudyEnabled {
 #[serde(rename_all = "camelCase")]
 pub(super) enum Step { Format, Mean, Squares, Divisor, Quotient }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(super) enum PracticeMode { Practice, Recall, Independent }
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Practice {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) first_mode: Option<PracticeMode>,
     pub(super) first_error: Option<Step>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) procedure: Option<VarianceProof>,

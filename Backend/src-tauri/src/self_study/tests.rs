@@ -815,7 +815,7 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
         assert_eq!(fault, Some(model::Step::Divisor));
         assert_eq!(checked_answer(&first,&lesson,offset), Ok(false));
         let corrected = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
-        save_attempt(&store.0,&lesson,offset,Ok(corrected),fault,now,||true).unwrap();
+        save_attempt(&store.0,&lesson,offset,Ok(corrected),fault,None,now,||true).unwrap();
     }
     let reloaded = read_at(&store.0).unwrap();
     let history = &reloaded.records[0].practice;
@@ -828,9 +828,14 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
     for trial in &mut failures {trial.passed=false;trial.procedure=None;}
     let fallback = prompts::adaptive_request(&lesson,2,None,&failures).to_string();
     assert!(!fallback.contains("Corrección anterior") && !fallback.contains("Repaso anterior"));
+    assert_eq!(prompts::first_mode(&lesson,2,history), Some(model::PracticeMode::Recall));
+    assert_eq!(prompts::first_mode(&lesson,8,history), Some(model::PracticeMode::Independent));
     assert_eq!(prompts::adaptive_request(&lesson,8,None,history),prompts::study_request(&lesson,8,None));
+    assert!(prompts::procedure_request(prompts::independent_request(&lesson,[6,4,2]),[6,4,2],&history[..1]).is_none());
+    let retry = prompts::adaptive_request(&lesson,8,Some("Revisá"),history).to_string();
+    assert!(retry.contains("Corrección anterior verificada") && !retry.contains("Sus cuadrados son"));
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
-    save_attempt(&store.0,&lesson,2,Err(StudyRequestFailure::Other),None,now,||false).unwrap();
+    save_attempt(&store.0,&lesson,2,Err(StudyRequestFailure::Other),None,None,now,||false).unwrap();
     assert_eq!(before,fs::read(store.0.join("memory").join(FILE)).unwrap());
 }
 
@@ -847,7 +852,6 @@ fn live_adaptive_practice() {
             let req = client.post(format!("http://127.0.0.1:{port}/v1/chat/completions")).json(&body);
             async move {
                 let response = req.send().await.unwrap().error_for_status().unwrap().json::<serde_json::Value>().await.unwrap();
-                assert_eq!(response["choices"][0]["finish_reason"], "stop");
                 response
             }
         };
@@ -857,7 +861,7 @@ fn live_adaptive_practice() {
             let state = read_at(&store.0).unwrap();
             let history = state.records.first().map_or(&[][..], |r| r.practice.as_slice());
             let body = prompts::adaptive_request(&lesson,offset,None,history);
-            let focused = body.to_string().contains("error recurrente");
+            let focused = body.to_string().contains("Revisá la");
             let replayed = body.to_string().contains("Corrección anterior verificada");
             let first = ask(body).await;
             let fault = prompts::first_error(&first, offset);
@@ -865,7 +869,7 @@ fn live_adaptive_practice() {
                 Some(hint) => ask(prompts::adaptive_request(&lesson,offset,Some(hint),history)).await,
                 None => first,
             };
-            let result = save_attempt(&store.0,&lesson,offset,Ok(final_reply),fault,
+            let result = save_attempt(&store.0,&lesson,offset,Ok(final_reply),fault,prompts::first_mode(&lesson, offset, history),
                 "2026-12-20T00:00:00Z",||true).unwrap();
             let AttemptOutcome::Evaluated { passed, .. } = result else { panic!("intento no evaluable") };
             let saved = read_at(&store.0).unwrap();
@@ -883,6 +887,43 @@ fn live_adaptive_practice() {
             println!("ejercicio={offset} refuerzo={focused} ejemplo={replayed} error={fault:?} aprobado={passed}");
         }
         println!("primer intento={direct}/6 corregidos={corrected} aprobados={}/6",direct+corrected);
+        if let Ok(report) = std::env::var("CEQIA_P12_TRANSFER_REPORT") {
+            let loaded = read_at(&store.0).unwrap();
+            let history = &loaded.records[0].practice;
+            let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
+            let sets: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
+                "../../../../evals/fixtures/p12-memory-transfer.json"
+            )).unwrap();
+            let mut rows = Vec::new();
+            for (group, set) in sets.iter().enumerate() {
+                for (index, &target) in set.iter().enumerate() {
+                    let control = prompts::independent_request(&lesson, target);
+                    let recalled = prompts::procedure_request(control.clone(), target, history)
+                        .expect("ningún procedimiento aprobado en la práctica");
+                    let requests = if index % 2 == 0 {
+                        [(false, control), (true, recalled)]
+                    } else {
+                        [(true, recalled), (false, control)]
+                    };
+                    for (memory, body) in requests {
+                        let started = std::time::Instant::now();
+                        let answer = ask(body).await;
+                        let error = prompts::first_error_for_sample(&answer, target);
+                        println!("serie={} caso={} memoria={} error={error:?}", group+1, index+1, memory);
+                        rows.push(serde_json::json!({
+                            "group":group+1, "sample":target, "memory":memory, "firstError":error,
+                            "seconds":started.elapsed().as_secs_f64(),
+                            "finishReason":answer["choices"][0]["finish_reason"],
+                            "answer":answer["choices"][0]["message"]["content"]
+                        }));
+                        fs::write(&report, serde_json::to_vec_pretty(&serde_json::json!({
+                            "training":history, "rows":rows
+                        })).unwrap()).unwrap();
+                    }
+                }
+            }
+            assert_eq!(fs::read(store.0.join("memory").join(FILE)).unwrap(),before);
+        }
     });
 }
 
@@ -895,7 +936,7 @@ fn verified_procedure_survives_reload_and_rejects_tampering_or_withdrawal() {
     let response = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
     let inputs = [("A","[1,2]"),("B","[7,7,7,7]"),("C","[-1,0]")];
     assert!(transfer::compare(&store.0,&inputs,true).is_err());
-    save_attempt(&store.0,&lesson,0,Ok(response.clone()),Some(model::Step::Mean),now,||true).unwrap();
+    save_attempt(&store.0,&lesson,0,Ok(response.clone()),Some(model::Step::Mean),None,now,||true).unwrap();
     let file = store.0.join("memory").join(FILE);
     let before = fs::read(&file).unwrap();
     let winner = transfer::compare(&store.0,&inputs,true).unwrap();
@@ -911,6 +952,6 @@ fn verified_procedure_survives_reload_and_rejects_tampering_or_withdrawal() {
         assert!(transfer::compare(&store.0,&inputs,false).is_err());
     }
     fs::write(&file,before).unwrap();
-    save_attempt(&store.0,&lesson,1,Ok(response),None,now,||true).unwrap();
+    save_attempt(&store.0,&lesson,1,Ok(response),None,None,now,||true).unwrap();
     assert!(transfer::compare(&store.0,&inputs,true).is_err());
 }

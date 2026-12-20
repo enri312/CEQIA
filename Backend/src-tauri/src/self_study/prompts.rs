@@ -35,6 +35,9 @@ pub(super) fn checked_answer(
     lesson: &Lesson,
     offset: usize,
 ) -> Result<bool, String> {
+    if value.pointer("/choices/0/finish_reason").is_some_and(|v| v != "stop") {
+        return Err("El ejercicio no recibió una respuesta completa".into());
+    }
     let text = value
         .pointer("/choices/0/message/content")
         .and_then(|value| value.as_str())
@@ -109,7 +112,10 @@ pub(super) fn variance_proof(attempt: usize) -> super::model::VarianceProof {
 }
 
 fn variance_solution(attempt: usize) -> VarianceWork {
-    let values = sample(attempt);
+    variance_solution_for(sample(attempt))
+}
+
+fn variance_solution_for(values: [i32; 3]) -> VarianceWork {
     let n = values.len() as i32;
     let media = values.iter().sum::<i32>() / n;
     let suma_cuadrados = values.iter().map(|x| (x - media).pow(2)).sum::<i32>();
@@ -136,13 +142,18 @@ pub(super) fn variance_feedback(
 }
 
 pub(super) fn first_error(value: &serde_json::Value, attempt: usize) -> Option<Step> {
+    first_error_for_sample(value, sample(attempt))
+}
+
+pub(super) fn first_error_for_sample(value: &serde_json::Value, target: [i32; 3]) -> Option<Step> {
+    if value.pointer("/choices/0/finish_reason").is_some_and(|v| v != "stop") { return Some(Step::Format); }
     let answer = value.pointer("/choices/0/message/content").and_then(|v| v.as_str())
         .filter(|s| s.len() <= 2048)
         .and_then(|s| serde_json::from_str::<VarianceWork>(s).ok());
     let Some(answer) = answer.filter(|a| a.lesson_id == "statistics-3") else {
         return Some(Step::Format);
     };
-    let expected = variance_solution(attempt);
+    let expected = variance_solution_for(target);
     if answer.media != expected.media { Some(Step::Mean) }
     else if answer.suma_cuadrados != expected.suma_cuadrados { Some(Step::Squares) }
     else if answer.divisor != expected.divisor { Some(Step::Divisor) }
@@ -160,40 +171,90 @@ fn reminder(step: Step) -> &'static str {
     }
 }
 
-pub(super) fn adaptive_request(lesson: &Lesson, attempt: usize, hint: Option<&str>, history: &[Practice]) -> serde_json::Value {
-    let mut body = study_request(lesson, attempt, hint);
-    if lesson.id != "statistics-3" || (transfer_round(attempt) && hint.is_none()) { return body; }
-    // Count only the first broken step per attempt. Later errors can be consequences.
+fn recurring_error(history: &[Practice]) -> Option<Step> {
     let recent = history.iter().rev().take(6);
-    let focus = recent.clone().filter_map(|p| p.first_error)
+    recent.clone().filter_map(|p| p.first_error)
         .map(|step| (step, recent.clone().filter(|p| p.first_error == Some(step)).count()))
         .filter(|(_, count)| *count >= 2)
-        .max_by_key(|(_, count)| *count);
-    if let Some((step, _)) = focus {
-        let advice = reminder(step);
-        // Replay only a verified correction of this same error, never the target sample.
-        let example = recent.clone()
-            .filter(|trial| trial.passed && trial.first_error == Some(step))
-            .filter_map(|trial| trial.procedure.as_ref())
-            .find(|proof| proof.sample != sample(attempt));
-        if example.is_some() || history.last().is_some_and(|trial| !trial.passed) {
-            let original = body["messages"][1]["content"].as_str().unwrap();
-            body["messages"][1]["content"] = original.lines()
+        .max_by_key(|(_, count)| *count).map(|(step, _)| step)
+}
+
+/// Select a checked example using the recent first errors. Exclude the
+/// target even if its values were presented in a different order.
+fn recalled_example(target: [i32; 3], history: &[Practice]) -> Option<(&super::model::VarianceProof, Option<Step>)> {
+    let mut target = target;
+    target.sort_unstable();
+    let recent = history.iter().rev().take(6);
+    let focus = recurring_error(history);
+    let candidates = recent.filter(|trial| trial.passed).filter(|trial| {
+        trial.procedure.as_ref().is_some_and(|proof| {
+            let mut values = proof.sample;
+            values.sort_unstable();
+            values != target
+        })
+    });
+    let chosen = focus.and_then(|step| candidates.clone().find(|trial| trial.first_error == Some(step)))
+        .or_else(|| candidates.clone().next())?;
+    Some((chosen.procedure.as_ref()?, focus.or(chosen.first_error)))
+}
+
+pub(super) fn procedure_request(
+    mut body: serde_json::Value,
+    target: [i32; 3],
+    history: &[Practice],
+) -> Option<serde_json::Value> {
+    let (proof, focus) = recalled_example(target, history)?;
+    let question = body["messages"][1]["content"].as_str()?;
+    let example = format!(
+        "Corrección anterior verificada con {:?}: media {}, suma de cuadrados {}, divisor {}, varianza {}. Usá el método con los datos nuevos.",
+        proof.sample, proof.mean, proof.squares, proof.divisor, proof.variance
+    );
+    let rule = "Procedimiento: suma todos los datos y divide por n. Calcula cada diferencia respecto de la media, eleva al cuadrado y suma. Divide esa suma por n - 1. Comprueba los cuatro valores.";
+    let advice = focus.map(reminder).unwrap_or("");
+    body["messages"][1]["content"] = format!("{example}\n{rule}\n{advice}\n{question}").into();
+    Some(body)
+}
+
+pub(super) fn first_mode(lesson: &Lesson, attempt: usize, history: &[Practice]) -> Option<super::model::PracticeMode> {
+    use super::model::PracticeMode;
+    if lesson.id != "statistics-3" { return None; }
+    Some(if transfer_round(attempt) {
+        PracticeMode::Independent
+    } else if recalled_example(sample(attempt), history).is_some() {
+        PracticeMode::Recall
+    } else {
+        PracticeMode::Practice
+    })
+}
+
+pub(super) fn adaptive_request(lesson: &Lesson, attempt: usize, hint: Option<&str>, history: &[Practice]) -> serde_json::Value {
+    let body = study_request(lesson, attempt, hint);
+    if lesson.id != "statistics-3" || (transfer_round(attempt) && hint.is_none()) {
+        return body;
+    }
+    // A recalled procedure has only a prior example and the general method.
+    // In particular, on retry it must not contain the target's deviations.
+    let mut independent = study_request(lesson, attempt, None);
+    if let Some(hint) = hint {
+        let question = independent["messages"][1]["content"].as_str().unwrap();
+        independent["messages"][1]["content"] = format!("{question}\n{hint}").into();
+    }
+    procedure_request(independent, sample(attempt), history).unwrap_or_else(|| {
+        if history.last().is_some_and(|trial| !trial.passed) {
+            let mut body = body;
+            let question = body["messages"][1]["content"].as_str().unwrap();
+            body["messages"][1]["content"] = question.lines()
                 .filter(|line| !line.starts_with("Repaso anterior "))
                 .collect::<Vec<_>>().join("\n").into();
+            if let Some(step) = recurring_error(history) {
+                let question = body["messages"][1]["content"].as_str().unwrap();
+                body["messages"][1]["content"] = format!("{question}\n{}", reminder(step)).into();
+            }
+            body
+        } else {
+            body
         }
-        if let Some(proof) = example {
-            let text = format!("Corrección anterior verificada con {:?}: media {}, suma de cuadrados {}, divisor {}, varianza {}. Usá el método con los datos nuevos.",
-                proof.sample,proof.mean,proof.squares,proof.divisor,proof.variance);
-            let question = body["messages"][1]["content"].as_str().unwrap();
-            body["messages"][1]["content"] = format!("{text}\n{question}").into();
-        }
-        if hint != Some(advice) {
-            let question = body["messages"][1]["content"].as_str().unwrap();
-            body["messages"][1]["content"] = format!("{question}\nRepaso de un error recurrente. {advice}").into();
-        }
-    }
-    body
+    })
 }
 
 pub(super) fn study_request(
@@ -204,20 +265,29 @@ pub(super) fn study_request(
     if lesson.id != "statistics-3" {
         return quiz_body(lesson, attempt);
     }
+    if transfer_round(attempt) && hint.is_none() {
+        return independent_request(lesson, sample(attempt));
+    }
     let mut body = variance_quiz(lesson, attempt);
     if let Some(hint) = hint {
         let question = body["messages"][1]["content"].as_str().unwrap();
         body["messages"][1]["content"] = format!("{question}\n{hint}").into();
     } else {
-        if transfer_round(attempt) {
-            body["messages"][0]["content"] =
-                "Resuelve el ejercicio y responde solo con el JSON solicitado.".into();
-        }
         body["messages"][1]["content"] = format!(
             "Ejercicio {}. Calcula la varianza muestral de {:?}. Devuelve todos los pasos solicitados.",
             lesson.id, sample(attempt)
         ).into();
     }
+    body
+}
+
+pub(super) fn independent_request(lesson: &Lesson, target: [i32; 3]) -> serde_json::Value {
+    let mut body = variance_quiz(lesson, 0);
+    body["messages"][0]["content"] = "Resuelve el ejercicio y responde solo con el JSON solicitado.".into();
+    body["messages"][1]["content"] = format!(
+        "Ejercicio {}. Calcula la varianza muestral de {:?}. Devuelve todos los pasos solicitados.",
+        lesson.id, target
+    ).into();
     body
 }
 
@@ -280,7 +350,10 @@ mod tests {
             "../../../../evals/fixtures/p12-choice.json"
         )).unwrap();
         let reserved: [[[i32;3];10];2] = serde_json::from_value(choice["sets"].clone()).unwrap();
-        for mut xs in sets.into_iter().chain(fresh).chain(next).chain(reserved).flatten() {
+        let holdout: [[[i32;3];10];2] = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-memory-transfer.json"
+        )).unwrap();
+        for mut xs in sets.into_iter().chain(fresh).chain(next).chain(reserved).chain(holdout).flatten() {
             xs.sort_unstable();
             assert!(seen.insert(xs));
         }
@@ -354,6 +427,8 @@ mod tests {
                 )
             };
             assert_eq!(grade(&work), Ok(true));
+            let truncated = serde_json::json!({"choices":[{"finish_reason":"length","message":{"content":work.to_string()}}]});
+            assert!(checked_answer(&truncated, &lesson, i).is_err());
             for field in ["media", "sumaCuadrados", "divisor", "varianza"] {
                 let mut incorrect = work.clone();
                 incorrect[field] = serde_json::json!(0);

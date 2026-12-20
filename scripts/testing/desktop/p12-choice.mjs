@@ -38,7 +38,7 @@ export async function checkChoice(ui) {
       attempts:1,passes:1,lastPassed:true,active:true};
   });
   state.records.find(r=>r.lessonId==='statistics-3').practice=[
-    {firstError:'divisor',passed:true,procedure:{sample:[2,4,6],mean:4,squares:8,divisor:2,variance:4}}];
+    {firstMode:'practice',firstError:'divisor',passed:true,procedure:{sample:[2,4,6],mean:4,squares:8,divisor:2,variance:4}}];
   await fs.writeFile(study, JSON.stringify(state));
   const results=[];
   const ask = async (goal,expected,rule=null,fields='Norte y Sur')=>{

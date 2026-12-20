@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso](docs/architecture/P12_ELECCION_MODELOS.md) · Conversación elige entre media, mediana y varianza según el pedido o una preferencia revisada. El tutor recupera correcciones de errores repetidos. En dos series sin pistas E2B obtuvo 0/10 y 0/10. Conservamos E2B como principal. Falta alcanzar 8/10 en cada serie nueva y comprobar que el repaso mejora los aciertos posteriores sin ayuda.
+[P12 en curso](docs/architecture/P12_MEMORIA_PROCEDIMENTAL.md) · La memoria procedimental aplica un ejemplo aprobado y la regla general a nuevos ejercicios, registra las condiciones del primer intento y verifica los cuatro pasos. En dos series nuevas E2B obtuvo 0/10 y 0/10 con y sin memoria. El formato evaluable mejoró de 4/20 a 13/20. Falta alcanzar 8/10 en cada serie sin pistas.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 

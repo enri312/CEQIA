@@ -4,7 +4,7 @@ export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-in
 export type SelfStudyPhase = "idle" | "studying" | "preparing" | "waiting" | "consulting" | "checking" | "completed" | "partial" | "deferred" | "error" | "disabled";
 const steps = { format: "formato", mean: "media", squares: "suma de cuadrados", divisor: "divisor", quotient: "cociente" };
 type Procedure = { sample: number[]; mean: number; squares: number; divisor: number; variance: number };
-type Practice = { firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
+type Practice = { firstMode?: "practice" | "recall" | "independent"; firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
 export type SelfStudyRecord = {
   practice?: Practice[];
   id: string;
@@ -69,8 +69,10 @@ function validPractice(r: Record<string, unknown>) {
   return exactKeys(r, [...recordKeys, "practice"]) && r.lessonId === "statistics-3"
     && Array.isArray(list) && list.length > 0 && list.length <= 16 && uint(r.attempts) && list.length <= (r.attempts as number)
     && list.every(p => object(p) && typeof p.passed === "boolean"
-      && (exactKeys(p, ["firstError", "passed"]) ||
-        (p.passed && exactKeys(p, ["firstError", "passed", "procedure"]) && validProcedure(p.procedure)))
+      && (!Object.hasOwn(p, "firstMode") || ["practice", "recall", "independent"].includes(p.firstMode as string))
+      && exactKeys(p, ["firstError", "passed", ...(Object.hasOwn(p, "firstMode") ? ["firstMode"] : []),
+        ...(Object.hasOwn(p, "procedure") ? ["procedure"] : [])])
+      && (!Object.hasOwn(p, "procedure") || (p.passed && validProcedure(p.procedure)))
       && (p.firstError === null ? p.passed : typeof p.firstError === "string" && Object.hasOwn(steps, p.firstError)))
     && list.at(-1).passed === r.lastPassed && uint(r.passes) && list.filter(p => p.passed).length <= (r.passes as number);
 }
@@ -78,7 +80,8 @@ function validPractice(r: Record<string, unknown>) {
 export function practiceDetail(record: SelfStudyRecord) {
   const last = record.practice?.at(-1);
   if (!last) return "";
-  if (!last.firstError) return "al primer intento";
+  if (!last.firstError) return last.firstMode === "recall" ? "al primer intento con memoria procedimental"
+    : last.firstMode === "independent" ? "transferencia sin ayuda" : "al primer intento";
   return (last.passed ? "corregido con ayuda" : "requiere repaso") + " · primer fallo en " + steps[last.firstError];
 }
 
@@ -133,6 +136,11 @@ export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) 
     intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.practice?.length
       ? record.content + "\nÚltimo intento · " + practiceDetail(record)
         + ". Aciertos al primer intento en el historial reciente · " + record.practice.filter(p => !p.firstError).length + "/" + record.practice.length
+        + (["recall", "independent"] as const).map(mode => {
+          const trials = record.practice!.filter(p => p.firstMode === mode);
+          return trials.length ? ". " + (mode === "recall" ? "Con memoria" : "Transferencia sin ayuda")
+            + " · " + trials.filter(p => !p.firstError).length + "/" + trials.length : "";
+        }).join("")
         + (record.practice.at(-1)?.procedure ? ". Procedimiento verificado · media, suma de cuadrados, divisor y varianza." : "")
       : record.content,
     memoryType: "semantic" as const, finishedAt: record.studiedAt,

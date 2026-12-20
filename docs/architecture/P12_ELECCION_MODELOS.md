@@ -4,6 +4,10 @@
 
 **Gemma 4 E2B Q4_K_M sigue como principal.** Rust decide y comprueba los cálculos admitidos. Qwen 3.5 4B conserva su función de segunda opinión bajo demanda. P12 requiere al menos ocho respuestas completas por cada diez en dos series nuevas sin pistas y cero pasos incorrectos aceptados. Sigue abierto.
 
+## Continuación
+
+La [evaluación de memoria procedimental](P12_MEMORIA_PROCEDIMENTAL.md) mide problemas inéditos con y sin recuperación de ejemplos.
+
 ## Cómo usarlo
 
 En el espacio de trabajo local, guardá `ensayo.md` con estas dos líneas de la misma unidad.

@@ -115,7 +115,7 @@ fn persist_checked_attempt_at(
     now: &str,
     may_save: impl Fn() -> bool,
 ) -> Result<AttemptOutcome, String> {
-    save_attempt(root, lesson, offset, response, None, now, may_save)
+    save_attempt(root, lesson, offset, response, None, None, now, may_save)
 }
 
 fn save_attempt(
@@ -124,6 +124,7 @@ fn save_attempt(
     offset: usize,
     response: Result<serde_json::Value, StudyRequestFailure>,
     first_error: Option<model::Step>,
+    first_mode: Option<model::PracticeMode>,
     now: &str,
     may_save: impl Fn() -> bool,
 ) -> Result<AttemptOutcome, String> {
@@ -153,7 +154,7 @@ fn save_attempt(
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
                 let first_error = first_error.or_else(|| final_error.flatten());
                 let procedure = passed.then(|| prompts::variance_proof(offset));
-                record.practice.push(model::Practice { first_error, passed, procedure });
+                record.practice.push(model::Practice { first_error, first_mode, passed, procedure });
                 if record.practice.len() > 16 { record.practice.remove(0); }
             }
             write_at(root, &state)?;
@@ -285,6 +286,7 @@ async fn study_selected_lessons(
         let mut first_error = None;
         let history = progress.records.iter().find(|r| r.lesson_id == lesson.id)
             .map_or(&[][..], |r| r.practice.as_slice());
+        let first_mode = prompts::first_mode(lesson, offset, history);
         let response = loop {
             if Instant::now() >= deadline
                 || !COORDINATOR.current(ticket)
@@ -347,7 +349,7 @@ async fn study_selected_lessons(
         }
         let now = crate::capabilities::current_utc_timestamp()?;
         let (state, passed) =
-            match save_attempt(root, lesson, offset, response, first_error, &now, || {
+            match save_attempt(root, lesson, offset, response, first_error, first_mode, &now, || {
                 COORDINATOR.current(ticket) && runtime.generation_is_current(generation)
             })? {
                 AttemptOutcome::Evaluated { state, passed } => (state, passed),
