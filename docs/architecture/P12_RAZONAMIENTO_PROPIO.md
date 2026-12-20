@@ -56,7 +56,7 @@ Se consultó el catálogo con filtros de 1 a 4,2 mil millones de parámetros, mo
 | [Phi-4-mini-reasoning](https://huggingface.co/microsoft/Phi-4-mini-reasoning) | Especializado en razonamiento y matemáticas | Medir ejecución cuantizada e interacción en español |
 | [Qwen2.5-Math-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Math-1.5B-Instruct) | Modelo especializado pequeño | Su ficha centra el uso en inglés y chino |
 
-Los candidatos son públicos. La búsqueda funcionó mediante el conector de Hugging Face sin solicitar credenciales en la conversación. Los resultados de las fichas de autor no equivalen a una prueba local. Gemma 4 E2B conserva el rol principal y Qwen 3.5 4B el de apoyo bajo demanda. Para una sustitución se requiere comparar condiciones equivalentes, incluyendo español, precisión y atribución de memoria, velocidad y recursos con el avatar.
+La [comparación local de MiniCPM5-2B con Gemma 4 E2B y análisis de Atlas](COMPARACION_MINICPM5_GEMMA4.md) mantiene a Gemma como modelo principal tras medir 42 consultas por modelo y un diagnóstico aclaratorio de seis ternas. Los candidatos son públicos. La búsqueda funcionó mediante el conector de Hugging Face sin solicitar credenciales en la conversación. Los resultados de las fichas de autor no equivalen a una prueba local. Gemma 4 E2B conserva el rol principal y Qwen 3.5 4B el de apoyo bajo demanda. Para una sustitución se requiere comparar condiciones equivalentes, incluyendo español, precisión y atribución de memoria, velocidad y recursos con el avatar.
 
 ## Volumen Cognitivo y validación
 
