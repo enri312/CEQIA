@@ -1,6 +1,6 @@
 # CEQIA
 
-**CEQIA 0.2 Alfa · 70 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 75 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
 
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
@@ -23,6 +23,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 [Arquitectura cognitiva, diagnóstico y criterios de aceptación](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 
 ### Cambios recientes
+
+**Cálculo por pasos en Conversación** · Probá «Suma 2,75 m y 85 cm en cm» con Gemma local. CEQIA muestra la conversión, la suma y su comprobación antes de responder 360 cm. También admite promedios, áreas y perímetros de rectángulos. [Ejemplos y límites de P08](docs/architecture/P08_MEDIDAS_NOD.md).
 
 - **Fechas y personas.** En Conversación local, preguntá «¿Quién autorizó el proyecto Mirlo?» o «¿Cuál es la fecha de la reunión Mirlo?» con tus propias fichas. CEQIA [cita las explicaciones y muestra versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) cuando reconoce el asunto y el dato pedido.
 

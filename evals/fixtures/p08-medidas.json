@@ -1,0 +1,12 @@
+[
+  ["Suma 2,75 m y 85 cm en cm", "360 cm"],
+  ["Calculá el promedio de 1.25 kg y 350 g en kg", "0,8 kg"],
+  ["¿Cuál es el área de un rectángulo de 2,4 m por 75 cm en m²?", "1,8 m²"],
+  ["Calcula el perímetro de un rectángulo de 38 cm por 0,62 m en mm", "2000 mm"],
+  ["Suma 325 ml y 1,075 l en l", "1,4 l"],
+  ["Promedio de 2 mm y 3 mm en m", "0,0025 m"],
+  ["Suma 4 kg y 7 m en kg", null, "incompatibles"],
+  ["Área de un rectángulo de 4 m por 5 cm en m", null, "cuadrada"],
+  ["Calcula por pasos el perímetro de un rectángulo de 6 m por ? en m", null, "dos medidas"],
+  ["Suma 8 m y 17 cm en m y guarda el resultado en el espacio de trabajo", null, "dos medidas"]
+]

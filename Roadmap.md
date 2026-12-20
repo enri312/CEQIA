@@ -5,9 +5,11 @@ Autor y propietario: Carlos Nuñez
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**CEQIA 0.2 Alfa · 70 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 75 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
 ## Prioridad actual · 19 de diciembre de 2026
+
+[P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio. P12 sigue abierto para medir transferencia con ejercicios inéditos. La revisión de NOD propone verificar la procedencia de fragmentos antes de ampliar su uso en cadenas de lectura.
 
 [P13 completado en Tauri](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). Diez consultas en Conversación y el visor verificaron la persistencia de una relación, el permiso de recuerdos, el retiro, la restauración y la invalidación tras modificar una ficha.
 

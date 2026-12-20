@@ -74,6 +74,16 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
         return None;
     }
     use crate::tools::arithmetic;
+    if let Some(decision) = arithmetic::measures::plan(&request.message) {
+        return Some(match decision {
+            Ok(text) => local_conversation_response(
+                text, "Cálculo local", "Medidas verificadas", "calculation",
+            ),
+            Err(reason) => local_conversation_response(
+                reason.into(), "Aclaración local", "Revisión de medidas", "calculation-clarification",
+            ),
+        });
+    }
     if let Some((model, text)) = arithmetic::calculation_reply(&request.message) {
         return Some(local_conversation_response(text, "Cálculo local", model, "calculation"));
     }
@@ -1693,6 +1703,38 @@ mod tests {
             assert_eq!(response.memory_context_mode, MemoryContextMode::None);
             assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
         }
+    }
+
+    #[test]
+    fn p08_verified_measurements_are_local_and_bounded() {
+        let problems: Vec<Vec<Option<String>>> = serde_json::from_str(include_str!(
+            "../../../evals/fixtures/p08-medidas.json"
+        )).unwrap();
+        assert_eq!(problems.len(), 10);
+        let mut request = valid_cloud_request("llamacpp");
+        request.payload = "Historial ajeno con 9999 kg".into();
+        for case in problems {
+            request.message = case[0].clone().unwrap();
+            let response = direct_calculation_response(&request).expect(&request.message);
+            assert_eq!(response.memory_context_mode, MemoryContextMode::None);
+            assert!(response.workspace_proposal.is_none());
+            assert_eq!((response.input_tokens, response.output_tokens), (0, 0));
+            if let Some(expected) = &case[1] {
+                assert_eq!(response.provider, "Cálculo local");
+                assert!(response.text.ends_with(&format!("Resultado: {expected}.")), "{}", response.text);
+                assert!(response.text.contains("3. Comprobación"));
+            } else {
+                assert!(response.response_id.starts_with("calculation-clarification:"));
+                assert!(response.text.contains(case[2].as_ref().unwrap()), "{}", response.text);
+                assert!(!response.text.contains("Resultado:"));
+            }
+        }
+        request.message = "Suma 1 m y 2 cm en cm".into();
+        request.provider = "openai".into();
+        assert!(direct_calculation_response(&request).is_none());
+        request.provider = "llamacpp".into();
+        request.voice_session_id = Some("test".into());
+        assert!(direct_calculation_response(&request).is_none());
     }
 
     #[test]

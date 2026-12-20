@@ -16,7 +16,8 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL('http://localhost:5173/');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
-const artifacts = await fs.mkdtemp(path.join(artifactRoot, 'p13-'));
+const measures = process.argv.includes('--p08');
+const artifacts = await fs.mkdtemp(path.join(artifactRoot, measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
@@ -114,13 +115,18 @@ async function session(stage) {
         await click(task==='flow'?'button[aria-label="Flujo cognitivo"]':'button[aria-label="Conversación con CEQIA"]');
       }
     };
-    if(stage==='approve'){
+    if(stage==='approve' || stage==='measures'){
       await openDashboardDestination(evaluate,until,'puentes');
       await click('button[aria-label="Configuración"]');
       const gemma='Array.from(document.querySelectorAll(".settings-provider-list button")).find(b=>b.textContent.includes("Gemma"))';
       await until(()=>evaluate('Boolean('+gemma+')'),'opción Gemma local');
       await evaluate(gemma+'.click()');
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
+      if(stage==='measures'){
+        await go('chat');
+        const { checkMeasures } = await import('./p08-measures.mjs');
+        return await checkMeasures({ evaluate, send, until, click, screenshot, data, artifacts });
+      }
       await go('flow');
       await until(() => evaluate('document.querySelectorAll(".memory-associations select").length===2'), 'fuentes nativas');
       for (const [index, id] of ['a', 'b'].entries()) {
@@ -214,16 +220,22 @@ async function session(stage) {
   }
 }
 try {
-  await session('approve');
-  await session('restart');
-  assert.equal(await hash(),initial);
-  records[1].intention='Experiencia nativa B revisada: aprender Rust';
-  await fs.writeFile(sourcePath,JSON.stringify(records));
-  const modified=await hash();
-  await session('changed');
-  assert.equal(await hash(),modified);
-  assert.equal(processes.size,3);
-  assert.equal(results.length,10);
-  await fs.writeFile(path.join(artifacts,'result.json'),JSON.stringify(results,null,2));
-  console.log('P13 OK',artifacts);
+  if (measures) {
+    await session('measures');
+    assert.equal(await hash(),initial);
+    console.log('P08 OK',artifacts);
+  } else {
+    await session('approve');
+    await session('restart');
+    assert.equal(await hash(),initial);
+    records[1].intention='Experiencia nativa B revisada: aprender Rust';
+    await fs.writeFile(sourcePath,JSON.stringify(records));
+    const modified=await hash();
+    await session('changed');
+    assert.equal(await hash(),modified);
+    assert.equal(processes.size,3);
+    assert.equal(results.length,10);
+    await fs.writeFile(path.join(artifacts,'result.json'),JSON.stringify(results,null,2));
+    console.log('P13 OK',artifacts);
+  }
 } finally {await server.close()}
