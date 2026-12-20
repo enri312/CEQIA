@@ -302,3 +302,50 @@ fn bridge_reads_only_relevant_confirmed_current_facts_without_writing() {
     assert_eq!(fs::read(&file).unwrap(), bytes);
     fs::remove_file(&file).unwrap();
 }
+
+/// A rule may be used only when its exact eligible source was reviewed this turn.
+/// Other eligible matches can veto a decision but are never quoted.
+pub(crate) fn reviewed_criterion(root: &Path, titles: &[(String, Option<String>)], topic: &str) -> Result<String, String> {
+    use std::io::Read;
+    const MISSING: &str = "Necesito una ficha confirmada y autorizada en este turno con tu criterio para ese tema.";
+    let prefix = format!("criterio para {}: ", topic.to_lowercase());
+    let label = prefix.trim_end_matches(": ");
+    if topic.is_empty() || !titles.iter().any(|(t, summary)| match summary {
+        Some(_) => t.to_lowercase() == label,
+        None => t.to_lowercase().starts_with(&prefix),
+    }) {
+        return Err(MISSING.into());
+    }
+    let path = root.join("memory/records.json");
+    let meta = fs::symlink_metadata(&path).map_err(|_| MISSING)?;
+    if !meta.is_file() || meta.file_type().is_symlink() { return Err(MISSING.into()); }
+    let mut content = String::new();
+    fs::File::open(path).map_err(|_| MISSING)?.take(8*1024*1024+1)
+        .read_to_string(&mut content).map_err(|_| MISSING)?;
+    if content.len() > 8*1024*1024 { return Err(MISSING.into()); }
+    let references = graph_references_from_source(&content).map_err(|_| MISSING)?;
+    let records: Vec<MemorySession> = serde_json::from_str(&content).map_err(|_| MISSING)?;
+    let mut eligible = Vec::new();
+    for (record, reference) in records.iter().zip(references) {
+        if record.memory_status.as_deref() != Some("confirmed") { continue; }
+        let title = record.intention.to_lowercase();
+        if record.kind == "Conversación" && title.starts_with(&prefix)
+            && reference.evidence_use == MemoryGraphEvidenceUse::EpisodeOnly {
+            eligible.push((record.intention.clone(), None));
+        } else if record.kind == "Enseñanza" && title == label
+            && record.memory_type.as_deref() == Some("preference")
+            && reference.has_declared_source
+            && reference.lifecycle.retrieval_policy == MemoryRetrievalPolicy::Eligible {
+            let value = record.summary.clone().ok_or(MISSING)?;
+            eligible.push((record.intention.clone(), Some(value)));
+        }
+    }
+    let (title, value) = eligible.iter().find(|item| titles.contains(item)).ok_or(MISSING)?;
+    if eligible.len() > 1 {
+        return Err("Hay varias fichas vigentes para el mismo criterio. Indicá la medida que querés comparar.".into());
+    }
+    Ok(match value {
+        Some(value) => format!("{title}: {value}"),
+        None => title.clone(),
+    })
+}

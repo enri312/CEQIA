@@ -16,7 +16,8 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL('http://localhost:5173/');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
-const transfer = process.argv.includes('--p12');
+const choice = process.argv.includes('--choice');
+const transfer = choice || process.argv.includes('--p12');
 const measures = process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
@@ -24,6 +25,10 @@ await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
+if (choice) {
+  const { prepareChoice } = await import('./p12-choice.mjs');
+  await prepareChoice(data, records);
+}
 const sourcePath = path.join(data, 'memory/records.json');
 await fs.writeFile(sourcePath, JSON.stringify(records));
 await fs.writeFile(path.join(data, 'memory/automatic-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, records: [], decisions: [] }));
@@ -125,6 +130,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (choice) {
+          const { checkChoice } = await import('./p12-choice.mjs');
+          return await checkChoice({ evaluate, send, until, click, screenshot, data, artifacts });
+        }
         if (transfer) {
           const { checkTransfer } = await import('./p12-transfer.mjs');
           return await checkTransfer({ evaluate, send, until, click, screenshot, data, artifacts });

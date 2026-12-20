@@ -762,7 +762,7 @@ pub(crate) async fn send_cloud_message(
             if attribution_withheld {
                 response.text = crate::conversation::attribution::NO_SUPPORTED_ACTOR.into();
                 response.memory_context_mode = MemoryContextMode::None;
-            } else if !rendered_facts && !linked && !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
+            } else if !document_query && !rendered_facts && !linked && !timeline_rendered && (historical_comparison || (request.provider == "llamacpp"
                 && response.memory_context_mode != MemoryContextMode::None))
             {
                 response.text = crate::conversation::attribution::render_memory_citations(
@@ -955,13 +955,17 @@ async fn send_cloud_message_inner(
         {
             let root = crate::util::ceqia_data_root_path(app)?;
             let message = request.message.clone();
-            let outcome = tauri::async_runtime::spawn_blocking(move || nod_evidence::query(&root, &message))
+            let mut titles = crate::conversation::attribution::reviewed_criteria(&request.payload);
+            if titles.len() > request.memory_count { titles.clear(); }
+            let outcome = tauri::async_runtime::spawn_blocking(move || nod_evidence::query(&root, &message, &titles))
                 .await.map_err(|_| "Se interrumpió la consulta documental".to_string())?;
-            let (text, label) = match outcome {
-                Ok(text) => (text, "NOD · fuente verificada"),
-                Err(error) => (error, "NOD · revisión necesaria"),
+            let (text, label, used) = match outcome {
+                Ok((text, used)) => (text, "NOD · fuente verificada", used),
+                Err(error) => (error, "NOD · revisión necesaria", false),
             };
-            return Ok(local_conversation_response(text, "Espacio de trabajo local", label, "workspace"));
+            let mut reply = local_conversation_response(text, "Espacio de trabajo local", label, "workspace");
+            if used { reply.memory_context_mode = MemoryContextMode::Limited; }
+            return Ok(reply);
         }
         if let Some(response) = direct_reference_response(request) {
             return Ok(response);

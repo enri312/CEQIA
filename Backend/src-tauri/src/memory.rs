@@ -53,7 +53,7 @@ pub(crate) use model::{
     PreviewMemoryReconsolidationInput, ResolveConsolidationCandidateInput,
     RestoreConsolidationTransactionInput, RollbackLayeredMemoryInput, RollbackMemoryLifecycleInput,
 };
-pub(crate) use queries::{bridge_relevant_facts, graph_references_from_source, memory_capability_probe};
+pub(crate) use queries::{reviewed_criterion, bridge_relevant_facts, graph_references_from_source, memory_capability_probe};
 use reconsolidation::{confirm_memory_reconsolidation_at, prepare_memory_reconsolidation_at};
 use retention::{
     confirm_memory_archive_at, confirm_memory_deletion_at, confirm_memory_deletion_schedule_at,

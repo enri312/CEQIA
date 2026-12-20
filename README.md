@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Elegir el cálculo con una ficha** · Si tenés una preferencia confirmada con título `Criterio para cosecha` y contenido `mayor mediana`, preguntá «¿Qué serie gana según mi criterio para cosecha entre Norte y Sur en ensayo.md?». Revisá que la ficha figure en el contexto. CEQIA comprueba la lección, compara las listas y cita la ficha y las líneas. [Uso y evaluación de Gemma 4 E2B](docs/architecture/P12_ELECCION_MODELOS.md).
+
 **Comparar series con el procedimiento de Autoestudio** · Después de un nuevo repaso aprobado de varianza muestral, preguntá «¿Qué serie es más estable entre Norte y Sur en datos.md?». CEQIA recupera el ejemplo, contrasta los cálculos y cita las dos líneas. Usá series con la misma unidad. [Ejemplo y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md#procedimientos-verificados).
 
 **Preguntas sobre archivos y repaso adaptativo** · En Conversación probá «¿Qué valor queda en el centro al ordenar Producción en informe.md?». CEQIA elige la mediana, verifica los datos y cita la fuente. En Volumen Cognitivo, la ficha de varianza distingue un acierto inicial de una corrección con ayuda. [Alcance y resultados de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md#repaso-adaptativo-y-volumen-cognitivo).

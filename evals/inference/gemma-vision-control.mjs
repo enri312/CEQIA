@@ -6,7 +6,7 @@ async function api(route,body){const r=await fetch('http://127.0.0.1:11434'+rout
 if((await api('/api/ps')).models.length)throw Error('Another model is loaded');
 const report=[];
 const prompt='Describe the attached image. Read the project name, status and numeric code. Identify the two colored shapes. Do not guess if unreadable.';
-for(const model of ['gemma4:e2b','gemma4:e4b','qwen3.5:4b']) {
+for(const model of ['gemma4:e2b','qwen3.5:4b']) {
  try {
   const t=performance.now();
   let r;

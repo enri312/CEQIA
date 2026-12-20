@@ -36,7 +36,7 @@ const cases = [
 ];
 const report = {date:new Date().toISOString(),fixtures:'controlled, not personal memories',memoryWrites:false,models:[]};
 const save=()=>fs.writeFileSync(root+'/results.json',JSON.stringify(report,null,2));
-for(const model of ['gemma4:e2b','gemma4:e4b']) {
+for(const model of ['gemma4:e2b']) {
  const entry={model,cases:[]}; report.models.push(entry);
  try {
   for(const test of cases) {

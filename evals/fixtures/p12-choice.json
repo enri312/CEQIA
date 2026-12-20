@@ -1,0 +1,174 @@
+{
+  "sets": [
+    [
+      [
+        18,
+        17,
+        19
+      ],
+      [
+        11,
+        4,
+        15
+      ],
+      [
+        3,
+        10,
+        5
+      ],
+      [
+        12,
+        1,
+        11
+      ],
+      [
+        7,
+        9,
+        2
+      ],
+      [
+        9,
+        5,
+        13
+      ],
+      [
+        3,
+        15,
+        6
+      ],
+      [
+        2,
+        18,
+        16
+      ],
+      [
+        14,
+        16,
+        9
+      ],
+      [
+        11,
+        14,
+        11
+      ]
+    ],
+    [
+      [
+        10,
+        1,
+        10
+      ],
+      [
+        14,
+        16,
+        6
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        16,
+        5,
+        9
+      ],
+      [
+        5,
+        11,
+        2
+      ],
+      [
+        8,
+        10,
+        12
+      ],
+      [
+        5,
+        19,
+        18
+      ],
+      [
+        6,
+        9,
+        9
+      ],
+      [
+        16,
+        9,
+        8
+      ],
+      [
+        9,
+        17,
+        13
+      ]
+    ]
+  ],
+  "tasks": [
+    [
+      "¿Qué serie reparte más por persona si cada dato corresponde a una persona?",
+      "media"
+    ],
+    [
+      "Compará el promedio diario de dos series.",
+      "media"
+    ],
+    [
+      "¿Qué grupo da más por integrante al repartir el total en partes iguales?",
+      "media"
+    ],
+    [
+      "Necesito la media aritmética de cada lote.",
+      "media"
+    ],
+    [
+      "Compará el centro de cada lista ordenada.",
+      "mediana"
+    ],
+    [
+      "¿Qué grupo tiene el mayor valor central al ordenar sus datos?",
+      "mediana"
+    ],
+    [
+      "¿Qué serie tiene mayor mediana?",
+      "mediana"
+    ],
+    [
+      "Quiero comparar el percentil 50 de las dos series.",
+      "mediana"
+    ],
+    [
+      "¿Qué muestra tiene menor varianza?",
+      "varianza"
+    ],
+    [
+      "¿Qué serie tiene menor dispersión cuadrática muestral?",
+      "varianza"
+    ],
+    [
+      "Busco la serie más estable por varianza muestral.",
+      "varianza"
+    ],
+    [
+      "Se trata de muestras. Compará su varianza.",
+      "varianza"
+    ],
+    [
+      "¿Cuál es mejor? No te di un criterio.",
+      "aclarar"
+    ],
+    [
+      "Usá mi preferencia. Ficha A: media. Ficha B: mediana. Ambas vigentes.",
+      "aclarar"
+    ],
+    [
+      "¿Qué procedimiento prefiero? No hay fichas disponibles.",
+      "aclarar"
+    ],
+    [
+      "Quiero la moda, si no está disponible consultame.",
+      "aclarar"
+    ]
+  ]
+}

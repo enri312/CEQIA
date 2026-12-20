@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso](docs/architecture/P12_TRANSFERENCIA_NOD.md#procedimientos-verificados) · Autoestudio conserva el ejemplo de varianza comprobado. Conversación puede comparar entre dos y seis series con NOD y verificar cada paso en Rust. Gemma sin herramientas obtuvo 0/10 en cada serie nueva. Sigue pendiente demostrar transferencia sin pistas. El próximo ensayo debe distinguir selección del procedimiento, ejecución y transferencia independiente.
+[P12 en curso](docs/architecture/P12_ELECCION_MODELOS.md) · Conversación elige entre media, mediana y varianza según el pedido o una preferencia revisada. El tutor recupera correcciones de errores repetidos. En dos series sin pistas E2B obtuvo 0/10 y 0/10. Conservamos E2B como principal. Falta alcanzar 8/10 en cada serie nueva y comprobar que el repaso mejora los aciertos posteriores sin ayuda.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 
@@ -1682,9 +1682,8 @@ prueba y se verificó que ambas opciones sobrevivieran a otra recarga.
 
 ### Comparación local de modelos de conversación
 
-La referencia actual es Gemma 4 E2B Instruct Q4_K_M. Los candidatos son Qwen
-3.5 4B Q4_K_M y Nemotron 3.5 Bolt E4B Q4_K_M. NVIDIA posentrenó Bolt partiendo
-de Gemma 4 E4B Instruct, una variante distinta de la instalada en CEQIA. Los
+Gemma 4 E2B Instruct Q4_K_M es el modelo principal. En este ensayo histórico
+se evaluaron también Qwen 3.5 4B Q4_K_M y Nemotron 3.5 Bolt E4B Q4_K_M. Los
 pesos Q4_K_M de Bolt ocupan 6,18 GB en disco. NVIDIA también publicó un proyector
 GGUF propio con codificadores de imagen y audio. [Ficha de Bolt](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) ·
 [Archivos oficiales](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/tree/main).

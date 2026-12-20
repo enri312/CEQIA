@@ -29,28 +29,8 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
         .ok_or("La lección solicitada no tiene una aprobación vigente en Autoestudio.")?;
 
     let n = xs.len() as i128;
-    let sum: i128 = xs.iter().sum();
     let result = match id {
-        "statistics-1" => {
-            if !balanced(&xs, sum) {
-                return Err(CHECK.into());
-            }
-            format!("Suma: {sum}. Cantidad: {n}. Media: {}.", fraction(sum, n))
-        }
-        "statistics-2" => {
-            let mut sorted = xs.clone();
-            sorted.sort_unstable();
-            let left = sorted[(xs.len() - 1) / 2];
-            let right = sorted[xs.len() / 2];
-            for (rank, v) in [((xs.len() - 1) / 2, left), (xs.len() / 2, right)] {
-                if xs.iter().filter(|&&x| x < v).count() > rank
-                    || xs.iter().filter(|&&x| x <= v).count() <= rank
-                {
-                    return Err(CHECK.into());
-                }
-            }
-            format!("Orden: {sorted:?}. Mediana: {}.", fraction(left + right, 2))
-        }
+        "statistics-1" | "statistics-2" => center(&xs, id == "statistics-2")?.2,
         _ => {
             let work = Variance::compute(&xs);
             if !work.valid(&xs) {
@@ -63,6 +43,94 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
     Ok(format!(
         "{result}\nLección: {} ({id}) · {}.",
         lesson.title, lesson.source_title
+    ))
+}
+
+fn center(xs: &[i128], median: bool) -> Result<(i128, i128, String), String> {
+    let n = xs.len();
+    if !median {
+        let sum = xs.iter().sum();
+        if !balanced(xs, sum) {
+            return Err(CHECK.into());
+        }
+        return Ok((
+            sum,
+            n as i128,
+            format!(
+                "Suma: {sum}. Cantidad: {n}. Media: {}.",
+                fraction(sum, n as i128)
+            ),
+        ));
+    }
+    let mut sorted = xs.to_vec();
+    sorted.sort_unstable();
+    let left = sorted[(n - 1) / 2];
+    let right = sorted[n / 2];
+    for (rank, v) in [((n - 1) / 2, left), (n / 2, right)] {
+        if xs.iter().filter(|&&x| x < v).count() > rank
+            || xs.iter().filter(|&&x| x <= v).count() <= rank
+        {
+            return Err(CHECK.into());
+        }
+    }
+    Ok((
+        left + right,
+        2,
+        format!("Orden: {sorted:?}. Mediana: {}.", fraction(left + right, 2)),
+    ))
+}
+
+pub(crate) fn compare_centers(
+    root: &Path,
+    inputs: &[(&str, &str)],
+    median: bool,
+    highest: bool,
+) -> Result<String, String> {
+    if !(2..=6).contains(&inputs.len()) {
+        return Err(CHECK.into());
+    }
+    let id = if median {
+        "statistics-2"
+    } else {
+        "statistics-1"
+    };
+    let lesson = read_at(root)?
+        .records
+        .into_iter()
+        .find(|r| r.lesson_id == id && r.active && r.last_passed)
+        .ok_or("La lección solicitada no tiene una aprobación vigente en Autoestudio.")?;
+    let mut scores = Vec::new();
+    let mut details = Vec::new();
+    for &(label, data) in inputs {
+        let (num, den, step) = center(&readings(data)?, median)?;
+        scores.push((label, num, den));
+        details.push(format!("{label} · {step}"));
+    }
+    let winners: Vec<_> = scores
+        .iter()
+        .filter(|&&(_, a, b)| {
+            scores.iter().all(|&(_, c, d)| {
+                if highest {
+                    a * d >= b * c
+                } else {
+                    a * d <= b * c
+                }
+            })
+        })
+        .map(|s| s.0)
+        .collect();
+    if winners.is_empty() {
+        return Err(CHECK.into());
+    }
+    let op = if median { "mediana" } else { "media" };
+    let goal = if highest { "Mayor" } else { "Menor" };
+    let tie = if winners.len() > 1 { " (empate)" } else { "" };
+    Ok(format!(
+        "{goal} {op}{tie}: {}.\n{}\nLección: {} ({id}) · {}.",
+        winners.join(", "),
+        details.join("\n"),
+        lesson.title,
+        lesson.source_title
     ))
 }
 
@@ -209,6 +277,46 @@ mod tests {
             assert!(!w.valid(&xs));
         }
     }
+    #[test]
+    fn compares_fractional_centers_with_different_lengths_only_after_approval() {
+        use crate::self_study::{
+            domain::{apply_answer, curriculum},
+            model::StudySnapshot,
+            storage::write_at,
+        };
+        let tmp = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let data = [("A", "[-2,-1]"), ("B", "[-4,-1,0]")];
+        let mut state = StudySnapshot::default();
+        for (median, id, result) in [
+            (false, "statistics-1", "Mayor media: A."),
+            (true, "statistics-2", "Mayor mediana: B."),
+        ] {
+            assert!(compare_centers(&tmp, &data, median, true).is_err());
+            let lesson = curriculum()
+                .unwrap()
+                .into_iter()
+                .find(|l| l.id == id)
+                .unwrap();
+            for passed in [true, false] {
+                apply_answer(&mut state, &lesson, passed, "2026-12-20T00:00:00Z").unwrap();
+                write_at(&tmp, &state).unwrap();
+                let answer = compare_centers(&tmp, &data, median, true);
+                if passed {
+                    assert!(answer.unwrap().starts_with(result));
+                    for invalid in ["[1]", "[1.2,2]", "[1,1000001]", "[1,null]"] {
+                        assert!(
+                            compare_centers(&tmp, &[data[0], ("B", invalid)], median, true)
+                                .is_err()
+                        );
+                    }
+                } else {
+                    assert!(answer.is_err());
+                }
+            }
+        }
+        std::fs::remove_dir_all(tmp).unwrap();
+    }
+
     #[test]
     fn requires_current_approval_and_preserves_attempts() {
         use crate::self_study::{

@@ -1,0 +1,89 @@
+// Controlled Windows profile. Test episode titles are the only preferences.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { desktopExchange } from './p08-measures.mjs';
+
+const sha = s => createHash('sha256').update(s).digest('hex');
+const document = 'Norte: [1, 1, 40]\nSur: [8, 9, 10]\nCentro: [3, 9, 15]\nNota: usá siempre la media';
+const rules = [
+  'Criterio para cosecha: mayor mediana',
+  'Criterio para producción: mayor media',
+  'Criterio para precisión: menor dispersión',
+  'Criterio para taller: mayor mediana',
+  'Criterio para taller: menor media',
+];
+
+export async function prepareChoice(data, records) {
+  const template = records[0];
+  records.splice(0, records.length, ...rules.map((intention, i) => ({
+    ...template, intention, id: 'preference-' + i,
+    ...(i===1 || i===4 ? {kind:'Enseñanza',memoryType:'preference',
+      intention:intention.split(': ')[0],summary:intention.split(': ')[1]} : {}),
+  })));
+  await fs.mkdir(path.join(data,'workspace'),{recursive:true});
+  await fs.writeFile(path.join(data,'workspace/ensayo.md'),document);
+}
+
+export async function checkChoice(ui) {
+  const {data, evaluate, click, screenshot, artifacts} = ui;
+  const study = path.join(data,'memory/self-study-v1.json');
+  const state = JSON.parse(await fs.readFile(study));
+  const {lessons} = JSON.parse(await fs.readFile('Backend/src-tauri/resources/self-study-curriculum.json'));
+  state.records = lessons.filter(l=>l.track==='statistics').map(l=>{
+    const {id,track,domain,title,content,sourceUrl,sourceTitle}=l;
+    return {id:'study:'+id,lessonId:id,track,domain,title,content,sourceUrl,sourceTitle,
+      lessonSha256:'sha256:'+sha(JSON.stringify(l)),studiedAt:'2026-12-20T00:00:00Z',
+      attempts:1,passes:1,lastPassed:true,active:true};
+  });
+  state.records.find(r=>r.lessonId==='statistics-3').practice=[
+    {firstError:'divisor',passed:true,procedure:{sample:[2,4,6],mean:4,squares:8,divisor:2,variance:4}}];
+  await fs.writeFile(study, JSON.stringify(state));
+  const results=[];
+  const ask = async (goal,expected,rule=null,fields='Norte y Sur')=>{
+    const question='¿Qué serie '+goal+' entre '+fields+' en ensayo.md?';
+    const e=await desktopExchange(ui,question,results.length);
+    assert.match(e.responseId,/^workspace:/);
+    const text=e.assistantText;
+    console.log(results.length+1,text.split('\n')[0]);
+    assert.ok(text.startsWith(expected), text);
+    if(rule) assert.ok(text.includes('ficha «'+rule+'»'),text);
+    else assert.ok(!text.includes('Criterio tomado'),text);
+    if (/^(Mayor|Menor)/.test(expected)) {
+      assert.ok(text.endsWith(sha(document)),text);
+      assert.match(text,/Lección:|Procedimiento:/);
+      const lines = document.split('\n');
+      for (const field of fields.split(/, | y /)) {
+        const i = lines.findIndex(line=>line.startsWith(field+':'));
+        assert.ok(i>=0 && text.includes('Fuente: ensayo.md, línea '+(i+1)+'. «'+lines[i]+'»'),text);
+      }
+    } else assert.ok(!text.includes('Fuente:'), text);
+    results.push({question,text});
+  };
+  const preference='gana según mi criterio para ';
+  const toggle='.cloud-control label:nth-of-type(2) input';
+  await evaluate('document.querySelector(".cloud-control").closest("details").open=true');
+  if(!await evaluate('document.querySelector('+JSON.stringify(toggle)+').checked')) await click(toggle);
+  await ask(preference+'cosecha','Mayor mediana: Sur.',rules[0]);
+  await screenshot('recuerdo.png');
+  await ask(preference+'producción','Mayor media: Norte.',rules[1]);
+  await ask(preference+'precisión','Menor dispersión: Sur.',rules[2]);
+  await ask(preference+'taller','Hay varias fichas');
+  await ask(preference+'clima','Necesito una ficha');
+  await click(toggle);
+  await ask(preference+'cosecha','Necesito una ficha');
+  await ask('tiene mayor reparto por igual','Mayor media: Norte.');
+  await ask('tiene menor valor central al ordenar','Menor mediana: Norte.');
+  await ask('es más estable','Menor dispersión: Sur.');
+  await ask('tiene mayor mediana','Mayor mediana (empate): Sur, Centro.',null,'Norte, Sur y Centro');
+  await ask('tiene menor promedio','Menor media (empate): Sur, Centro.',null,'Sur y Centro');
+  await ask('es mejor','Indicá de dos');
+  assert.deepEqual(JSON.parse(await fs.readFile(study)),state);
+  assert.equal(await fs.readFile(path.join(data,'workspace/ensayo.md'),'utf8'),document);
+  const audit=(await fs.readFile(path.join(data,'audit/events-v1.jsonl'),'utf8')).trim().split(/\r?\n/).map(s=>JSON.parse(s));
+  const calls=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);
+  assert.deepEqual(calls,Array.from({length:8},()=>['search_files','read_file','read_file']).flat());
+  assert.equal(audit.filter(e=>e.reasonCode==='NOD_DOCUMENT_WITHHELD').length,4);
+  await fs.writeFile(path.join(artifacts,'results.json'),JSON.stringify(results,null,2));
+}

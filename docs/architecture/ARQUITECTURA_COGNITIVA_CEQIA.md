@@ -70,6 +70,8 @@ Si la respuesta falla, se indica el primer paso incorrecto o se solicita otro JS
 
 El [procedimiento de varianza](P12_TRANSFERENCIA_NOD.md#procedimientos-verificados) se conserva como un ejemplo comprobado asociado al intento aprobado. El planificador local decide el número de cálculos a partir de los campos solicitados y la dirección de la comparación según la pregunta. Verifica los pasos con la identidad de diferencias entre pares y conserva empates. Los pasos disponibles están definidos en Rust.
 
+La [elección del procedimiento](P12_ELECCION_MODELOS.md) admite una medida explícita o una regla revisada del propietario. Conversación solo pasa títulos de episodios y pares de título y contenido de preferencias autorizadas. Memoria contrasta el origen con el registro local y su vigencia. NOD solo recibe la ruta de lectura. Rust verifica los valores y vuelve a comprobar la regla antes de citarla. En Autoestudio un error recurrente puede activar una corrección aprobada de otro ejercicio. Las pruebas sin pistas permanecen separadas.
+
 La lección conserva su identidad y su huella. Este mecanismo no entrena los pesos ni crea un segundo proceso de inferencia. Las tareas de fondo respetan la pausa de estudio y ceden el motor a la voz. La herramienta de cálculo de Conversación sigue funcionando por separado. El tutor sigue limitado a ternas de resultados enteros. La [consulta documental con NOD](P12_TRANSFERENCIA_NOD.md) acepta listas de longitud variable y resultados fraccionarios, sin modificar el avance de estudio.
 
 #### Evidencia de CEQIA 0.2 Alfa

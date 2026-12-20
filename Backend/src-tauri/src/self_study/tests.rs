@@ -822,6 +822,12 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
     assert_eq!(history.len(),2);
     assert!(history.iter().all(|p| p.passed && p.first_error == Some(model::Step::Divisor)));
     assert!(prompts::adaptive_request(&lesson,2,None,history).to_string().contains("Revisá el divisor"));
+    let replay = prompts::adaptive_request(&lesson,2,None,history).to_string();
+    assert!(replay.contains("Corrección anterior verificada con [3, 6, 9]"));
+    let mut failures=history.clone();
+    for trial in &mut failures {trial.passed=false;trial.procedure=None;}
+    let fallback = prompts::adaptive_request(&lesson,2,None,&failures).to_string();
+    assert!(!fallback.contains("Corrección anterior") && !fallback.contains("Repaso anterior"));
     assert_eq!(prompts::adaptive_request(&lesson,8,None,history),prompts::study_request(&lesson,8,None));
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
     save_attempt(&store.0,&lesson,2,Err(StudyRequestFailure::Other),None,now,||false).unwrap();
@@ -852,6 +858,7 @@ fn live_adaptive_practice() {
             let history = state.records.first().map_or(&[][..], |r| r.practice.as_slice());
             let body = prompts::adaptive_request(&lesson,offset,None,history);
             let focused = body.to_string().contains("error recurrente");
+            let replayed = body.to_string().contains("Corrección anterior verificada");
             let first = ask(body).await;
             let fault = prompts::first_error(&first, offset);
             let final_reply = match prompts::variance_feedback(&first,&lesson,offset) {
@@ -873,7 +880,7 @@ fn live_adaptive_practice() {
             }
             direct += usize::from(passed && fault.is_none());
             corrected += usize::from(passed && fault.is_some());
-            println!("ejercicio={offset} refuerzo={focused} error={fault:?} aprobado={passed}");
+            println!("ejercicio={offset} refuerzo={focused} ejemplo={replayed} error={fault:?} aprobado={passed}");
         }
         println!("primer intento={direct}/6 corregidos={corrected} aprobados={}/6",direct+corrected);
     });

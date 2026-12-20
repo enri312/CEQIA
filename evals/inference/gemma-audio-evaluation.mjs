@@ -16,7 +16,7 @@ async function api(route,body){const r=await fetch('http://127.0.0.1:11434'+rout
 if((await api('/api/ps')).models.length)throw Error('Another model is loaded');
 const report={date:new Date().toISOString(),fixture:'Windows Zira synthetic English speech; not live microphone or Spanish speech',memoryWrites:false,results:[]};
 const save=()=>fs.writeFileSync(root+'/audio-results.json',JSON.stringify(report,null,2));
-for(const model of ['gemma4:e2b','gemma4:e4b']) {
+for(const model of ['gemma4:e2b']) {
  try {
   await api('/api/chat',{model,messages:[{role:'user',content:'Responde OK.'}],think:false,stream:false,keep_alive:'5m',options:{num_ctx:4096,num_predict:10}});
   for(const kind of ['speech','silence','no_audio']){

@@ -171,6 +171,23 @@ pub(super) fn adaptive_request(lesson: &Lesson, attempt: usize, hint: Option<&st
         .max_by_key(|(_, count)| *count);
     if let Some((step, _)) = focus {
         let advice = reminder(step);
+        // Replay only a verified correction of this same error, never the target sample.
+        let example = recent.clone()
+            .filter(|trial| trial.passed && trial.first_error == Some(step))
+            .filter_map(|trial| trial.procedure.as_ref())
+            .find(|proof| proof.sample != sample(attempt));
+        if example.is_some() || history.last().is_some_and(|trial| !trial.passed) {
+            let original = body["messages"][1]["content"].as_str().unwrap();
+            body["messages"][1]["content"] = original.lines()
+                .filter(|line| !line.starts_with("Repaso anterior "))
+                .collect::<Vec<_>>().join("\n").into();
+        }
+        if let Some(proof) = example {
+            let text = format!("Corrección anterior verificada con {:?}: media {}, suma de cuadrados {}, divisor {}, varianza {}. Usá el método con los datos nuevos.",
+                proof.sample,proof.mean,proof.squares,proof.divisor,proof.variance);
+            let question = body["messages"][1]["content"].as_str().unwrap();
+            body["messages"][1]["content"] = format!("{text}\n{question}").into();
+        }
         if hint != Some(advice) {
             let question = body["messages"][1]["content"].as_str().unwrap();
             body["messages"][1]["content"] = format!("{question}\nRepaso de un error recurrente. {advice}").into();
@@ -259,7 +276,11 @@ mod tests {
         let next: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
             "../../../../evals/fixtures/p12-procedures.json"
         )).unwrap();
-        for mut xs in sets.into_iter().chain(fresh).chain(next).flatten() {
+        let choice: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-choice.json"
+        )).unwrap();
+        let reserved: [[[i32;3];10];2] = serde_json::from_value(choice["sets"].clone()).unwrap();
+        for mut xs in sets.into_iter().chain(fresh).chain(next).chain(reserved).flatten() {
             xs.sort_unstable();
             assert!(seen.insert(xs));
         }

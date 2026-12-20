@@ -47,6 +47,24 @@ pub(crate) fn reviewed_episode_titles(payload: &str) -> Vec<String> {
     titles
 }
 
+/// Keep episode input separate from an explicitly confirmed title and value.
+pub(crate) fn reviewed_criteria(payload: &str) -> Vec<(String, Option<String>)> {
+    let mut entries: Vec<_> = reviewed_episode_titles(payload).into_iter()
+        .map(|title| (title, None)).collect();
+    for line in memory_section(payload).unwrap_or_default().lines() {
+        let Some(entry) = CITATION_ENTRY.captures(line) else { continue };
+        if line.contains("(referencia recortada)") { continue; }
+        let Some(rest) = line[entry.get(0).unwrap().end()..].strip_prefix("[PREFERENCIA CONFIRMADA] ")
+            .and_then(|s| s.strip_prefix(&entry[2]))
+            .and_then(|s| s.strip_prefix(": ")) else { continue };
+        let Some(value) = JSON_STRING.find(rest).filter(|m| m.start() == 0) else { continue };
+        if let (Ok(title), Ok(summary)) = (serde_json::from_str(&entry[2]), serde_json::from_str(value.as_str())) {
+            entries.push((title, Some(summary)));
+        }
+    }
+    entries
+}
+
 pub(crate) fn memory_section(payload: &str) -> Option<&str> {
     payload
         .split("\n\n")

@@ -144,7 +144,25 @@ fn field<'a>(text: &'a str, key: &str) -> Result<(usize, &'a str, &'a str), Stri
     Ok(hit)
 }
 
-fn comparison(message: &str) -> Result<Option<(String, Vec<String>, bool)>, String> {
+enum Method {
+    Variance,
+    Mean,
+    Median,
+}
+
+struct Plan {
+    file: String,
+    keys: Vec<String>,
+    method: Method,
+    highest: bool,
+    evidence: Option<(String, String)>,
+}
+
+fn comparison(
+    root: &Path,
+    message: &str,
+    titles: &[(String, Option<String>)],
+) -> Result<Option<Plan>, String> {
     use regex::Regex;
     use std::sync::LazyLock;
     let lower = message.trim().trim_start_matches('¿').to_lowercase();
@@ -153,7 +171,7 @@ fn comparison(message: &str) -> Result<Option<(String, Vec<String>, bool)>, Stri
     }
     static FORM: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
-        r"(?i)^¿?qu[eé] serie (es m[aá]s estable|var[ií]a menos|var[ií]a m[aá]s|tiene mayor dispersi[oó]n) entre ([\p{L}\d _.,-]+) en ([\p{L}\d _./-]+\.(?:md|txt))[?]?$"
+        r"(?i)^¿?qu[eé] serie (es m[aá]s estable|var[ií]a menos|var[ií]a m[aá]s|tiene (?:mayor|menor) (?:dispersi[oó]n|media|mediana|promedio|valor central al ordenar|reparto por igual)|gana seg[uú]n mi criterio para [\p{L}\d_-]{2,40}) entre ([\p{L}\d _.,-]+) en ([\p{L}\d _./-]+\.(?:md|txt))[?]?$"
     ).unwrap()
     });
     let usage="Indicá de dos a seis campos distintos. Ejemplo: ¿Qué serie es más estable entre Norte y Sur en datos.md?";
@@ -181,20 +199,64 @@ fn comparison(message: &str) -> Result<Option<(String, Vec<String>, bool)>, Stri
         return Err(usage.into());
     }
     let goal = m[1].to_lowercase();
-    Ok(Some((
-        m[3].to_string(),
+    let evidence = if goal.starts_with("gana ") {
+        let topic = goal.split_whitespace().last().ok_or(usage)?.to_string();
+        let title = crate::memory::reviewed_criterion(root, titles, &topic)?;
+        Some((topic, title))
+    } else {
+        None
+    };
+    let decision = if let Some((_, title)) = &evidence {
+        title.split_once(": ").ok_or(usage)?.1.to_lowercase()
+    } else {
+        goal.trim_start_matches("tiene ").to_string()
+    };
+    let method = match decision.as_str() {
+        "mayor media"
+        | "menor media"
+        | "mayor promedio"
+        | "menor promedio"
+        | "mayor reparto por igual"
+        | "menor reparto por igual" => Method::Mean,
+        "mayor mediana"
+        | "menor mediana"
+        | "mayor valor central al ordenar"
+        | "menor valor central al ordenar" => Method::Median,
+        "mayor dispersión" | "mayor dispersion" | "menor dispersión" | "menor dispersion"
+        | "es más estable" | "es mas estable" | "varía más" | "varia más" | "varia mas"
+        | "varía mas" | "varía menos" | "varia menos" => Method::Variance,
+        _ => {
+            return Err(
+                "Necesito un criterio inequívoco: mayor o menor media, mediana o dispersión."
+                    .into(),
+            )
+        }
+    };
+    let highest =
+        decision.starts_with("mayor ") || decision.ends_with("más") || decision.ends_with("mas");
+    Ok(Some(Plan {
+        file: m[3].to_string(),
         keys,
-        goal.contains("mayor") || goal.ends_with("más") || goal.ends_with("mas"),
-    )))
+        method,
+        highest,
+        evidence,
+    }))
 }
 
-pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
+pub(super) fn query(
+    root: &Path,
+    message: &str,
+    titles: &[(String, Option<String>)],
+) -> Result<(String, bool), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
     }
-    let plan = comparison(message)?;
+    let plan = comparison(root, message, titles)?;
     let normalized;
-    let message = if let Some((path, keys, _)) = &plan {
+    let message = if let Some(Plan {
+        file: path, keys, ..
+    }) = &plan
+    {
         normalized = format!("{PREFIX}: {path} | {}", keys[0]);
         &normalized
     } else if message.trim().to_lowercase().starts_with(PREFIX) {
@@ -226,7 +288,13 @@ pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
     let read = || execute_read_only_tool(root, &python, "read_file", &json!({"subpath":path}));
     let first = read()?;
     let (text, hash) = checked(&first, path)?;
-    let answer = if let Some((_, keys, highest)) = &plan {
+    let answer = if let Some(Plan {
+        keys,
+        highest,
+        method,
+        ..
+    }) = &plan
+    {
         let mut inputs = Vec::new();
         let mut citations = Vec::new();
         for key in keys {
@@ -237,7 +305,15 @@ pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
         }
         format!(
             "{}\n{}",
-            transfer::compare(root, &inputs, *highest)?,
+            match method {
+                Method::Variance => transfer::compare(root, &inputs, *highest)?,
+                Method::Mean | Method::Median => transfer::compare_centers(
+                    root,
+                    &inputs,
+                    matches!(method, Method::Median),
+                    *highest
+                )?,
+            },
             citations.join("\n")
         )
     } else {
@@ -252,7 +328,19 @@ pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
     if checked(&read()?, path)?.1 != hash {
         return Err(CHANGED.into());
     }
-    Ok(format!("{answer}\nSHA-256: {hash}"))
+    let evidence = plan.and_then(|p| p.evidence);
+    let citation = if let Some((topic, title)) = &evidence {
+        if crate::memory::reviewed_criterion(root, titles, topic)? != *title {
+            return Err("La ficha cambió durante la consulta. Revisá el criterio.".into());
+        }
+        format!("\nCriterio tomado de la ficha «{title}».")
+    } else {
+        String::new()
+    };
+    Ok((
+        format!("{answer}{citation}\nSHA-256: {hash}"),
+        evidence.is_some(),
+    ))
 }
 
 #[cfg(test)]
@@ -292,6 +380,63 @@ mod tests {
         }
         assert!(!requested("Calculá la media de 1, 2 y 3"));
     }
+    #[test]
+    fn preference_needs_current_reviewed_unambiguous_episode() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        std::fs::create_dir_all(root.join("memory")).unwrap();
+        let file = root.join("memory/records.json");
+        let title = "Criterio para cosecha: mayor mediana";
+        let titles = vec![(title.to_owned(), None)];
+        let valid = json!({"id":"a","kind":"Conversación","intention":title,
+            "startedAt":"2026-12-20T00:00:00Z","finishedAt":"2026-12-20T00:01:00Z",
+            "memoryType":"episodic","memoryStatus":"confirmed","source":"owner"});
+        let q = "¿Qué serie gana según mi criterio para cosecha entre Norte y Sur en datos.md?";
+        std::fs::write(&file, json!([valid]).to_string()).unwrap();
+        assert!(comparison(&root, q, &[]).is_err());
+        let plan = comparison(&root, q, &titles).unwrap().unwrap();
+        assert!(matches!(plan.method, Method::Median) && plan.highest);
+        let mut other = valid.clone();
+        other["id"] = json!("b");
+        other["intention"] = json!("Criterio para cosecha: mayor media");
+        std::fs::write(&file, json!([valid, other]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).is_err());
+        std::fs::write(&file, json!([other]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).is_err());
+        let unknown = vec![("Criterio para clima: menor media".to_owned(), None)];
+        assert!(
+            crate::memory::reviewed_criterion(&root, &unknown, "cosecha")
+                .unwrap_err()
+                .starts_with("Necesito una ficha")
+        );
+        let mut hidden = valid;
+        hidden["suppressionStatus"] = json!("suppressed");
+        hidden["suppressionReason"] = json!("ownerChoice");
+        hidden["suppressionUpdatedAt"] = json!("2026-12-20T00:02:00Z");
+        std::fs::write(&file, json!([hidden]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).is_err());
+        let payload = "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n- [F1] \"Criterio para cosecha\" [PREFERENCIA CONFIRMADA] \"Criterio para cosecha\": \"menor media\" · Fuente: \"owner\"";
+        let reviewed = crate::conversation::attribution::reviewed_criteria(payload);
+        let mut preference = other;
+        preference["kind"] = json!("Enseñanza");
+        preference["intention"] = json!("Criterio para cosecha");
+        preference["memoryType"] = json!("preference");
+        preference["summary"] = json!("menor media");
+        std::fs::write(&file, json!([preference]).to_string()).unwrap();
+        let plan = comparison(&root, q, &reviewed).unwrap().unwrap();
+        assert!(matches!(plan.method, Method::Mean) && !plan.highest);
+        for marker in [
+            "[CONFLICTO DEL DATO PEDIDO] [PREFERENCIA CONFIRMADA]",
+            "(referencia recortada)",
+        ] {
+            let changed = payload.replace("[PREFERENCIA CONFIRMADA]", marker);
+            assert!(crate::conversation::attribution::reviewed_criteria(&changed).is_empty());
+        }
+        preference["summary"] = json!("mayor media");
+        std::fs::write(&file, json!([preference]).to_string()).unwrap();
+        assert!(comparison(&root, q, &reviewed).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn precise_source_required() {
         let mut c = json!({"entries":[{"type":"file","path":"a/x.md"},{"type":"file","path":"b/x.md"}],"limit_reached":false});
