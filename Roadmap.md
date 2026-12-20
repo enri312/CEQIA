@@ -1,15 +1,17 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-19**.  
+Última actualización: **2026-12-20**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
 **CEQIA 0.2 Alfa · 75 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 19 de diciembre de 2026
+## Prioridad actual · 20 de diciembre de 2026
 
-[P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio. P12 sigue abierto para medir transferencia con ejercicios inéditos. La revisión de NOD propone verificar la procedencia de fragmentos antes de ampliar su uso en cadenas de lectura.
+[P12 en curso y consulta verificada con NOD](docs/architecture/P12_TRANSFERENCIA_NOD.md) · En las dos series de varianza, Gemma sin ayuda obtuvo 0/10 y 0/10. La ruta explícita con NOD y Rust obtuvo 10/10 y 10/10 en la ventana de escritorio. Mantener separados ambos resultados. El siguiente ensayo debe usar otras muestras tras practicar la suma de cuadrados y la elección del divisor.
+
+[P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 
 [P13 completado en Tauri](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). Diez consultas en Conversación y el visor verificaron la persistencia de una relación, el permiso de recuerdos, el retiro, la restauración y la invalidación tras modificar una ficha.
 

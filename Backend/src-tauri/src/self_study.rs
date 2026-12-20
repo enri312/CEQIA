@@ -5,6 +5,7 @@ mod domain;
 mod model;
 mod prompts;
 mod storage;
+pub(crate) mod transfer;
 
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;

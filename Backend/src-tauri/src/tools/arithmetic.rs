@@ -175,7 +175,7 @@ fn normalized_question(message: &str) -> Option<String> {
     Some(normalized.split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
-fn fraction(numerator: i128, denominator: i128) -> String {
+pub(crate) fn fraction(numerator: i128, denominator: i128) -> String {
     let divisor = gcd(numerator.abs(), denominator.abs());
     let numerator = numerator / divisor * denominator.signum();
     let denominator = denominator.abs() / divisor;

@@ -64,11 +64,11 @@ La evaluación automática reconoce expresiones concretas de abstención. Revisa
 
 ### Cómo se evalúa la varianza
 
-En CEQIA 0.2 Alfa, cada ejercicio de `statistics-3` rota entre ocho ternas de media y varianza enteras. Gemma devuelve la media, suma de cuadrados, divisor y varianza. La primera petición incluye la regla general sin operaciones específicas resueltas. Rust calcula los cuatro valores de forma independiente.
+En CEQIA 0.2 Alfa, `statistics-3` alterna bloques de ocho ejercicios de repaso con bloques de ocho ternas de práctica tomadas de una secuencia reproducible de 1024 muestras distintas. Gemma devuelve la media, suma de cuadrados, divisor y varianza. En repaso la primera petición incluye la regla general. En práctica se suprime la regla en el primer intento. Rust calcula los cuatro valores de forma independiente.
 
 Si la respuesta falla, se indica el primer paso incorrecto o se solicita otro JSON cuando el formato o el rango numérico impiden evaluarla. Sólo se permite una segunda respuesta pedagógica. Para ternas simétricas la guía indica las diferencias, y para las asimétricas también descompone cada cuadrado. Gemma tiene que completar los resultados. El ejercicio se califica una sola vez. Si la respuesta final es inválida se conserva el avance previo. Un resultado evaluable pero incorrecto cuenta como fallo. El historial contiene el resultado final sin separar todavía los aprobados con ayuda. La prueba `live_variance_tutor` sí distingue las dos vías.
 
-La lección conserva su identidad y su huella. Este mecanismo no entrena los pesos ni crea un segundo proceso de inferencia. Las tareas de fondo respetan la pausa de estudio y ceden el motor a la voz. La herramienta de cálculo de Conversación sigue funcionando por separado. Quedan pendientes las fracciones, las longitudes variables y un banco de prueba independiente.
+La lección conserva su identidad y su huella. Este mecanismo no entrena los pesos ni crea un segundo proceso de inferencia. Las tareas de fondo respetan la pausa de estudio y ceden el motor a la voz. La herramienta de cálculo de Conversación sigue funcionando por separado. El tutor sigue limitado a ternas de resultados enteros. La [consulta documental con NOD](P12_TRANSFERENCIA_NOD.md) acepta listas de longitud variable y resultados fraccionarios, sin modificar el avance de estudio.
 
 #### Evidencia de CEQIA 0.2 Alfa
 
@@ -80,7 +80,7 @@ Prueba local con Gemma 4 E2B Q4_K_M, llama.cpp, contexto de 4.096 tokens, 16 cap
 | Cuatro asimétricas | 0 | 2 | 2 |
 | Total | 2/8 | 4/6 | 6/8 |
 
-El verificador rechazó las respuestas finales para [2, 3, 7] y [3, 7, 8]. La comprobación en vivo exige cuatro aciertos finales en las muestras simétricas. Las asimétricas se informan por separado. La prueba independiente de transferencia continúa abierta. El historial de uso personal no se utiliza para las pruebas. Los resultados no se extrapolan a otros temas.
+El verificador rechazó las respuestas finales para [2, 3, 7] y [3, 7, 8]. La comprobación en vivo exige cuatro aciertos finales en las muestras simétricas. Las asimétricas se informan por separado. La [prueba independiente de transferencia](P12_TRANSFERENCIA_NOD.md) del 20 de diciembre obtuvo 0/10 en cada serie sin ayuda. P12 sigue abierto. El historial de uso personal no se utiliza para las pruebas. Los resultados no se extrapolan a otros temas.
 
 ### Cómo se consultan las asociaciones persistentes
 

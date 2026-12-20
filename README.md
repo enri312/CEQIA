@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Consultar y comprobar documentos con NOD** · En Conversación con Gemma local, escribí `Consulta en el espacio de trabajo: informe.md | Producción | mediana` para una línea como `Producción: [8, 2, 11, 4]`. CEQIA comprueba la aprobación de la lección, calcula la mediana y cita la línea. Omití `| mediana` para leer el dato literal. [Uso, pruebas y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md).
+
 **Cálculo por pasos en Conversación** · Probá «Suma 2,75 m y 85 cm en cm» con Gemma local. CEQIA muestra la conversión, la suma y su comprobación antes de responder 360 cm. También admite promedios, áreas y perímetros de rectángulos. [Ejemplos y límites de P08](docs/architecture/P08_MEDIDAS_NOD.md).
 
 - **Fechas y personas.** En Conversación local, preguntá «¿Quién autorizó el proyecto Mirlo?» o «¿Cuál es la fecha de la reunión Mirlo?» con tus propias fichas. CEQIA [cita las explicaciones y muestra versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) cuando reconoce el asunto y el dato pedido.

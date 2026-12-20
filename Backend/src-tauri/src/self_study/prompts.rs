@@ -71,7 +71,23 @@ fn sample(attempt: usize) -> [i32; 3] {
         [0, 1, 8],
         [2, 6, 13],
     ];
+    // Alternate the original review bank with fresh practice blocks. Derive
+    // everything from the persisted offset so a retry keeps the same exercise.
+    if transfer_round(attempt) {
+        let i = (attempt / 16 * 8 + attempt % 8) % 1024;
+        let mean = 22 + (i / 16) as i32;
+        let left = 3 + (i % 4) as i32;
+        let right = left + (i / 4 % 4) as i32;
+        // The three deviations add up to zero. Keep the order ascending.
+        let mut values = [mean - left, mean + left - right, mean + right];
+        values.sort_unstable();
+        return values;
+    }
     SETS[attempt % SETS.len()]
+}
+
+fn transfer_round(attempt: usize) -> bool {
+    attempt / 8 % 2 == 1
 }
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -140,6 +156,10 @@ pub(super) fn study_request(
         let question = body["messages"][1]["content"].as_str().unwrap();
         body["messages"][1]["content"] = format!("{question}\n{hint}").into();
     } else {
+        if transfer_round(attempt) {
+            body["messages"][0]["content"] =
+                "Resuelve el ejercicio y responde solo con el JSON solicitado.".into();
+        }
         body["messages"][1]["content"] = format!(
             "Ejercicio {}. Calcula la varianza muestral de {:?}. Devuelve todos los pasos solicitados.",
             lesson.id, sample(attempt)
@@ -189,6 +209,33 @@ mod tests {
             .into_iter()
             .find(|l| l.id == "statistics-3")
             .unwrap()
+    }
+
+    #[test]
+    fn practice_is_reproducible_distinct_and_separate_from_evaluation() {
+        let mut seen = std::collections::HashSet::new();
+        let sets: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-transfer.json"
+        )).unwrap();
+        for mut xs in sets.into_iter().flatten() {
+            xs.sort_unstable();
+            assert!(seen.insert(xs));
+        }
+        for attempt in (0..2048).filter(|&i| i < 8 || transfer_round(i)) {
+            let xs = sample(attempt);
+            assert!(seen.insert(xs));
+            let work = variance_solution(attempt);
+            assert_eq!(work.media * 3, xs.iter().sum::<i32>());
+            let [a, b, c] = xs;
+            assert_eq!(work.varianza * 6, (a-b).pow(2) + (b-c).pow(2) + (c-a).pow(2));
+        }
+        let first = study_request(&lesson(), 8, None);
+        let retry = study_request(&lesson(), 8, Some("Revisá"));
+        for body in [&first, &retry] {
+            assert!(body["messages"][1]["content"].as_str().unwrap().contains(&format!("{:?}", sample(8))));
+        }
+        assert!(!first.to_string().contains("diferencias"));
+        assert!(retry.to_string().contains("Revisá"));
     }
 
     #[test]

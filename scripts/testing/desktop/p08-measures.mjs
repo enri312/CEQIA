@@ -3,28 +3,34 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+export async function desktopExchange({ evaluate, send, until, click }, question, count) {
+  const history = () => evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
+  const before = await history();
+  assert.equal(before.exchangeCount, count);
+  await until(() => evaluate('document.querySelector("#ceqia-message")?.value === ""'), 'entrada vacía');
+  await evaluate('document.querySelector("#ceqia-message").focus()');
+  await send('Input.insertText', { text: question });
+  await until(() => evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'), 'revisión de chat');
+  const review = await until(() => evaluate('document.querySelector(".payload-detail pre")?.textContent'), 'contexto');
+  assert.ok(review.endsWith(question), review);
+  await click('.review-actions .primary');
+  const exchange = await until(async () => {
+    const after = await history();
+    return after.exchangeCount === before.exchangeCount + 1 && after.exchanges.at(-1);
+  }, question);
+  const answer = exchange.assistantText;
+  assert.equal(exchange.userText, question);
+  await until(async () => await evaluate('Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent') === answer, 'respuesta visible');
+  return exchange;
+}
+
 export async function checkMeasures({ evaluate, send, until, click, screenshot, data, artifacts }) {
   const cases = JSON.parse(await fs.readFile(new URL('../../../evals/fixtures/p08-medidas.json', import.meta.url)));
   assert.equal(cases.length, 10);
-  const history = () => evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
   const results = [];
   for (const [question, value, clarification] of cases) {
-    const before = await history();
-    assert.equal(before.exchangeCount, results.length);
-    await until(() => evaluate('document.querySelector("#ceqia-message")?.value === ""'), 'entrada vacía');
-    await evaluate('document.querySelector("#ceqia-message").focus()');
-    await send('Input.insertText', { text: question });
-    await until(() => evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'), 'revisión de chat');
-    const review = await until(() => evaluate('document.querySelector(".payload-detail pre")?.textContent'), 'contexto');
-    assert.ok(review.endsWith(question), review);
-    await click('.review-actions .primary');
-    const exchange = await until(async () => {
-      const after = await history();
-      return after.exchangeCount === before.exchangeCount + 1 && after.exchanges.at(-1);
-    }, question);
+    const exchange = await desktopExchange({ evaluate, send, until, click }, question, results.length);
     const answer = exchange.assistantText;
-    assert.equal(exchange.userText, question);
-    await until(async () => await evaluate('Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent') === answer, 'respuesta visible');
     if (value) {
       assert.match(exchange.responseId, /^calculation:/);
       assert.ok(answer.endsWith('Resultado: ' + value + '.'), answer);

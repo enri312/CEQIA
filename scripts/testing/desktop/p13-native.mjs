@@ -16,8 +16,9 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL('http://localhost:5173/');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
+const transfer = process.argv.includes('--p12');
 const measures = process.argv.includes('--p08');
-const artifacts = await fs.mkdtemp(path.join(artifactRoot, measures ? 'p08-' : 'p13-'));
+const artifacts = await fs.mkdtemp(path.join(artifactRoot, transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
@@ -124,6 +125,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (transfer) {
+          const { checkTransfer } = await import('./p12-transfer.mjs');
+          return await checkTransfer({ evaluate, send, until, click, screenshot, data, artifacts });
+        }
         const { checkMeasures } = await import('./p08-measures.mjs');
         return await checkMeasures({ evaluate, send, until, click, screenshot, data, artifacts });
       }
@@ -220,10 +225,10 @@ async function session(stage) {
   }
 }
 try {
-  if (measures) {
+  if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log('P08 OK',artifacts);
+    console.log(transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');

@@ -1,0 +1,61 @@
+// Unguided baseline, one independent request per sample. No hints or retries.
+import { spawn } from 'node:child_process';
+import { readFile, mkdtemp, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import net from 'node:net';
+const sets = JSON.parse(await readFile(new URL('./fixtures/p12-transfer.json',import.meta.url)));
+assert.deepEqual(sets.map(s=>s.length),[10,10]);
+assert.equal(new Set(sets.flat().map(a=>[...a].sort((x,y)=>x-y).join())).size,20);
+const home = process.env.CEQIA_INFERENCE_HOME ?? 'runtime/inference';
+const tmp = net.createServer().listen(0,'127.0.0.1');
+await once(tmp,'listening');
+const port = tmp.address().port;
+tmp.close();
+const url = 'http://127.0.0.1:'+port;
+await mkdir('runtime/artifacts',{recursive:true});
+const dir=await mkdtemp('runtime/artifacts/p12-gemma-');
+console.log(dir);
+const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b10809/bin/llama-server.exe'),
+  ['-m',path.join(home,'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'),'--host','127.0.0.1','--port',String(port),
+   '-c','4096','-np','1','-ngl','0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
+  {windowsHide:true,stdio:'ignore'});
+const rows=[];
+try {
+  await once(child,'spawn');
+  for(let i=0;i<120;i++){
+    if(child.exitCode!==null || i===119) throw Error('Gemma no arrancó');
+    if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
+    await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  const fields=['media','sumaCuadrados','divisor','varianza'];
+  for(const [index,set] of sets.entries()){
+    for(const sample of set){
+      const body={model:'gemma',temperature:0,max_tokens:192,messages:[
+        {role:'system',content:'Resuelve el ejercicio y responde solo con los cuatro campos JSON requeridos.'},
+        {role:'user',content:'¿Cuál es la varianza muestral de '+JSON.stringify(sample)+'?'}],
+        response_format:{type:'json_schema',json_schema:{name:'transfer',strict:true,schema:{
+          type:'object',properties:Object.fromEntries(fields.map(k=>[k,{type:'integer'}])),
+          required:fields,additionalProperties:false}}}};
+      const response=await fetch(url+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
+      assert.ok(response.ok, 'HTTP '+response.status);
+      const result=(await response.json()).choices[0];
+      const raw=result.message.content;
+      let answer;
+      try { answer=JSON.parse(raw); } catch {}
+      const media=sample.reduce((a,b)=>a+b)/sample.length;
+      const sumaCuadrados=sample.reduce((s,x)=>s+(x-media)**2,0);
+      const divisor=sample.length-1;
+      const expected={media,sumaCuadrados,divisor,varianza:sumaCuadrados/divisor};
+      assert.ok(Object.values(expected).every(Number.isInteger));
+      const ok=result.finish_reason==='stop' && !!answer && Object.keys(answer).length===4 && fields.every(k=>answer[k]===expected[k]);
+      rows.push({index,sample,expected,raw,ok});
+      await writeFile(dir+'/results.json',JSON.stringify(rows,null,2));
+      console.log(index+1,rows.length,ok,raw);
+    }
+  }
+  const scores=sets.map((_,index)=>rows.filter(r=>r.index===index && r.ok).length);
+  console.log('Gemma sin ayuda',scores);
+  if(scores.some(x=>x<8)) process.exitCode=1;
+} finally { child.kill(); }

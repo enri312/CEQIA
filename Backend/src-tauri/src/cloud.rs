@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, State};
 
 mod facts;
+mod nod_evidence;
 mod public_web;
 mod qwen_cpu;
 mod verify;
@@ -588,6 +589,7 @@ fn validate_avatar_text_request(request: &CloudRequest) -> Result<(), String> {
         || crate::media::actions::clarification(message).is_some()
         || crate::desktop_actions::direct_target(message).is_some()
         || crate::desktop_actions::tool_candidate(message).is_some()
+        || nod_evidence::requested(message)
         || crate::nod_executor::workspace_turn_candidate(message)
     {
         return Err("Abrí Conversación para revisar y autorizar esa acción.".into());
@@ -623,21 +625,24 @@ pub(crate) async fn send_cloud_message(
     }
     validate_cloud_request(&request)?;
 
-    let timeline = direct_memory_timeline(&request);
+    let document_query = request.provider == "llamacpp"
+        && request.voice_session_id.is_none() && request.vision.is_none()
+        && !request.avatar_text && nod_evidence::requested(&request.message);
+    let timeline = if document_query { None } else { direct_memory_timeline(&request) };
     let timeline_rendered = timeline.is_some();
-    let links = direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app));
+    let links = if document_query { None } else { direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app)) };
     let linked = links.is_some();
-    let calculation = if timeline_rendered || linked { None } else { direct_calculation_response(&request) };
+    let calculation = if document_query || timeline_rendered || linked { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
     let uses_local_answer = calculated || timeline_rendered || linked;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
         response.response_id.starts_with("calculation-clarification:")
     });
-    let media_action = !uses_local_answer
+    let media_action = !uses_local_answer && !document_query
         && request.provider == "llamacpp"
         && (crate::media::actions::parse_request(&request.message).is_some()
             || crate::media::actions::clarification(&request.message).is_some());
-    let desktop_action = !uses_local_answer
+    let desktop_action = !uses_local_answer && !document_query
         && request.provider == "llamacpp"
         && crate::desktop_actions::direct_target(&request.message).is_some();
     let workspace_action = !uses_local_answer
@@ -646,7 +651,7 @@ pub(crate) async fn send_cloud_message(
         && request.provider == "llamacpp"
         && request.voice_session_id.is_none()
         && request.vision.is_none()
-        && crate::nod_executor::workspace_turn_candidate(&request.message);
+        && (document_query || crate::nod_executor::workspace_turn_candidate(&request.message));
     let audit_source = if desktop_action || media_action || workspace_action {
         AuditSource::Capability
     } else {
@@ -690,7 +695,9 @@ pub(crate) async fn send_cloud_message(
         AuditOutcome::Pending,
         None,
         Some(request_digest.clone()),
-        if needs_clarification {
+        if document_query {
+            "NOD_DOCUMENT_REQUESTED"
+        } else if needs_clarification {
             "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
         } else if calculated {
             "LOCAL_CALCULATION_ACCEPTED"
@@ -718,7 +725,7 @@ pub(crate) async fn send_cloud_message(
         .min(86_400_000);
     match result {
         Ok(mut response) => {
-            let historical_comparison = !uses_local_answer
+            let historical_comparison = !document_query && !uses_local_answer
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
                 && !response.response_id.starts_with("desktop:")
@@ -730,7 +737,7 @@ pub(crate) async fn send_cloud_message(
             {
                 facts::check(&request)
             } else { None };
-            let attribution_withheld = fact_review.is_none() && !historical_comparison
+            let attribution_withheld = !document_query && fact_review.is_none() && !historical_comparison
                 && !uses_local_answer
                 && request.provider == "llamacpp"
                 && request.voice_session_id.is_none()
@@ -792,6 +799,12 @@ pub(crate) async fn send_cloud_message(
                     checked.audit
                 } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
+                } else if document_query {
+                    if response.model == "NOD · fuente verificada" {
+                        "NOD_DOCUMENT_VERIFIED"
+                    } else {
+                        "NOD_DOCUMENT_WITHHELD"
+                    }
                 } else if needs_clarification {
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {
@@ -937,6 +950,19 @@ async fn send_cloud_message_inner(
     request: &CloudRequest,
 ) -> Result<CloudResponse, String> {
     if request.provider == "llamacpp" {
+        if request.voice_session_id.is_none() && request.vision.is_none()
+            && !request.avatar_text && nod_evidence::requested(&request.message)
+        {
+            let root = crate::util::ceqia_data_root_path(app)?;
+            let message = request.message.clone();
+            let outcome = tauri::async_runtime::spawn_blocking(move || nod_evidence::query(&root, &message))
+                .await.map_err(|_| "Se interrumpió la consulta documental".to_string())?;
+            let (text, label) = match outcome {
+                Ok(text) => (text, "NOD · fuente verificada"),
+                Err(error) => (error, "NOD · revisión necesaria"),
+            };
+            return Ok(local_conversation_response(text, "Espacio de trabajo local", label, "workspace"));
+        }
         if let Some(response) = direct_reference_response(request) {
             return Ok(response);
         }
