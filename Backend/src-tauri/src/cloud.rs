@@ -20,7 +20,6 @@ use tauri::{AppHandle, State};
 mod facts;
 mod nod_evidence;
 mod public_web;
-mod qwen_cpu;
 mod verify;
 
 const SYSTEM_PROMPT: &str = concat!(

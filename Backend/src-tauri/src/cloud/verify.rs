@@ -157,7 +157,7 @@ pub(super) async fn check(
         ));
     }
     input.push_str(question);
-    Some(match super::qwen_cpu::review(&input).await {
+    Some(match crate::local_inference::review_identifier(input).await {
         Some(v) if v.trim_end_matches('.') == candidate => Review {
             // A recovered reference supports the identifier only, never other generated prose.
             text: if missing_citation {

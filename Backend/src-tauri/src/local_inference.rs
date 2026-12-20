@@ -1,6 +1,8 @@
 //! Native lifecycle and shared arbitration for chat, vision and learning.
 //! Explicit runtime controls and shared text, vision and ephemeral voice transport.
 mod priority;
+mod resources;
+mod specialists;
 
 use priority::{ForegroundIntent, RequestPriority};
 use serde::Serialize;
@@ -13,6 +15,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, TryLockError};
 use std::time::{Duration, Instant};
 
 const ADDRESS: &str = "127.0.0.1:18089";
+const IDLE_SLEEP_SECONDS: &str = "5";
 const STUDY_HTTP_TIMEOUT: Duration = Duration::from_secs(40);
 const STUDY_REQUEST_TIMEOUT: Duration = Duration::from_secs(45);
 const STUDY_TIMEOUT_ERROR: &str = "La comprobacion local de estudio excedio su plazo";
@@ -127,41 +130,63 @@ pub(crate) async fn gemma_chat(body: serde_json::Value) -> Result<serde_json::Va
     let generation = r.generation.load(Ordering::Acquire);
     tauri::async_runtime::spawn_blocking(move || {
         r.run_chat(generation, foreground, move || async move {
-            if requires_projector(&body) {
-                runtime().require_multimodal()?;
-            }
+            let mut budget = resources::Budget::start().await?;
             let http = client()?;
             check_ollama(&http).await?;
-            let response = http
-                .post("http://127.0.0.1:18089/v1/chat/completions")
-                .timeout(Duration::from_secs(180))
-                .json(&body)
-                .send()
-                .await
-                .map_err(|e| e.to_string())?;
-            let status = response.status();
-            let value = response
-                .json::<serde_json::Value>()
-                .await
-                .map_err(|e| e.to_string())?;
-            if !status.is_success() {
-                return Err(format!("Gemma rechazó la solicitud: HTTP {status}"));
-            }
-            if value
-                .pointer("/choices/0/finish_reason")
-                .and_then(|v| v.as_str())
-                == Some("length")
-            {
-                return Err(
-                    "Gemma alcanzó el límite de respuesta; no se guardó una respuesta incompleta"
-                        .into(),
-                );
-            }
-            Ok(value)
+            prepare_primary_request(&http, &mut budget).await?;
+            budget.run(async move {
+                if requires_projector(&body) {
+                    runtime().require_multimodal()?;
+                }
+                let response = http
+                    .post("http://127.0.0.1:18089/v1/chat/completions")
+                    .timeout(Duration::from_secs(180))
+                    .json(&body)
+                    .send()
+                    .await
+                    .map_err(|e| e.to_string())?;
+                let status = response.status();
+                let value = response
+                    .json::<serde_json::Value>()
+                    .await
+                    .map_err(|e| e.to_string())?;
+                if !status.is_success() {
+                    return Err(format!("Gemma rechazó la solicitud: HTTP {status}"));
+                }
+                if value
+                    .pointer("/choices/0/finish_reason")
+                    .and_then(|v| v.as_str())
+                    == Some("length")
+                {
+                    return Err(
+                        "Gemma alcanzó el límite de respuesta; no se guardó una respuesta incompleta"
+                            .into(),
+                    );
+                }
+                Ok(value)
+            }).await
         })
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Both specialists share Gemma's request lock and foreground reservation.
+/// A stopped or replaced generation cannot publish a late review.
+pub(crate) async fn review_identifier(input: String) -> Option<String> {
+    review_identifier_chain(input).await?["decision"].as_str().map(str::to_owned)
+}
+
+async fn review_identifier_chain(input: String) -> Option<serde_json::Value> {
+    let r = runtime();
+    let foreground = r.priority.reserve_foreground();
+    let generation = r.current_generation();
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        r.run_chat(generation, foreground, move || async move {
+            Ok(serde_json::json!(specialists::review(&input).await))
+        })
+    }).await.ok()?.ok()?;
+    (!answer.is_null()).then_some(answer)
 }
 
 /// Study never joins the foreground queue. It yields within the polling interval
@@ -175,40 +200,94 @@ pub(crate) async fn gemma_background_chat(
     let r = runtime();
     tauri::async_runtime::spawn_blocking(move || {
         r.run_background_chat(generation, &should_yield, move || async move {
+            let mut budget = resources::Budget::start().await?;
             let http = client()?;
             check_ollama(&http).await?;
-            on_consult();
-            let response = http
-                .post("http://127.0.0.1:18089/v1/chat/completions")
-                .timeout(STUDY_HTTP_TIMEOUT)
-                .json(&body)
-                .send()
-                .await
-                .map_err(|error| {
-                    if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRANSPORT_ERROR }
-                })?;
-            if !response.status().is_success() {
-                return Err("El motor rechazo la comprobacion local de estudio".into());
-            }
-            let value: serde_json::Value = response
-                .json()
-                .await
-                .map_err(|error| {
-                    if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRUNCATED_ERROR }
-                })?;
-            if value
-                .pointer("/choices/0/finish_reason")
-                .and_then(|v| v.as_str())
-                == Some("length")
-            {
-                return Err(STUDY_TRUNCATED_ERROR.into());
-            }
-            Ok(value)
+            prepare_primary_request(&http, &mut budget).await?;
+            budget.run(async move {
+                on_consult();
+                let response = http
+                    .post("http://127.0.0.1:18089/v1/chat/completions")
+                    .timeout(STUDY_HTTP_TIMEOUT)
+                    .json(&body)
+                    .send()
+                    .await
+                    .map_err(|error| {
+                        if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRANSPORT_ERROR }
+                    })?;
+                if !response.status().is_success() {
+                    return Err("El motor rechazo la comprobacion local de estudio".into());
+                }
+                let value: serde_json::Value = response
+                    .json()
+                    .await
+                    .map_err(|error| {
+                        if error.is_timeout() { STUDY_TIMEOUT_ERROR } else { STUDY_TRUNCATED_ERROR }
+                    })?;
+                if value
+                    .pointer("/choices/0/finish_reason")
+                    .and_then(|v| v.as_str())
+                    == Some("length")
+                {
+                    return Err(STUDY_TRUNCATED_ERROR.into());
+                }
+                Ok(value)
+            }).await
         })
     })
     .await
     .map_err(|_| StudyRequestFailure::Other)?
     .map_err(|error| StudyRequestFailure::from_runtime_error(&error))
+}
+
+async fn primary_sleeping(http: &reqwest::Client) -> Result<bool, String> {
+    let props: serde_json::Value = http.get("http://127.0.0.1:18089/props").send().await
+        .map_err(|e| e.to_string())?.error_for_status().map_err(|e| e.to_string())?
+        .json().await.map_err(|e| e.to_string())?;
+    props["is_sleeping"].as_bool().ok_or_else(|| "No se pudo verificar el estado de suspensión de Gemma".into())
+}
+
+async fn wait_for_primary_sleep() -> Result<(), String> {
+    let http = client()?;
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while Instant::now() < deadline {
+        if primary_sleeping(&http).await? {
+            // The state can be advertised just before the model buffers are freed.
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    Err("Gemma no liberó su sesión antes de la revisión".into())
+}
+
+fn primary_reservation(model: &std::path::Path, projector: Option<&std::path::Path>, layers: u32)
+    -> Result<(u64, u32), String> {
+    let model_bytes = std::fs::metadata(model).map_err(|e| e.to_string())?.len();
+    let projector_bytes = projector.map(std::fs::metadata).transpose()
+        .map_err(|e| e.to_string())?.map_or(0, |m| m.len());
+    let extra_gpu = if layers == 0 { 0 } else {
+        1450_u32.saturating_add(layers.saturating_sub(24).saturating_mul(65))
+            .saturating_add(if projector.is_some() { 1300 } else { 0 })
+    };
+    Ok((resources::model_reservation(model_bytes.saturating_add(projector_bytes)), extra_gpu))
+}
+
+async fn prepare_primary_request(http: &reqwest::Client, budget: &mut resources::Budget) -> Result<(), String> {
+    if primary_sleeping(http).await? {
+        let model = crate::runtime_paths::gemma_model()?;
+        let projector = if runtime().text_only.load(Ordering::Acquire) {
+            None
+        } else {
+            Some(crate::runtime_paths::gemma_projector()?)
+        };
+        let layers = crate::runtime_paths::gpu_layers()?.parse::<u32>().map_err(|e| e.to_string())?;
+        let (ram, gpu) = primary_reservation(&model, projector.as_deref(), layers)?;
+        budget.check(ram, gpu)?;
+    } else {
+        budget.check(0, 0)?;
+    }
+    Ok(())
 }
 
 #[derive(Default)]
@@ -636,15 +715,23 @@ impl LocalInferenceRuntime {
                 ));
             }
         }
+        let layers = gpu_layers.parse::<u32>().map_err(|e| e.to_string())?;
+        let (extra_ram, extra_gpu) = primary_reservation(&model, projector.as_deref(), layers)?;
+        let mut budget = tauri::async_runtime::block_on(resources::Budget::start())?;
+        budget.check(extra_ram, extra_gpu)?;
         let mut command = Command::new(engine);
         if let Some(projector) = projector {
             command.arg("--mmproj").arg(projector).args([
-                "--mmproj-offload", "--image-min-tokens", "1120", "--image-max-tokens", "1120",
+                if layers == 0 { "--no-mmproj-offload" } else { "--mmproj-offload" },
+                "--image-min-tokens", "1120", "--image-max-tokens", "1120",
             ]);
         } else {
             command.arg("--no-mmproj")
                 .env_remove("LLAMA_ARG_MMPROJ")
                 .env_remove("LLAMA_ARG_MMPROJ_URL");
+        }
+        if layers == 0 {
+            command.args(["--device", "none", "--no-kv-offload", "--no-op-offload"]);
         }
         command.arg("-m").arg(model).args([
                 "--host",
@@ -666,6 +753,10 @@ impl LocalInferenceRuntime {
                 "http://127.0.0.1:18089",
                 "--no-cors-credentials",
                 "--no-agent",
+                "--sleep-idle-seconds",
+                IDLE_SLEEP_SECONDS,
+                "--cache-ram",
+                "128",
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -684,6 +775,7 @@ impl LocalInferenceRuntime {
         let result = tauri::async_runtime::block_on(async {
             let deadline = Instant::now() + Duration::from_secs(60);
             while Instant::now() < deadline {
+                budget.check(0, 0)?;
                 if self.cancel.load(Ordering::Acquire) {
                     return Err("Inicio cancelado por el usuario".into());
                 }
@@ -699,6 +791,7 @@ impl LocalInferenceRuntime {
                 if let Ok(response) = http.get("http://127.0.0.1:18089/health").send().await {
                     if response.status().is_success() {
                         check_ollama(&http).await?;
+                        budget.check(0, 0)?;
                         return Ok(RuntimeSnapshot {
                             running: true,
                             owned_pid: guard.as_ref().map(Child::id),
@@ -1373,6 +1466,44 @@ mod tests {
             }
         );
     }
+    #[test]
+    #[ignore = "real installed Gemma/llama.cpp, Ollama idle; no canonical memory writes"]
+    fn live_three_model_budget() {
+        let runtime = super::runtime();
+        struct Cleanup(Arc<LocalInferenceRuntime>);
+        impl Drop for Cleanup {
+            fn drop(&mut self) { let _ = self.0.stop(); }
+        }
+        let _cleanup = Cleanup(runtime.clone());
+        let before = runtime.start_profile(Some(true)).expect("Gemma solo texto");
+        assert!(before.running && before.text_only);
+        tauri::async_runtime::block_on(async {
+            let mut budget = resources::Budget::start().await.unwrap();
+            assert!(budget.check(u64::MAX, 0).is_err(), "a load without sufficient RAM must be rejected");
+            drop(budget);
+            let query = "[F1] Proyecto Yvoty: El acta de recepción quedó bajo GIRASOL-39.\n[F2] Proyecto Yvoty: La orden de traslado quedó bajo PASTO-45.\n¿Cuál es el registro del acta de recepción del proyecto Yvoty?";
+            let answer = gemma_chat(serde_json::json!({
+                "model": GEMMA_MODEL, "stream":false,"temperature":0,"max_tokens":60,
+                "messages":[{"role":"system","content":"Responde solo el código solicitado con su cita."},
+                {"role":"user","content":query}]
+            })).await.expect("Gemma responds before review");
+            println!("Gemma {:?}", answer.pointer("/choices/0/message/content"));
+            let reviewed = review_identifier_chain(query.into()).await.expect("review chain");
+            println!("Review {reviewed}");
+            for key in ["lfm", "qwen", "decision"] {
+                assert_eq!(reviewed[key].as_str().map(|s| s.trim_end_matches('.')), Some("GIRASOL-39 [F1]"), "{key}");
+            }
+            let final_turn = gemma_chat(serde_json::json!({
+                "model": GEMMA_MODEL, "stream":false,"temperature":0,"max_tokens":32,
+                "messages":[{"role":"user","content":"Responde solamente LISTO."}]
+            })).await.expect("Gemma remains available");
+            assert!(final_turn.pointer("/choices/0/message/content").and_then(|v| v.as_str()).unwrap().contains("LISTO"));
+        });
+        assert_eq!(runtime.snapshot().unwrap(), before);
+        runtime.stop().unwrap();
+        assert!(!port_occupied());
+    }
+
     #[test]
     #[ignore = "real installed Gemma/llama.cpp, Ollama idle; no canonical memory writes"]
     fn live_owned_start_inference_stop() {

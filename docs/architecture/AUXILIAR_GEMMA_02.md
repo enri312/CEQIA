@@ -67,6 +67,8 @@ La segunda etapa usa el GGUF de Qwen 3.5 4B con llama.cpp, sin iniciar Ollama. E
 
 ### Recursos y repetición
 
+Actualización del 20 de diciembre de 2026. El [planificador P18](PLANIFICADOR_RECURSOS_P18.md) reemplaza las reservas y los parámetros históricos de esta sección, integra LFM3 y Qwen bajo un bloqueo común y resuelve los pesos desde la carpeta de inferencia configurada. Los valores que siguen corresponden al ensayo anterior con Qwen.
+
 Se espera `runtime/inference/models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf` y el mismo llama-server configurado para Gemma. El auxiliar se ejecuta en localhost con puerto efímero, clave por proceso, cuatro hilos, contexto de 2048 y GPU deshabilitada para capas, operaciones y caché. No se descarga ningún modelo. Definir `CEQIA_DISABLE_QWEN=1` antes de abrir CEQIA permite desactivar la segunda opinión y mantener el control literal.
 
 Se permite una sola revisión y hasta 1800 bytes de entrada. Se requieren 5 GiB de RAM disponibles al inicio. Si baja de 1 GiB, falla la telemetría, la GPU 0 supera 3800 MiB usados o quedan menos de 256 MiB libres, se descarta la revisión. El monitor muestrea cada 200 ms. Se esperan hasta 4 segundos por la primera muestra y 60 segundos por el auxiliar. Al terminar o cancelar se cierran los procesos propios. Estas medidas no controlan los picos entre muestras ni la actividad de otros programas.

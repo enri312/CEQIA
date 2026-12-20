@@ -34,7 +34,7 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P15 · Historial, borrador y citas compartidos entre Conversación y visor actual en el ensayo nativo previo. Ver [controlador compartido](../../Frontend/src/core/conversation/conversation-app.ts) y [prueba de integración](../../Frontend/src/core/embodiment/avatar-conversation.test.ts).
 - [x] P16 · Proyección de memorias y autoestudio sin sobrescribir los originales. Ver `npm run test:obsidian`.
 - [x] P17 · Pruebas de permisos y auditoría de capacidades del escritorio. Ver [capacidades](../../Backend/src-tauri/src/capabilities.rs) y [auditoría](../../Backend/src-tauri/src/audit.rs).
-- [ ] P18 · Mantener voz, visor y modelo activos 30 minutos en 4 GB de VRAM. Publicar RAM, VRAM máxima, latencia p50/p95, fluidez y fallos. Exigir cero cierres y cero errores de memoria.
+- [ ] P18 · Mantener voz, visor y modelo activos 30 minutos en 4 GB de VRAM. Publicar RAM, VRAM máxima, latencia p50/p95, fluidez y fallos. Exigir cero cierres y cero errores de memoria. [Planificador de tres modelos](PLANIFICADOR_RECURSOS_P18.md) implementado y probado en texto con 1723 MiB de VRAM máxima y 3493 MiB de RAM disponible mínima. Pendiente convivencia prolongada y comparación de calidad del conjunto.
 - [ ] P19 · Validar el nuevo VRM en copia y obtener aprobación del autor sobre cuerpo, expresiones, ojos, físicas y acciones antes de sustituir el actual.
 - [ ] P20 · Completar siete días de uso cotidiano con reinstalación, corrección de preferencias, pruebas de recuperación y sin incidencias críticas abiertas.
 

@@ -96,6 +96,14 @@ pub(crate) fn gemma_projector() -> Result<PathBuf, String> {
     )
 }
 
+pub(crate) fn lfm_model() -> Result<PathBuf, String> {
+    resource("CEQIA_LFM3_MODEL", inference_home()?.join("models/lfm3-1.7b/LFM3-1.7B-Q4_K_M.gguf"))
+}
+
+pub(crate) fn qwen_model() -> Result<PathBuf, String> {
+    resource("CEQIA_QWEN_MODEL", inference_home()?.join("models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf"))
+}
+
 pub(crate) fn whisper_bin() -> Result<PathBuf, String> {
     if let Some(value) = std::env::var_os("CEQIA_WHISPER_BIN").filter(|value| !value.is_empty()) {
         return configured(Some(value), "CEQIA_WHISPER_BIN", PathBuf::new());

@@ -15,7 +15,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 [P13 completado en Tauri](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). Diez consultas en Conversación y el visor verificaron la persistencia de una relación, el permiso de recuerdos, el retiro, la restauración y la invalidación tras modificar una ficha.
 
-[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores y revisa [fechas, personas y versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) en consultas de texto. La segunda opinión para identificadores también conserva la cita útil cuando Qwen se abstiene. Próximo paso para P18, medir durante 30 minutos voz, visor y Gemma con consultas intermitentes a Qwen.
+[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores y revisa [fechas, personas y versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) en consultas de texto. La segunda opinión para identificadores conserva la cita útil cuando hay incertidumbre. El [planificador de P18](docs/architecture/PLANIFICADOR_RECURSOS_P18.md) ejecuta Gemma, LFM3 y Qwen de forma secuencial con llama.cpp b13368. La prueba textual pasó con 1723 MiB de VRAM máxima. Próximo paso para P18, medir durante 30 minutos voz, visor y consultas intermitentes a los especialistas y comprobar la calidad del conjunto.
 
 [Arquitectura del núcleo, diagnóstico y plan verificable](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 
