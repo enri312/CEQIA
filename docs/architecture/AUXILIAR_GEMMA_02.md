@@ -134,4 +134,4 @@ Los cuatro primeros casos se ejecutaron con el cuerpo de solicitud de Gemma y el
 
 ### Alcance pendiente
 
-Las preguntas compuestas, nombres implícitos, paráfrasis libres, fichas recortadas y explicaciones repartidas entre varias frases pueden necesitar aclaración o conservar el recorrido anterior. Los ejemplos prueban el ensamblado del mensaje y las funciones del backend, no la interacción en la ventana, la recuperación desde datos personales ni el funcionamiento de voz y visor durante 30 minutos. La ampliación refuerza P07. P13 y P18 permanecen abiertos.
+Las preguntas compuestas, nombres implícitos, paráfrasis libres, fichas recortadas y explicaciones repartidas entre varias frases pueden necesitar aclaración o conservar el recorrido anterior. Los ejemplos prueban el ensamblado del mensaje y las funciones del backend, no la interacción en la ventana, la recuperación desde datos personales ni el funcionamiento de voz y visor durante 30 minutos. La ampliación refuerza P07. [P13 se verificó después en Tauri](ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). P18 permanece abierto.

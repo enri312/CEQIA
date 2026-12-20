@@ -312,3 +312,25 @@ describe("autorización de la recuperación en Conversación", () => {
     else expect(feedback).not.toHaveBeenCalled();
   });
 });
+
+it("comparte la exclusión de recuerdos con el visor e invalida revisiones pendientes", () => {
+  const { inputs } = conversation();
+  const localMemory = {};
+  const mount = (avatarText: boolean) => createConversationPage(() => inputs, () => {}, { localMemory, avatarText });
+  const chat = mount(false);
+  const avatar = mount(true);
+  avatar.dispatch({ type: "review" });
+  expect(avatar.textReview().memoryCount).toBeGreaterThan(0);
+  chat.dispatch({ type: "memory", included: false });
+  expect(avatar.textReview().payload).toBeUndefined();
+  const next = mount(true);
+  next.dispatch({ type: "review" });
+  expect(next.textReview().memoryCount).toBe(0);
+  expect(next.textReview().payload).not.toContain("RECUERDOS LOCALES");
+  chat.dispatch({ type: "memory", included: true });
+  next.dispatch({ type: "review" });
+  expect(next.textReview().memoryCount).toBeGreaterThan(0);
+  const external = createConversationPage(() => ({ ...inputs, provider: "openai" }), () => {}, { localMemory });
+  external.dispatch({ type: "review" });
+  expect(external.textReview().memoryCount).toBe(0);
+});

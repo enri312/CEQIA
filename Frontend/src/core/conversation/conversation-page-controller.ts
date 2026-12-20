@@ -91,14 +91,18 @@ function retrievalCandidates(draft: string, memories: MemoryExcerpt[]) {
     })).filter(candidate => candidate.text.length > 0);
 }
 
+// The local memory switch follows the session across chat and avatar remounts.
+// Never share a local opt-in with an external provider.
+export type LocalMemoryChoice = { included?: boolean };
+
 export function createConversationPage(
   getInputs: () => ConversationPageInputs,
   onChange: () => void,
-  { avatarText = false, causeFollowup = {} }: { avatarText?: boolean; causeFollowup?: CauseFollowupState } = {},
+  { avatarText = false, causeFollowup = {}, localMemory = {} }: { avatarText?: boolean; causeFollowup?: CauseFollowupState; localMemory?: LocalMemoryChoice } = {},
 ) {
   let previousInputs = getInputs();
   let includeHistory = isLocal(previousInputs.provider);
-  let includeMemory = includeHistory;
+  let includeMemory = includeHistory && (localMemory.included ?? true);
   let includeWindow = false;
   let review: PreparedReview | null = null;
   let sending = false;
@@ -156,8 +160,13 @@ export function createConversationPage(
     const input = getInputs();
     if (input.provider !== previousInputs.provider) {
       includeHistory = isLocal(input.provider);
-      includeMemory = includeHistory;
+      includeMemory = includeHistory && (localMemory.included ?? true);
       causeFollowup.latest = undefined;
+    }
+    if (isLocal(input.provider) && localMemory.included !== undefined && includeMemory !== localMemory.included) {
+      includeMemory = localMemory.included;
+      review = null;
+      invalidateHybrid();
     }
     if (input.provider !== previousInputs.provider || input.model !== previousInputs.model || input.memories !== previousInputs.memories) {
       review = null;
@@ -486,7 +495,11 @@ export function createConversationPage(
       case "window":
         if (sendPending || input.voice.active || typeof action.included !== "boolean") return true;
         if (action.type === "history") { includeHistory = action.included; invalidateHybrid(); }
-        if (action.type === "memory") { includeMemory = action.included; invalidateHybrid(); }
+        if (action.type === "memory") {
+          includeMemory = action.included;
+          if (isLocal(input.provider)) localMemory.included = includeMemory;
+          invalidateHybrid();
+        }
         if (action.type === "window" && input.observationEnabled && input.foregroundContext) includeWindow = action.included;
         invalidateReview();
         break;

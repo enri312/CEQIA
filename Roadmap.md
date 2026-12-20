@@ -5,9 +5,11 @@ Autor y propietario: Carlos Nuñez
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**CEQIA 0.2 Alfa · 65 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 70 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
 ## Prioridad actual · 19 de diciembre de 2026
+
+[P13 completado en Tauri](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). Diez consultas en Conversación y el visor verificaron la persistencia de una relación, el permiso de recuerdos, el retiro, la restauración y la invalidación tras modificar una ficha.
 
 [Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores y revisa [fechas, personas y versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) en consultas de texto. La segunda opinión para identificadores también conserva la cita útil cuando Qwen se abstiene. Próximo paso para P18, medir durante 30 minutos voz, visor y Gemma con consultas intermitentes a Qwen.
 

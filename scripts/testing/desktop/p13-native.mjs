@@ -1,0 +1,229 @@
+// Windows integration acceptance: a real Tauri window/IPC, isolated synthetic data.
+// Run npm run build first. No personal stores/keys.
+import { preview as startPreview } from 'vite';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
+import { openDashboardDestination } from './dashboard-navigation.mjs';
+
+if (process.platform !== 'win32') throw Error('Esta aceptación nativa requiere Windows y WebView2.');
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const preview = new URL('http://localhost:5173/');
+const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
+await fs.mkdir(artifactRoot, { recursive: true });
+const artifacts = await fs.mkdtemp(path.join(artifactRoot, 'p13-'));
+const data = path.join(artifacts, 'data');
+await fs.mkdir(path.join(data, 'memory'), { recursive: true });
+const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
+  startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
+  memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
+const sourcePath = path.join(data, 'memory/records.json');
+await fs.writeFile(sourcePath, JSON.stringify(records));
+await fs.writeFile(path.join(data, 'memory/automatic-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, records: [], decisions: [] }));
+await fs.writeFile(path.join(data, 'memory/self-study-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, biblicalTradition: 'catholic', phase: 'idle',
+  lastStartedAt: null, lastCompletedAt: null, lastError: null, records: [] }));
+const binary = path.join(root, '.cargo-target/debug/ceqia.exe');
+const env = { ...process.env };
+for (const name of Object.keys(env)) {
+  if (/(api[_-]?key|token|secret|pass(word|wd)?|cookie|authorization|credential|proxy|access[_-]?key|private[_-]?key)/i.test(name)
+    || /^(CEQIA_|NYXIA_|ALICE_|FISH_|OPENAI_|ANTHROPIC_|GEMINI_|XAI_|OPENROUTER_|DEEPSEEK_|WEBVIEW2_)/.test(name)) delete env[name];
+}
+
+console.log(artifacts);
+const hash = async () => createHash('sha256').update(await fs.readFile(sourcePath)).digest('hex');
+const initial = await hash();
+const build = spawnSync('cargo',['build','--locked','--no-default-features'],{
+  cwd:path.join(root,'Backend/src-tauri'),stdio:'inherit',windowsHide:true
+});
+assert.equal(build.status,0);
+const server = await startPreview({configFile:false,root:path.join(root,'Frontend'),preview:{host:preview.hostname,port:Number(preview.port),strictPort:true}});
+const results = [];
+const processes = new Set();
+
+async function session(stage) {
+  const port = await new Promise((resolve, reject) => {
+    const server = net.createServer(); server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => { const port = server.address().port; server.close(error => error ? reject(error) : resolve(port)); });
+  });
+  Object.assign(env, { CEQIA_PROJECT_ROOT: root, CEQIA_DATA_DIR: data, CEQIA_NATIVE_TEST_EXE: binary,
+    CARGO_TARGET_DIR: path.join(root, '.cargo-target'), TEMP: artifacts, TMP: artifacts,
+    WEBVIEW2_USER_DATA_FOLDER: path.join(artifacts, 'webview'),
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` });
+
+  const child = spawn(binary, [], {cwd:path.join(root,'Backend/src-tauri'),env,stdio:'ignore',windowsHide:false});
+  console.log(stage,child.pid);
+  processes.add(child.pid);
+
+  let launchError; child.on('error', error => { launchError = error; });
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function until(read, label, timeout = 20000) {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
+      if (launchError) throw launchError;
+      if (child.exitCode !== null) throw Error(`Tauri terminó con código ${child.exitCode}. Registro: ${artifacts}`);
+      const value = await read(); if (value) return value; await pause(200);
+    }
+    throw Error(`Tiempo agotado: ${label}. Registro: ${artifacts}`);
+  }
+  let socket, send;
+  try {
+    const target = await until(async () => {
+      try {
+        const targets = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(1000) }).then(response => response.json());
+        return targets.find(target => target.type === 'page' && target.url.startsWith(preview.origin));
+      } catch { return null; }
+    }, 'arranque de Tauri/WebView2', 30000);
+    socket = new WebSocket(target.webSocketDebuggerUrl); await once(socket, 'open');
+    let nextId = 0; const pending = new Map();
+    socket.addEventListener('message', event => {
+      const message = JSON.parse(event.data), request = pending.get(message.id); if (!request) return;
+      pending.delete(message.id); clearTimeout(request.timer);
+      if (message.error) request.reject(Error(message.error.message)); else request.resolve(message.result);
+    });
+    send = (method, params = {}) => new Promise((resolve, reject) => {
+      const id = ++nextId, timer = setTimeout(() => { pending.delete(id); reject(Error(`Tiempo agotado: ${method}`)); }, 15000);
+      pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }));
+    });
+    const evaluate = async expression => {
+      const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text); return result.result.value;
+    };
+    const screenshot = async name => {
+      const shot = await send('Page.captureScreenshot', { format: 'png' }); await fs.writeFile(path.join(artifacts, name), Buffer.from(shot.data, 'base64'));
+    };
+    const clickText = text => evaluate(`Array.from(document.querySelectorAll('.memory-associations button')).find(button=>button.textContent===${JSON.stringify(text)}).click()`);
+
+    await until(() => evaluate('Boolean(document.querySelector(".dashboard-shortcut"))'),'Dashboard');
+    const status = () => evaluate('__TAURI_INTERNALS__.invoke("knowledge_graph_associations")');
+    const click = async selector => {
+      await until(() => evaluate('Boolean(document.querySelector('+JSON.stringify(selector)+')?.matches(":enabled"))'),selector);
+      await evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
+    };
+    const go = async task => {
+      await openDashboardDestination(evaluate, until, task==='avatar' ? 'rostro':'nucleo');
+      if (task==='avatar') {
+        await click('button[data-tooltip="Avatar"]');
+        await until(()=>evaluate('Boolean(document.querySelector(".avatar-viewer-state.state-ready") && document.querySelector(".avatar-viewer canvas") && document.querySelector(".avatar-chat"))'),'visor VRM',60000);
+        await evaluate('document.querySelector(".avatar-chat").open=true');
+      } else {
+        await click(task==='flow'?'button[aria-label="Flujo cognitivo"]':'button[aria-label="Conversación con CEQIA"]');
+      }
+    };
+    if(stage==='approve'){
+      await openDashboardDestination(evaluate,until,'puentes');
+      await click('button[aria-label="Configuración"]');
+      const gemma='Array.from(document.querySelectorAll(".settings-provider-list button")).find(b=>b.textContent.includes("Gemma"))';
+      await until(()=>evaluate('Boolean('+gemma+')'),'opción Gemma local');
+      await evaluate(gemma+'.click()');
+      await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
+      await go('flow');
+      await until(() => evaluate('document.querySelectorAll(".memory-associations select").length===2'), 'fuentes nativas');
+      for (const [index, id] of ['a', 'b'].entries()) {
+        await evaluate(`(()=>{const select=document.querySelectorAll('.memory-associations select')[${index}]; select.value=${JSON.stringify(id)}; select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+        await evaluate(`document.querySelectorAll('.memory-associations textarea')[${index}].focus()`);
+        await send('Input.insertText', { text: 'Rust' });
+      }
+      await until(() => evaluate("Array.from(document.querySelectorAll('.memory-associations button')).find(button=>button.textContent==='Revisar relación')?.matches(':enabled')"), 'revisión habilitada');
+      await clickText('Revisar relación');
+      await until(() => evaluate('Boolean(document.querySelector(\'[aria-label="Confirmar relación revisada"]\'))'), 'revisión real de citas');
+      assert.equal(await evaluate('document.querySelectorAll(".memory-associations article").length'), 0, 'Revisar no guarda');
+      await clickText('Confirmar y guardar relación');
+      await until(() => evaluate('document.querySelectorAll(".memory-associations article").length===1'), 'relación persistida por el backend real');
+      assert.equal((await status()).revision,1);
+      await screenshot('approved.png');
+      return;
+    }
+    const state=await status();
+    assert.equal(state.revision,stage==='restart'?1:3);
+    assert.equal(state.associations[0].sourcesCurrent,stage!=='changed');
+    const ask=async (surface,expected)=>{
+      const avatar=surface==='avatar';
+      await go(surface);
+      const input=avatar?'.avatar-chat textarea':'#ceqia-message';
+      await until(()=>evaluate('Boolean(document.querySelector('+JSON.stringify(input)+'))'),input);
+      if(!avatar){
+        const toggle='.cloud-control label:nth-of-type(2) input';
+        await evaluate('document.querySelector(".cloud-control").closest("details").open=true');
+        if(await evaluate('document.querySelector('+JSON.stringify(toggle)+').checked') !== (expected!=='off')) await click(toggle);
+      }
+      const history=()=>evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
+      const before=await history();
+      assert.equal(before.exchangeCount,results.length);
+      await evaluate('document.querySelector('+JSON.stringify(input)+').focus()');
+      await send('Input.insertText',{text:'¿Qué vínculos confirmados tengo sobre Rust?'});
+      if(avatar) await click('.avatar-chat button[type=submit]');
+      else await until(()=>evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'),'revisión de chat');
+      const detail=avatar?'.avatar-chat pre':'.payload-detail pre';
+      const payload=await until(()=>evaluate('document.querySelector('+JSON.stringify(detail)+')?.textContent'),"vista previa");
+      for(const record of records) assert.equal(payload.includes(record.intention),expected!=='off',payload);
+      assert.equal(payload.includes('RECUERDOS LOCALES RECUPERADOS'),expected!=='off');
+      await click(avatar?'.avatar-chat section button':'.review-actions .primary');
+      // The chat window only keeps the last twelve messages on screen.
+      const current=await until(async()=>{
+        const snapshot=await history();
+        return snapshot.revisionId!==before.revisionId && snapshot.exchangeCount===before.exchangeCount+1 && snapshot.exchanges.at(-1);
+      },'nuevo intercambio '+surface);
+      assert.match(current.responseId,/^memory-links:/);
+      const answer=current.assistantText;
+      const rendered=avatar?'document.querySelector(".avatar-chat-response")?.textContent':
+        'Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent';
+      await until(async()=>await evaluate(rendered)===answer,'respuesta visible '+surface);
+      console.log(surface,expected,answer);
+      if(expected==='on'||expected==='restored'){
+        assert.match(answer,/Vínculo aprobado entre/);
+        for(const record of records) assert.ok(answer.includes(record.intention));
+        assert.equal(answer.match(/cita «Rust»/g)?.length,2);
+      }else{
+        assert.match(answer,expected==='off'?/necesito dos episodios/:/No consta un vínculo aprobado/);
+        assert.ok(!answer.includes('ficha «'));
+      }
+      results.push({pid:child.pid,surface,expected,revision:(await status()).revision,answer});
+      await screenshot(expected+'-'+surface+'.png');
+    };
+    const both=async expected=>{await ask('chat',expected);await ask('avatar',expected)};
+    const change=async (action,revision)=>{
+      await go('flow');
+      await until(()=>evaluate('document.querySelector(".memory-associations article button")?.textContent==='+JSON.stringify(action)),action);
+      await clickText(action);
+      await until(()=>evaluate('Boolean(document.querySelector(\'[aria-label="Confirmar cambio de relación"]\'))'),'confirmación');
+      await clickText('Confirmar cambio');
+      await until(async()=>(await status()).revision===revision,'revisión '+revision);
+    };
+    if(stage==='restart'){
+      await both('on');
+      await both('off');
+      await change('Retirar relación',2);
+      await both('withdrawn');
+      await change('Restaurar relación',3);
+      await both('restored');
+    }else await both('changed');
+  } catch(error){
+    if(send && socket?.readyState===WebSocket.OPEN){
+      const dump=await send('Runtime.evaluate',{expression:'document.body.innerText',returnByValue:true}).catch(()=>null);
+      if(dump)await fs.writeFile(path.join(artifacts,'failure.txt'),dump.result.value);
+    }
+    throw error;
+  } finally {
+    socket?.close();
+    if(child.exitCode===null && child.pid){const closed=once(child,'exit');child.kill();await closed;}
+  }
+}
+try {
+  await session('approve');
+  await session('restart');
+  assert.equal(await hash(),initial);
+  records[1].intention='Experiencia nativa B revisada: aprender Rust';
+  await fs.writeFile(sourcePath,JSON.stringify(records));
+  const modified=await hash();
+  await session('changed');
+  assert.equal(await hash(),modified);
+  assert.equal(processes.size,3);
+  assert.equal(results.length,10);
+  await fs.writeFile(path.join(artifacts,'result.json'),JSON.stringify(results,null,2));
+  console.log('P13 OK',artifacts);
+} finally {await server.close()}

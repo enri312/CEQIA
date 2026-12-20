@@ -3,7 +3,7 @@ import { assessRetrievalOutcome } from "../memory/memory-session";
 import { appData, desktopApp, toggleObservation } from "../navigation/app-sources";
 import { navigate } from "../navigation/app-session";
 import { conversationSnapshot, observeConversationRetrieval, setConversationDraft } from "./conversation-session";
-import { createConversationPage, type CauseFollowupState, type ConversationPageInputs } from "./conversation-page-controller";
+import { createConversationPage, type CauseFollowupState, type LocalMemoryChoice, type ConversationPageInputs } from "./conversation-page-controller";
 import {
   confirmConversationLearning, previewConversationLearning, previewHybridMemoryRetrieval, sendConversationTurn,
 } from "./conversation-transport";
@@ -26,6 +26,7 @@ export function conversationInputs() {
 }
 
 const causeFollowup: CauseFollowupState = {};
+const localMemory: LocalMemoryChoice = {};
 
 export function createAppConversation(
   getInputs: () => ReturnType<typeof conversationInputs> & Pick<ConversationPageInputs, "voice">,
@@ -40,5 +41,5 @@ export function createAppConversation(
     onPreviewConversationLearning: previewConversationLearning,
     onConfirmConversationLearning: confirmConversationLearning,
     onRetrievalOutcome: assessRetrievalOutcome,
-  }), onChange, { causeFollowup, avatarText });
+  }), onChange, { causeFollowup, avatarText, localMemory });
 }

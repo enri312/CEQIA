@@ -84,9 +84,29 @@ El verificador rechazó las respuestas finales para [2, 3, 7] y [3, 7, 8]. La co
 
 ### Cómo se consultan las asociaciones persistentes
 
-En Memoria, revisar y aprobar la relación entre dos episodios. En Conversación o en el visor, con Gemma local y los recuerdos habilitados, escribir «¿Qué vínculos confirmados tengo sobre Rust?». Se admite un tema de una palabra. La consulta usa las fichas autorizadas visibles en el turno. Si el recuperador sólo presenta una, la respuesta pide dos episodios completos. No se adjunta un vecino del grafo en secreto.
+En Núcleo → Flujo cognitivo, seleccionar los episodios y citar un fragmento exacto de cada título. Pulsar «Revisar relación» y luego «Confirmar y guardar relación». En Conversación o en el visor, con Gemma local y los recuerdos habilitados, escribir «¿Qué vínculos confirmados tengo sobre Rust?». Se admite un tema de una palabra. La consulta usa las fichas autorizadas visibles en el turno. Si el recuperador sólo presenta una, la respuesta pide dos episodios completos. No se adjunta un vecino del grafo en secreto.
 
-Rust vuelve a leer el registro de revisiones y verifica las versiones, los fragmentos citados y la vigencia de ambas fuentes. El tema debe aparecer como palabra en al menos uno de los títulos. Se rechazan títulos duplicados y referencias recortadas. El vínculo aprobado identifica una relación entre episodios, sin certificar los hechos narrados. Si se retira la relación o cambian los originales, deja de poder citarse por esta vía. Esta pregunta local no llama al modelo ni programa una nueva extracción automática. El ensayo de escritorio y la creación de relaciones desde el propio chat siguen abiertos.
+Rust vuelve a leer el registro de revisiones y verifica las versiones, los fragmentos citados y la vigencia de ambas fuentes. El tema debe aparecer como palabra en al menos uno de los títulos. Se rechazan títulos duplicados y referencias recortadas. El vínculo aprobado identifica una relación entre episodios, sin certificar los hechos narrados. Si se retira la relación o cambian los originales, deja de poder citarse por esta vía. Esta pregunta local no llama al modelo ni programa una nueva extracción automática. La creación de relaciones desde el propio chat sigue pendiente.
+
+### Aceptación nativa P13
+
+El 19 de diciembre de 2026 se verificó el escritorio de Windows en la notebook con Tauri, WebView2, Dioxus y el VRM actual. El [ensayo reproducible](../../scripts/testing/desktop/p13-native.mjs) usa un perfil nuevo, dos episodios sintéticos y el registro real de asociaciones en una carpeta temporal de la ejecución. Desactiva el autoestudio y el aprendizaje automático para aislar las escrituras.
+
+1. En Configuración se seleccionó Gemma local. En Flujo cognitivo se citó «Rust» en los dos episodios. La revisión previa dejó el registro vacío. Sólo la confirmación creó la revisión 1.
+2. Se cerró el primer proceso y se abrió otro sobre el mismo almacén de prueba. En cada pantalla se escribió «¿Qué vínculos confirmados tengo sobre Rust?», se comprobó el contexto y se autorizó el turno. El visor exigió el VRM cargado. Cada respuesta mostrada se cotejó con un nuevo intercambio del historial y su identificador de operación local.
+3. En Conversación → Contexto y permisos se desmarcó «RAG local de recuerdos». El permiso se comparte entre chat y visor durante la sesión y los cambios invalidan revisiones pendientes. Al reiniciar se aplican los valores iniciales del proveedor. La relación aprobada persiste independientemente de ese permiso.
+4. Se retiró la relación y se reactivaron los recuerdos. Después se restauró la relación. Se verificó por SHA-256 que el archivo de episodios seguía intacto.
+5. Con CEQIA cerrada se cambió el título del segundo episodio de prueba manteniendo «Rust». En un tercer proceso se comprobó que la revisión 3 seguía guardada pero la fuente ya no estaba vigente. El archivo modificado conservó su nueva huella al terminar.
+
+| Estado | Conversación | Visor del avatar |
+|---|---|---|
+| Aprobada tras reiniciar | Dos fichas y dos citas | Dos fichas y dos citas |
+| Recuerdos desactivados | Ninguna ficha en el contexto | Ninguna ficha en el contexto |
+| Retirada, revisión 2 | Sin vínculo vigente | Sin vínculo vigente |
+| Restaurada, revisión 3 | Ambas citas recuperadas | Ambas citas recuperadas |
+| Segunda fuente modificada | Sin vínculo vigente | Sin vínculo vigente |
+
+**Resultado de P13.** Diez consultas correctas. Para repetir, con el puerto 5173 libre, el entorno de desarrollo de Windows, el motor Gemma instalado y el VRM local disponible, ejecutar `npm run test:p13` en la raíz. El comando compila la interfaz y el ejecutable de depuración, abre tres procesos sucesivos y deja capturas y `result.json` bajo `runtime/artifacts/dioxus/native/p13-*`. No publicar los perfiles ni las capturas del avatar. La consulta de asociaciones la resuelve Rust sin generar texto con Gemma ni Qwen. No se verificaron voz, uso prolongado, datos personales ni el nuevo avatar de Blender.
 
 ### Cómo se propone una asociación
 

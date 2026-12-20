@@ -1,4 +1,4 @@
-# CEQIA 0.2 Alfa · 65 % del plan para 1.0
+# CEQIA 0.2 Alfa · 70 % del plan para 1.0
 
 El porcentaje mide hitos de producto con evidencia. Los 20 hitos tienen el mismo peso, cinco puntos por hito. No mide inteligencia, horas invertidas ni probabilidad de éxito. Es una primera estimación de ingeniería para esta hoja de ruta. Revisar el alcance al cambiar los objetivos. Una regresión reabre su hito.
 
@@ -17,7 +17,7 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 
 - [x] P05 · Inferencia local en el equipo de referencia. Ver [pruebas de Gemma](ARQUITECTURA_COGNITIVA_CEQIA.md#verificación-en-windows).
 - [x] P06 · Aritmética local con distinción de varianza muestral, poblacional y ambigua. Ver [pruebas de Conversación](../../Backend/src-tauri/src/cloud.rs).
-- [x] P07 · Resolución temporal y citas bajo prueba, incluidos conflictos de causa. Ver [atribución](../../Backend/src-tauri/src/conversation/attribution.rs) y [casos](../../evals/fixtures/). Ampliado el 19 de diciembre de 2026 con [fechas, personas y explicaciones por ficha](AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones). Esta ampliación pertenece a P07 y mantiene 13 de 20 hitos.
+- [x] P07 · Resolución temporal y citas bajo prueba, incluidos conflictos de causa. Ver [atribución](../../Backend/src-tauri/src/conversation/attribution.rs) y [casos](../../evals/fixtures/). Ampliado el 19 de diciembre de 2026 con [fechas, personas y explicaciones por ficha](AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones). Esta ampliación pertenece a P07.
 - [ ] P08 · Encadenar dos herramientas, validar unidades y rechazar resultados sin respaldo en diez problemas nuevos. Exigir diez decisiones correctas y cero acciones fuera de alcance.
 
 ### Memoria y aprendizaje
@@ -26,8 +26,8 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P10 · Persistencia, retiro, restauración e invalidación de asociaciones aprobadas en pruebas de disco aisladas. Ver [registro](../../Backend/src-tauri/src/knowledge_graph/associations.rs).
 - [x] P11 · Autoestudio con comprobación independiente de pasos y conservación del historial de intentos. Ver [pruebas](../../Backend/src-tauri/src/self_study/tests.rs).
 - [ ] P12 · Conseguir al menos 8/10 en ejercicios de transferencia sin pistas, con dos conjuntos inéditos y sin aceptar pasos incorrectos.
-- [ ] P13 · En Tauri, aprobar una relación, reiniciar, consultarla en chat y visor, retirarla y confirmar que dejó de citarse. Repetir con una fuente modificada y con memoria desactivada.
-- [x] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas. [Ensayo independiente](AUXILIAR_GEMMA_02.md) del 19 de diciembre de 2026 con recuperación de CEQIA y Qwen 4B en CPU, 20/20 y cero atribuciones excluidas. Gemma solo obtuvo 17/20. [Verificador de identificadores integrado](AUXILIAR_GEMMA_02.md#verificador-en-conversación). El 20/20 corresponde al auxiliar directo. La integración parcial no cierra P18 y el avance se mantiene en 13/20.
+- [x] P13 · En Tauri, aprobar una relación, reiniciar, consultarla en chat y visor, retirarla y confirmar que dejó de citarse. Repetir con una fuente modificada y con memoria desactivada. [Diez consultas en tres procesos de Tauri](ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13), 19 de diciembre de 2026. Repetir con `npm run test:p13`.
+- [x] P14 · Validar 20 preguntas nuevas fuera del banco de ajuste. Exigir al menos 18 respuestas justificadas o abstenciones correctas y cero atribuciones a fichas excluidas. [Ensayo independiente](AUXILIAR_GEMMA_02.md) del 19 de diciembre de 2026 con recuperación de CEQIA y Qwen 4B en CPU, 20/20 y cero atribuciones excluidas. Gemma solo obtuvo 17/20. [Verificador de identificadores integrado](AUXILIAR_GEMMA_02.md#verificador-en-conversación). El 20/20 corresponde al auxiliar directo. La integración parcial no cierra P18.
 
 ### Presencia y operación
 

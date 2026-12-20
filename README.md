@@ -1,6 +1,6 @@
 # CEQIA
 
-**CEQIA 0.2 Alfa · 65 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 70 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
 
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
@@ -28,7 +28,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 - **Verificación local de identificadores.** Con Gemma y citas activas, Rust comprueba el código contra la ficha. Si la relación es dudosa, puede pedir una [segunda opinión a Qwen 3.5 4B en CPU](docs/architecture/AUXILIAR_GEMMA_02.md#verificador-en-conversación). Requiere el modelo local y telemetría NVIDIA.
 
-- **Asociaciones aprobadas.** En el chat local con memoria habilitada, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra.
+- **[Asociaciones aprobadas en escritorio y avatar](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13).** En Flujo cognitivo, revisá y aprobá dos episodios. Con Gemma local y recuerdos activos, desde Conversación o el visor, preguntá «¿Qué vínculos confirmados tengo sobre Rust?». La respuesta comprueba el registro guardado y requiere que ambos episodios estén autorizados en el turno. El tema debe ser una palabra. Si desmarcás los recuerdos en Conversación, el visor también los excluye durante esa sesión.
 - **Apoyo a Gemma 4 E2B.** En varianza, el primer intento se hace sin pistas numéricas. Ante un error de cálculo, Rust señala el primer paso incorrecto y permite una segunda respuesta con guía. Se califica el ejercicio una sola vez.
 
 - **Autoestudio.** CEQIA alterna ocho muestras de varianza y verifica media, suma de cuadrados, divisor y resultado antes de aprobar el ejercicio.
