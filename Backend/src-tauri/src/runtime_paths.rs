@@ -64,12 +64,7 @@ fn resolve_inference_home<'a>(
 }
 
 fn windows_llama_server(home: &Path) -> PathBuf {
-    let current = home.join("runtimes/llama-b13368/bin/llama-server.exe");
-    let previous = home.join("runtimes/llama-b10809/bin/llama-server.exe");
-    if !current.is_file() && previous.is_file() {
-        return previous;
-    }
-    current
+    home.join("runtimes/llama-b13368/bin/llama-server.exe")
 }
 
 pub(crate) fn llama_server() -> Result<PathBuf, String> {
@@ -166,7 +161,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn windows_llama_upgrade_keeps_previous_installation_until_ready() {
+    fn windows_llama_selects_current_build_even_if_only_old_build_exists() {
         let home = std::env::temp_dir().join(format!("ceqia-llama-{}", uuid::Uuid::new_v4()));
         let previous = home.join("runtimes/llama-b10809/bin/llama-server.exe");
         let current = home.join("runtimes/llama-b13368/bin/llama-server.exe");
@@ -174,7 +169,7 @@ mod tests {
         for file in [&previous, &current] {
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             std::fs::write(file, b"fixture").unwrap();
-            assert_eq!(windows_llama_server(&home), *file);
+            assert_eq!(windows_llama_server(&home), current);
         }
         assert!(previous.is_file());
         std::fs::remove_dir_all(home).unwrap();

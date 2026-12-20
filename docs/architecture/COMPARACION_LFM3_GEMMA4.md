@@ -98,6 +98,8 @@ Esta prueba cubre la recuperación con el código de CEQIA y la respuesta del mo
 
 ## Decisión y propuesta de especialistas
 
+La [decisión posterior sobre modelos y recursos](ARQUITECTURA_COGNITIVA_CEQIA.md#límite-de-modelos-y-presupuesto-de-recursos) fija un máximo de tres modelos de lenguaje y b13368 como motor vigente. El mecanismo de retorno automático a b10809 descrito en la verificación histórica quedó retirado.
+
 Gemma 4 E2B conserva el rol principal por su rendimiento en atribución de fichas complejas, su calidad en español y sus funciones multimodales. LFM3-1.7B con razonamiento merece una prueba como especialista en extracción breve y abstención con recuperación autorizada, y como candidato para revisar cálculos. Sus resultados dependen del formato, el presupuesto y la tarea. Su mejora en P14 fue de dos aciertos sobre Gemma con una mediana de 2,98 s frente a 0,50 s. Qwen 3.5 4B conserva su rol de segunda opinión bajo demanda en CPU. Se debe validar la licencia de LFM3 antes de distribuir una integración.
 
 La propuesta es aprovechar modelos pequeños en tareas específicas y mantener un único núcleo cognitivo en Rust. Gemma redacta la respuesta. La selección y vigencia de fichas, las operaciones exactas, los permisos y la validación de resultados siguen siendo responsabilidad de CEQIA. El núcleo puede pedir a un especialista una salida breve con referencias y comprobarla antes de usarla. Fish Audio sigue siendo la voz elegida.

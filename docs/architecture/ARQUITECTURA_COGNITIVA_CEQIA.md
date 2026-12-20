@@ -34,6 +34,38 @@ flowchart TD
 | Cálculo y modelo | [Conversación en Rust](../../Backend/src-tauri/src/cloud.rs) puede resolver cálculos mediante [aritmética local](../../Backend/src-tauri/src/tools/arithmetic.rs). Autoestudio verifica por separado lo producido por el modelo. |
 | Presencia | Rust y Tauri controlan recursos. [El visor TypeScript](../../Frontend/src/core/embodiment/avatar-scene.ts) interpreta el VRM. Blender conserva la obra editable. Python puede preparar exportaciones aisladas. Integrar las acciones por etapas. |
 
+## Límite de modelos y presupuesto de recursos
+
+Decisión del 20 de diciembre de 2026. CEQIA admite como máximo tres modelos de lenguaje. Rust coordina la selección de los modelos y mantiene una única memoria y un único historial de conversación. Whisper, Fish Audio y el visor son componentes de percepción y presentación cuyos recursos también se incluyen en las mediciones.
+
+| Rol | Modelo | Política inicial |
+|---|---|---|
+| Principal | Gemma 4 E2B Q4_K_M | GPU con descarga parcial de capas. Texto normalmente y proyector cuando se necesita percepción |
+| Especialista candidato | LFM3-1.7B Q4_K_M | Ensayar primero en CPU, o en GPU tras liberar Gemma. Salida breve para extracción y revisión |
+| Verificador | Qwen 3.5 4B Q4_K_M | CPU bajo demanda. Consultarlo cuando el verificador de Rust detecte incertidumbre que requiere una segunda opinión |
+
+La coordinación se realiza a nivel de aplicación. Un modelo Mixture of Experts (MoE) usa un enrutador interno y expertos dentro de sus propias capas. En CEQIA los modelos son independientes y reciben únicamente el contexto necesario y autorizado de la misma memoria. Se pueden usar menos de tres modelos en cualquier sesión. La integración del candidato depende de demostrar mejoras con los bancos nuevos acordados.
+
+La instalación objetivo es Windows con llama.cpp b13368 (v1.2.0), 24 GB nominales de RAM y 4096 MiB de VRAM. La versión b10809 queda archivada fuera del flujo normal. El objetivo es emplear el mismo motor actualizado para los tres modelos de lenguaje. La migración del auxiliar Qwen desde su flujo actual con Ollama a llama.cpp queda pendiente de comprobar el GGUF, la calidad y los recursos en CPU.
+
+La medición puntual de Windows mostró 23,71 GiB de RAM visible y 8,32 GiB disponibles según `FreePhysicalMemory`. El escritorio ocupaba 427 MiB de VRAM. Es una sesión con otras aplicaciones abiertas y el valor disponible cambia durante el uso. Los tamaños de archivo GGUF no equivalen a la memoria de ejecución. La caché de contexto, los buffers de cómputo, Windows, voz y avatar también consumen recursos.
+
+### Política propuesta para el planificador de inferencia
+
+- Mantener una sola generación de modelo de lenguaje activa y un solo modelo con capas en GPU. Liberar el especialista al terminar su tarea. Si hace falta alternar el modelo en GPU, esperar a que el anterior libere sus recursos antes de cargar el siguiente.
+- Empezar con contexto de 4096 tokens y una petición de inferencia a la vez. Rust resuelve cálculos exactos y consultas de memoria deterministas directamente cuando puede.
+- Usar inicialmente un objetivo de 3500 MiB de VRAM total y un margen mínimo de 3 GiB de RAM disponible durante los ensayos. Medir antes, durante y después de cada carga. Los valores son presupuestos propuestos para validar en P18.
+- Cuando el margen resulte insuficiente, suspender Autoestudio durante la interacción, evitar la carga adicional y responder con el modelo principal o una abstención justificada. No depender de la paginación de Windows como capacidad normal de inferencia.
+- Compartir las fichas seleccionadas y los resultados verificados por Rust. Las conclusiones de un modelo no pasan a la memoria persistente sin el mecanismo de validación y autorización de CEQIA.
+
+### Criterio de aceptación
+
+1. Comparar Gemma solo y Gemma con un especialista activo bajo demanda, usando bancos inéditos de 20 consultas por tarea. Exigir una mejora verificable de precisión o abstención, ninguna cita excluida y registrar correcciones falsas y latencia total p50/p95.
+2. Comparar Qwen en CPU mediante llama.cpp con el resultado previamente medido del auxiliar. Validar disponibilidad real de RAM y comprobar que la carga se libera. Los tres roles pueden aprobarse por separado.
+3. Ejecutar P18 durante 30 minutos con voz y visor activos. Registrar RAM disponible mínima, VRAM máxima, latencia, fluidez y fallos. Exigir cero cierres y errores de memoria, sin exceder 4096 MiB y comprobar el margen objetivo. Si el modelo auxiliar no cabe, el planificador debe diferirlo y conservar la conversación.
+
+La [comparación de Gemma con LFM3](COMPARACION_LFM3_GEMMA4.md) aporta los resultados iniciales. La ejecución conjunta de este diseño todavía requiere las pruebas de aceptación. CEQIA mantiene el avance del 75 % mientras estén pendientes P12 y P18.
+
 ## Punto de partida y avance
 
 El diagnóstico inicial registró 494 pruebas Rust y 1.013 Vitest aprobadas. La rama local estaba 12 commits detrás de GitHub, con 330 archivos modificados, 17 eliminados y 61 entradas nuevas en el resumen de Git. La consolidación `2f409df` conserva como padre `fab0114`. Los archivos privados y el modelo de Blender quedan fuera de la publicación.
