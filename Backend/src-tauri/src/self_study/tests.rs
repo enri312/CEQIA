@@ -802,3 +802,72 @@ fn review_claims_only_a_pending_lesson_and_respects_owner_pause_and_overlap() {
     assert_eq!(claim_review_at(&store.0, &Coordinator::new()).unwrap(), None);
     assert_eq!(fs::read(file).unwrap(), before);
 }
+
+#[test]
+fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
+    let store = Store::new();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    let now = "2026-12-20T00:00:00Z";
+    for (offset, (media, squares, variance)) in [(4,8,4), (6,18,9)].into_iter().enumerate() {
+        let answer = serde_json::json!({"lessonId":lesson.id, "media":media, "sumaCuadrados":squares, "divisor":2, "varianza":variance});
+        let first = serde_json::json!({"choices":[{"message":{"content":answer.to_string().replace("\"divisor\":2", "\"divisor\":3")}}]});
+        let fault = prompts::first_error(&first, offset);
+        assert_eq!(fault, Some(model::Step::Divisor));
+        assert_eq!(checked_answer(&first,&lesson,offset), Ok(false));
+        let corrected = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
+        save_attempt(&store.0,&lesson,offset,Ok(corrected),fault,now,||true).unwrap();
+    }
+    let reloaded = read_at(&store.0).unwrap();
+    let history = &reloaded.records[0].practice;
+    assert_eq!(history.len(),2);
+    assert!(history.iter().all(|p| p.passed && p.first_error == Some(model::Step::Divisor)));
+    assert!(prompts::adaptive_request(&lesson,2,None,history).to_string().contains("Revisá el divisor"));
+    assert_eq!(prompts::adaptive_request(&lesson,8,None,history),prompts::study_request(&lesson,8,None));
+    let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
+    save_attempt(&store.0,&lesson,2,Err(StudyRequestFailure::Other),None,now,||false).unwrap();
+    assert_eq!(before,fs::read(store.0.join("memory").join(FILE)).unwrap());
+}
+
+#[test]
+#[ignore = "requiere Gemma local en CEQIA_QUIZ_PORT"]
+fn live_adaptive_practice() {
+    let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
+    let store = Store::new();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    tauri::async_runtime::block_on(async {
+        let client = reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(90)).build().unwrap();
+        let ask = |body: serde_json::Value| {
+            let req = client.post(format!("http://127.0.0.1:{port}/v1/chat/completions")).json(&body);
+            async move {
+                let response = req.send().await.unwrap().error_for_status().unwrap().json::<serde_json::Value>().await.unwrap();
+                assert_eq!(response["choices"][0]["finish_reason"], "stop");
+                response
+            }
+        };
+        let mut direct = 0;
+        let mut corrected = 0;
+        for offset in 0..6 {
+            let state = read_at(&store.0).unwrap();
+            let history = state.records.first().map_or(&[][..], |r| r.practice.as_slice());
+            let body = prompts::adaptive_request(&lesson,offset,None,history);
+            let focused = body.to_string().contains("error recurrente");
+            let first = ask(body).await;
+            let fault = prompts::first_error(&first, offset);
+            let final_reply = match prompts::variance_feedback(&first,&lesson,offset) {
+                Some(hint) => ask(prompts::adaptive_request(&lesson,offset,Some(hint),history)).await,
+                None => first,
+            };
+            let result = save_attempt(&store.0,&lesson,offset,Ok(final_reply),fault,
+                "2026-12-20T00:00:00Z",||true).unwrap();
+            let AttemptOutcome::Evaluated { passed, .. } = result else { panic!("intento no evaluable") };
+            let saved = read_at(&store.0).unwrap();
+            let trial = saved.records[0].practice.last().unwrap();
+            assert_eq!((trial.first_error,trial.passed),(fault,passed));
+            direct += usize::from(passed && fault.is_none());
+            corrected += usize::from(passed && fault.is_some());
+            println!("ejercicio={offset} refuerzo={focused} error={fault:?} aprobado={passed}");
+        }
+        println!("primer intento={direct}/6 corregidos={corrected} aprobados={}/6",direct+corrected);
+    });
+}

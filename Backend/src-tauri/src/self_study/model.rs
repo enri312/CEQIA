@@ -41,6 +41,8 @@ pub(crate) struct StudyRecord {
     pub(super) attempts: u32,
     pub(super) passes: u32,
     pub(super) last_passed: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) practice: Vec<Practice>,
     pub(super) active: bool,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -73,4 +75,15 @@ impl Default for StudySnapshot {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct SetStudyEnabled {
     pub(super) enabled: bool,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(super) enum Step { Format, Mean, Squares, Divisor, Quotient }
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct Practice {
+    pub(super) first_error: Option<Step>,
+    pub(super) passed: bool,
 }

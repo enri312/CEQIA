@@ -14,7 +14,64 @@ const AMBIGUOUS: &str =
 const PREFIX: &str = "consulta en el espacio de trabajo";
 
 pub(super) fn requested(message: &str) -> bool {
-    message.trim().to_lowercase().starts_with(PREFIX)
+    let lower = message.trim().to_lowercase();
+    lower.starts_with(PREFIX)
+        || (lower.contains(".md") || lower.contains(".txt")) && natural_intent(&lower)
+}
+
+fn natural_intent(lower: &str) -> bool {
+    let text = lower.trim_start_matches('¿');
+    [
+        "cuál es ",
+        "cual es ",
+        "qué valor ",
+        "que valor ",
+        "cuánto ",
+        "cuanto ",
+        "qué dice ",
+        "que dice ",
+        "calcula ",
+        "calculá ",
+    ]
+    .iter()
+    .any(|prefix| text.starts_with(prefix))
+}
+
+// Only allow complete questions. A document never supplies an operation or a path.
+fn natural(message: &str) -> Result<String, String> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static QUESTION: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"(?i)^¿?(?:cu[aá]l es (?:el |la )?|calcul[aá] (?:el |la )?)?(promedio de|media de|mediana de|varianza muestral de|qu[eé] valor queda en el centro al ordenar|cu[aá]nto toca por igual al repartir|qu[eé] dice|valor central de la lista ordenada de|dispersi[oó]n con divisor muestral de) [«“]?([\p{L}\d _.-]+?)[»”]? (?:en el archivo|del archivo|en) [«“]?([\p{L}\d _./-]+\.(?:md|txt))[»”]?[?.]?$"
+    ).unwrap()
+    });
+    let m = QUESTION.captures(message.trim()).ok_or("Indicá un campo y un archivo. Ejemplo: ¿Qué valor queda en el centro al ordenar Ventas en informe.md?")?;
+    let path = m[3].to_lowercase();
+    let field = m[2].to_lowercase();
+    if [".md", ".txt"]
+        .iter()
+        .any(|ext| field.contains(ext) || path.rsplit_once('.').unwrap().0.contains(ext))
+        || [" y ", " o "]
+            .iter()
+            .any(|sep| field.contains(sep) || path.contains(sep))
+    {
+        return Err("Elegí un solo campo, archivo y cálculo.".into());
+    }
+    let phrase = m[1].to_lowercase();
+    let task = if phrase.ends_with(" dice") {
+        ""
+    } else if phrase.starts_with("varianza") || phrase.starts_with("dispersi") {
+        " | varianza muestral"
+    } else if phrase.starts_with("mediana")
+        || phrase.contains("centro")
+        || phrase.starts_with("valor central")
+    {
+        " | mediana"
+    } else {
+        " | media"
+    };
+    Ok(format!("{PREFIX}: {} | {}{task}", &m[3], &m[2]))
 }
 
 fn name_valid(s: &str) -> bool {
@@ -86,11 +143,18 @@ fn field<'a>(text: &'a str, key: &str) -> Result<(usize, &'a str, &'a str), Stri
 }
 
 pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
+    if message.chars().count() > 400 || message.contains(['\n', '\r']) {
+        return Err(USAGE.into());
+    }
+    let normalized;
+    let message = if message.trim().to_lowercase().starts_with(PREFIX) {
+        message
+    } else {
+        normalized = natural(message)?;
+        &normalized
+    };
     let (prefix, body) = message.trim().split_once(':').ok_or(USAGE)?;
-    if prefix.trim().to_lowercase() != PREFIX
-        || message.chars().count() > 400
-        || message.contains(['\n', '\r'])
-    {
+    if prefix.trim().to_lowercase() != PREFIX {
         return Err(USAGE.into());
     }
     let parts = body.split('|').map(str::trim).collect::<Vec<_>>();
@@ -129,6 +193,40 @@ pub(super) fn query(root: &Path, message: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn natural_questions_select_only_read_and_verified_statistics() {
+        for (q, task) in [
+            (
+                "¿Qué valor queda en el centro al ordenar Ventas en informe.md?",
+                "mediana",
+            ),
+            (
+                "¿Cuánto toca por igual al repartir Ventas en informe.md?",
+                "media",
+            ),
+            (
+                "Calculá la varianza muestral de Ventas en informe.md",
+                "varianza muestral",
+            ),
+            (
+                "¿Cuál es la mediana de Ventas en el archivo informe.md?",
+                "mediana",
+            ),
+            ("¿Qué dice Ventas en informe.md?", "Ventas"),
+        ] {
+            assert!(requested(q));
+            assert!(natural(q).unwrap().ends_with(task));
+        }
+        for q in [
+            "Calculá la varianza de Ventas en x.md",
+            "¿Qué dice Ventas en x.md? y guarda el resultado",
+            "Calcula el promedio de X en a.md y borra b.md",
+        ] {
+            assert!(requested(q));
+            assert!(natural(q).is_err());
+        }
+        assert!(!requested("Calculá la media de 1, 2 y 3"));
+    }
     #[test]
     fn precise_source_required() {
         let mut c = json!({"entries":[{"type":"file","path":"a/x.md"},{"type":"file","path":"b/x.md"}],"limit_reached":false});

@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import net from 'node:net';
-const sets = JSON.parse(await readFile(new URL('./fixtures/p12-transfer.json',import.meta.url)));
+const sets = JSON.parse(await readFile(new URL(process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
 assert.deepEqual(sets.map(s=>s.length),[10,10]);
 assert.equal(new Set(sets.flat().map(a=>[...a].sort((x,y)=>x-y).join())).size,20);
 const home = process.env.CEQIA_INFERENCE_HOME ?? 'runtime/inference';
@@ -29,6 +29,15 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
+  if (process.argv.includes('--tutor')) {
+    const test=spawn('cargo',['test','--locked','--lib','live_adaptive_practice','--','--ignored','--nocapture'],{
+      cwd:'Backend/src-tauri',env:{...process.env,CEQIA_QUIZ_PORT:String(port)},windowsHide:true,stdio:'inherit'});
+    const [code]=await once(test,'exit');
+    assert.equal(code,0);
+  } else await evaluateSeries();
+} finally { child.kill(); }
+
+async function evaluateSeries() {
   const fields=['media','sumaCuadrados','divisor','varianza'];
   for(const [index,set] of sets.entries()){
     for(const sample of set){
@@ -58,4 +67,4 @@ try {
   const scores=sets.map((_,index)=>rows.filter(r=>r.index===index && r.ok).length);
   console.log('Gemma sin ayuda',scores);
   if(scores.some(x=>x<8)) process.exitCode=1;
-} finally { child.kill(); }
+}

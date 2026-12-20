@@ -172,3 +172,19 @@ describe("autoestudio separado y recuperable", () => {
     expect(() => parseSelfStudySnapshot({ ...snapshot, biblicalTradition: "other" })).toThrow();
   });
 });
+
+it("muestra el error inicial en Volumen sin crear otro recuerdo ni llevarlo al chat", () => {
+  const base = { ...record, id: "study:statistics-3", lessonId: "statistics-3", track: "statistics" as const };
+  const lesson = { ...base, practice: [{ firstError: "divisor", passed: true }] };
+  const data = parseSelfStudySnapshot({ ...snapshot, records: [lesson] });
+  expect(selfStudyForConversation(data)).toEqual(selfStudyForConversation({records:[base]}));
+  const nodes = selfStudyForCognitiveVolume(data);
+  expect(nodes).toHaveLength(1);
+  expect(nodes[0].summary).toContain("corregido con ayuda · primer fallo en divisor");
+  for (const firstError of ["invento", "constructor", 42]) {
+    expect(() => parseSelfStudySnapshot({ ...snapshot, records:[{ ...lesson, practice:[{firstError,passed:true}] }] })).toThrow();
+  }
+  const failed = parseSelfStudySnapshot({ ...snapshot, records:[{ ...lesson, active:false, lastPassed:false, practice:[{firstError:"mean",passed:false}] }] });
+  expect(selfStudyForConversation(failed)).toHaveLength(0);
+  expect(selfStudyForCognitiveVolume(failed)[0].studyState).toBe("review");
+});

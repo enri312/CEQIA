@@ -10,7 +10,9 @@ pub(crate) mod transfer;
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;
 use crate::local_inference::StudyRequestFailure;
-use domain::{apply_answer, curriculum, plan, TRACKS};
+use domain::{apply_answer, curriculum, plan};
+#[cfg(test)]
+use domain::TRACKS;
 pub(crate) use model::{SetStudyEnabled, StudySnapshot};
 use prompts::checked_answer;
 #[cfg(test)]
@@ -104,6 +106,7 @@ enum AttemptOutcome {
 
 /// Only a complete, validated answer can change the result of a lesson.
 /// Technical failures preserve prior knowledge instead of grading it as wrong.
+#[cfg(test)]
 fn persist_checked_attempt_at(
     root: &Path,
     lesson: &model::Lesson,
@@ -112,9 +115,23 @@ fn persist_checked_attempt_at(
     now: &str,
     may_save: impl Fn() -> bool,
 ) -> Result<AttemptOutcome, String> {
+    save_attempt(root, lesson, offset, response, None, now, may_save)
+}
+
+fn save_attempt(
+    root: &Path,
+    lesson: &model::Lesson,
+    offset: usize,
+    response: Result<serde_json::Value, StudyRequestFailure>,
+    first_error: Option<model::Step>,
+    now: &str,
+    may_save: impl Fn() -> bool,
+) -> Result<AttemptOutcome, String> {
     if !may_save() {
         return Ok(AttemptOutcome::Cancelled);
     }
+    let final_error = response.as_ref().ok().filter(|_| lesson.id == "statistics-3")
+        .map(|value| prompts::first_error(value, offset));
     let assessment = match response {
         Ok(value) => checked_answer(&value, lesson, offset).map_err(|_| {
             "La respuesta del ejercicio no pudo evaluarse; se conservó el resultado anterior sin calificar el ejercicio"
@@ -132,6 +149,12 @@ fn persist_checked_attempt_at(
     match assessment {
         Ok(passed) => {
             apply_answer(&mut state, lesson, passed, now)?;
+            if lesson.id == "statistics-3" {
+                let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
+                let first_error = first_error.or_else(|| final_error.flatten());
+                record.practice.push(model::Practice { first_error, passed });
+                if record.practice.len() > 16 { record.practice.remove(0); }
+            }
             write_at(root, &state)?;
             Ok(AttemptOutcome::Evaluated { state, passed })
         }
@@ -258,6 +281,9 @@ async fn study_selected_lessons(
         };
         let mut retries_remaining = 1;
         let mut hint = None;
+        let mut first_error = None;
+        let history = progress.records.iter().find(|r| r.lesson_id == lesson.id)
+            .map_or(&[][..], |r| r.practice.as_slice());
         let response = loop {
             if Instant::now() >= deadline
                 || !COORDINATOR.current(ticket)
@@ -276,7 +302,7 @@ async fn study_selected_lessons(
             let emit_status = emit.clone();
             let status_root = root.to_owned();
             match crate::local_inference::gemma_background_chat(
-                prompts::study_request(lesson, offset, hint),
+                prompts::adaptive_request(lesson, offset, hint, history),
                 generation,
                 move || !COORDINATOR.current(ticket) || current_voice.is_active(),
                 move || publish_stage(&status_root, ticket, StudyStage::Consulting, &emit_status),
@@ -287,6 +313,7 @@ async fn study_selected_lessons(
                     if hint.is_none() {
                         hint = prompts::variance_feedback(&value, lesson, offset);
                         if hint.is_some() {
+                            first_error = prompts::first_error(&value, offset);
                             publish_stage(root, ticket, StudyStage::Checking, &emit);
                             continue;
                         }
@@ -319,7 +346,7 @@ async fn study_selected_lessons(
         }
         let now = crate::capabilities::current_utc_timestamp()?;
         let (state, passed) =
-            match persist_checked_attempt_at(root, lesson, offset, response, &now, || {
+            match save_attempt(root, lesson, offset, response, first_error, &now, || {
                 COORDINATOR.current(ticket) && runtime.generation_is_current(generation)
             })? {
                 AttemptOutcome::Evaluated { state, passed } => (state, passed),

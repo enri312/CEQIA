@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso y consulta verificada con NOD](docs/architecture/P12_TRANSFERENCIA_NOD.md) · En las dos series de varianza, Gemma sin ayuda obtuvo 0/10 y 0/10. La ruta explícita con NOD y Rust obtuvo 10/10 y 10/10 en la ventana de escritorio. Mantener separados ambos resultados. El siguiente ensayo debe usar otras muestras tras practicar la suma de cuadrados y la elección del divisor.
+[P12 en curso](docs/architecture/P12_TRANSFERENCIA_NOD.md#repaso-adaptativo-y-volumen-cognitivo) · El tutor recuerda el primer fallo y prioriza errores repetidos. Volumen muestra cuándo hizo falta ayuda. La selección local de herramientas reconoce preguntas sobre campos de documentos. Gemma solo volvió a obtener 0/10 en cada serie nueva al exigir todos los pasos correctos. El próximo ensayo debe medir el aprendizaje con dos nuevas series reservadas, sin pistas ni reintentos.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 

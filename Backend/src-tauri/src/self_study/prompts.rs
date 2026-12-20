@@ -1,5 +1,5 @@
 //! Gemma quiz request/response adapter; answer keys stay in the application.
-use super::model::Lesson;
+use super::model::{Lesson, Step, Practice};
 use serde::{Deserialize, Serialize};
 
 const MAX_BASIS_CHARS: usize = 160;
@@ -124,23 +124,51 @@ pub(super) fn variance_feedback(
     if lesson.id != "statistics-3" {
         return None;
     }
-    match checked_answer(value, lesson, attempt) {
-        Ok(true) => return None,
-        Err(_) => return Some("Repetí el ejercicio en JSON completo con lessonId y los cuatro valores enteros, sin fórmulas ni decimales."),
-        Ok(false) => {}
-    }
-    let answer: VarianceWork =
-        serde_json::from_str(value.pointer("/choices/0/message/content")?.as_str()?).ok()?;
+    first_error(value, attempt).map(reminder)
+}
+
+pub(super) fn first_error(value: &serde_json::Value, attempt: usize) -> Option<Step> {
+    let answer = value.pointer("/choices/0/message/content").and_then(|v| v.as_str())
+        .filter(|s| s.len() <= 2048)
+        .and_then(|s| serde_json::from_str::<VarianceWork>(s).ok());
+    let Some(answer) = answer.filter(|a| a.lesson_id == "statistics-3") else {
+        return Some(Step::Format);
+    };
     let expected = variance_solution(attempt);
-    Some(if answer.media != expected.media {
-        "Revisá la media. Sumá todos los valores y dividí por la cantidad de datos."
-    } else if answer.suma_cuadrados != expected.suma_cuadrados {
-        "Revisá la suma de cuadrados. Elevá cada diferencia al cuadrado antes de sumar."
-    } else if answer.divisor != expected.divisor {
-        "Revisá el divisor. Es una muestra, descontá un grado de libertad."
-    } else {
-        "Revisá el cociente final. Dividí la suma de cuadrados por el divisor."
-    })
+    if answer.media != expected.media { Some(Step::Mean) }
+    else if answer.suma_cuadrados != expected.suma_cuadrados { Some(Step::Squares) }
+    else if answer.divisor != expected.divisor { Some(Step::Divisor) }
+    else if answer.varianza != expected.varianza { Some(Step::Quotient) }
+    else { None }
+}
+
+fn reminder(step: Step) -> &'static str {
+    match step {
+        Step::Format => "Repetí el ejercicio en JSON completo con lessonId y los cuatro valores enteros, sin fórmulas ni decimales.",
+        Step::Mean => "Revisá la media. Sumá todos los valores y dividí por la cantidad de datos.",
+        Step::Squares => "Revisá la suma de cuadrados. Elevá cada diferencia al cuadrado antes de sumar.",
+        Step::Divisor => "Revisá el divisor. Es una muestra, descontá un grado de libertad.",
+        Step::Quotient => "Revisá el cociente final. Dividí la suma de cuadrados por el divisor.",
+    }
+}
+
+pub(super) fn adaptive_request(lesson: &Lesson, attempt: usize, hint: Option<&str>, history: &[Practice]) -> serde_json::Value {
+    let mut body = study_request(lesson, attempt, hint);
+    if lesson.id != "statistics-3" || (transfer_round(attempt) && hint.is_none()) { return body; }
+    // Count only the first broken step per attempt. Later errors can be consequences.
+    let recent = history.iter().rev().take(6);
+    let focus = recent.clone().filter_map(|p| p.first_error)
+        .map(|step| (step, recent.clone().filter(|p| p.first_error == Some(step)).count()))
+        .filter(|(_, count)| *count >= 2)
+        .max_by_key(|(_, count)| *count);
+    if let Some((step, _)) = focus {
+        let advice = reminder(step);
+        if hint != Some(advice) {
+            let question = body["messages"][1]["content"].as_str().unwrap();
+            body["messages"][1]["content"] = format!("{question}\nRepaso de un error recurrente. {advice}").into();
+        }
+    }
+    body
 }
 
 pub(super) fn study_request(
@@ -217,7 +245,10 @@ mod tests {
         let sets: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
             "../../../../evals/fixtures/p12-transfer.json"
         )).unwrap();
-        for mut xs in sets.into_iter().flatten() {
+        let fresh: [[[i32; 3]; 10]; 2] = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-independent.json"
+        )).unwrap();
+        for mut xs in sets.into_iter().chain(fresh).flatten() {
             xs.sort_unstable();
             assert!(seen.insert(xs));
         }

@@ -1,5 +1,5 @@
 import type { BrainSnapshot } from "./brain";
-import { selfStudyTrackLabels, type SelfStudyPhase, type SelfStudySnapshot } from "../memory/self-study";
+import { practiceDetail, selfStudyTrackLabels, type SelfStudyPhase, type SelfStudySnapshot } from "../memory/self-study";
 
 type SourceStatus = "loading" | "ready" | "error" | "unavailable";
 type Tone = "quiet" | "active" | "attention";
@@ -25,7 +25,7 @@ export function confirmedVolumeRecall(recall: BrainSnapshot["retrievedMemory"]):
 
 export function projectVolumeLiveActivity(native: boolean, source: SourceStatus, study: SelfStudySnapshot | null, receipt: ReadonlySet<string>, recall: BrainSnapshot["retrievedMemory"]) {
   const [label, detail, tone] = !native ? ["Solo vista previa", "El estado real está disponible en la aplicación de escritorio.", "quiet"]
-    : source === "error" || source === "unavailable" ? ["Estado no disponible", "No se pudo verificar qué está haciendo NYXIA.", "attention"]
+    : source === "error" || source === "unavailable" ? ["Estado no disponible", "No se pudo verificar qué está haciendo CEQIA.", "attention"]
     : source !== "ready" || !study ? ["Leyendo el estado", "Todavía no llegó una lectura del autoestudio local.", "quiet"]
     : statuses[study.enabled ? study.phase : "disabled"];
   const end = study?.lastCompletedAt ? Date.parse(study.lastCompletedAt) : NaN;
@@ -36,7 +36,7 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     .sort((a, b) => Date.parse(b.studiedAt) - Date.parse(a.studiedAt));
   const record = records[0];
   const latestExercise = record && (!records[1] || Date.parse(record.studiedAt) !== Date.parse(records[1].studiedAt))
-    ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (record.lastPassed && record.active ? "aprobado" : "requiere repaso")
+    ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso"))
     : null;
   const memory = receipt.size > 0 ? receipt.size === 1
     ? "1 recuerdo se incluyó como contexto en la última respuesta. Su fibra está iluminada."

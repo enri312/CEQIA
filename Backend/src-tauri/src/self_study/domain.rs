@@ -130,6 +130,12 @@ pub(super) fn validate_state(state: &StudySnapshot, lessons: &[Lesson]) -> Resul
             || record.source_url != lesson.source_url
             || record.source_title != lesson.source_title
             || record.lesson_sha256 != lesson_digest(lesson)?
+            || (!record.practice.is_empty() && (record.lesson_id != "statistics-3"
+                || record.practice.len() > 16
+                || record.practice.len() > record.attempts as usize
+                || record.practice.iter().filter(|p| p.passed).count() > record.passes as usize
+                || record.practice.iter().any(|p| p.first_error.is_none() && !p.passed)
+                || record.practice.last().is_some_and(|p| p.passed != record.last_passed)))
             || record.attempts == 0
             || record.passes > record.attempts
             || (record.last_passed && record.passes == 0)
@@ -203,6 +209,7 @@ pub(super) fn apply_answer(
         attempts,
         passes,
         last_passed: passed,
+        practice: old.map(|r| r.practice.clone()).unwrap_or_default(),
         active: passed,
     };
     state.records.retain(|record| record.lesson_id != lesson.id);

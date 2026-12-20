@@ -2,7 +2,10 @@ export const selfStudyTracks = ["arithmetic", "algebra", "geometry", "trigonomet
 export type SelfStudyTrack = typeof selfStudyTracks[number];
 export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-intelligence" | "empathy" | "solidarity" | "humility" | "critical-thinking" | "ethics";
 export type SelfStudyPhase = "idle" | "studying" | "preparing" | "waiting" | "consulting" | "checking" | "completed" | "partial" | "deferred" | "error" | "disabled";
+const steps = { format: "formato", mean: "media", squares: "suma de cuadrados", divisor: "divisor", quotient: "cociente" };
+type Practice = { firstError: keyof typeof steps | null; passed: boolean };
 export type SelfStudyRecord = {
+  practice?: Practice[];
   id: string;
   lessonId: string;
   track: SelfStudyTrack;
@@ -49,6 +52,23 @@ function validSource(value: unknown) {
   catch { return false; }
 }
 
+function validPractice(r: Record<string, unknown>) {
+  if (!Object.hasOwn(r, "practice")) return exactKeys(r, recordKeys);
+  const list = r.practice;
+  return exactKeys(r, [...recordKeys, "practice"]) && r.lessonId === "statistics-3"
+    && Array.isArray(list) && list.length > 0 && list.length <= 16 && uint(r.attempts) && list.length <= (r.attempts as number)
+    && list.every(p => object(p) && exactKeys(p, ["firstError", "passed"]) && typeof p.passed === "boolean"
+      && (p.firstError === null ? p.passed : typeof p.firstError === "string" && Object.hasOwn(steps, p.firstError)))
+    && list.at(-1).passed === r.lastPassed && uint(r.passes) && list.filter(p => p.passed).length <= (r.passes as number);
+}
+
+export function practiceDetail(record: SelfStudyRecord) {
+  const last = record.practice?.at(-1);
+  if (!last) return "";
+  if (!last.firstError) return "al primer intento";
+  return (last.passed ? "corregido con ayuda" : "requiere repaso") + " · primer fallo en " + steps[last.firstError];
+}
+
 /** Validate the native contract before projecting externally sourced knowledge. */
 export function parseSelfStudySnapshot(value: unknown): SelfStudySnapshot {
   if (!object(value) || !exactKeys(value, snapshotKeys) || value.schemaVersion !== 1 || typeof value.enabled !== "boolean"
@@ -59,7 +79,7 @@ export function parseSelfStudySnapshot(value: unknown): SelfStudySnapshot {
   }
   const ids = new Set<string>();
   for (const record of value.records) {
-    if (!object(record) || !exactKeys(record, recordKeys) || !validText(record.lessonId, 96) || !/^[a-z0-9-]+$/.test(record.lessonId)
+    if (!object(record) || !validPractice(record) || !validText(record.lessonId, 96) || !/^[a-z0-9-]+$/.test(record.lessonId)
       || record.id !== `study:${record.lessonId}` || ids.has(record.id as string) || !selfStudyTracks.includes(record.track as SelfStudyTrack)
       || record.domain !== (selfStudyTracks.indexOf(record.track as SelfStudyTrack) < 9 ? "mathematics" : record.track === "ethics-specializations" ? "ethics" : record.track)
       || !validText(record.title, 240) || !validText(record.content, 8000) || !validText(record.sourceTitle, 300) || !validSource(record.sourceUrl)
@@ -95,9 +115,12 @@ export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) 
   return (snapshot?.records ?? []).map(record => ({
     id: record.id, kind: "Autoestudio" as const, studyLearning: true,
     studyPasses: record.passes,
-    studyState: !record.active ? "withdrawn" as const
+    studyState: record.practice?.length && !record.lastPassed ? "review" as const : !record.active ? "withdrawn" as const
       : studyIsAvailable(record) ? "available" as const : "review" as const,
-    intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.content,
+    intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.practice?.length
+      ? record.content + "\nÚltimo intento · " + practiceDetail(record)
+        + ". Aciertos al primer intento en el historial reciente · " + record.practice.filter(p => !p.firstError).length + "/" + record.practice.length
+      : record.content,
     memoryType: "semantic" as const, finishedAt: record.studiedAt,
     source: `${record.sourceTitle} · ${record.sourceUrl} · ${record.lessonSha256} · estudiado ${record.studiedAt}`,
   }));
