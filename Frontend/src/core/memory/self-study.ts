@@ -4,7 +4,7 @@ export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-in
 export type SelfStudyPhase = "idle" | "studying" | "preparing" | "waiting" | "consulting" | "checking" | "completed" | "partial" | "deferred" | "error" | "disabled";
 const steps = { format: "formato", mean: "media", squares: "suma de cuadrados", divisor: "divisor", quotient: "cociente" };
 type Procedure = { sample: number[]; mean: number; squares: number; divisor: number; variance: number };
-type Practice = { firstMode?: "practice" | "recall" | "independent"; firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
+type Practice = { finalError?: keyof typeof steps; firstMode?: "practice" | "recall" | "independent"; firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
 export type SelfStudyRecord = {
   practice?: Practice[];
   id: string;
@@ -70,7 +70,8 @@ function validPractice(r: Record<string, unknown>) {
     && Array.isArray(list) && list.length > 0 && list.length <= 16 && uint(r.attempts) && list.length <= (r.attempts as number)
     && list.every(p => object(p) && typeof p.passed === "boolean"
       && (!Object.hasOwn(p, "firstMode") || ["practice", "recall", "independent"].includes(p.firstMode as string))
-      && exactKeys(p, ["firstError", "passed", ...(Object.hasOwn(p, "firstMode") ? ["firstMode"] : []),
+      && (!Object.hasOwn(p, "finalError") || (!p.passed && typeof p.finalError === "string" && Object.hasOwn(steps, p.finalError)))
+      && exactKeys(p, ["firstError", "passed", ...(Object.hasOwn(p, "finalError") ? ["finalError"] : []), ...(Object.hasOwn(p, "firstMode") ? ["firstMode"] : []),
         ...(Object.hasOwn(p, "procedure") ? ["procedure"] : [])])
       && (!Object.hasOwn(p, "procedure") || (p.passed && validProcedure(p.procedure)))
       && (p.firstError === null ? p.passed : typeof p.firstError === "string" && Object.hasOwn(steps, p.firstError)))
@@ -82,7 +83,8 @@ export function practiceDetail(record: SelfStudyRecord) {
   if (!last) return "";
   if (!last.firstError) return last.firstMode === "recall" ? "al primer intento con memoria procedimental"
     : last.firstMode === "independent" ? "transferencia sin ayuda" : "al primer intento";
-  return (last.passed ? "corregido con ayuda" : "requiere repaso") + " · primer fallo en " + steps[last.firstError];
+  return (last.passed ? "corregido con ayuda" : "requiere repaso") + " · primer fallo en " + steps[last.firstError]
+    + (last.finalError && last.finalError !== last.firstError ? " · fallo final en " + steps[last.finalError] : "");
 }
 
 /** Validate the native contract before projecting externally sourced knowledge. */

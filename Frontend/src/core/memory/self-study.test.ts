@@ -205,7 +205,7 @@ it("distingue recuperación procedimental, transferencia independiente e histori
     track: "statistics", attempts: 4, passes: 3, practice: [
       { firstError: null, passed: true },
       { firstMode: "recall", firstError: null, passed: true },
-      { firstMode: "independent", firstError: "squares", passed: false },
+      { firstMode: "independent", firstError: "squares", finalError: "divisor", passed: false },
       { firstMode: "independent", firstError: null, passed: true }
     ] };
   const data = parseSelfStudySnapshot({ ...snapshot, records: [lesson] });
@@ -213,6 +213,12 @@ it("distingue recuperación procedimental, transferencia independiente e histori
   expect(summary).toContain("Con memoria · 1/1");
   expect(summary).toContain("Transferencia sin ayuda · 1/2");
   expect(selfStudyForConversation(data)[0].summary).toBe(lesson.content);
+  const failed = { ...lesson, active: false, lastPassed: false, attempts: 3, passes: 2, practice: lesson.practice.slice(0,3) };
+  const failedData = parseSelfStudySnapshot({ ...snapshot, records: [failed] });
+  expect(selfStudyForCognitiveVolume(failedData)[0].summary).toContain("fallo final en divisor");
+  expect(() => parseSelfStudySnapshot({ ...snapshot, records: [{ ...lesson,
+    practice: [...lesson.practice.slice(0,3), { firstMode: "independent", firstError: null, finalError: "divisor", passed: true }]
+  }] })).toThrow();
   lesson.practice[1].firstMode = "unknown";
   expect(() => parseSelfStudySnapshot({ ...snapshot, records: [lesson] })).toThrow();
 });

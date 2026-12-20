@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Razonamiento matemático propio** · Gemma desarrolla sus operaciones antes de emitir los cuatro resultados de varianza. CEQIA verifica los valores y recuerda el error que persiste. Volumen Cognitivo muestra la transferencia sin pistas y el cambio entre error inicial y final. [Evaluación y modelos públicos candidatos](docs/architecture/P12_RAZONAMIENTO_PROPIO.md).
+
 **Memoria procedimental y transferencia** · Autoestudio recupera un ejemplo comprobado, el método general y el primer error recurrente para orientar problemas nuevos de varianza. Volumen Cognitivo distingue los aciertos iniciales con memoria de la transferencia sin apoyo. [Evaluación en la notebook y límites de P12](docs/architecture/P12_MEMORIA_PROCEDIMENTAL.md).
 
 **Elegir el cálculo con una ficha** · Si tenés una preferencia confirmada con título `Criterio para cosecha` y contenido `mayor mediana`, preguntá «¿Qué serie gana según mi criterio para cosecha entre Norte y Sur en ensayo.md?». Revisá que la ficha figure en el contexto. CEQIA comprueba la lección, compara las listas y cita la ficha y las líneas. [Uso y evaluación de Gemma 4 E2B](docs/architecture/P12_ELECCION_MODELOS.md).

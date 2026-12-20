@@ -35,8 +35,10 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
   const records = (study?.records ?? []).filter(record => Date.parse(record.studiedAt) <= end)
     .sort((a, b) => Date.parse(b.studiedAt) - Date.parse(a.studiedAt));
   const record = records[0];
+  const independent = record?.practice?.filter(p => p.firstMode === "independent") ?? [];
+  const transfer = independent.length ? " · transferencia sin ayuda " + independent.filter(p => !p.firstError).length + "/" + independent.length : "";
   const latestExercise = record && (!records[1] || Date.parse(record.studiedAt) !== Date.parse(records[1].studiedAt))
-    ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso"))
+    ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso")) + transfer
     : null;
   const memory = receipt.size > 0 ? receipt.size === 1
     ? "1 recuerdo se incluyó como contexto en la última respuesta. Su fibra está iluminada."

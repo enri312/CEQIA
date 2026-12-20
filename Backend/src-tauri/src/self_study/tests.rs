@@ -834,8 +834,16 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
     assert!(prompts::procedure_request(prompts::independent_request(&lesson,[6,4,2]),[6,4,2],&history[..1]).is_none());
     let retry = prompts::adaptive_request(&lesson,8,Some("Revisá"),history).to_string();
     assert!(retry.contains("Corrección anterior verificada") && !retry.contains("Sus cuadrados son"));
+    let answer = serde_json::json!({"lessonId":"statistics-3","media":7,"sumaCuadrados":2,"divisor":3,"varianza":1});
+    let final_reply = serde_json::json!({"choices":[{"message":{"content":answer.to_string()}}]});
+    save_attempt(&store.0,&lesson,2,Ok(final_reply),Some(model::Step::Squares),Some(model::PracticeMode::Recall),now,||true).unwrap();
+    let state = read_at(&store.0).unwrap();
+    let latest = state.records[0].practice.last().unwrap();
+    assert_eq!(latest.first_error, Some(model::Step::Squares));
+    assert_eq!(latest.final_error, Some(model::Step::Divisor));
+    assert!(!latest.passed && latest.procedure.is_none());
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
-    save_attempt(&store.0,&lesson,2,Err(StudyRequestFailure::Other),None,None,now,||false).unwrap();
+    save_attempt(&store.0,&lesson,3,Err(StudyRequestFailure::Other),None,None,now,||false).unwrap();
     assert_eq!(before,fs::read(store.0.join("memory").join(FILE)).unwrap());
 }
 
@@ -954,4 +962,111 @@ fn verified_procedure_survives_reload_and_rejects_tampering_or_withdrawal() {
     fs::write(&file,before).unwrap();
     save_attempt(&store.0,&lesson,1,Ok(response),None,None,now,||true).unwrap();
     assert!(transfer::compare(&store.0,&inputs,true).is_err());
+}
+
+#[test]
+#[ignore = "requiere Gemma local y un archivo de informe"]
+fn live_independent_work() {
+    let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
+    let report = std::env::var("CEQIA_P12_WORK_REPORT").unwrap();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    let bank = if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
+        include_str!("../../../../evals/fixtures/p12-independent-expanded.json")
+    } else {
+        include_str!("../../../../evals/fixtures/p12-independent-work.json")
+    };
+    let sets: [[[i32; 3]; 10]; 2] = serde_json::from_str(bank).unwrap();
+    tauri::async_runtime::block_on(async {
+        let client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(90)).build().unwrap();
+        let mut rows = Vec::new();
+        for (group, set) in sets.iter().enumerate() {
+            for &sample in set {
+                let body = prompts::independent_request(&lesson, sample);
+                let started = std::time::Instant::now();
+                let reply = client.post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+                    .json(&body).send().await.unwrap().error_for_status().unwrap()
+                    .json::<serde_json::Value>().await.unwrap();
+                let error = prompts::first_error_for_sample(&reply, sample);
+                println!("serie={} muestra={sample:?} error={error:?}",group+1);
+                rows.push(serde_json::json!({"group":group+1,"sample":sample,
+                    "error":error,"content":reply["choices"][0]["message"]["content"],
+                    "finishReason":reply["choices"][0]["finish_reason"],
+                    "seconds":started.elapsed().as_secs_f64()}));
+                fs::write(&report,serde_json::to_vec_pretty(&rows).unwrap()).unwrap();
+            }
+        }
+    });
+}
+
+#[test]
+#[ignore = "requiere un informe de transferencia local"]
+fn recheck_independent_work() {
+    let path = std::env::var("CEQIA_P12_WORK_REPORT").unwrap();
+    let rows: Vec<serde_json::Value> = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let bank = if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
+        include_str!("../../../../evals/fixtures/p12-independent-expanded.json")
+    } else {
+        include_str!("../../../../evals/fixtures/p12-independent-work.json")
+    };
+    let sets: [[[i32;3];10];2] = serde_json::from_str(bank).unwrap();
+    assert_eq!(rows.len(),20);
+    let mut checked = Vec::new();
+    let mut hits = [0usize;2];
+    for (i, mut row) in rows.into_iter().enumerate() {
+        let sample: [i32;3] = serde_json::from_value(row["sample"].clone()).unwrap();
+        assert_eq!(sample, sets[i/10][i%10]);
+        let reply = serde_json::json!({"choices":[{"finish_reason":row["finishReason"],"message":{"content":row["content"]}}]});
+        let result = prompts::first_error_for_sample(&reply,sample);
+        hits[i/10] += usize::from(result.is_none());
+        row["verifiedError"] = serde_json::json!(result);
+        checked.push(row);
+    }
+    println!("Sin pistas: {hits:?}.");
+    fs::write(format!("{path}.verified.json"),serde_json::to_vec_pretty(&checked).unwrap()).unwrap();
+}
+
+#[test]
+#[ignore = "requiere Gemma local"]
+fn live_procedure_revision() {
+    let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
+    let store = Store::new();
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
+    tauri::async_runtime::block_on(async {
+        let client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(90)).build().unwrap();
+        let ask = |body: serde_json::Value| {
+            let req = client.post(format!("http://127.0.0.1:{port}/v1/chat/completions")).json(&body);
+            async move { req.send().await.unwrap().error_for_status().unwrap().json::<serde_json::Value>().await.unwrap() }
+        };
+        for cycle in 0..6 {
+            let state = read_at(&store.0).unwrap();
+            let record = state.records.iter().find(|r| r.lesson_id == lesson.id);
+            let offset = record.map_or(0, |r| r.attempts as usize);
+            let history = record.map_or(&[][..], |r| r.practice.as_slice());
+            let mode = prompts::first_mode(&lesson, offset, history);
+            let first = ask(prompts::adaptive_request(&lesson,offset,None,history)).await;
+            let fault = prompts::first_error(&first,offset);
+            let final_reply = match prompts::variance_feedback(&first,&lesson,offset) {
+                Some(hint) => ask(prompts::adaptive_request(&lesson,offset,Some(hint),history)).await,
+                None => first,
+            };
+            let final_fault = prompts::first_error(&final_reply,offset);
+            let result = save_attempt(&store.0,&lesson,offset,Ok(final_reply),fault,mode,
+                "2026-12-20T00:00:00Z",||true).unwrap();
+            match result {
+                AttemptOutcome::Evaluated { passed, .. } => {
+                    let state = read_at(&store.0).unwrap();
+                    let saved = state.records[0].practice.last().unwrap();
+                    assert_eq!(saved.final_error, final_fault);
+                    assert_eq!(saved.procedure.is_some(), passed);
+                    println!("ciclo={cycle} intento={offset} modo={mode:?} inicial={fault:?} final={final_fault:?} aprobado={passed}");
+                }
+                AttemptOutcome::TechnicalFailure { .. } => {
+                    let state = read_at(&store.0).unwrap();
+                    assert_eq!(state.records.first().map_or(0, |r| r.attempts as usize), offset);
+                    println!("ciclo={cycle} intento={offset} sin calificación por respuesta incompleta");
+                }
+                AttemptOutcome::Cancelled => panic!("práctica cancelada"),
+            }
+        }
+    });
 }

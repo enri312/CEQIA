@@ -27,7 +27,7 @@ export async function prepareChoice(data, records) {
 }
 
 export async function checkChoice(ui) {
-  const {data, evaluate, click, screenshot, artifacts} = ui;
+  const {data, evaluate, click, screenshot, artifacts, until} = ui;
   const study = path.join(data,'memory/self-study-v1.json');
   const state = JSON.parse(await fs.readFile(study));
   const {lessons} = JSON.parse(await fs.readFile('Backend/src-tauri/resources/self-study-curriculum.json'));
@@ -85,5 +85,19 @@ export async function checkChoice(ui) {
   const calls=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);
   assert.deepEqual(calls,Array.from({length:8},()=>['search_files','read_file','read_file']).flat());
   assert.equal(audit.filter(e=>e.reasonCode==='NOD_DOCUMENT_WITHHELD').length,4);
+  const record = state.records.find(r=>r.lessonId==='statistics-3');
+  Object.assign(record,{attempts:2,active:false,lastPassed:false,studiedAt:'2026-12-20T00:01:00Z'});
+  record.practice.push({firstMode:'independent',firstError:'squares',finalError:'divisor',passed:false});
+  state.lastCompletedAt='2026-12-20T00:01:01Z';
+  await fs.writeFile(study,JSON.stringify(state));
+  await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+  await click('.volume-learning-refresh button');
+  const latest = () => evaluate('document.querySelector(".volume-live-result")?.textContent');
+  await until(async()=> (await latest())?.includes('fallo final en divisor'),'progreso de corrección en Volumen');
+  assert.match(await latest(),/primer fallo en suma de cuadrados/);
+  assert.match(await latest(),/transferencia sin ayuda 0\/1/);
+  await evaluate('document.querySelector(".volume-live-result").scrollIntoView({block:"center"})');
+  await screenshot('volumen-procedimientos.png');
+  await fs.writeFile(path.join(artifacts,'volume-result.json'),JSON.stringify({visible:await latest()},null,2));
   await fs.writeFile(path.join(artifacts,'results.json'),JSON.stringify(results,null,2));
 }

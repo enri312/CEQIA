@@ -152,9 +152,10 @@ fn save_attempt(
             apply_answer(&mut state, lesson, passed, now)?;
             if lesson.id == "statistics-3" {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
-                let first_error = first_error.or_else(|| final_error.flatten());
+                let final_error = final_error.flatten();
+                let first_error = first_error.or(final_error);
                 let procedure = passed.then(|| prompts::variance_proof(offset));
-                record.practice.push(model::Practice { first_error, first_mode, passed, procedure });
+                record.practice.push(model::Practice { first_error, final_error, first_mode, passed, procedure });
                 if record.practice.len() > 16 { record.practice.remove(0); }
             }
             write_at(root, &state)?;

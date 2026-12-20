@@ -134,7 +134,7 @@ pub(super) fn validate_state(state: &StudySnapshot, lessons: &[Lesson]) -> Resul
                 || record.practice.len() > 16
                 || record.practice.len() > record.attempts as usize
                 || record.practice.iter().filter(|p| p.passed).count() > record.passes as usize
-                || record.practice.iter().any(|p| p.first_error.is_none() && !p.passed)
+                || record.practice.iter().any(|p| (p.first_error.is_none() && !p.passed) || (p.passed && p.final_error.is_some()))
                 || record.practice.iter().rev().enumerate().any(|(age, trial)| {
                     trial.procedure.as_ref().is_some_and(|proof| {
                         !trial.passed || *proof != super::prompts::variance_proof(record.attempts as usize - age - 1)

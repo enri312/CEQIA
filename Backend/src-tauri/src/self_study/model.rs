@@ -92,6 +92,8 @@ pub(super) struct Practice {
     pub(super) first_mode: Option<PracticeMode>,
     pub(super) first_error: Option<Step>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) final_error: Option<Step>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) procedure: Option<VarianceProof>,
     pub(super) passed: bool,
 }

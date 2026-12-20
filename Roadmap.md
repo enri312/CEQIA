@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso](docs/architecture/P12_MEMORIA_PROCEDIMENTAL.md) · La memoria procedimental aplica un ejemplo aprobado y la regla general a nuevos ejercicios, registra las condiciones del primer intento y verifica los cuatro pasos. En dos series nuevas E2B obtuvo 0/10 y 0/10 con y sin memoria. El formato evaluable mejoró de 4/20 a 13/20. Falta alcanzar 8/10 en cada serie sin pistas.
+[P12 en curso](docs/architecture/P12_RAZONAMIENTO_PROPIO.md) · Gemma desarrolla operaciones propias y Rust verifica los cuatro valores. La memoria registra el error persistente y Volumen muestra el estado. E2B obtuvo 5/10 y 5/10 en el banco de 384 tokens, luego 7/10 y 5/10 en el banco inédito de 640 tokens. Falta alcanzar 8/10 en ambas series sin pistas.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 

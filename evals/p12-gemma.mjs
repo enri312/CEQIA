@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import net from 'node:net';
 const memoryTransfer = process.argv.includes('--memory-transfer');
+const expandedWork = process.argv.includes('--independent-expanded');
+const independentWork = process.argv.includes('--independent-work') || expandedWork;
+const procedureRevision = process.argv.includes('--procedure-revision');
 const sets = JSON.parse(await readFile(new URL(process.argv.includes('--procedures') ? './fixtures/p12-procedures.json' : process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
 assert.deepEqual(sets.map(s=>s.length),[10,10]);
 assert.equal(new Set(sets.flat().map(a=>[...a].sort((x,y)=>x-y).join())).size,20);
@@ -20,7 +23,7 @@ const dir=await mkdtemp('runtime/artifacts/p12-gemma-');
 console.log(dir);
 const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b10809/bin/llama-server.exe'),
   ['-m',path.join(home,'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'),'--host','127.0.0.1','--port',String(port),
-   '-c','4096','-np','1','-ngl',memoryTransfer ? '12' : '0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
+   '-c','4096','-np','1','-ngl',independentWork || procedureRevision ? '24' : memoryTransfer ? '12' : '0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
   {windowsHide:true,stdio:'ignore'});
 const rows=[];
 try {
@@ -30,10 +33,12 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  if (process.argv.includes('--tutor') || memoryTransfer) {
+  if (process.argv.includes('--tutor') || memoryTransfer || independentWork || procedureRevision) {
     const environment = {...process.env, CEQIA_QUIZ_PORT:String(port)};
     if (memoryTransfer) environment.CEQIA_P12_TRANSFER_REPORT = path.resolve(dir,'memory-transfer.json');
-    const test=spawn('cargo',['test','--locked','--lib','live_adaptive_practice','--','--ignored','--nocapture'],{
+    if (independentWork) environment.CEQIA_P12_WORK_REPORT = path.resolve(dir,'independent-work.json');
+    if (expandedWork) environment.CEQIA_P12_EXPANDED='1';
+    const test=spawn('cargo',['test','--locked','--lib',independentWork ? 'live_independent_work' : procedureRevision ? 'live_procedure_revision' : 'live_adaptive_practice','--','--ignored','--nocapture'],{
       cwd:'Backend/src-tauri',env:environment,windowsHide:true,stdio:'inherit'});
     const [code]=await once(test,'exit');
     assert.equal(code,0);
