@@ -1,3 +1,4 @@
+import { createContacts } from "./avatar-contacts";
 import {looks, type Look} from "./avatar-reaction";
 import { createAuthoredPlayer, interpolateMorphs } from "./avatar-authored";
 import type { AvatarAction, AvatarPresentation } from "./avatar-brain";
@@ -37,6 +38,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
   const frames=Array.isArray(data)&&data.length===71&&data.every(row=>Array.isArray(row)&&row.length===8&&row.every(x=>Number.isFinite(x)&&Math.abs(x)<=1)) ? data : null;
   const authored = await createAuthoredPlayer(gltf, vrm, catalog, dock).catch(() => null);
   const parts: Array<(sample:SeatSample|null)=>void>=[];
+  const surfaces: Parameters<typeof createContacts>[1] = [];
   const maps=new Set<THREE.Texture>();
 
   vrm.scene.traverse(o=>{
@@ -59,6 +61,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       g.setAttribute("position",next);
       delete g.morphAttributes.position;
       const hair=id===71||id===72||id===80;
+      if(hair || id===91 || id===102) surfaces.push({mesh:o,position:next,id});
       const plate=id===108 && attr.count===771;
       let last:Row|undefined;
       let lastWeight = -1, lastFrame = -2;
@@ -100,6 +103,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       });
     });
   }
+  const contacts = createContacts(vrm.scene, surfaces, dock);
   const select=document.createElement("select"), visor=document.createElement("button");
   select.setAttribute("aria-label","Expresión de CEQIA");
   select.add(new Option("Automática",""));
@@ -206,6 +210,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       const weights = motion?.m ?? sample?.row.m ?? {};
       dock.dataset.ceqiaClothChannels = String(Object.values(weights).reduce((sum,channels)=>sum+Object.keys(channels).length,0));
       authored?.apply();
+      contacts?.();
     },
     dispose(){authored?.dispose();select.remove();visor.remove()}
   };

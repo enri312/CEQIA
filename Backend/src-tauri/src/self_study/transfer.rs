@@ -4,14 +4,48 @@ use crate::tools::arithmetic::fraction;
 use std::path::Path;
 
 const CHECK: &str = "No pude comprobar todos los pasos. No confirmo el resultado.";
-const DATA: &str = "Necesito una lista JSON de 2 a 64 enteros entre −1000000 y 1000000.";
+const DATA: &str = "Necesito una lista JSON de 2 a 64 números entre −1000000 y 1000000, con punto y hasta tres decimales.";
+// Fixed thousandths keep cross-series comparisons exact. With 64 observations
+// and |x| <= 10^9 scaled, even the variance cross-products fit in i128.
+const SCALE: i128 = 1000;
+const SQUARED: i128 = SCALE * SCALE;
 
 fn readings(data: &str) -> Result<Vec<i128>, String> {
-    let values = serde_json::from_str::<Vec<i64>>(data).map_err(|_| DATA)?;
-    if !(2..=64).contains(&values.len()) || values.iter().any(|v| v.unsigned_abs() > 1_000_000) {
+    // Validate the JSON syntax, but convert the original digits, never an f64.
+    let values = serde_json::from_str::<Vec<serde_json::Number>>(data).map_err(|_| DATA)?;
+    if !(2..=64).contains(&values.len()) {
         return Err(DATA.into());
     }
-    Ok(values.into_iter().map(i128::from).collect())
+    let body = data
+        .trim()
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .ok_or(DATA)?;
+    body.split(',')
+        .map(|raw| {
+            let token = raw.trim();
+            let unsigned = token.strip_prefix('-').unwrap_or(token);
+            let (whole, digits) = unsigned.split_once('.').unwrap_or((unsigned, ""));
+            if digits.len() > 3 || !unsigned.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+                return Err(DATA.into());
+            }
+            let units = whole.parse::<u32>().map_err(|_| DATA)?;
+            let part = if digits.is_empty() {
+                0
+            } else {
+                digits.parse::<i128>().map_err(|_| DATA)?
+            };
+            let value = i128::from(units) * SCALE + part * 10i128.pow(3 - digits.len() as u32);
+            if value > 1_000_000 * SCALE {
+                return Err(DATA.into());
+            }
+            Ok(if token.starts_with('-') {
+                -value
+            } else {
+                value
+            })
+        })
+        .collect()
 }
 
 pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, String> {
@@ -37,7 +71,7 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
                 return Err(CHECK.into());
             }
             format!("Media: {}. Suma de cuadrados de las desviaciones: {}. Divisor: {}. Varianza muestral: {}.\nComprobación por diferencias entre pares: {} / ({} × {}).",
-                fraction(work.sum,n),fraction(work.squares,n*n),work.divisor,fraction(work.numerator,n*n*work.divisor),pairs(&xs),n,work.divisor)
+                fraction(work.sum,n*SCALE),fraction(work.squares,n*n*SQUARED),work.divisor,fraction(work.numerator,n*n*work.divisor*SQUARED),fraction(pairs(&xs),SQUARED),n,work.divisor)
         }
     };
     Ok(format!(
@@ -57,8 +91,9 @@ fn center(xs: &[i128], median: bool) -> Result<(i128, i128, String), String> {
             sum,
             n as i128,
             format!(
-                "Suma: {sum}. Cantidad: {n}. Media: {}.",
-                fraction(sum, n as i128)
+                "Suma: {}. Cantidad: {n}. Media: {}.",
+                fraction(sum, SCALE),
+                fraction(sum, n as i128 * SCALE)
             ),
         ));
     }
@@ -76,7 +111,15 @@ fn center(xs: &[i128], median: bool) -> Result<(i128, i128, String), String> {
     Ok((
         left + right,
         2,
-        format!("Orden: {sorted:?}. Mediana: {}.", fraction(left + right, 2)),
+        format!(
+            "Orden: [{}]. Mediana: {}.",
+            sorted
+                .iter()
+                .map(|x| fraction(*x, SCALE))
+                .collect::<Vec<_>>()
+                .join(", "),
+            fraction(left + right, 2 * SCALE)
+        ),
     ))
 }
 
@@ -219,10 +262,10 @@ pub(crate) fn compare(
         let independent = pairs(&xs);
         steps.push(format!(
             "{label}: media {}, suma de cuadrados {}, divisor {}, varianza {}.",
-            fraction(work.sum, n),
-            fraction(work.squares, n * n),
+            fraction(work.sum, n * SCALE),
+            fraction(work.squares, n * n * SQUARED),
             work.divisor,
-            fraction(work.numerator, denominator)
+            fraction(work.numerator, denominator * SQUARED)
         ));
         scores.push((label, work.numerator, denominator, independent, n * (n - 1)));
     }
@@ -303,7 +346,19 @@ mod tests {
                 let answer = compare_centers(&tmp, &data, median, true);
                 if passed {
                     assert!(answer.unwrap().starts_with(result));
-                    for invalid in ["[1]", "[1.2,2]", "[1,1000001]", "[1,null]"] {
+                    let mixed = [("A", "[-0.125,1.125]"), ("B", "[0,0.5,1]")];
+                    let tie = compare_centers(&tmp, &mixed, median, true).unwrap();
+                    assert!(tie.contains("(empate): A, B."));
+                    assert!(tie.contains("1/2."));
+                    for invalid in [
+                        "[1]",
+                        "[1.2345,2]",
+                        "[1e2,2]",
+                        "[1000000.001,1]",
+                        "[1,2,]",
+                        "[1,1000001]",
+                        "[1,null]",
+                    ] {
                         assert!(
                             compare_centers(&tmp, &[data[0], ("B", invalid)], median, true)
                                 .is_err()
@@ -338,6 +393,11 @@ mod tests {
             let result = apply(&tmp, "varianza muestral", "[0,1]");
             if passed {
                 assert!(result.unwrap().contains("Varianza muestral: 1/2."));
+                let decimal = apply(&tmp, "varianza muestral", "[-0.1,0.1]").unwrap();
+                assert!(decimal.contains("Varianza muestral: 1/50."));
+                assert!(decimal.contains("1/25 / (2 × 1)"));
+                let limit = format!("[{}]", ["-1000000,1000000"].repeat(32).join(","));
+                assert!(apply(&tmp, "varianza muestral", &limit).is_ok());
             } else {
                 assert!(result.is_err());
             }

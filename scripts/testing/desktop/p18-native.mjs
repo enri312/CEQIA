@@ -80,7 +80,7 @@ await phase('setup');
 async function until(read,label,timeout=30000) {
   const end = Date.now()+timeout;
   while(Date.now()<end) {
-    if(child.exitCode!==null) throw Error('Tauri terminó: '+child.exitCode);
+    if(child.exitCode!==null || child.signalCode) throw Error('Tauri terminó: '+(child.signalCode ?? child.exitCode));
     const value=await read();
     if(value) return value;
     await wait(200);
@@ -202,10 +202,25 @@ try {
       await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
       await screenshot('accion-'+actions.length+'.png');
     }
+    async function rearView(name) {
+      if (!authored) return;
+      const {x,y,dx}=await evaluate(`(()=>{const r=document.querySelector(".avatar-viewer canvas").getBoundingClientRect();
+        return {x:r.left+r.width/2,y:r.top+r.height/2,dx:r.height/4}})()`);
+      for (const sign of [1,-1]) {
+        const mouse=(type,x,buttons)=>send("Input.dispatchMouseEvent",{type,x,y,buttons,button:"left",clickCount:1});
+        await mouse("mousePressed",x-sign*dx,1);
+        await mouse("mouseMoved",x+sign*dx,1);
+        await mouse("mouseReleased",x+sign*dx,0);
+        await wait(1300);
+        if (sign===1) await screenshot("espalda-"+name+".png");
+      }
+    }
     await order('CEQIA, sentate en la silla.','.avatar-zephir-chair','Levantarse');
     if(authored) assert(await evaluate('Number(document.querySelector("[data-ceqia-cloth-channels]")?.dataset.ceqiaClothChannels)>0'),"Ropa animada en silla");
+    await rearView("silla");
     await order('Levantate.','.avatar-zephir-chair','Sentarse');
     await order('Sentate en el piso.','.avatar-zephir-floor','Levantarse');
+    await rearView("piso");
     await order('Levantate.','.avatar-zephir-floor','Sentarse');
     for (const [message,amount] of [['Activar visor','1.000'],['Recoger visor','0.000']]) {
       await evaluate('document.querySelector(".avatar-chat textarea").focus()');
@@ -251,6 +266,13 @@ try {
       const stats={frames:f.frames,contextLost:f.lost,hidden:f.hidden,p50ms:a[Math.floor(a.length*.5)],p95ms:a[Math.floor(a.length*.95)]};
       f.intervals=[];f.frames=f.hidden=f.lost=0;return stats})()`);
     assert.equal(actionFrameStats.contextLost,0);
+    if (authored) {
+      const contacts = await evaluate('JSON.parse(document.querySelector("[data-ceqia-contacts]").dataset.ceqiaContacts)');
+      actionFrameStats.contacts = contacts;
+      await fs.writeFile(path.join(out,'contacts.json'),JSON.stringify(actionFrameStats,null,2));
+      assert(contacts.hair > 0 && contacts.sleeves > 0 && contacts.hood > 0);
+      assert(contacts.maxMm <= 12.001 && contacts.invalid === 0);
+    }
   }
   started=Date.now();
   await phase('idle');

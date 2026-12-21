@@ -34,7 +34,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 **Preguntas sobre archivos y repaso adaptativo** · En Conversación probá «¿Qué valor queda en el centro al ordenar Producción en informe.md?». CEQIA elige la mediana, verifica los datos y cita la fuente. En Volumen Cognitivo, la ficha de varianza distingue un acierto inicial de una corrección con ayuda. [Alcance y resultados de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md#repaso-adaptativo-y-volumen-cognitivo).
 
-**Consultar y comprobar documentos con NOD** · En Conversación con Gemma local, escribí `Consulta en el espacio de trabajo: informe.md | Producción | mediana` para una línea como `Producción: [8, 2, 11, 4]`. CEQIA comprueba la aprobación de la lección, calcula la mediana y cita la línea. Omití `| mediana` para leer el dato literal. [Uso, pruebas y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md).
+**Consultar y comprobar documentos con NOD** · En Conversación con Gemma local, escribí `Consulta en el espacio de trabajo: informe.md | Producción | mediana` para una línea como `Producción: [8, 2.5, 11, 4]`. Se admiten hasta tres decimales con punto. CEQIA comprueba la aprobación de la lección, calcula la mediana y cita la línea. Omití `| mediana` para leer el dato literal. [Uso, pruebas y límites de P12](docs/architecture/P12_TRANSFERENCIA_NOD.md).
 
 **Cálculo por pasos en Conversación** · Probá «Suma 2,75 m y 85 cm en cm» con Gemma local. CEQIA muestra la conversión, la suma y su comprobación antes de responder 360 cm. También admite promedios, áreas y perímetros de rectángulos. [Ejemplos y límites de P08](docs/architecture/P08_MEDIDAS_NOD.md).
 
@@ -118,7 +118,7 @@ La instalación de Windows usa **llama.cpp v1.2.0 (b13368)** con CUDA 12.4. Si y
 | Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
 | Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
 | Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
-| Presencia y avatar | Visor ampliado con sala de observación, conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura, visor y acciones importadas de Blender. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
+| Presencia y avatar | Visor ampliado con sala de observación, conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura, visor y acciones importadas de Blender. Corrección de contactos para coleta, cintas, capucha y mangas. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 

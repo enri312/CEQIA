@@ -17,7 +17,7 @@ Producción: [8, 2, 11, 4]
 - `Consulta en el espacio de trabajo: informe.md | Producción | mediana` ordena los valores y obtiene 6. También admite `media`, `promedio` y `varianza muestral`. La lección correspondiente debe estar aprobada y vigente.
 - Si existen dos archivos del mismo nombre, indicá la ruta relativa, por ejemplo `taller/informe.md`. Si hay dos líneas con la misma etiqueta, se solicita una etiqueta única.
 
-Es una consulta de texto en Conversación, con un formato explícito de hasta 400 caracteres. Admite archivos MD o TXT dentro de los límites de NOD (256 KiB), líneas de hasta 800 bytes sin caracteres de control y campos de la forma `etiqueta: valor`. Para calcular, el valor debe ser una lista JSON de 2 a 64 enteros de −1 000 000 a 1 000 000. Quedan fuera PDF, texto libre sin etiquetas, voz y visor. La ruta de herramientas libres de Gemma conserva su comportamiento anterior.
+Es una consulta de texto en Conversación, con un formato explícito de hasta 400 caracteres. Admite archivos MD o TXT dentro de los límites de NOD (256 KiB), líneas de hasta 800 bytes sin caracteres de control y campos de la forma `etiqueta: valor`. Para calcular, el valor debe ser una lista JSON de 2 a 64 números con hasta tres decimales de −1 000 000 a 1 000 000. Quedan fuera PDF, texto libre sin etiquetas, voz y visor. La ruta de herramientas libres de Gemma conserva su comportamiento anterior.
 
 ## Qué comprueba CEQIA
 
@@ -117,6 +117,23 @@ npm run test:p12:nod
 
 El primer comando devuelve código 1 si alguna serie queda por debajo del umbral. El segundo verifica que se pueda calificar, guardar y releer cada respuesta del modelo, e informa los aciertos pedagógicos por separado. El tercero comprueba la respuesta visible y el historial en escritorio, además de ambos estados de Volumen. Las capturas y los datos de ejecución permanecen fuera de Git.
 
+## Series decimales en documentos
+
+En un archivo de prueba `datos.md`, usá dos líneas con la misma unidad.
+
+```text
+Norte: [-0.1,0.1]
+Sur: [0,1]
+```
+
+Preguntá «¿Cuál es la varianza muestral de Norte en datos.md?». Con una lección vigente, CEQIA debe obtener 1/50 y citar la línea original. Tras un repaso aprobado con procedimiento, «¿Qué serie es más estable entre Norte y Sur en datos.md?» debe elegir Norte frente a 1/2 para Sur.
+
+La coma separa elementos en JSON. Usá punto decimal y hasta tres cifras. Rust valida la lista y convierte las cifras originales a milésimas enteras. Para la media y la mediana divide por 1000 al presentar el resultado. Para la varianza y las diferencias cuadráticas divide por 1 000 000. Se rechazan exponentes, cadenas, valores fuera de rango y precisión excesiva. Los resultados se muestran como fracciones reducidas. El cálculo asistido por NOD mantiene su propia evaluación, separada del razonamiento sin herramientas de P12.
+
+### Verificación nativa del 21 de diciembre de 2026
+
+Con `npm run test:p12:nod`, la ventana Tauri de la notebook ejecutó 52 consultas con fichas y archivos sintéticos aislados. Se verificaron 40 respuestas y 12 abstenciones previstas. La auditoría de NOD contó 48 búsquedas y 87 lecturas. El archivo original se conservó. Se verificaron la varianza 1/50, su cita y huella, la comparación contra la serie de varianza 1/2 y el rechazo de cuatro decimales. También se comprobó en Volumen Cognitivo que el error y el repaso con ayuda siguen distinguiéndose. Las pruebas de Rust cubren empates de media y mediana con distinta longitud y el límite de 64 datos.
+
 ## Procedimientos verificados
 
 Tercera medición del 20 de diciembre de 2026. La memoria de procedimientos se limita a la varianza muestral. CEQIA conserva una resolución comprobada y reutiliza el método programado en Rust. El modelo no genera código ni define herramientas nuevas.
@@ -137,7 +154,7 @@ En Conversación con Gemma local, después de aprobar un nuevo repaso de varianz
 - «¿Qué serie varía más entre Norte, Sur y Este en datos.md?» conserva el empate entre Norte y Este.
 - «¿Qué serie varía menos entre Norte y Este en datos.md?» también informa el empate.
 
-Se interpreta estabilidad como menor varianza muestral absoluta. La herramienta no comprueba si dos series tienen unidades comparables ni deduce una tendencia temporal. Se admiten entre dos y seis etiquetas distintas del mismo documento, con listas JSON de 2 a 64 enteros cada una. Los límites de lectura y permisos de NOD se conservan.
+Se interpreta estabilidad como menor varianza muestral absoluta. La herramienta no comprueba si dos series tienen unidades comparables ni deduce una tendencia temporal. Se admiten entre dos y seis etiquetas distintas del mismo documento, con listas JSON de 2 a 64 números cada una. Los límites de lectura y permisos de NOD se conservan.
 
 ### Qué se guarda y cómo se aplica
 
