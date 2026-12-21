@@ -402,7 +402,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0x090e20, 0);
-  renderer.domElement.style.background = "radial-gradient(ellipse at 50% 39%, #234856 0%, #142a3a 43%, #0b1422 82%)";
+
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -498,6 +498,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       if (!width || !height || (width === viewportWidth && height === viewportHeight)) return;
       viewportWidth = width;
       viewportHeight = height;
+      if (ceqia) renderer.setPixelRatio(Math.min(1, Math.sqrt(1_000_000 / (width * height))));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -774,7 +775,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       if(ceqia){
         renderer.toneMapping=THREE.NoToneMapping;
         renderer.shadowMap.enabled=false;
-        renderer.setPixelRatio(1);
+        renderer.setPixelRatio(Math.min(1, Math.sqrt(1_000_000 / Math.max(1, viewportWidth * viewportHeight))));
         shadowGround.visible=false;
         ambient.color.set(0xffffff);
         ambient.groundColor.set(0xc7d1ef);

@@ -37,6 +37,14 @@ node scripts/testing/desktop/p18-native.mjs --p19 --seconds 60 --out runtime/art
 
 Se usa un banco sintético y un perfil aislado de WebView. La voz sólo recibe respuestas generadas a partir del banco sintético. La carpeta de evidencias debe mantenerse local.
 
+## Espacio visual del avatar
+
+La escena usa todo el ancho del panel y tiene una altura adaptable de 440 a 720 px en escritorio. El inspector VRM pasa debajo de la conversación y de los controles de postura. El fondo de sala de observación se distribuye como una imagen WebP local de 1536 × 1024 px y 43.004 bytes. Una composición CSS permite mantener la transparencia del canvas y conserva la iluminación y los materiales del modelo. Esta imagen no introduce geometría ni luces 3D adicionales.
+
+La resolución del renderizador CEQIA se limita a un megapíxel al redimensionar el visor. Se conserva la cámara interactiva, la selección de expresiones, las animaciones originales y los controles existentes. El ensayo P19 verifica que el fondo esté disponible, el inspector esté debajo, la escena utilice el ancho del panel y el framebuffer respete su presupuesto.
+
+La prueba del 21 de diciembre de 2026 registró 858 × 560 píxeles CSS y de framebuffer en WebView2 (aproximadamente 1073 × 700 píxeles visibles con el escalado de Windows). El ancho del panel fue de 860 píxeles CSS. El fondo local cargó correctamente, el inspector quedó debajo, y pasaron las doce expresiones con sus iris, las seis órdenes, la alegría automática por userCue, la cita de memoria y Fish Audio con movimiento labial. Durante 60,337 s de conversación se midieron 8470 frames, intervalos p50/p95 de 6,9/7,1 ms y cero pérdidas de contexto. En 47 muestras de toda la sesión el máximo de VRAM fue de 1610/4096 MiB y el mínimo de RAM disponible de 6215 MiB. Las 61 pruebas de embodiment pasaron; el VRM conservó su SHA-256 original.
+
 ## Aceptación pendiente
 
 El hito exige la aprobación visual por parte del autor del tono de piel, ojos, expresiones, vestuario y físicas de cada acción. La inspección del VRM declara cero spring joints y cero colliders; las deformaciones de ropa y cabello integradas son animaciones específicas. Falta validar visualmente cada una de ellas y acordar cómo se incorporan las acciones adicionales del BLEND. La señal emocional es un clasificador determinista de alcance acotado, por lo que aún falta una evaluación extensa con diálogos naturales y casos ambiguos. P19 permanece abierto hasta completar estos puntos y la aprobación artística.

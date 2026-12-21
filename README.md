@@ -118,7 +118,7 @@ La instalación de Windows usa **llama.cpp v1.2.0 (b13368)** con CUDA 12.4. Si y
 | Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
 | Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
 | Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
-| Presencia y avatar | Conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura y visor. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
+| Presencia y avatar | Visor ampliado con sala de observación, conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura y visor. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 

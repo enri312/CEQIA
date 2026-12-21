@@ -74,7 +74,7 @@ const phase = async value => fs.writeFile(path.join(out,'phase.txt'),value);
 let socket, send, evaluate, started = null, errorText = null;
 const turns = [];
 const actions = [];
-let frameStats = null, rendererName = null;
+let frameStats = null, rendererName = null, viewport = null;
 await phase('setup');
 async function until(read,label,timeout=30000) {
   const end = Date.now()+timeout;
@@ -150,6 +150,20 @@ try {
   await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
   await screenshot('avatar-inicio.png');
   if (p19) {
+    viewport=await evaluate(`(async()=>{
+      const layout=document.querySelector(".avatar-layout"), stage=document.querySelector(".avatar-stage");
+      const view=document.querySelector(".avatar-viewer-viewport"), canvas=view.querySelector("canvas");
+      const inspector=document.querySelector(".avatar-inspector");
+      const image=getComputedStyle(view).backgroundImage.match(/url\\("?(.*?)"?\\)/)?.[1];
+      const imageLoaded=image && (await fetch(image)).ok;
+      return {width:view.clientWidth,height:view.clientHeight,stageWidth:stage.clientWidth,layoutWidth:layout.clientWidth,
+        inspectorBelow:inspector.getBoundingClientRect().top>=stage.getBoundingClientRect().bottom,
+        canvasWidth:canvas.width,canvasHeight:canvas.height,backgroundLoaded:Boolean(imageLoaded)};
+    })()`);
+    assert(viewport.stageWidth>=viewport.layoutWidth-4,"La escena debe usar todo el ancho disponible");
+    assert(viewport.inspectorBelow,"El inspector debe quedar debajo de la escena");
+    assert(viewport.backgroundLoaded,"El fondo local debe estar disponible");
+    assert(viewport.canvasWidth*viewport.canvasHeight<=1_010_000,"El framebuffer debe respetar el presupuesto de un megapíxel");
     const select = 'select[aria-label="Expresión de CEQIA"]';
     const looks = await evaluate(`Array.from(document.querySelector(${JSON.stringify(select)}).options).map(o=>o.value).filter(Boolean)`);
     assert.equal(looks.length,12);
@@ -290,7 +304,7 @@ try {
 } finally {
   await phase('cleanup');
   const elapsed=started===null?0:(Date.now()-started)/1000;
-  await fs.writeFile(path.join(out,'native.json'),JSON.stringify({seconds,elapsed,turns,actions,frameStats,rendererName,error:errorText,sourceUnchanged:await sourceHash()===initialHash},null,2));
+  await fs.writeFile(path.join(out,'native.json'),JSON.stringify({seconds,elapsed,turns,actions,frameStats,rendererName,viewport,error:errorText,sourceUnchanged:await sourceHash()===initialHash},null,2));
   if(evaluate)await evaluate('__TAURI_INTERNALS__.invoke("stop_local_runtime")',20000).catch(()=>{});
   socket?.close();
   if(child.exitCode===null){const exited=once(child,'exit');child.kill();await exited;}
