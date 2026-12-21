@@ -9,11 +9,24 @@ import os
 import subprocess
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 import psutil
 
 ROOT = Path(__file__).resolve().parents[2]
+HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def primary_sleeping(engines):
+    if not any(e["role"] == "gemma" for e in engines):
+        return None
+    try:
+        with HTTP.open("http://127.0.0.1:18089/props", timeout=0.2) as response:
+            value = json.load(response).get("is_sleeping")
+            return value if isinstance(value, bool) else None
+    except (OSError, ValueError):
+        return None
 
 
 def engines_under(process):
@@ -32,7 +45,8 @@ def engines_under(process):
                     "lfm3" if "lfm3-1.7b" in path else
                     "qwen" if "qwen3.5-4b" in path else "unknown")
             layers = int(args[args.index("-ngl") + 1])
-            engines.append({"pid": child.pid, "role": role, "gpu_layers": layers})
+            engines.append({"pid": child.pid, "role": role, "gpu_layers": layers,
+                            "working_set_mib": child.memory_info().rss // (1 << 20)})
         except (psutil.NoSuchProcess, psutil.AccessDenied, IndexError, ValueError):
             continue
     return engines
@@ -87,8 +101,10 @@ def main():
                 break
             engines = engines_under(test)
             seen.update((engine["pid"], engine) for engine in engines)
+            gpu_aux = any(e["role"] != "gemma" and e["gpu_layers"] > 0 for e in engines)
             samples.append({"seconds": round(time.monotonic() - started, 3), "vram_mib": used,
-                            "vram_total_mib": total, "ram_available_mib": ram, "engines": engines})
+                            "vram_total_mib": total, "ram_available_mib": ram, "engines": engines,
+                            "primary_sleeping": primary_sleeping(engines) if gpu_aux else None})
             if used >= 3900 or ram < 1024 or time.monotonic() - started > 260:
                 raise RuntimeError("Límite de seguridad de la prueba")
         if test is None or test.poll() is None:
@@ -97,8 +113,10 @@ def main():
             raise RuntimeError(f"Prueba Rust falló ({test.returncode})")
         assert {e["role"] for e in seen.values()} == {"gemma", "lfm3", "qwen"}
         assert max(sum(e["role"] in {"lfm3", "qwen"} for e in s["engines"]) for s in samples) == 1
-        assert max(sum(e["gpu_layers"] > 0 for e in s["engines"]) for s in samples) == 1
-        assert all(e["gpu_layers"] == 0 for e in seen.values() if e["role"] != "gemma")
+        gpu_review = [s for s in samples if any(e["role"] != "gemma" and e["gpu_layers"] > 0 for e in s["engines"])]
+        if gpu_review:
+            assert any(s["primary_sleeping"] is True for s in gpu_review)
+            assert not any(s["primary_sleeping"] is False for s in gpu_review)
         assert max(s["vram_mib"] for s in samples) <= 3500
         assert min(s["ram_available_mib"] for s in samples) >= 3072
     except Exception as exc:

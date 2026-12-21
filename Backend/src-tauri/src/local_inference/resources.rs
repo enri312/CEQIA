@@ -125,6 +125,10 @@ pub(super) struct Budget {
 }
 
 impl Budget {
+    pub(super) fn gpu_monitored(&self) -> bool {
+        self.gpu.is_some()
+    }
+
     pub(super) async fn start() -> Result<Self, String> {
         // The evaluated Windows GPU build targets NVIDIA. An explicit CPU-only
         // installation and other platforms retain the RAM guard.

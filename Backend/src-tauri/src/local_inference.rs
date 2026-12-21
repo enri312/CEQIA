@@ -249,16 +249,49 @@ async fn primary_sleeping(http: &reqwest::Client) -> Result<bool, String> {
 
 async fn wait_for_primary_sleep() -> Result<(), String> {
     let http = client()?;
+    let generation = runtime().current_generation();
     let deadline = Instant::now() + Duration::from_secs(15);
     while Instant::now() < deadline {
         if primary_sleeping(&http).await? {
             // The state can be advertised just before the model buffers are freed.
             tokio::time::sleep(Duration::from_millis(500)).await;
-            return Ok(());
+            trim_suspended_primary(generation);
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            return runtime().check_generation(generation);
         }
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     Err("Gemma no liberó su sesión antes de la revisión".into())
+}
+
+fn trim_suspended_primary(generation: u64) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::io::AsRawHandle;
+        use windows::Win32::{Foundation::HANDLE, System::Threading::SetProcessWorkingSetSize};
+        let mut memory = sysinfo::System::new();
+        memory.refresh_memory();
+        if memory.available_memory() >= 7 * (1 << 30) {
+            return;
+        }
+        let runtime = runtime();
+        let Ok(mut guard) = runtime.child.lock() else { return };
+        if !runtime.generation_is_current(generation) {
+            return;
+        }
+        let Some(child) = guard.as_mut() else { return };
+        if !matches!(child.try_wait(), Ok(None)) {
+            return;
+        }
+        // This handle belongs to CEQIA's sleeping server. Request a
+        // working-set trim without changing its limits or touching other
+        // processes. Admission still uses real available memory afterward.
+        unsafe {
+            let _ = SetProcessWorkingSetSize(HANDLE(child.as_raw_handle()), usize::MAX, usize::MAX);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = generation;
 }
 
 fn primary_reservation(model: &std::path::Path, projector: Option<&std::path::Path>, layers: u32)
@@ -270,7 +303,11 @@ fn primary_reservation(model: &std::path::Path, projector: Option<&std::path::Pa
         1450_u32.saturating_add(layers.saturating_sub(24).saturating_mul(65))
             .saturating_add(if projector.is_some() { 1300 } else { 0 })
     };
-    Ok((resources::model_reservation(model_bytes.saturating_add(projector_bytes)), extra_gpu))
+    // The measured 24-layer profile allocates about 1.3 GiB on the
+    // device. Credit at most 1 GiB of weights moved out of host RAM.
+    let gpu_weight_credit = (u64::from(layers.min(24)) * (1 << 30)) / 24;
+    Ok((resources::model_reservation(model_bytes.saturating_add(projector_bytes))
+        .saturating_sub(gpu_weight_credit), extra_gpu))
 }
 
 async fn prepare_primary_request(http: &reqwest::Client, budget: &mut resources::Budget) -> Result<(), String> {
@@ -753,6 +790,7 @@ impl LocalInferenceRuntime {
                 "http://127.0.0.1:18089",
                 "--no-cors-credentials",
                 "--no-agent",
+                "--no-webui",
                 "--sleep-idle-seconds",
                 IDLE_SLEEP_SECONDS,
                 "--cache-ram",

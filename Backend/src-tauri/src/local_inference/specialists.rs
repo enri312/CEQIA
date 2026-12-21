@@ -1,4 +1,4 @@
-//! Temporary CPU-only instances of the same llama.cpp build. The caller holds
+//! Temporary instances of the same llama.cpp build. The caller holds
 //! Gemma's foreground inference lock throughout the review chain.
 use super::resources::{hidden, model_reservation, Budget, OwnedProcess};
 use serde_json::{json, Value};
@@ -10,6 +10,11 @@ enum Specialist {
     Lfm,
     Qwen,
 }
+
+// Measured 24-layer LFM3 profile from the model comparison. Include
+// conservative headroom above that measured allocation.
+const LFM_GPU_RESERVE_MIB: u32 = 1450;
+const QWEN_GPU_RESERVE_MIB: u32 = 2700;
 
 impl Specialist {
     fn model(self) -> Result<std::path::PathBuf, String> {
@@ -60,21 +65,41 @@ async fn run(model: Specialist, input: &str, budget: &mut Budget) -> Option<Stri
     if !metadata.is_file() {
         return None;
     }
-    budget.check(model_reservation(metadata.len()), 0).ok()?;
+    let ram = model_reservation(metadata.len());
+    let (gpu_reserve, cpu_only) = match model {
+        Specialist::Lfm => (LFM_GPU_RESERVE_MIB, "CEQIA_LFM3_CPU_ONLY"),
+        // The measured WDDM working set still includes mapped Qwen
+        // weights during GPU loading. Keep the full host reservation.
+        Specialist::Qwen => (QWEN_GPU_RESERVE_MIB, "CEQIA_QWEN_CPU_ONLY"),
+    };
+    let gpu = budget.gpu_monitored()
+        && std::env::var_os(cpu_only).is_none()
+        && budget.check(ram, gpu_reserve).is_ok();
+    budget.check(ram, if gpu { gpu_reserve } else { 0 }).ok()?;
+    #[cfg(test)]
+    let started = std::time::Instant::now();
     let answer = budget
         .run(async {
-            timeout(Duration::from_secs(90), infer(model, input, &path))
+            timeout(Duration::from_secs(90), infer(model, input, &path, gpu))
                 .await
                 .map_err(|_| "El especialista superó su plazo".to_string())?
         })
         .await
         .ok()?;
     #[cfg(test)]
-    println!("{model:?} {answer:?}");
+    println!(
+        "{model:?} gpu={gpu} {:.2}s {answer:?}",
+        started.elapsed().as_secs_f64()
+    );
     Some(answer)
 }
 
-async fn infer(model: Specialist, input: &str, path: &std::path::Path) -> Result<String, String> {
+async fn infer(
+    model: Specialist,
+    input: &str,
+    path: &std::path::Path,
+    gpu: bool,
+) -> Result<String, String> {
     let port = std::net::TcpListener::bind("127.0.0.1:0")
         .map_err(|e| e.to_string())?
         .local_addr()
@@ -82,7 +107,7 @@ async fn infer(model: Specialist, input: &str, path: &std::path::Path) -> Result
         .port();
     let base = format!("http://127.0.0.1:{port}");
     let key = uuid::Uuid::new_v4().to_string();
-    let mut command = model_command(model, path, port, &key)?;
+    let mut command = model_command(model, path, port, &key, gpu)?;
     let mut server = OwnedProcess(
         hidden(&mut command)
             .stdout(std::process::Stdio::null())
@@ -158,11 +183,31 @@ fn model_command(
     path: &std::path::Path,
     port: u16,
     key: &str,
+    gpu: bool,
 ) -> Result<std::process::Command, String> {
     let mut command = std::process::Command::new(crate::runtime_paths::llama_server()?);
+    if gpu {
+        let layers = match model {
+            Specialist::Lfm => "24",
+            Specialist::Qwen => "24",
+        };
+        command
+            .env_remove("CUDA_VISIBLE_DEVICES")
+            .args(["--device", "CUDA0", "-ngl", layers]);
+    } else {
+        command
+            .env("CUDA_VISIBLE_DEVICES", "-1")
+            .env("GGML_VK_VISIBLE_DEVICES", "-1")
+            .args([
+                "--device",
+                "none",
+                "-ngl",
+                "0",
+                "--no-kv-offload",
+                "--no-op-offload",
+            ]);
+    }
     command
-        .env("CUDA_VISIBLE_DEVICES", "-1")
-        .env("GGML_VK_VISIBLE_DEVICES", "-1")
         .env_remove("LLAMA_ARG_MMPROJ")
         .env_remove("LLAMA_ARG_MMPROJ_URL")
         .arg("-m")
@@ -179,14 +224,14 @@ fn model_command(
             "--no-mmproj",
             "--no-webui",
             "--no-agent",
-            "--device",
-            "none",
-            "-ngl",
+            "--cache-ram",
             "0",
-            "--no-kv-offload",
-            "--no-op-offload",
             "-c",
-            "4096",
+            "2048",
+            "-b",
+            "128",
+            "-ub",
+            "128",
             "-np",
             "1",
             "-t",
@@ -241,5 +286,25 @@ mod tests {
             request(Specialist::Lfm, "ficha")["messages"][1]["content"],
             "ficha"
         );
+    }
+
+    #[test]
+    fn specialist_profiles_bound_offload_and_context() {
+        let path = std::path::Path::new("synthetic.gguf");
+        for specialist in [Specialist::Lfm, Specialist::Qwen] {
+            for (gpu, layers, device) in [(true, "24", "CUDA0"), (false, "0", "none")] {
+                let command = model_command(specialist, path, 12345, "synthetic", gpu).unwrap();
+                let args: Vec<_> = command.get_args().map(|a| a.to_string_lossy()).collect();
+                assert!(args.windows(2).any(|w| w[0] == "-ngl" && w[1] == layers));
+                assert!(args
+                    .windows(2)
+                    .any(|w| w[0] == "--device" && w[1] == device));
+                assert!(args.windows(2).any(|w| w[0] == "-c" && w[1] == "2048"));
+                assert!(args.windows(2).any(|w| w[0] == "-np" && w[1] == "1"));
+                if !gpu {
+                    assert!(args.iter().any(|a| a == "--no-kv-offload"));
+                }
+            }
+        }
     }
 }

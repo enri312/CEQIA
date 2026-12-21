@@ -1,6 +1,6 @@
 # CEQIA
 
-**CEQIA 0.2 Alfa · 75 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 80 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
 
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
@@ -107,7 +107,7 @@ Ubuntu, vuelve a registrarlo desde la ubicación nueva. [Acceso directo de Ubunt
 
 **Primer mensaje.** Elegí el proveedor y modelo en **Configuración**. En **Conversación**, redactá tu mensaje y revisá los recuerdos, el historial y los permisos antes de autorizar el envío. Con Gemma podés elegir **Iniciar solo texto** en Configuración para reducir la VRAM. **Iniciar Gemma local** habilita también visión y audio. Los motores y modelos locales se instalan por separado. En Windows con NVIDIA compatible con CUDA, podés preparar Solo texto con `& '.\Iniciar Ceqia.cmd' --prepare-gemma`. Para usar un proveedor remoto, configurá sus credenciales en tu equipo y revisá el mensaje y el contexto antes de enviarlos. [Configurar conversación y voz](docs/runbooks/03-conversacion-y-voz.md).
 
-La instalación de Windows usa **llama.cpp v1.2.0 (b13368)** con CUDA 12.4. Si ya tenés Gemma, el mismo comando verifica el modelo e instala el motor en otra carpeta. [Preparar el motor vigente](docs/runbooks/01-arranque-local.md#preparar-gemma-solo-texto) · [Comparación de Gemma 4 E2B y LFM3-1.7B en español con 4 GiB de VRAM](docs/architecture/COMPARACION_LFM3_GEMMA4.md). El [planificador de tres modelos](docs/architecture/PLANIFICADOR_RECURSOS_P18.md) coordina Gemma en GPU y LFM3 y Qwen en CPU para verificar identificadores, con suspensión de Gemma y límites de memoria. La convivencia prolongada con el avatar y la voz sigue en evaluación.
+La instalación de Windows usa **llama.cpp v1.2.0 (b13368)** con CUDA 12.4. Si ya tenés Gemma, el mismo comando verifica el modelo e instala el motor en otra carpeta. [Preparar el motor vigente](docs/runbooks/01-arranque-local.md#preparar-gemma-solo-texto) · [Comparación de Gemma 4 E2B y LFM3-1.7B en español con 4 GiB de VRAM](docs/architecture/COMPARACION_LFM3_GEMMA4.md). El [planificador de tres modelos](docs/architecture/P18_AVATAR_CONVIVENCIA.md) suspende Gemma antes de la revisión y ejecuta LFM3 y Qwen de forma secuencial, con preferencia por GPU cuando RAM y VRAM permiten la carga. Se conserva la opción CPU. En la notebook de referencia aprobó 30 minutos de convivencia con el avatar y Fish Audio, con 12/12 consultas y 2798 MiB de VRAM máxima.
 
 ## Qué funciona actualmente
 

@@ -5,7 +5,7 @@ Autor y propietario: Carlos Nuñez
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**CEQIA 0.2 Alfa · 75 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 80 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
 ## Prioridad actual · 20 de diciembre de 2026
 
@@ -15,7 +15,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 [P13 completado en Tauri](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md#aceptación-nativa-p13). Diez consultas en Conversación y el visor verificaron la persistencia de una relación, el permiso de recuerdos, el retiro, la restauración y la invalidación tras modificar una ficha.
 
-[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores y revisa [fechas, personas y versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) en consultas de texto. La segunda opinión para identificadores conserva la cita útil cuando hay incertidumbre. El [planificador de P18](docs/architecture/PLANIFICADOR_RECURSOS_P18.md) ejecuta Gemma, LFM3 y Qwen de forma secuencial con llama.cpp b13368. La prueba textual pasó con 1723 MiB de VRAM máxima. Próximo paso para P18, medir durante 30 minutos voz, visor y consultas intermitentes a los especialistas y comprobar la calidad del conjunto.
+[Prueba de respaldo local para Gemma](docs/architecture/AUXILIAR_GEMMA_02.md). Rust verifica identificadores y revisa [fechas, personas y versiones incompatibles](docs/architecture/AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones) en consultas de texto. La segunda opinión para identificadores conserva la cita útil cuando hay incertidumbre. El [planificador de P18](docs/architecture/P18_AVATAR_CONVIVENCIA.md) completó 30 minutos de avatar, voz Fish Audio y cooperación secuencial de Gemma, LFM3 y Qwen en b13368, con 12/12 turnos, 2798 MiB de VRAM máxima y 4027 MiB de RAM disponible mínima. La prueba de razonamiento independiente P12, la percepción real y la aceptación artística del avatar mantienen sus propios criterios.
 
 [Arquitectura del núcleo, diagnóstico y plan verificable](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 

@@ -1,4 +1,4 @@
-# CEQIA 0.2 Alfa · 75 % del plan para 1.0
+# CEQIA 0.2 Alfa · 80 % del plan para 1.0
 
 El porcentaje mide hitos de producto con evidencia. Los 20 hitos tienen el mismo peso, cinco puntos por hito. No mide inteligencia, horas invertidas ni probabilidad de éxito. Es una primera estimación de ingeniería para esta hoja de ruta. Revisar el alcance al cambiar los objetivos. Una regresión reabre su hito.
 
@@ -34,8 +34,8 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P15 · Historial, borrador y citas compartidos entre Conversación y visor actual en el ensayo nativo previo. Ver [controlador compartido](../../Frontend/src/core/conversation/conversation-app.ts) y [prueba de integración](../../Frontend/src/core/embodiment/avatar-conversation.test.ts).
 - [x] P16 · Proyección de memorias y autoestudio sin sobrescribir los originales. Ver `npm run test:obsidian`.
 - [x] P17 · Pruebas de permisos y auditoría de capacidades del escritorio. Ver [capacidades](../../Backend/src-tauri/src/capabilities.rs) y [auditoría](../../Backend/src-tauri/src/audit.rs).
-- [ ] P18 · Mantener voz, visor y modelo activos 30 minutos en 4 GB de VRAM. Publicar RAM, VRAM máxima, latencia p50/p95, fluidez y fallos. Exigir cero cierres y cero errores de memoria. [Planificador de tres modelos](PLANIFICADOR_RECURSOS_P18.md) implementado y probado en texto con 1723 MiB de VRAM máxima y 3493 MiB de RAM disponible mínima. Pendiente convivencia prolongada y comparación de calidad del conjunto.
-- [ ] P19 · Validar el nuevo VRM en copia y obtener aprobación del autor sobre cuerpo, expresiones, ojos, físicas y acciones antes de sustituir el actual.
+- [x] P18 · Mantener voz, visor y modelo activos 30 minutos en 4 GB de VRAM. [Aceptación nativa con avatar y Fish Audio](P18_AVATAR_CONVIVENCIA.md#resultado-de-la-aceptación-de-30-minutos) completada en 1800,343 s, 12/12 turnos correctos y 12/12 reproducciones, 2798 MiB de VRAM máxima, 4027 MiB de RAM disponible mínima, latencia textual p50/p95 20,983/23,799 s, fluidez rAF p50/p95 6,9/7,1 ms y cero cierres o errores de memoria. Incluye Gemma, LFM3 y Qwen bajo llama.cpp b13368. Pruebas independientes de micrófono y percepción, calidad de transferencia P12 y aprobación del avatar P19 mantienen su alcance.
+- [ ] P19 · Validar el VRM instalado en copia y obtener aprobación del autor sobre cuerpo, color de piel, expresiones, ojos, físicas y repertorio de acciones. La convivencia con Fish Audio y los controles de sentarse y levantarse ya tienen evidencia en P18; queda pendiente la aceptación artística y funcional completa del personaje.
 - [ ] P20 · Completar siete días de uso cotidiano con reinstalación, corrección de preferencias, pruebas de recuperación y sin incidencias críticas abiertas.
 
 ## Cuándo cambiar la fase

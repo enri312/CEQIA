@@ -2,6 +2,8 @@
 
 CEQIA 0.2 Alfa · 20 de diciembre de 2026
 
+La etapa inicial que se documenta aquí usó los dos especialistas en CPU. El [ensayo posterior de latencia y convivencia del avatar](P18_AVATAR_CONVIVENCIA.md) amplía la política con descarga gráfica secuencial y la prueba de escritorio con Fish Audio.
+
 ## Alcance implementado
 
 El núcleo Rust mantiene un máximo de tres modelos de lenguaje en la cadena de revisión de identificadores. Gemma 4 E2B es el modelo principal. LFM3-1.7B y Qwen 3.5 4B son auxiliares temporales en CPU, ejecutados con el mismo llama.cpp b13368. La integración utiliza la carpeta de inferencia de CEQIA y las rutas configuradas en `CEQIA_LFM3_MODEL` y `CEQIA_QWEN_MODEL` cuando se proporcionan. Requiere los GGUF ya instalados.
