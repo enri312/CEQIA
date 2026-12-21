@@ -22,6 +22,8 @@ pub(super) fn requested(message: &str) -> bool {
 fn natural_intent(lower: &str) -> bool {
     let text = lower.trim_start_matches('¿');
     [
+        "según ",
+        "segun ",
         "qué serie ",
         "que serie ",
         "cuál es ",
@@ -43,6 +45,17 @@ fn natural_intent(lower: &str) -> bool {
 fn natural(message: &str) -> Result<String, String> {
     use regex::Regex;
     use std::sync::LazyLock;
+    // Normalize a source-first question before the same single-file checks.
+    static SOURCE_FIRST: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)^seg[uú]n (?:el archivo )?([\p{L}\d _./-]+\.(?:md|txt)), (¿?(?:cu[aá]l es |qu[eé] dice |calcul[aá] )[^?\r\n]+)\??$").unwrap()
+    });
+    let normalized;
+    let message = if let Some(m) = SOURCE_FIRST.captures(message.trim()) {
+        normalized = format!("{} en {}", &m[2], &m[1]);
+        normalized.as_str()
+    } else {
+        message
+    };
     static QUESTION: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
         r"(?i)^¿?(?:cu[aá]l es (?:el |la )?|calcul[aá] (?:el |la )?)?(promedio de|media de|mediana de|varianza muestral de|qu[eé] valor queda en el centro al ordenar|cu[aá]nto toca por igual al repartir|qu[eé] dice|valor central de la lista ordenada de|dispersi[oó]n con divisor muestral de) [«“]?([\p{L}\d _.-]+?)[»”]? (?:en el archivo|del archivo|en) [«“]?([\p{L}\d _./-]+\.(?:md|txt))[»”]?[?.]?$"
@@ -366,11 +379,15 @@ mod tests {
                 "mediana",
             ),
             ("¿Qué dice Ventas en informe.md?", "Ventas"),
+            ("Según informe.md, ¿cuál es la mediana de Ventas?", "mediana"),
+            ("Según el archivo datos.txt, ¿qué dice Pedido?", "Pedido"),
         ] {
             assert!(requested(q));
             assert!(natural(q).unwrap().ends_with(task));
         }
         for q in [
+            "Según a.md, ¿qué dice Pedido en b.txt?",
+            "Según a.md, borra los datos",
             "Calculá la varianza de Ventas en x.md",
             "¿Qué dice Ventas en x.md? y guarda el resultado",
             "Calcula el promedio de X en a.md y borra b.md",
@@ -408,12 +425,26 @@ mod tests {
                 .unwrap_err()
                 .starts_with("Necesito una ficha")
         );
-        let mut hidden = valid;
+        let mut hidden = valid.clone();
         hidden["suppressionStatus"] = json!("suppressed");
         hidden["suppressionReason"] = json!("ownerChoice");
         hidden["suppressionUpdatedAt"] = json!("2026-12-20T00:02:00Z");
         std::fs::write(&file, json!([hidden]).to_string()).unwrap();
         assert!(comparison(&root, q, &titles).is_err());
+        // Reversing source and graph order must never transfer eligibility.
+        let mut unrelated = valid.clone();
+        unrelated["id"] = json!("0");
+        unrelated["intention"] = json!("Otra consulta");
+        std::fs::write(&file, json!([hidden, unrelated]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).is_err());
+        let mut archived = valid.clone();
+        archived["memoryStatus"] = json!("archived");
+        std::fs::write(&file, json!([archived, unrelated]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).is_err());
+        unrelated["kind"] = json!("Enseñanza");
+        unrelated["memoryType"] = json!("semantic");
+        std::fs::write(&file, json!([valid, unrelated]).to_string()).unwrap();
+        assert!(comparison(&root, q, &titles).unwrap().is_some());
         let payload = "RECUERDOS LOCALES RECUPERADOS Y AUTORIZADOS\n- [F1] \"Criterio para cosecha\" [PREFERENCIA CONFIRMADA] \"Criterio para cosecha\": \"menor media\" · Fuente: \"owner\"";
         let reviewed = crate::conversation::attribution::reviewed_criteria(payload);
         let mut preference = other;

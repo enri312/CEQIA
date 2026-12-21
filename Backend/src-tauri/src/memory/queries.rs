@@ -326,7 +326,14 @@ pub(crate) fn reviewed_criterion(root: &Path, titles: &[(String, Option<String>)
     let references = graph_references_from_source(&content).map_err(|_| MISSING)?;
     let records: Vec<MemorySession> = serde_json::from_str(&content).map_err(|_| MISSING)?;
     let mut eligible = Vec::new();
-    for (record, reference) in records.iter().zip(references) {
+    // Graph nodes are sorted by ID, while records retain insertion order.
+    let by_id: std::collections::HashMap<_, _> = references.iter()
+        .map(|r| (r.lifecycle.record_id.as_str(), r)).collect();
+    for record in &records {
+        let reference = by_id.get(record.id.as_str()).ok_or(MISSING)?;
+        if reference.lifecycle.retention == super::model::MemoryRetentionState::DeletionScheduled {
+            continue;
+        }
         if record.memory_status.as_deref() != Some("confirmed") { continue; }
         let title = record.intention.to_lowercase();
         if record.kind == "Conversación" && title.starts_with(&prefix)

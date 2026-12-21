@@ -842,6 +842,18 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
     assert_eq!(latest.first_error, Some(model::Step::Squares));
     assert_eq!(latest.final_error, Some(model::Step::Divisor));
     assert!(!latest.passed && latest.procedure.is_none());
+    let mut persisted = state.records[0].practice.clone();
+    let next = |history: &[model::Practice]| prompts::adaptive_request(&lesson,3,None,history).to_string();
+    assert!(next(&persisted).contains("Revisá el divisor"));
+    let mut success = persisted[0].clone();
+    success.first_mode = Some(model::PracticeMode::Independent);
+    success.first_error = None;
+    success.procedure = Some(prompts::variance_proof(8));
+    persisted.push(success.clone());
+    assert!(next(&persisted).contains("Revisá el divisor"));
+    success.procedure = Some(prompts::variance_proof(9));
+    persisted.push(success);
+    assert!(!next(&persisted).contains("Revisá el divisor"));
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
     save_attempt(&store.0,&lesson,3,Err(StudyRequestFailure::Other),None,None,now,||false).unwrap();
     assert_eq!(before,fs::read(store.0.join("memory").join(FILE)).unwrap());
@@ -970,7 +982,9 @@ fn live_independent_work() {
     let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
     let report = std::env::var("CEQIA_P12_WORK_REPORT").unwrap();
     let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-3").unwrap();
-    let bank = if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
+    let bank = if std::env::var("CEQIA_P12_CHECK").as_deref() == Ok("1") {
+        include_str!("../../../../evals/fixtures/p12-independent-check.json")
+    } else if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
         include_str!("../../../../evals/fixtures/p12-independent-expanded.json")
     } else {
         include_str!("../../../../evals/fixtures/p12-independent-work.json")
@@ -1003,7 +1017,9 @@ fn live_independent_work() {
 fn recheck_independent_work() {
     let path = std::env::var("CEQIA_P12_WORK_REPORT").unwrap();
     let rows: Vec<serde_json::Value> = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    let bank = if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
+    let bank = if std::env::var("CEQIA_P12_CHECK").as_deref() == Ok("1") {
+        include_str!("../../../../evals/fixtures/p12-independent-check.json")
+    } else if std::env::var("CEQIA_P12_EXPANDED").as_deref() == Ok("1") {
         include_str!("../../../../evals/fixtures/p12-independent-expanded.json")
     } else {
         include_str!("../../../../evals/fixtures/p12-independent-work.json")

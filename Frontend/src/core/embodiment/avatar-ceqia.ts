@@ -1,3 +1,4 @@
+import { lightenCeqiaHair } from "./avatar-appearance";
 import { createContacts } from "./avatar-contacts";
 import {looks, type Look} from "./avatar-reaction";
 import { createAuthoredPlayer, interpolateMorphs } from "./avatar-authored";
@@ -103,6 +104,8 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       });
     });
   }
+  const hairTone = lightenCeqiaHair(vrm.scene);
+  dock.dataset.ceqiaHairMaterials = String(hairTone.count);
   const contacts = createContacts(vrm.scene, surfaces, dock);
   const select=document.createElement("select"), visor=document.createElement("button");
   select.setAttribute("aria-label","Expresión de CEQIA");
@@ -212,6 +215,6 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       authored?.apply();
       contacts?.();
     },
-    dispose(){authored?.dispose();select.remove();visor.remove()}
+    dispose(){hairTone.restore();delete dock.dataset.ceqiaHairMaterials;authored?.dispose();select.remove();visor.remove()}
   };
 }

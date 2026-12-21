@@ -2,7 +2,54 @@
 
 20 de diciembre de 2026 · CEQIA 0.2 Alfa.
 
-## Cambios
+## Cierre de P12 · 21 de diciembre de 2026
+
+El [banco de comprobación](../../evals/fixtures/p12-independent-check.json) se fijó antes del ensayo. La prueba de separación revisa duplicados incluso al permutar los valores y compara las ternas con los bancos anteriores y la práctica. Cada pregunta usa un contexto independiente sin ejemplo, herramienta, pista, respuesta previa ni segundo intento. Se pidió escribir operaciones breves y comprobar la coherencia de la conclusión. Se mantuvo el límite de 640 tokens y la temperatura cero. Se usó Gemma 4 E2B Q4_K_M con llama.cpp b13368, 24 capas solicitadas, seis hilos y contexto de 4096.
+
+| Medida | Resultado |
+|---|---:|
+| Serie A | 10/10 |
+| Serie B | 9/10 |
+| Primer fallo de formato | 1 |
+| Mediana por petición | 7,19 s |
+| Tiempo del ensayo de Rust | 148,45 s |
+| Máximo observado de VRAM total en 60 muestras | 1761 MiB |
+
+El ejercicio [4, 8, 18] devolvió cuatro números sueltos. El verificador lo rechazó. Rust cotejó media, suma de cuadrados, divisor y varianza con una solución independiente y confirmó 10 y 9 al releer el informe. También se revisaron las operaciones intermedias de las 19 respuestas aceptadas. El verificador automático evalúa los cuatro campos finales, no interpreta toda la prosa matemática libre.
+
+Se repitió la comprobación con una identidad distinta. Para tres valores, la suma de las tres diferencias cuadráticas entre pares dividida por seis da la varianza muestral. Coincidieron los 19 resultados completos. La huella SHA-256 del informe original es `dfb927ec6b157f1e3e06cedcaca94189956977dc403a01bd715cbe8759e87f1e`.
+
+Se cumple el criterio de 8/10 por serie dentro de esta familia de problemas. Las ternas tienen media y varianza enteras. No se midió razonamiento general ni se aisló una ganancia causada por la memoria. Cambiaron el banco, las instrucciones y la versión de llama.cpp frente a los ensayos históricos. Cada repetición futura de este banco cuenta como regresión.
+
+### Decisiones y aprendizaje
+
+- Autoestudio prioriza el fallo final del último intento. Tras dos aciertos independientes consecutivos sin ayuda, descarta la insistencia en errores anteriores y conserva el historial. Un acierto asistido no cuenta para esa racha. El primer intento independiente sigue sin recibir las pistas de la práctica.
+- En texto local, una pregunta explícita por el código de pedido, envío, pago o recibo de un proyecto puede responderse desde una a cuatro fichas semánticas confirmadas y completas. Deben tener el mismo título de proyecto y frases del tipo «El código del pedido es JADE-39». Se citan las fuentes coincidentes. Si discrepan se pide una corrección. Las comparaciones históricas y versiones pendientes conservan su ruta específica.
+- Cuando las fichas no cumplen el formato, sigue la generación normal. Para identificadores ambiguos el verificador existente puede usar LFM3 y Qwen secuencialmente. La salida debe concordar con la fuente y su cita. En la prueba real de cooperación los dos devolvieron GIRASOL-39 con la primera ficha. Se midieron 5,51 s para LFM3 y 4,61 s para Qwen, con 2648 MiB de VRAM máxima observada. Es una prueba separada de la selección de ruta.
+- NOD reconoce también la fuente al inicio de una pregunta como «Según ensayo.md, ¿cuál es la mediana de Norte?». El acceso conserva la revisión del usuario y los límites de lectura. Al combinar archivos y preferencias se enlaza cada registro con su vigencia por identificador. El grafo ordena los nodos y la memoria conserva el orden de inserción. Emparejarlos por posición podía mezclar permisos.
+
+### Pruebas complementarias
+
+La práctica real con Gemma en un almacén aislado completó seis ciclos. El primero falló en la suma de cuadrados y fue aprobado tras una pista. Los cinco siguientes recuperaron un procedimiento aprobado y acertaron al primer intento. La suite simula además el retiro del recordatorio después de dos éxitos independientes. Este mecanismo adapta la selección de explicaciones y ejemplos sin cambiar los pesos de Gemma.
+
+La prueba de elección en Tauri y WebView2 completó 14 consultas sobre datos sintéticos. El código JADE-39 se obtuvo directamente de la ficha Proyecto Mirlo y quedó citado en pantalla. NOD calculó la mediana de Norte con el archivo mencionado al principio y devolvió la línea y la huella. También se probaron preferencias ausentes, desactivadas y contradictorias. La primera ejecución descubrió un error de orden en la unión entre grafo y registros. Tras corregirlo se verificaron el orden inverso y el bloqueo de registros suprimidos o archivados en pruebas automatizadas. La memoria de prueba original se mantuvo intacta.
+
+### Reproducción en Windows
+
+```powershell
+$env:CEQIA_INFERENCE_HOME = 'D:/CEQIA-model-evaluation'
+node evals/p12-gemma.mjs --independent-check
+$env:CEQIA_P12_CHECK = '1'
+$env:CEQIA_P12_WORK_REPORT = 'D:/CEQIA/runtime/artifacts/p12-gemma-mfqHJZ/independent-work.json'
+cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --no-default-features --lib recheck_independent_work -- --ignored --nocapture
+node evals/p12-gemma.mjs --procedure-revision
+npm run test:p12:choice
+cargo test --locked --manifest-path Backend/src-tauri/Cargo.toml --no-default-features --lib live_three_model_budget -- --ignored --nocapture
+```
+
+Para otra ejecución, sustituí la ruta del informe por el directorio local impreso. Los datos privados de la notebook se mantienen fuera de Git.
+
+## Cambios anteriores
 
 1. La transferencia independiente de varianza permite que Gemma escriba sus propias operaciones y entregue los cuatro valores en una línea final `RESULTADO`. El enunciado solo contiene la terna, la operación solicitada y el formato. No contiene la fórmula resuelta, ejemplos, pistas ni resultados calculados externamente.
 2. Rust acepta una única conclusión completa y comprueba media, suma de cuadrados, divisor y varianza. El identificador de lección lo vincula Autoestudio. Un JSON histórico con identificador sigue siendo válido. El lector admite espacios opcionales, dos puntos o un signo igual después de RESULTADO. Rechaza conclusiones múltiples, texto posterior, JSON inválido, truncamientos y valores incorrectos.
@@ -41,7 +88,7 @@ Se amplió el presupuesto a 640 tokens y se indicó evitar repeticiones de las o
 
 El informe original está en `runtime/artifacts/p12-gemma-r3PPIb/independent-work.json`. La relectura admite también el delimitador RESULTADO= al comprobar el JSON completo. El resultado del modelo sigue intacto. La mediana de latencia fue 8,65 s y se midieron 1719 MiB de VRAM total máxima observada en 85 muestras durante un tramo de la ejecución. No se midió el pico de carga ni todos los momentos de las sesiones.
 
-El banco anterior tuvo ocho truncamientos y este uno. Los bancos son diferentes, por lo que la mejora de finalización es evidencia de funcionamiento, sin aislar el efecto del límite de tokens. P12 continúa abierto por el criterio de al menos 8/10 en ambas series. El avance global se mantiene en 15/20 hitos (75 %).
+El banco anterior tuvo ocho truncamientos y este uno. Los bancos son diferentes, por lo que la mejora de finalización es evidencia de funcionamiento, sin aislar el efecto del límite de tokens. En esa medición P12 quedó abierto. El avance entonces era de 15/20 hitos (75 %).
 
 ## Candidatos públicos en Hugging Face
 

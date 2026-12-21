@@ -110,6 +110,14 @@ En la notebook, Tauri y WebView2 completaron 29/29 comprobaciones con vistas tra
 
 La repetición sin compilación simultánea duró 60,407 s de conversación tras las acciones. Gemma citó la ficha sintética correcta en 7,951 s y Fish reprodujo 6,635 s con movimiento de labios. El intervalo de cuadro mediano y el percentil 95 fueron 13,9 y 20,8 ms tanto en acciones como en conversación, sin pérdidas de contexto. La prueba previa de acciones registró 7,2 y 14,4 ms. Conviene perfilar el coste adicional. WebGL usó Intel UHD. En 66 muestras la RTX 3050 alcanzó 1618 de 4096 MiB y quedaron como mínimo 6841 MiB de RAM disponibles. El hash del VRM y el banco sintético se conservaron. Pasaron 65 pruebas del avatar y 527 de Rust con 47 omitidas en el árbol local. El frontend del índice compiló por separado.
 
+## Cabello azul pizarra · 21 de diciembre de 2026
+
+El visor aplica un factor de 2,25 a los canales de color lineal de los materiales «Cabello completo - Azul pizarra» y «Coleta - Azul pizarra y hebras». El factor se eligió para aclarar la textura conservando la proporción de color. No representa un porcentaje perceptual de brillo. [El ajuste](../../Frontend/src/core/embodiment/avatar-appearance.ts) se aplica una sola vez por material y guarda el color anterior para restaurarlo al liberar la escena. No cambia el archivo VRM, la escena de Blender, la piel, el iris, las cintas ni las luces.
+
+La prueba de escritorio exige encontrar ambos materiales y guarda las vistas frontal y posterior. La prueba de materiales usa referencias compartidas para detectar si se aplicó el ajuste dos veces. La aprobación del color sigue a cargo del autor.
+
+La repetición en Tauri con el cabello aclarado completó 29/29 comprobaciones y 60,426 s de conversación. Gemma respondió con la ficha correcta en 16,133 s y Fish Audio reprodujo 6,687 s con sincronización labial. Se observaron 1654 MiB de VRAM máxima y 4556 MiB de RAM disponible mínima en 65 muestras. El intervalo p95 de cuadro fue de 28 ms tanto en acciones como en conversación. No se perdieron contextos WebGL ni cambió el hash del VRM. Esta sesión breve no sustituye el ensayo prolongado de P18. Pasaron 66 pruebas del avatar, 528 pruebas Rust (47 omitidas por la suite) en el árbol local y dos de privacidad. El frontend del índice compiló por separado.
+
 ## Aceptación pendiente
 
 El hito exige la aprobación visual por parte del autor del tono de piel, ojos, expresiones, vestuario y físicas de cada acción. La inspección del VRM declara cero spring joints y cero colliders; la corrección se ejecuta en el visor sobre las animaciones originales. Falta validar visualmente cada una de ellas y acordar cómo se incorporan las acciones adicionales del BLEND. La señal emocional es un clasificador determinista de alcance acotado, por lo que aún falta una evaluación extensa con diálogos naturales y casos ambiguos. P19 permanece abierto hasta completar estos puntos y la aprobación artística.

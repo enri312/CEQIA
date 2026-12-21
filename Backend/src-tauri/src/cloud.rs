@@ -633,7 +633,13 @@ pub(crate) async fn send_cloud_message(
     let linked = links.is_some();
     let calculation = if document_query || timeline_rendered || linked { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
-    let uses_local_answer = calculated || timeline_rendered || linked;
+    let identifier = if document_query || timeline_rendered || linked || calculated {
+        None
+    } else {
+        verify::direct_identifier(&request)
+    };
+    let from_card = identifier.is_some();
+    let uses_local_answer = calculated || timeline_rendered || linked || from_card;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
         response.response_id.starts_with("calculation-clarification:")
     });
@@ -696,6 +702,8 @@ pub(crate) async fn send_cloud_message(
         Some(request_digest.clone()),
         if document_query {
             "NOD_DOCUMENT_REQUESTED"
+        } else if from_card {
+            "LOCAL_MEMORY_CODE_REQUESTED"
         } else if needs_clarification {
             "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
         } else if calculated {
@@ -710,7 +718,7 @@ pub(crate) async fn send_cloud_message(
     )?;
 
     let started = Instant::now();
-    let result = match links.or(timeline).or(calculation) {
+    let result = match links.or(timeline).or(calculation).or(identifier) {
         Some(response) => Ok(response),
         None => send_cloud_message_inner(&app, &request).await,
     };
@@ -804,6 +812,8 @@ pub(crate) async fn send_cloud_message(
                     } else {
                         "NOD_DOCUMENT_WITHHELD"
                     }
+                } else if from_card {
+                    "LOCAL_MEMORY_CODE_RETURNED"
                 } else if needs_clarification {
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {

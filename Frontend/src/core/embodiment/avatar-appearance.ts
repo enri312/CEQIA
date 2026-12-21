@@ -81,3 +81,26 @@ export function applyAvatarClothingSurfaceDetail(material: DetailedClothingMater
   material.needsUpdate = true;
   return true;
 }
+
+// Linear light gain preserves the authored blue-grey textures and strand detail.
+export function lightenCeqiaHair(root: THREE.Object3D) {
+  const names = new Set([
+    "Ligero | CEQIA | Cabello completo - Azul pizarra",
+    "Ligero | CEQIA | Coleta - Azul pizarra y hebras",
+  ]);
+  const originals = new Map<THREE.Material, THREE.Color>();
+  root.traverse(node => {
+    if (!(node instanceof THREE.Mesh)) return;
+    for (const material of [node.material].flat()) {
+      if (!names.has(material.name) || !(material.color instanceof THREE.Color) || originals.has(material)) continue;
+      originals.set(material, material.color.clone());
+      material.color.multiplyScalar(2.25);
+    }
+  });
+  return {
+    count: originals.size,
+    restore() {
+      for (const [material, color] of originals) (material as THREE.MeshStandardMaterial).color.copy(color);
+    },
+  };
+}

@@ -1,6 +1,6 @@
 # CEQIA
 
-**CEQIA 0.2 Alfa · 80 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Hitos y evidencias](docs/architecture/AVANCE_CEQIA.md)
 
 <img src="Frontend/icons/app-ceqia.svg" alt="Emblema de CEQIA" width="96">
 
@@ -24,7 +24,9 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**Razonamiento matemático propio** · Gemma desarrolla sus operaciones antes de emitir los cuatro resultados de varianza. CEQIA verifica los valores y recuerda el error que persiste. Volumen Cognitivo muestra la transferencia sin pistas y el cambio entre error inicial y final. [Evaluación y modelos públicos candidatos](docs/architecture/P12_RAZONAMIENTO_PROPIO.md).
+**Selección de fuentes** · Preguntá «¿Cuál es el código del pedido del proyecto Mirlo?» para consultar una ficha confirmada o «Según ensayo.md, ¿cuál es la mediana de Norte?» para usar NOD en Conversación. Cuando un identificador requiere una segunda opinión, CEQIA puede recurrir a LFM3 y Qwen por turnos.
+
+**Razonamiento matemático propio** · Gemma resolvió 19 de 20 ejercicios nuevos de varianza muestral sin pistas. CEQIA verifica los valores y recuerda el error que persiste. Volumen Cognitivo muestra la transferencia sin pistas y el cambio entre error inicial y final. [Evaluación y modelos públicos candidatos](docs/architecture/P12_RAZONAMIENTO_PROPIO.md).
 
 **Memoria procedimental y transferencia** · Autoestudio recupera un ejemplo comprobado, el método general y el primer error recurrente para orientar problemas nuevos de varianza. Volumen Cognitivo distingue los aciertos iniciales con memoria de la transferencia sin apoyo. [Evaluación en la notebook y límites de P12](docs/architecture/P12_MEMORIA_PROCEDIMENTAL.md).
 
@@ -118,7 +120,7 @@ La instalación de Windows usa **llama.cpp v1.2.0 (b13368)** con CUDA 12.4. Si y
 | Aprendizaje | Activar o pausar el autoestudio en **Configuración → Aprendizaje**. En **Memoria → Aprendizaje** se muestran las lecciones, las fuentes y los ejercicios aprobados. |
 | Núcleo cognitivo | Inspeccionar actividad registrada en **Flujo cognitivo** y recuerdos y relaciones trazables en **Volumen cognitivo**. |
 | Acciones y permisos | Revisar capacidades y permisos en Gobernanza. Spotify y la observación de ventana dependen de los adaptadores disponibles en cada sistema. |
-| Presencia y avatar | Visor ampliado con sala de observación, conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura, visor y acciones importadas de Blender. Corrección de contactos para coleta, cintas, capucha y mangas. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
+| Presencia y avatar | Visor ampliado con sala de observación, conversación compartida, 12 expresiones, iris emocionales, voz Fish Audio y órdenes explícitas de postura, visor y acciones importadas de Blender. Corrección de contactos para coleta, cintas, capucha y mangas. Cabello azul pizarra aclarado desde el visor. [Evidencia y aceptación P19](docs/architecture/P19_AVATAR_CEREBRO.md). |
 
 El alcance por plataforma y las pruebas pendientes se mantienen en el [roadmap](Roadmap.md).
 

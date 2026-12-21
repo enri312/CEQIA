@@ -22,6 +22,8 @@ export async function prepareChoice(data, records) {
     ...(i===1 || i===4 ? {kind:'Enseñanza',memoryType:'preference',
       intention:intention.split(': ')[0],summary:intention.split(': ')[1]} : {}),
   })));
+  records.push({...template,id:'pedido-mirlo',kind:'Enseñanza',memoryType:'semantic',
+    intention:'Proyecto Mirlo',summary:'El código del pedido es JADE-39.'});
   await fs.mkdir(path.join(data,'workspace'),{recursive:true});
   await fs.writeFile(path.join(data,'workspace/ensayo.md'),document);
 }
@@ -71,6 +73,12 @@ export async function checkChoice(ui) {
   await ask(preference+'precisión','Menor dispersión: Sur.',rules[2]);
   await ask(preference+'taller','Hay varias fichas');
   await ask(preference+'clima','Necesito una ficha');
+  const code = await desktopExchange(ui,'¿Cuál es el código del pedido del proyecto Mirlo?',results.length);
+  assert.match(code.responseId,/^memory-code:/);
+  assert.match(code.assistantText,/JADE-39/);
+  assert.match(code.assistantText,/ficha/i);
+  results.push({question:code.userText,text:code.assistantText});
+  await screenshot('codigo.png');
   await click(toggle);
   await ask(preference+'cosecha','Necesito una ficha');
   await ask('tiene mayor reparto por igual','Mayor media: Norte.');
@@ -79,11 +87,16 @@ export async function checkChoice(ui) {
   await ask('tiene mayor mediana','Mayor mediana (empate): Sur, Centro.',null,'Norte, Sur y Centro');
   await ask('tiene menor promedio','Menor media (empate): Sur, Centro.',null,'Sur y Centro');
   await ask('es mejor','Indicá de dos');
+  const doc = await desktopExchange(ui,'Según ensayo.md, ¿cuál es la mediana de Norte?',results.length);
+  assert.match(doc.responseId,/^workspace:/);
+  assert.ok(doc.assistantText.includes('Mediana: 1.') && doc.assistantText.endsWith(sha(document)));
+  results.push({question:doc.userText,text:doc.assistantText});
   assert.deepEqual(JSON.parse(await fs.readFile(study)),state);
   assert.equal(await fs.readFile(path.join(data,'workspace/ensayo.md'),'utf8'),document);
   const audit=(await fs.readFile(path.join(data,'audit/events-v1.jsonl'),'utf8')).trim().split(/\r?\n/).map(s=>JSON.parse(s));
+  assert.equal(audit.filter(e=>e.reasonCode==='LOCAL_MEMORY_CODE_RETURNED').length,1);
   const calls=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);
-  assert.deepEqual(calls,Array.from({length:8},()=>['search_files','read_file','read_file']).flat());
+  assert.deepEqual(calls,Array.from({length:9},()=>['search_files','read_file','read_file']).flat());
   assert.equal(audit.filter(e=>e.reasonCode==='NOD_DOCUMENT_WITHHELD').length,4);
   const record = state.records.find(r=>r.lessonId==='statistics-3');
   Object.assign(record,{attempts:2,active:false,lastPassed:false,studiedAt:'2026-12-20T00:01:00Z'});

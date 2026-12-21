@@ -204,7 +204,16 @@ fn reminder(step: Step) -> &'static str {
 }
 
 fn recurring_error(history: &[Practice]) -> Option<Step> {
-    let recent = history.iter().rev().take(6);
+    // Two unassisted successes retire older reminders. A failed final step
+    // has priority even when another error used to be more frequent.
+    let independent = |p: &Practice| p.passed && p.first_error.is_none()
+        && p.first_mode == Some(super::model::PracticeMode::Independent);
+    if let Some(error) = history.last().and_then(|p| p.final_error) {
+        return Some(error);
+    }
+    let start = history.windows(2).rposition(|pair| pair.iter().all(independent))
+        .map_or(0, |i| i + 2);
+    let recent = history[start..].iter().rev().take(6);
     recent.clone().filter_map(|p| p.final_error.or(p.first_error))
         .map(|step| (step, recent.clone().filter(|p| p.final_error.or(p.first_error) == Some(step)).count()))
         .filter(|(_, count)| *count >= 2)
@@ -235,7 +244,7 @@ fn recalled_example(target: [i32; 3], history: &[Practice]) -> Option<(&super::m
         .or_else(|| focus.and_then(|step| candidates.clone().find(|trial| trial.first_error == Some(step))))
         .or_else(|| candidates.clone().find(same_shape))
         .or_else(|| candidates.clone().next())?;
-    Some((chosen.procedure.as_ref()?, focus.or(chosen.first_error)))
+    Some((chosen.procedure.as_ref()?, focus))
 }
 
 pub(super) fn procedure_request(
@@ -325,7 +334,7 @@ pub(super) fn independent_request(lesson: &Lesson, target: [i32; 3]) -> serde_js
     let mut body = variance_quiz(lesson, 0);
     body["max_tokens"] = 640.into();
     body.as_object_mut().unwrap().remove("response_format");
-    body["messages"][0]["content"] = "Resuelve el ejercicio por tu cuenta. Escribe tus propias operaciones aritméticas en pocas líneas, sin LaTeX y sin repetir los resultados ya calculados. Termina con RESULTADO seguido de un objeto JSON en una sola línea, sin bloque Markdown, con exactamente cuatro claves: media, sumaCuadrados, divisor y varianza. Cada valor debe ser un entero. No añadas texto tras esa línea.".into();
+    body["messages"][0]["content"] = "Resuelve el ejercicio por tu cuenta. Escribe solo cálculos aritméticos breves, una operación por línea. Comprueba por tu cuenta que respondes al tipo de varianza pedido y que las operaciones concuerdan con tu conclusión. Sin introducción, LaTeX ni Markdown. Termina con RESULTADO seguido de un objeto JSON en una sola línea, sin bloque Markdown, con exactamente cuatro claves: media, sumaCuadrados, divisor y varianza. Cada valor debe ser un entero. No añadas texto tras esa línea.".into();
     body["messages"][1]["content"] = format!(
         "Calcula la varianza muestral de {:?}. Devuelve los cuatro resultados.",
         target
@@ -401,7 +410,10 @@ mod tests {
         let expanded: [[[i32;3];10];2] = serde_json::from_str(include_str!(
             "../../../../evals/fixtures/p12-independent-expanded.json"
         )).unwrap();
-        for mut xs in sets.into_iter().chain(fresh).chain(next).chain(reserved).chain(holdout).chain(new).chain(expanded).flatten() {
+        let check: [[[i32;3];10];2] = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/p12-independent-check.json"
+        )).unwrap();
+        for mut xs in sets.into_iter().chain(fresh).chain(next).chain(reserved).chain(holdout).chain(new).chain(expanded).chain(check).flatten() {
             xs.sort_unstable();
             assert!(seen.insert(xs));
         }

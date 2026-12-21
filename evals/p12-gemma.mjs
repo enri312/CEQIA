@@ -7,9 +7,10 @@ import { once } from 'node:events';
 import net from 'node:net';
 const memoryTransfer = process.argv.includes('--memory-transfer');
 const expandedWork = process.argv.includes('--independent-expanded');
-const independentWork = process.argv.includes('--independent-work') || expandedWork;
+const checkWork = process.argv.includes('--independent-check');
+const independentWork = checkWork || process.argv.includes('--independent-work') || expandedWork;
 const procedureRevision = process.argv.includes('--procedure-revision');
-const sets = JSON.parse(await readFile(new URL(process.argv.includes('--procedures') ? './fixtures/p12-procedures.json' : process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
+const sets = JSON.parse(await readFile(new URL(checkWork ? './fixtures/p12-independent-check.json' : process.argv.includes('--procedures') ? './fixtures/p12-procedures.json' : process.argv.includes('--independent') ? './fixtures/p12-independent.json' : './fixtures/p12-transfer.json',import.meta.url)));
 assert.deepEqual(sets.map(s=>s.length),[10,10]);
 assert.equal(new Set(sets.flat().map(a=>[...a].sort((x,y)=>x-y).join())).size,20);
 const home = process.env.CEQIA_INFERENCE_HOME ?? 'runtime/inference';
@@ -37,11 +38,21 @@ try {
     const environment = {...process.env, CEQIA_QUIZ_PORT:String(port)};
     if (memoryTransfer) environment.CEQIA_P12_TRANSFER_REPORT = path.resolve(dir,'memory-transfer.json');
     if (independentWork) environment.CEQIA_P12_WORK_REPORT = path.resolve(dir,'independent-work.json');
+    delete environment.CEQIA_P12_CHECK;
+    delete environment.CEQIA_P12_EXPANDED;
+    if (checkWork) environment.CEQIA_P12_CHECK='1';
     if (expandedWork) environment.CEQIA_P12_EXPANDED='1';
-    const test=spawn('cargo',['test','--locked','--lib',independentWork ? 'live_independent_work' : procedureRevision ? 'live_procedure_revision' : 'live_adaptive_practice','--','--ignored','--nocapture'],{
+    const test=spawn('cargo',['test','--locked','--no-default-features','--lib',independentWork ? 'live_independent_work' : procedureRevision ? 'live_procedure_revision' : 'live_adaptive_practice','--','--ignored','--nocapture'],{
       cwd:'Backend/src-tauri',env:environment,windowsHide:true,stdio:'inherit'});
     const [code]=await once(test,'exit');
     assert.equal(code,0);
+    if (checkWork) {
+      const report = JSON.parse(await readFile(environment.CEQIA_P12_WORK_REPORT, 'utf8'));
+      assert.deepEqual(report.map(row => row.sample), sets.flat());
+      const hits = sets.map((_, index) => report.filter(row => row.group === index+1 && row.error === null).length);
+      console.log('Aciertos sin pistas', hits);
+      assert.ok(hits.every(n => n >= 8), 'P12 requiere al menos 8/10 por serie');
+    }
   } else await evaluateSeries();
 } finally { child.kill(); }
 

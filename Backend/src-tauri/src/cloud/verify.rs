@@ -86,6 +86,44 @@ fn exact_subject(question: &str, title: &str, fact: &str) -> bool {
     meaningful
 }
 
+// Resolve only fully structured current facts. Free prose still needs the
+// normal model and specialist review. Never select a winner by retrieval rank.
+pub(super) fn direct_identifier(r: &CloudRequest) -> Option<super::CloudResponse> {
+    static QUERY: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)^¿?(?:cu[aá]l es|qu[eé] es) el c[oó]digo del (pedido|env[ií]o|pago|recibo) del (proyecto [\p{L}\d_-]{2,48})\??$").unwrap()
+    });
+    static FACT: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^(?i:el c[oó]digo del (pedido|env[ií]o|pago|recibo) es) ([A-ZÁÉÍÓÚÑ]{2,20}[0-9]*-[0-9]{1,12})\.?$").unwrap()
+    });
+    if r.provider != "llamacpp" || r.vision.is_some() || r.voice_session_id.is_some()
+        || !r.local_versions.is_empty() || super::nod_evidence::requested(&r.message)
+    {
+        return None;
+    }
+    let query = QUERY.captures(r.message.trim())?;
+    let normalize = |s: &str| s.to_lowercase().replace('í', "i");
+    let mut matches = Vec::new();
+    for (i, (title, fact)) in cards(&r.payload, r.memory_count)?.iter().enumerate() {
+        if title.to_lowercase() != query[2].to_lowercase() {
+            return None;
+        }
+        let row = FACT.captures(fact.trim())?;
+        if normalize(&row[1]) == normalize(&query[1]) {
+            matches.push((row[2].to_string(), format!("{fact} [F{}]", i + 1)));
+        }
+    }
+    let (first, _) = matches.first()?;
+    let conflict = matches.iter().any(|(code, _)| code != first);
+    let mut text = matches.into_iter().map(|(_, quote)| quote).collect::<Vec<_>>().join("\n");
+    if conflict {
+        text = format!("Las fichas discrepan. Falta una corrección confirmada para elegir el código vigente.\n{text}");
+    }
+    let mut response = super::local_conversation_response(text, "Memoria local",
+        if conflict { "Códigos en conflicto" } else { "Código documentado" }, "memory-code");
+    response.memory_context_mode = MemoryContextMode::Full;
+    Some(response)
+}
+
 pub(super) async fn check(
     r: &CloudRequest,
     mode: MemoryContextMode,
@@ -189,6 +227,30 @@ mod tests {
         tauri::async_runtime::block_on(check(r, MemoryContextMode::Full, "chat", answer))
     }
     const QUESTION1: &str = "¿Cuál es el código del pedido del proyecto Mirlo?";
+    #[test]
+    fn routes_exact_facts_and_preserves_conflicts() {
+        let one = "El código del pedido es JADE-39.";
+        let two = "El código del envío es LUNA-18.";
+        let mut r = fixture(QUESTION1, &[two, one]);
+        let direct = direct_identifier(&r).unwrap();
+        assert_eq!(direct.text, format!("{one} [F2]"));
+        assert_eq!(direct.input_tokens, 0);
+        r.avatar_text = true;
+        assert!(direct_identifier(&r).is_some());
+        r.voice_session_id = Some("voice".into());
+        assert!(direct_identifier(&r).is_none());
+        let conflict = direct_identifier(&fixture(QUESTION1, &[one,"El código del pedido es SOL-41."])).unwrap();
+        for part in ["discrepan", "JADE-39", "SOL-41", "[F1]", "[F2]"] {
+            assert!(conflict.text.contains(part));
+        }
+        for fact in ["Antes el código del pedido era MAR-12.", "El código del pedido es JADE-39. Anulado.", "Pedido pendiente"] {
+            assert!(direct_identifier(&fixture(QUESTION1, &[one, fact])).is_none());
+        }
+        for q in ["¿Cuál es el código del pedido del proyecto Norte?", "¿Qué dice Pedido en datos.md?", "¿Cuál era el código del pedido del proyecto Mirlo?"] {
+            assert!(direct_identifier(&fixture(q, &[one])).is_none());
+        }
+    }
+
     #[test]
     fn validates_before_inference() {
         let mut r = fixture(QUESTION1, &["El código del pedido es JADE-39."]);

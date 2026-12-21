@@ -179,6 +179,7 @@ try {
     if (authored) {
       const catalog = await invoke("avatar_zephir_clips");
       assert.equal(catalog.authored?.clips?.length,55,"El catálogo debe corresponder al VRM instalado");
+      assert.equal(await evaluate('document.querySelector("[data-ceqia-hair-materials]")?.dataset.ceqiaHairMaterials'),"2","Cabello y coleta");
       const hair = await until(()=>evaluate('document.querySelector("[data-ceqia-authored-hair]")?.dataset.ceqiaAuthoredHair'),'cabello original');
       await until(()=>evaluate(`document.querySelector("[data-ceqia-authored-hair]")?.dataset.ceqiaAuthoredHair!==${JSON.stringify(hair)}`),'movimiento del cabello original');
     }

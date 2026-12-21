@@ -5,11 +5,11 @@ Autor y propietario: Carlos Nuñez
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
-**CEQIA 0.2 Alfa · 80 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
+**CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
 ## Prioridad actual · 20 de diciembre de 2026
 
-[P12 en curso](docs/architecture/P12_RAZONAMIENTO_PROPIO.md) · Gemma desarrolla operaciones propias y Rust verifica los cuatro valores. La memoria registra el error persistente y Volumen muestra el estado. E2B obtuvo 5/10 y 5/10 en el banco de 384 tokens, luego 7/10 y 5/10 en el banco inédito de 640 tokens. Falta alcanzar 8/10 en ambas series sin pistas.
+[P12 verificado en varianza muestral](docs/architecture/P12_RAZONAMIENTO_PROPIO.md) · 10/10 y 9/10 en dos series nuevas sin pistas. Rust comprueba los cuatro resultados. Queda medir la generalización a otros problemas y aislar el efecto de la memoria en ensayos pareados.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
 

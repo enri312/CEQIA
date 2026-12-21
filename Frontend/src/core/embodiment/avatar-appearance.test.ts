@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { applyAvatarClothingSurfaceDetail, avatarClothingFinish } from "./avatar-appearance";
+import { lightenCeqiaHair, applyAvatarClothingSurfaceDetail, avatarClothingFinish } from "./avatar-appearance";
 
 describe("avatar clothing finish", () => {
   it("clasifica las capas reales de la ropa de CEQIA", () => {
@@ -58,4 +58,16 @@ describe("avatar clothing finish", () => {
     expect(applyAvatarClothingSurfaceDetail(material, 16)).toBe(false);
     expect(material.normalScale.x).toBeCloseTo(1.16);
   });
+});
+
+it("aclara solo los dos materiales de cabello una vez y restaura los originales", () => {
+  const root = new THREE.Group();
+  const materials = ["Cabello completo - Azul pizarra", "Coleta - Azul pizarra y hebras", "Piel", "Iris emocional original"].map(name =>
+    new THREE.MeshStandardMaterial({name:"Ligero | CEQIA | "+name}));
+  root.add(new THREE.Mesh(undefined,materials),new THREE.Mesh(undefined,materials[0]));
+  const change = lightenCeqiaHair(root);
+  expect(change.count).toBe(2);
+  expect(materials.map(m=>m.color.r)).toEqual([2.25,2.25,1,1]);
+  change.restore();
+  expect(materials.every(m=>m.color.equals(new THREE.Color(0xffffff)))).toBe(true);
 });
