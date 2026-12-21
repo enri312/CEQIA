@@ -3,7 +3,7 @@ import { looks, type Look } from "./avatar-reaction";
 
 export const avatarEmotions = ["neutral","alegria","tristeza","ira","sorpresa","calma","desagrado","miedo","aburrimiento","verguenza","concentracion","ansiedad","envidia","nostalgia"] as const;
 export type AvatarEmotion = typeof avatarEmotions[number];
-export type AvatarAction = "floor" | "chair" | "stand" | "visorOn" | "visorOff";
+export type AvatarAction = "floor" | "chair" | "stand" | "visorOn" | "visorOff" | "visorProject" | "breathe" | "think" | "walk" | "walkBack" | "run" | "stepLeft" | "stepRight" | "turnLeft" | "turnRight" | "jump";
 export type AvatarPresentation = { responseId: string; look: Look; source: "neutral" | "uncertainty" | "responseCue" | "userCue" };
 
 export async function planAvatarAction(message: string): Promise<AvatarAction | null> {

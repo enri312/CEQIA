@@ -1,4 +1,4 @@
-import { seatRows, type SeatSample } from "./avatar-ceqia";
+import { seatRows, interpolateSeatRow, type SeatSample } from "./avatar-ceqia";
 import * as THREE from "three";
 import type { VRMHumanBoneName } from "@pixiv/three-vrm";
 import { zephirSeatBones } from "./avatar-zephir";
@@ -56,6 +56,7 @@ export function createZephirSeat(host: HTMLElement, sitAsset: unknown, riseAsset
   const descending=sit && seatRows(sitAsset,sit.seconds);
   const ascending=rise && seatRows(riseAsset,rise.seconds);
   let sample:SeatSample|null=null;
+  let cached: {rows: NonNullable<typeof descending>; frame:number; row:SeatSample["row"]}|null=null;
   const location = seat === "floor" ? "en el piso" : "en la silla";
   const from = seat === "floor" ? "del piso" : "de la silla";
   const datasetKey = seat === "floor" ? "zephirFloor" : "zephirChair";
@@ -120,8 +121,12 @@ export function createZephirSeat(host: HTMLElement, sitAsset: unknown, riseAsset
         : phase === "standing-up" ? THREE.MathUtils.smoothstep(clip.seconds-t,0,motionDuration) : 1;
       const rows=phase==="standing-up"?ascending:descending;
       if(rows){
-        const index=Math.min(rows.length-1,Math.round(t*30));
-        sample={row:rows[index],weight,frame:seat==="floor"?-1:index+(phase==="standing-up"?251:32)};
+        const frame=Math.min(rows.length-1,Math.floor(t*60)/2);
+        if (cached?.rows!==rows || cached.frame!==frame) {
+          const index=Math.floor(frame);
+          cached={rows,frame,row:interpolateSeatRow(rows[index],rows[Math.min(rows.length-1,index+1)],frame-index)};
+        }
+        sample={row:cached.row,weight:Math.round(weight*50)/50,frame:seat==="floor"?-1:frame+(phase==="standing-up"?251:32)};
       }
       for (const [i,key] of zephirSeatBones.entries()) {
         const rows = clip.tracks[key];

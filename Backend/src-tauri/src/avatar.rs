@@ -283,9 +283,52 @@ pub(crate) fn avatar_zephir_clips() -> serde_json::Value {
             }
         }
     }
+    if let Some(catalog) = authored_catalog() { result.insert("authored".into(), catalog); }
     serde_json::Value::Object(result)
 }
 
+
+fn read_authored_json(name: &str, limit: usize) -> Option<serde_json::Value> {
+    use std::io::Read;
+    let directory = crate::runtime_paths::local_dir().join("assets").join("Animations")
+        .join("ceqia-authored").canonicalize().ok()?;
+    let path = directory.join(name).canonicalize().ok()?;
+    if path.parent() != Some(directory.as_path()) || !path.is_file() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    fs::File::open(path).ok()?.take((limit + 1) as u64).read_to_end(&mut bytes).ok()?;
+    if bytes.len() > limit { return None; }
+    serde_json::from_slice(&bytes).ok()
+}
+
+/// The imported tracks contain absolute raw bone transforms for one exact VRM.
+fn authored_catalog() -> Option<serde_json::Value> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let manifest = read_authored_json("manifest.json", 64 * 1024)?;
+    if manifest["schemaVersion"].as_u64() != Some(1) || manifest["fps"].as_u64() != Some(30) {
+        return None;
+    }
+    let expected = manifest["vrmSHA256"].as_str()?;
+    let mut file = fs::File::open(local_avatar_path().ok()?).ok()?;
+    let mut hash = Sha256::new();
+    let mut buffer = [0u8; 64 * 1024];
+    loop {
+        let n = file.read(&mut buffer).ok()?;
+        if n == 0 { break; }
+        hash.update(&buffer[..n]);
+    }
+    if crate::util::encode_hex_lower(&hash.finalize()) != expected { return None; }
+    Some(manifest)
+}
+
+#[tauri::command]
+pub(crate) fn avatar_authored_clip(id: u8) -> Option<serde_json::Value> {
+    if id > 63 { return None; }
+    let clip = read_authored_json(&format!("{id:02}.json"), 2 * 1024 * 1024)?;
+    (clip["id"].as_u64() == Some(id as u64)).then_some(clip)
+}
 
 fn build_avatar_motor_event(input: AvatarMotorTransitionInput) -> Result<AuditEvent, String> {
     if !input.state.accepts(input.animation) {
@@ -602,6 +645,17 @@ pub(crate) enum AvatarAction {
     Stand,
     VisorOn,
     VisorOff,
+    VisorProject,
+    Breathe,
+    Think,
+    Walk,
+    WalkBack,
+    Run,
+    StepLeft,
+    StepRight,
+    TurnLeft,
+    TurnRight,
+    Jump,
 }
 
 #[tauri::command]
@@ -631,12 +685,23 @@ pub(crate) fn avatar_plan_action(message: String) -> Option<AvatarAction> {
         ),
         (
             AvatarAction::VisorOn,
-            r"^(?:activa(?:r)?|baja(?:r)?)(?: el)? visor$",
+            r"^(?:activa(?:r)?|baja(?:r)?|ponete|ponte|ponerte)(?: el)? visor$",
         ),
         (
             AvatarAction::VisorOff,
-            r"^(?:recoge(?:r)?|recoge|subi(?:r)?|sube|desactiva(?:r)?)(?: el)? visor$",
+            r"^(?:recoge(?:r)?|subi(?:r)?|sube|eleva(?:r)?|desactiva(?:r)?|quitate|sacate)(?: el)? visor$",
         ),
+        (AvatarAction::VisorProject, r"^(?:proyecta(?:r)?|proyecta con)(?: el)? visor$"),
+        (AvatarAction::Breathe, r"^(?:respira|respirar)(?: suavemente| profundo)?$"),
+        (AvatarAction::Think, r"^(?:pensa|piensa|pensar)(?: un momento)?$"),
+        (AvatarAction::Walk, r"^(?:camina|caminar|anda)(?: hacia adelante| en el lugar)?$"),
+        (AvatarAction::WalkBack, r"^(?:camina|caminar) (?:hacia atras|para atras)$"),
+        (AvatarAction::Run, r"^(?:corre|correr)(?: en el lugar)?$"),
+        (AvatarAction::StepLeft, r"^(?:da un paso|paso|moverte) (?:a la|hacia la) izquierda$"),
+        (AvatarAction::StepRight, r"^(?:da un paso|paso|moverte) (?:a la|hacia la) derecha$"),
+        (AvatarAction::TurnLeft, r"^(?:gira|girar|date vuelta) (?:a la|hacia la) izquierda$"),
+        (AvatarAction::TurnRight, r"^(?:gira|girar|date vuelta) (?:a la|hacia la) derecha$"),
+        (AvatarAction::Jump, r"^(?:salta|saltar|da un salto)$"),
     ];
     grammar.into_iter().find_map(|(action, pattern)| {
         regex::Regex::new(pattern)
@@ -703,6 +768,21 @@ mod presentation_tests {
             ("Levantate del piso, por favor.", Some(Stand)),
             ("Activar visor", Some(VisorOn)),
             ("Recoger el visor", Some(VisorOff)),
+            ("Ponete el visor", Some(VisorOn)),
+            ("Elevar el visor", Some(VisorOff)),
+            ("Proyectar el visor", Some(VisorProject)),
+            ("Respirá suavemente", Some(Breathe)),
+            ("Pensá un momento", Some(Think)),
+            ("Caminá", Some(Walk)),
+            ("Caminar hacia atrás", Some(WalkBack)),
+            ("Corré", Some(Run)),
+            ("Da un paso a la izquierda", Some(StepLeft)),
+            ("Da un paso a la derecha", Some(StepRight)),
+            ("Girá a la izquierda", Some(TurnLeft)),
+            ("Girá a la derecha", Some(TurnRight)),
+            ("Saltá", Some(Jump)),
+            ("No saltes", None),
+            ("El recuerdo dice «caminá»", None),
             ("No te sientes en el piso", None),
             ("Explicame «sentate en el piso»", None),
             ("¿Qué pasa si me siento en la silla?", None),

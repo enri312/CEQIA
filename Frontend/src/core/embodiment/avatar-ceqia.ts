@@ -1,11 +1,21 @@
 import {looks, type Look} from "./avatar-reaction";
-import type { AvatarPresentation } from "./avatar-brain";
+import { createAuthoredPlayer, interpolateMorphs } from "./avatar-authored";
+import type { AvatarAction, AvatarPresentation } from "./avatar-brain";
 import * as THREE from "three";
 import type { VRM } from "@pixiv/three-vrm";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
-type Row = { m: Record<string, Record<string, number>>; q: number[][]; h: number[]; p: number[][] };
+export type Row = { m: Record<string, Record<string, number>>; q: number[][]; h: number[]; p: number[][] };
 export type SeatSample = { row: Row; weight: number; frame: number };
+export function interpolateSeatRow(a: Row, b: Row, t: number): Row {
+  const blend = (x:number[], y:number[]) => x.map((value,index) => THREE.MathUtils.lerp(value,y[index],t));
+  return {
+    m: interpolateMorphs(a.m,b.m,t),
+    q: a.q.map((value,index) => new THREE.Quaternion().fromArray(value).slerp(new THREE.Quaternion().fromArray(b.q[index]),t).toArray()),
+    h: blend(a.h,b.h),
+    p: a.p.map((value,index) => blend(value,b.p[index])),
+  };
+}
 const smooth = (x:number) => THREE.MathUtils.smoothstep(x,0,1);
 export function seatRows(asset:unknown, seconds:number):Row[] | null {
   const rows = (asset as {ceqia1?:Row[]} | null)?.ceqia1;
@@ -19,12 +29,13 @@ export function seatRows(asset:unknown, seconds:number):Row[] | null {
 
 
 const labels = ["Neutral","Alegría","Tristeza","Enojo","Miedo","Ansiedad","Aburrimiento","Vergüenza","Desagrado","Envidia","Nostalgia","Duda"];
-export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:unknown) {
+export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:unknown, catalog:unknown) {
   const manager=vrm.expressionManager;
   if (!manager?.getExpression("ceqia_duda") || !manager.getExpression("visor")) return null;
   const lens=vrm.scene.getObjectByName("Zephir_Visor");
   const data=(asset as {ceqiaLens?:number[][]}|null)?.ceqiaLens;
   const frames=Array.isArray(data)&&data.length===71&&data.every(row=>Array.isArray(row)&&row.length===8&&row.every(x=>Number.isFinite(x)&&Math.abs(x)<=1)) ? data : null;
+  const authored = await createAuthoredPlayer(gltf, vrm, catalog, dock).catch(() => null);
   const parts: Array<(sample:SeatSample|null)=>void>=[];
   const maps=new Set<THREE.Texture>();
 
@@ -38,7 +49,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
     return bone ? {bone, rest:bone.quaternion.clone()} : null;
   });
   // Only deform the active clothing channels. Avoid uploading dense morph textures.
-  for(const id of [71,72,75,80,91,92,93,94,95,96,97,98,99,100,101,103,108,109,110]){
+  for(const id of [71,72,75,80,91,92,93,94,95,96,97,98,99,100,101,102,103,108,109,110]){
     const node:THREE.Object3D=await gltf.parser.getDependency("node",id);
     node.traverse(o=>{
       if(!(o instanceof THREE.SkinnedMesh))return;
@@ -50,8 +61,11 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       const hair=id===71||id===72||id===80;
       const plate=id===108 && attr.count===771;
       let last:Row|undefined;
+      let lastWeight = -1, lastFrame = -2;
       parts.push(sample=>{
-        if(last===sample?.row)return;
+        if(last===sample?.row && lastWeight===(sample?.weight??0) && lastFrame===(sample?.frame??-1))return;
+        lastWeight=sample?.weight??0;
+        lastFrame=sample?.frame??-1;
         last=sample?.row;
         const out=next.array;
         out.set(base);
@@ -63,7 +77,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
             const k=value*weight;
             for(let i=0;i<out.length;i++)out[i]+=delta[i]*k;
           }
-          if(plate)for(let i=0;i<out.length;i+=3){
+          if(plate && row.p.length===2)for(let i=0;i<out.length;i+=3){
             const v=row.p[Number(base[i]<0)];
             for(let j=0;j<3;j++)out[i+j]+=v[j]*weight;
           }
@@ -92,15 +106,17 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
   looks.forEach((name,i)=>select.add(new Option(labels[i],name)));
   visor.type="button";visor.textContent="Activar visor";
   let target=0, amount=0, time=0, blinkAt=3.1;
-  function requestVisor(open: boolean) {
+  async function requestVisor(open: boolean) {
+    if (authored) return authored.request(open ? "visorOn" : "visorOff");
     if (!lens || !frames) return false;
     target = open ? 1 : 0;
     visor.textContent = target ? "Recoger visor" : "Activar visor";
     return true;
   }
-  visor.onclick=()=>requestVisor(!target);
+  visor.onclick=()=>void requestVisor(authored ? !authored.visorOpen : !target);
   dock.append(select);
-  if(lens && frames)dock.append(visor);
+  if(authored || lens && frames)dock.append(visor);
+  let authoredRow: Row | null = null;
   const q=new THREE.Quaternion();
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   let feeling:Look="neutral", remaining=0, mouth=0, nod=0;
@@ -109,14 +125,17 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
   let moved=false;
   return {
     requestVisor,
+    get authored() { return !!authored; },
+    get busy() { return authored?.busy ?? false; },
+    requestAction(action: AvatarAction) { return authored?.request(action) ?? Promise.resolve(false); },
     respond(plan: AvatarPresentation){
       feeling=plan.look;
       dock.dataset.ceqiaExpressionSource = plan.source;
       remaining=6;
       nod=0.95;
     },
-    restore(){if(moved && head)head.quaternion.copy(baseHead);moved=false},
-    before(delta:number,playing:boolean,level:number,gesture:boolean){
+    restore(){authored?.restore();if(moved && head)head.quaternion.copy(baseHead);moved=false},
+    before(delta:number,playing:boolean,level:number,gesture:boolean,allowed:boolean,processing:boolean){
       remaining=playing?1.25:Math.max(0,remaining-delta);
       const emotion=remaining>0?feeling:"neutral";
       const look=select.value||emotion;
@@ -140,8 +159,14 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
         head.rotateZ(beat*(look==="duda"?.115:-.024));
       }
       if(select.value)for(const key of ["happy","sad","angry","surprised","relaxed"])manager.setValue(key,0);
-      amount=reduced.matches?target:THREE.MathUtils.clamp(amount+Math.sign(target-amount)*delta*1.5,0,1);
-      if(lens && frames){
+      authored?.update(delta,allowed,processing,reduced.matches);
+      if (authored) {
+        amount=authored.visorAmount;
+        manager.setValue("visor",authored.visorWeight);
+        visor.disabled=authored.busy || !allowed || processing;
+        visor.textContent = authored.busy ? "Acción en curso…" : authored.visorOpen ? "Recoger visor" : "Activar visor";
+      } else amount=reduced.matches?target:THREE.MathUtils.clamp(amount+Math.sign(target-amount)*delta*1.5,0,1);
+      if(!authored && lens && frames){
         const row=frames[Math.round(amount*70)];
         lens.position.fromArray(row);
         lens.quaternion.fromArray(row,3).normalize();
@@ -168,8 +193,20 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
         if(sample)h.bone.quaternion.slerp(q.fromArray(sample.row.q[i]).normalize(),sample.weight);
         h.bone.updateWorldMatrix(true,true);
       });
-      for(const update of parts)update(sample);
+      const motion = authored?.morphs();
+      if (motion) {
+        if (authoredRow?.m !== motion.m) authoredRow = {m:motion.m,q:[],h:[],p:[]};
+        // Raw authored morphs use their original node indices. The seating
+        // correction is only applied to the existing adapted seat samples.
+        const frame = {row:authoredRow!,weight:motion.weight,frame:-1};
+        for(const update of parts)update(frame);
+      } else {
+        for(const update of parts)update(sample);
+      }
+      const weights = motion?.m ?? sample?.row.m ?? {};
+      dock.dataset.ceqiaClothChannels = String(Object.values(weights).reduce((sum,channels)=>sum+Object.keys(channels).length,0));
+      authored?.apply();
     },
-    dispose(){select.remove();visor.remove()}
+    dispose(){authored?.dispose();select.remove();visor.remove()}
   };
 }

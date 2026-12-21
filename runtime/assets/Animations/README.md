@@ -36,3 +36,22 @@ Ruta: `runtime/assets/Animations/`. Extracción local del archivo `Zephir-princi
 En la pestaña Avatar, la silla y el piso usan pares de transición separados. Si faltan los clips privados, sigue disponible el comportamiento de respaldo del visor.
 
 - `expresiones-zephir.json`: pesos faciales compatibles y paleta de iris de diez expresiones de Zephir; no contiene texturas ni geometría.
+
+## Acciones privadas del personaje CEQIA
+
+El paquete anime exportado desde Blender contiene un modelo VRM y 55 clips. El SHA-256 del paquete usado en P19 es `cf104adf5073dc0047edf451f50beb5aa1a3c0a70b28250ceb477f2ea35877a1`. Para importar las curvas sin reemplazar el VRM instalado, desde la raíz de CEQIA:
+
+```powershell
+python scripts/avatar/import-ceqia-actions.py --package "E:/Zephir/Version ligera para CEQIA/CEQIA - Paquete anime.zip" --vrm runtime/assets/Ceqia.vrm --out runtime/assets/Animations/ceqia-authored
+```
+
+El destino debe ser nuevo. El conversor comprueba el hash del modelo, los nombres de huesos, las muestras y los índices de deformación antes de publicar el directorio privado. El catálogo y los clips son archivos locales excluidos de Git. CEQIA sólo activa los clips importados cuando coincide el hash del VRM. La documentación de las acciones conectadas reside en [P19](../../../docs/architecture/P19_AVATAR_CEREBRO.md).
+Las huellas anteriores de los clips adaptados corresponden a la extracción histórica de Zephir. Los archivos locales utilizados en esta aceptación de P19 tienen las siguientes huellas:
+
+| Clip | SHA-256 |
+|---|---|
+| sentarse-piso.json | 305d2976de25ea36eeb971212391f0403b2381ca10b9f6afd4eae6eaa54260bd |
+| levantarse-piso.json | a53f5c608c1c1794fe064495975ea66a479a937f4b1e9885c2ee468e30515d19 |
+| sentarse-silla.json | 41368b7334271f026013205141bae77747f576aeb2a60616773f0e2f5719ae14 |
+| levantarse-silla.json | da01551432b30c85233ff8c3b1eca7c5db90ab3b3bc8e09774eeaef61dda72a3 |
+| expresiones-zephir.json | 749d51b640e7c5e4dd6d99475ed68577c729dc522071751ad92c0a1bb9b9f6fa |

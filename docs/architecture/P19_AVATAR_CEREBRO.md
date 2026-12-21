@@ -39,11 +39,62 @@ Se usa un banco sintético y un perfil aislado de WebView. La voz sólo recibe r
 
 ## Espacio visual del avatar
 
-La escena usa todo el ancho del panel y tiene una altura adaptable de 440 a 720 px en escritorio. El inspector VRM pasa debajo de la conversación y de los controles de postura. El fondo de sala de observación se distribuye como una imagen WebP local de 1536 × 1024 px y 43.004 bytes. Una composición CSS permite mantener la transparencia del canvas y conserva la iluminación y los materiales del modelo. Esta imagen no introduce geometría ni luces 3D adicionales.
+La escena usa todo el ancho del panel y tiene una altura adaptable de 440 a 720 px en escritorio. El inspector VRM pasa debajo de la conversación y de los controles de postura. El fondo de sala de observación se distribuye como una imagen WebP local de 1536 × 1024 px y 43.004 bytes. Una composición CSS permite mantener la transparencia del canvas y conserva la iluminación y los materiales del modelo. La ayuda de cámara y la telemetría del mando se sitúan debajo del lienzo, dejando libres los pies y toda la escena. Esta imagen no introduce geometría ni luces 3D adicionales.
 
 La resolución del renderizador CEQIA se limita a un megapíxel al redimensionar el visor. Se conserva la cámara interactiva, la selección de expresiones, las animaciones originales y los controles existentes. El ensayo P19 verifica que el fondo esté disponible, el inspector esté debajo, la escena utilice el ancho del panel y el framebuffer respete su presupuesto.
 
 La prueba del 21 de diciembre de 2026 registró 858 × 560 píxeles CSS y de framebuffer en WebView2 (aproximadamente 1073 × 700 píxeles visibles con el escalado de Windows). El ancho del panel fue de 860 píxeles CSS. El fondo local cargó correctamente, el inspector quedó debajo, y pasaron las doce expresiones con sus iris, las seis órdenes, la alegría automática por userCue, la cita de memoria y Fish Audio con movimiento labial. Durante 60,337 s de conversación se midieron 8470 frames, intervalos p50/p95 de 6,9/7,1 ms y cero pérdidas de contexto. En 47 muestras de toda la sesión el máximo de VRAM fue de 1610/4096 MiB y el mínimo de RAM disponible de 6215 MiB. Las 61 pruebas de embodiment pasaron; el VRM conservó su SHA-256 original.
+
+## Acciones originales de Blender y movimiento secundario
+
+Se inspeccionó en modo de lectura `CEQIA - Ligero animable.blend` con Blender 5.3.1. Contiene 109 acciones, incluidos capítulos, material de demostración y pistas auxiliares. El paquete de publicación del autor incluye 55 clips a 30 fps. El VRM del paquete coincide byte a byte con el VRM instalado (SHA-256 ya registrado en este documento). Se importaron los 55 clips como datos privados, separados de las animaciones anteriores, con el conversor reproducible [import-ceqia-actions.py](../../scripts/avatar/import-ceqia-actions.py).
+
+El comando local `avatar_zephir_clips` ofrece el catálogo únicamente cuando el modelo instalado coincide por SHA-256. `avatar_authored_clip` carga por identificador numérico una pista acotada, sin aceptar rutas externas. La interfaz valida el número de cuadros, nombres de huesos, cuaterniones y pesos de deformación. La reproducción conserva el VRM y restaura las poses de los huesos después de renderizar cada cuadro.
+
+### Acciones conectadas al núcleo
+
+| Orden explícita en el visor | Pista original |
+|---|---|
+| Ponete el visor / Activar visor | 19 · Ponerse el visor (4 s) |
+| Elevar el visor / Recoger visor | 20 · Elevar el visor (4 s) |
+| Proyectar el visor | 24 · Proyectar el visor (6,83 s) |
+| Respirá suavemente | 1 · Respiración suave (10 s) |
+| Pensá un momento | 21 · Pensar (4,23 s) |
+| Caminá | 27 → 2 → 28 · Entrar, caminar y detener la marcha |
+| Caminar hacia atrás | 4 |
+| Corré | 5 |
+| Da un paso a la izquierda / derecha | 6 / 7 |
+| Girá a la izquierda / derecha | 8 / 9 |
+| Saltá | 10 |
+
+Las órdenes se reconocen en Rust con gramática completa y acotada. Se rechazan citas y negaciones. Se serializa la ejecución de las acciones para evitar superponer dos poses, se mantienen los controles PS5 y las transiciones ya verificadas de piso y silla. Los clips de caminar y correr se usan como ciclos corporales en el espacio del visor. El giro conserva la orientación final. La señal real de procesamiento de Conversación activa la acción original Pensar, y los huesos de la coleta reciben su animación de reposo incluso fuera de un turno. Fish Audio conserva la sincronización de labios durante el movimiento.
+
+El fallo del visor se debía a que se utilizaban 71 muestras de posición y rotación del accesorio. Las pistas completas de Blender contienen 121 cuadros (poner y elevar), transformaciones de brazos, manos, cabello y visor, además de dos canales de deformación de la lente. El reproductor usa ambos canales y conserva el estado final hasta la siguiente orden. La acción de proyectar y recoger utiliza los 206 cuadros de la pista 24.
+
+La ropa y el cabello conservan las curvas de deformación originales; los datos de piso y silla se interpolan a pasos de medio cuadro (60 Hz) y se actualizan los pesos de mezcla incluso cuando se repite el cuadro. El cuerpo y las piezas de ropa se evalúan en CPU con canales activos, evitando texturas densas de morphs en la GPU. Las tres articulaciones de la coleta reciben las curvas del modelo. Se incorporó también el nodo de mangas articuladas. Estas técnicas mejoran el movimiento preanimado; la inspección del BLEND encontró cero modificadores de simulación de tela o cuerpo blando, y el VRM declara cero spring joints y colliders. Todavía se requiere calibrar colisiones y las variantes de silla/sofá y pasos de equilibrio, así como aprobar artísticamente los movimientos y la integración de las pruebas de voz específicas. El catálogo completo no implica que todos los clips estén conectados a órdenes.
+
+### Aceptación nativa del paquete original
+
+El 21 de diciembre de 2026 se ejecutó la prueba en el WebView2 real de la notebook. Se confirmó la identidad de los 55 clips, el movimiento de la coleta en reposo, la ropa deformada en la postura sentada, la posición inferior de la ayuda y las 29 comprobaciones (12 expresiones/iris, cuatro transiciones de silla/piso y 13 órdenes de animación original). El brazo se movió durante la colocación y retirada del visor y el canal de proyección superó 0,7 en la acción completa. Se verificó además Pensar durante una consulta real de Gemma, alegría automática, la cita correcta y 6,58 s de voz Fish Audio con sincronización labial.
+
+| Medición | Resultado |
+|---|---:|
+| Lienzo | 858 × 560 px CSS y de framebuffer |
+| Ayuda debajo del lienzo | Sí |
+| Cuadros durante acciones | 7834 |
+| Intervalo de cuadros p50 / p95 durante acciones | 7,2 / 14,4 ms |
+| Intervalo p50 / p95 durante conversación | 13,6 / 20,8 ms |
+| VRAM máxima (61 muestras de toda la sesión) | 1801 / 4096 MiB |
+| RAM disponible mínima | 5949 MiB |
+| Pérdidas de contexto WebGL | 0 |
+| Tiempo medido de conversación | 60,472 s |
+| Hash de VRM y banco de fichas | Conservados |
+
+La fluidez y el consumo corresponden a esta sesión concreta. Se observó una latencia de cuadros mayor durante la inferencia y la voz que durante las acciones. Pasaron 63 pruebas de embodiment y 527 pruebas de backend (47 omitidas) en el árbol de trabajo local, además de las dos pruebas de privacidad y la compilación del frontend del índice de publicación. Los datos y las capturas de la prueba se conservan localmente.
+
+```powershell
+node scripts/testing/desktop/p18-native.mjs --p19 --authored --seconds 60 --out runtime/artifacts/p19-authored
+```
 
 ## Aceptación pendiente
 

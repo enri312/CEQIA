@@ -434,12 +434,17 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       if(ceqia)ceqia.respond(plan);
       else zephirFace.respond(answer.memoryContextMode === "full" ? "concentracion" : "neutral");
     },
-    localAction(posture) {
+    async localAction(posture) {
 
       if (posture === "visorOn" || posture === "visorOff") {
-        if (!ceqia?.requestVisor(posture === "visorOn")) return "El visor no está disponible.";
+        if (!await ceqia?.requestVisor(posture === "visorOn")) return "El visor no está disponible.";
         return posture === "visorOn" ? "Activo el visor." : "Recojo el visor.";
       }
+      if (posture !== "stand" && posture !== "floor" && posture !== "chair") {
+        if (!await ceqia?.requestAction(posture)) return "No puedo ejecutar esa acción desde la posición actual.";
+        return "Ejecuto la animación original.";
+      }
+      if (ceqia?.busy) return "Esperá a que termine la acción actual.";
       const applied = posture === "stand" ? floorSeat.request("stand") || chairSeat.request("stand")
         : posture === "floor" ? !chairSeat.active && floorSeat.request("sit")
         : !floorSeat.active && chairSeat.request("sit");
@@ -722,14 +727,14 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     const vrm = currentVrm;
     const settled = !!vrm && pose === "idle" && bodyState === "standing-idle" && activeMode === "off";
     const resolveBone = (bone: VRMHumanBoneName) => vrm?.humanoid.getNormalizedBoneNode(bone) ?? null;
-    floorSeat.apply(delta, settled && !chairSeat.active, resolveBone);
-    chairSeat.apply(delta, settled && !floorSeat.active, resolveBone);
-    const thinkingPose = zephirPresence.apply(delta, settled && !floorSeat.active && !chairSeat.active, resolveBone, avatarConversation.processing);
+    floorSeat.apply(delta, settled && !chairSeat.active && !ceqia?.busy, resolveBone);
+    chairSeat.apply(delta, settled && !floorSeat.active && !ceqia?.busy, resolveBone);
+    const thinkingPose = zephirPresence.apply(delta, !ceqia?.authored && settled && !floorSeat.active && !chairSeat.active, resolveBone, avatarConversation.processing) || Boolean(ceqia?.authored && settled && avatarConversation.processing && !floorSeat.active && !chairSeat.active);
     const thinkingState = thinkingPose ? "active" : "rest";
     if (host.dataset.thinkingPose !== thinkingState) host.dataset.thinkingPose = thinkingState;
     try {
       if(!ceqia)zephirFace.apply(vrm,delta);
-      const slot=ceqia?.before(delta,avatarChat.voice?.playing??false,avatarChat.voice?.level()??0,settled && !avatarConversation.processing)??0;
+      const slot=ceqia?.before(delta,avatarChat.voice?.playing??false,avatarChat.voice?.level()??0,settled && !avatarConversation.processing,settled && !floorSeat.active && !chairSeat.active,avatarConversation.processing)??0;
       vrm?.update(delta);
       ceqia?.after(chairSeat.sample??floorSeat.sample,slot);
       zephirFace.afterVrmUpdate();
@@ -770,7 +775,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       }
       const vrm = gltf.userData.vrm as VRM | undefined;
       if (!vrm) throw new Error("El archivo no contiene una extensión VRM reconocible");
-      ceqia=await prepareCeqia(gltf,vrm,zephirControls,zephirAssets.expressions);
+      ceqia=await prepareCeqia(gltf,vrm,zephirControls,zephirAssets.expressions,zephirAssets.authored);
       if(disposed){ceqia?.dispose();VRMUtils.deepDispose(vrm.scene);return}
       if(ceqia){
         renderer.toneMapping=THREE.NoToneMapping;

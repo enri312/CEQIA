@@ -14,6 +14,7 @@ import { openDashboardDestination } from './dashboard-navigation.mjs';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
 const p19 = process.argv.includes('--p19');
+const authored = process.argv.includes('--authored');
 const seconds = process.argv.includes('--seconds') ? Number(arg('--seconds')) : 1800;
 assert(Number.isInteger(seconds) && seconds >= 60 && seconds <= 3600);
 const out = path.resolve(arg('--out'));
@@ -74,7 +75,7 @@ const phase = async value => fs.writeFile(path.join(out,'phase.txt'),value);
 let socket, send, evaluate, started = null, errorText = null;
 const turns = [];
 const actions = [];
-let frameStats = null, rendererName = null, viewport = null;
+let frameStats = null, actionFrameStats = null, rendererName = null, viewport = null;
 await phase('setup');
 async function until(read,label,timeout=30000) {
   const end = Date.now()+timeout;
@@ -148,22 +149,39 @@ try {
     return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
   })()`);
   await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+  await evaluate(`(()=>{
+    const canvas=document.querySelector('.avatar-viewer canvas');
+    const f=globalThis.__p18Frames={intervals:[],lost:0,hidden:0,frames:0};
+    canvas.addEventListener('webglcontextlost',()=>f.lost++);
+    let last=performance.now();
+    const sample=t=>{if(document.hidden)f.hidden++;f.frames++;f.intervals.push(t-last);last=t;requestAnimationFrame(sample)};
+    requestAnimationFrame(sample);
+  })()`);
   await screenshot('avatar-inicio.png');
   if (p19) {
     viewport=await evaluate(`(async()=>{
       const layout=document.querySelector(".avatar-layout"), stage=document.querySelector(".avatar-stage");
-      const view=document.querySelector(".avatar-viewer-viewport"), canvas=view.querySelector("canvas");
+      const view=document.querySelector(".avatar-viewer"), canvas=view.querySelector("canvas");
+      const help=document.querySelector(".avatar-viewer-help");
       const inspector=document.querySelector(".avatar-inspector");
       const image=getComputedStyle(view).backgroundImage.match(/url\\("?(.*?)"?\\)/)?.[1];
       const imageLoaded=image && (await fetch(image)).ok;
       return {width:view.clientWidth,height:view.clientHeight,stageWidth:stage.clientWidth,layoutWidth:layout.clientWidth,
         inspectorBelow:inspector.getBoundingClientRect().top>=stage.getBoundingClientRect().bottom,
+        helpBelow:help.getBoundingClientRect().top>=view.getBoundingClientRect().bottom-1 || getComputedStyle(help).display==="none",
         canvasWidth:canvas.width,canvasHeight:canvas.height,backgroundLoaded:Boolean(imageLoaded)};
     })()`);
     assert(viewport.stageWidth>=viewport.layoutWidth-4,"La escena debe usar todo el ancho disponible");
     assert(viewport.inspectorBelow,"El inspector debe quedar debajo de la escena");
+    assert(viewport.helpBelow,"La ayuda debe quedar fuera del lienzo del avatar");
     assert(viewport.backgroundLoaded,"El fondo local debe estar disponible");
     assert(viewport.canvasWidth*viewport.canvasHeight<=1_010_000,"El framebuffer debe respetar el presupuesto de un megapíxel");
+    if (authored) {
+      const catalog = await invoke("avatar_zephir_clips");
+      assert.equal(catalog.authored?.clips?.length,55,"El catálogo debe corresponder al VRM instalado");
+      const hair = await until(()=>evaluate('document.querySelector("[data-ceqia-authored-hair]")?.dataset.ceqiaAuthoredHair'),'cabello original');
+      await until(()=>evaluate(`document.querySelector("[data-ceqia-authored-hair]")?.dataset.ceqiaAuthoredHair!==${JSON.stringify(hair)}`),'movimiento del cabello original');
+    }
     const select = 'select[aria-label="Expresión de CEQIA"]';
     const looks = await evaluate(`Array.from(document.querySelector(${JSON.stringify(select)}).options).map(o=>o.value).filter(Boolean)`);
     assert.equal(looks.length,12);
@@ -185,6 +203,7 @@ try {
       await screenshot('accion-'+actions.length+'.png');
     }
     await order('CEQIA, sentate en la silla.','.avatar-zephir-chair','Levantarse');
+    if(authored) assert(await evaluate('Number(document.querySelector("[data-ceqia-cloth-channels]")?.dataset.ceqiaClothChannels)>0'),"Ropa animada en silla");
     await order('Levantate.','.avatar-zephir-chair','Sentarse');
     await order('Sentate en el piso.','.avatar-zephir-floor','Levantarse');
     await order('Levantate.','.avatar-zephir-floor','Sentarse');
@@ -192,22 +211,47 @@ try {
       await evaluate('document.querySelector(".avatar-chat textarea").focus()');
       await send('Input.insertText',{text:message});
       await click('.avatar-chat button[type=submit]');
+      if(authored) {
+        const action=amount==="1.000"?"visorOn":"visorOff";
+        await until(()=>evaluate(`document.querySelector("[data-ceqia-authored-action]")?.dataset.ceqiaAuthoredAction===${JSON.stringify(action)}`),action);
+        const arm=await evaluate('Number(document.querySelector("[data-ceqia-authored-arm]").dataset.ceqiaAuthoredArm)');
+        await until(()=>evaluate(`(()=>{const d=document.querySelector("[data-ceqia-authored-action]")?.dataset;return d?.ceqiaAuthoredAction===${JSON.stringify(action)}&&Math.abs(Number(d.ceqiaAuthoredArm)-${arm})>.15&&Number(d.ceqiaVisorMorph)>.15})()`),'movimiento de brazo y visor '+action,10000);
+        await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+        await screenshot('visor-movimiento-'+action+'.png');
+      }
       await until(()=>evaluate(`document.querySelector('[data-ceqia-visor]')?.dataset.ceqiaVisor===${JSON.stringify(amount)}`),message);
       actions.push({name:message,ok:true});
       await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
       await screenshot('accion-'+actions.length+'.png');
     }
+    if (authored) {
+      async function authoredOrder(message, action) {
+        await evaluate('document.querySelector(".avatar-chat textarea").focus()');
+        await send('Input.insertText',{text:message});
+        await click('.avatar-chat button[type=submit]');
+        const status = `document.querySelector("[data-ceqia-authored-action]")?.dataset.ceqiaAuthoredAction`;
+        await until(()=>evaluate(`${status}===${JSON.stringify(action)}`),action,20000);
+        await until(()=>evaluate('Number(document.querySelector("[data-ceqia-authored-frame]")?.dataset.ceqiaAuthoredFrame)>3'),"cuadros "+action);
+        if(action==="visorProject") await until(()=>evaluate('Number(document.querySelector("[data-ceqia-visor-morph]")?.dataset.ceqiaVisorMorph)>.7'),"proyección de visor",12000);
+        await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+        await screenshot('blender-'+action+'.png');
+        await until(()=>evaluate(`${status}==="idle"`),"fin "+action,25000);
+        actions.push({name:message,original:action,ok:true});
+      }
+      for(const [message,action] of [
+        ["Proyectar el visor","visorProject"],["Respirá suavemente","breathe"],
+        ["Pensá un momento","think"],["Caminá","walk"],["Caminar hacia atrás","walkBack"],
+        ["Corré","run"],["Da un paso a la izquierda","stepLeft"],["Da un paso a la derecha","stepRight"],
+        ["Girá a la izquierda","turnLeft"],["Girá a la derecha","turnRight"],["Saltá","jump"],
+      ]) await authoredOrder(message,action);
+    }
     assert.equal(await invoke('avatar_plan_action',{message:'No activar visor'}),null);
     assert.equal(await invoke('avatar_plan_action',{message:'Explicame «sentate en el piso»'}),null);
+    actionFrameStats=await evaluate(`(()=>{const f=globalThis.__p18Frames;const a=f.intervals.sort((a,b)=>a-b);
+      const stats={frames:f.frames,contextLost:f.lost,hidden:f.hidden,p50ms:a[Math.floor(a.length*.5)],p95ms:a[Math.floor(a.length*.95)]};
+      f.intervals=[];f.frames=f.hidden=f.lost=0;return stats})()`);
+    assert.equal(actionFrameStats.contextLost,0);
   }
-  await evaluate(`(()=>{
-    const canvas=document.querySelector('.avatar-viewer canvas');
-    const f=globalThis.__p18Frames={intervals:[],lost:0,hidden:0,frames:0};
-    canvas.addEventListener('webglcontextlost',()=>f.lost++);
-    let last=performance.now();
-    const sample=t=>{if(document.hidden)f.hidden++;f.frames++;f.intervals.push(t-last);last=t;requestAnimationFrame(sample)};
-    requestAnimationFrame(sample);
-  })()`);
   started=Date.now();
   await phase('idle');
   console.log('Avatar listo; inicio del período medido',new Date(started).toISOString());
@@ -230,6 +274,7 @@ try {
       turn.distractorIncluded=payload.includes(c.distractor);
       assert(turn.sourceIncluded,'La ficha de prueba no fue recuperada');
       await button('Autorizar y enviar');
+      if(authored) await until(()=>evaluate('document.querySelector("[data-ceqia-authored-action]")?.dataset.ceqiaAuthoredAction==="thinking"'),"pensamiento original desde el cerebro",12000);
       const exchange=await until(async()=>{
         const h=await invoke('conversation_history_status');
         return h.revisionId!==before.revisionId&&h.exchangeCount===before.exchangeCount+1&&h.exchanges.at(-1);
@@ -304,7 +349,7 @@ try {
 } finally {
   await phase('cleanup');
   const elapsed=started===null?0:(Date.now()-started)/1000;
-  await fs.writeFile(path.join(out,'native.json'),JSON.stringify({seconds,elapsed,turns,actions,frameStats,rendererName,viewport,error:errorText,sourceUnchanged:await sourceHash()===initialHash},null,2));
+  await fs.writeFile(path.join(out,'native.json'),JSON.stringify({seconds,elapsed,turns,actions,frameStats,actionFrameStats,rendererName,viewport,error:errorText,sourceUnchanged:await sourceHash()===initialHash},null,2));
   if(evaluate)await evaluate('__TAURI_INTERNALS__.invoke("stop_local_runtime")',20000).catch(()=>{});
   socket?.close();
   if(child.exitCode===null){const exited=once(child,'exit');child.kill();await exited;}

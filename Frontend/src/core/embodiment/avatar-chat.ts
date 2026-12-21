@@ -7,7 +7,7 @@ import { subscribeToConversation } from "../conversation/conversation-session";
 
 export function mountAvatarChat(host: HTMLElement, options: {
   onResponse?: (response: CloudResponse, plan: AvatarPresentation) => void;
-  localAction?: (action: AvatarAction) => string;
+  localAction?: (action: AvatarAction) => string | Promise<string>;
 } = {}) {
   if (!isTauri()) return { dispose() {}, voice: null };
 
@@ -80,7 +80,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
     let local: string | undefined;
     try {
       const action = await planAvatarAction(message);
-      if (action && !disposed) local = options.localAction?.(action);
+      if (action && !disposed) local = await options.localAction?.(action);
     } catch {
       if (!disposed) local = "No pude revisar la orden local.";
     } finally {

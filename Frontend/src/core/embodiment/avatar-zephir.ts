@@ -34,7 +34,7 @@ export function parseZephirClip(value: unknown): ZephirClip | null {
   return Object.keys(tracks).length > 0 ? { seconds, tracks } : null;
 }
 
-export type ZephirAssets = { expressions?: unknown; fullIdle?: unknown; think?: unknown; floorSit?: unknown; floorRise?: unknown; chairSit?: unknown; chairRise?: unknown };
+export type ZephirAssets = { authored?: unknown; expressions?: unknown; fullIdle?: unknown; think?: unknown; floorSit?: unknown; floorRise?: unknown; chairSit?: unknown; chairRise?: unknown };
 
 export const zephirBodyBones = [
   "hips", "spine", "chest", "upperChest", "neck", "head",
