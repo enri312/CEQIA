@@ -452,3 +452,264 @@ mod tests {
         fs::remove_dir_all(root).expect("remove controlled motor audit");
     }
 }
+
+/// A presentation plan is derived from a verified local exchange. It never
+/// authorizes physical actions or writes emotional claims into memory.
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AvatarPresentation {
+    response_id: String,
+    look: &'static str,
+    source: &'static str,
+}
+
+fn avatar_normalize(text: &str) -> String {
+    text.to_lowercase()
+        .replace(['á', 'à'], "a")
+        .replace('é', "e")
+        .replace('í', "i")
+        .replace('ó', "o")
+        .replace('ú', "u")
+        .replace('ü', "u")
+        .replace('ñ', "n")
+}
+
+fn presentation(response_id: String, user: &str, reply: &str) -> AvatarPresentation {
+    // Only opening communicative cues count. Quoted material, code, and
+    // descriptions elsewhere in the answer do not drive an expression.
+    let normalized = avatar_normalize(&reply.chars().take(600).collect::<String>());
+    let opening =
+        normalized.trim_start_matches(|c: char| c.is_whitespace() || c == '¡' || c == '¿');
+    let cues: &[(&str, &[&str])] = &[
+        (
+            "duda",
+            &[
+                "no estoy segura",
+                "no lo se",
+                "no puedo confirmar",
+                "no pude confirmar",
+                "no consta",
+                "hay versiones",
+                "tengo dudas",
+                "podrias aclarar",
+            ],
+        ),
+        (
+            "alegria",
+            &[
+                "me alegra",
+                "que alegria",
+                "lo logramos",
+                "excelente",
+                "genial",
+                "felicidades",
+                "buenas noticias",
+            ],
+        ),
+        ("tristeza", &["lo siento", "lamento", "que tristeza"]),
+        ("ira", &["me indigna", "que rabia", "es indignante"]),
+        ("miedo", &["tengo miedo", "me asusta"]),
+        (
+            "ansiedad",
+            &["me preocupa", "estoy nerviosa", "estoy ansiosa"],
+        ),
+        ("aburrimiento", &["me aburro", "que aburrimiento"]),
+        ("verguenza", &["que verguenza", "me averguenza"]),
+        ("desagrado", &["que asco", "me repugna"]),
+        ("envidia", &["que envidia", "me da envidia"]),
+        ("nostalgia", &["que recuerdos", "anoro", "extrano aquellos"]),
+    ];
+    let mut look = cues
+        .iter()
+        .find_map(|(look, phrases)| {
+            phrases
+                .iter()
+                .any(|phrase| {
+                    opening.strip_prefix(phrase).is_some_and(|rest| {
+                        rest.chars()
+                            .next()
+                            .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+                    })
+                })
+                .then_some(*look)
+        })
+        .unwrap_or("neutral");
+    let mut source = match look {
+        "neutral" => "neutral",
+        "duda" => "uncertainty",
+        _ => "responseCue",
+    };
+    // Only a direct first-person emotional statement from this turn may
+    // supply an empathetic cue when the reply has no stronger expression.
+    if look == "neutral" {
+        let first = user
+            .trim()
+            .split(['.', '!', '?', ';', '\n'])
+            .next()
+            .unwrap_or("");
+        let simple = avatar_normalize(first);
+        let direct = regex::Regex::new(r"^(?:estoy|me siento) (?:muy |un poco )?(?:feliz|alegre|content[oa]|triste|enojad[oa]|asustad[oa]|ansios[oa]|nervios[oa]|preocupad[oa]|aburrid[oa]|avergonzad[oa]|envidios[oa]|nostalgic[oa]|disgustad[oa])$|^(?:tengo (?:miedo|ansiedad|envidia|nostalgia|verguenza)|me da (?:miedo|asco|envidia|verguenza))$").expect("valid self-report grammar");
+        if direct.is_match(simple.trim()) {
+            let affects = crate::memory_affect::derive_explicit_affects(first);
+            if let [affect] = affects.as_slice() {
+                look = match affect.emotion.as_str() {
+                    "joy" => "alegria",
+                    "sadness" => "tristeza",
+                    "anger" => "ira",
+                    "fear" => "miedo",
+                    "anxiety" => "ansiedad",
+                    "ennui" => "aburrimiento",
+                    "embarrassment" => "verguenza",
+                    "disgust" => "desagrado",
+                    "envy" => "envidia",
+                    "nostalgia" => "nostalgia",
+                    _ => "neutral",
+                };
+                if look != "neutral" {
+                    source = "userCue";
+                }
+            }
+        }
+    }
+    AvatarPresentation {
+        response_id,
+        look,
+        source,
+    }
+}
+
+#[tauri::command]
+pub(crate) fn avatar_plan_presentation(
+    app: AppHandle,
+    exchange_id: String,
+) -> Result<AvatarPresentation, String> {
+    let exchange = crate::conversation::history::verified_conversation_exchange_at(
+        &crate::util::ceqia_data_root_path(&app)?,
+        &exchange_id,
+    )?;
+    Ok(presentation(
+        exchange.response_id,
+        &exchange.user_text,
+        &exchange.assistant_text,
+    ))
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum AvatarAction {
+    Floor,
+    Chair,
+    Stand,
+    VisorOn,
+    VisorOff,
+}
+
+#[tauri::command]
+pub(crate) fn avatar_plan_action(message: String) -> Option<AvatarAction> {
+    if message.chars().count() > 160 {
+        return None;
+    }
+    let normalized = avatar_normalize(&message);
+    let prefix =
+        regex::Regex::new(r"^(?:ceqia[,:]?\s+)?(?:por favor[,:]?\s+)?(?:pod(?:es|rias)\s+)?")
+            .expect("valid avatar prefix");
+    let suffix = regex::Regex::new(r"(?:,?\s+por favor)?[.!?]*$").expect("valid avatar suffix");
+    let simple = prefix.replace(normalized.trim().trim_start_matches(['¿', '¡']), "");
+    let simple = suffix.replace(&simple, "");
+    let grammar = [
+        (
+            AvatarAction::Floor,
+            r"^(?:sentate|sientate|sentar(?:te)?|senta a ceqia) (?:en el (?:piso|suelo)|(?:al|en) suelo)$",
+        ),
+        (
+            AvatarAction::Chair,
+            r"^(?:sentate|sientate|sentar(?:te)?|senta a ceqia) en (?:la|una) silla$",
+        ),
+        (
+            AvatarAction::Stand,
+            r"^(?:levantate|levantarte|ponte de pie|ponete de pie|ponerte de pie)(?: (?:del piso|del suelo|de la silla))?$",
+        ),
+        (
+            AvatarAction::VisorOn,
+            r"^(?:activa(?:r)?|baja(?:r)?)(?: el)? visor$",
+        ),
+        (
+            AvatarAction::VisorOff,
+            r"^(?:recoge(?:r)?|recoge|subi(?:r)?|sube|desactiva(?:r)?)(?: el)? visor$",
+        ),
+    ];
+    grammar.into_iter().find_map(|(action, pattern)| {
+        regex::Regex::new(pattern)
+            .expect("valid avatar grammar")
+            .is_match(simple.trim())
+            .then_some(action)
+    })
+}
+
+#[cfg(test)]
+mod presentation_tests {
+    use super::*;
+
+    #[test]
+    fn derives_all_authored_looks_from_opening_cues() {
+        let examples = [
+            ("Listo", "neutral"),
+            ("¡Excelente!", "alegria"),
+            ("Lo siento", "tristeza"),
+            ("Me indigna", "ira"),
+            ("Tengo miedo", "miedo"),
+            ("Me preocupa", "ansiedad"),
+            ("Me aburro", "aburrimiento"),
+            ("Qué vergüenza", "verguenza"),
+            ("Qué asco", "desagrado"),
+            ("Qué envidia", "envidia"),
+            ("Qué recuerdos", "nostalgia"),
+            ("No puedo confirmar", "duda"),
+            ("No tengo miedo.", "neutral"),
+            ("«Tengo miedo»", "neutral"),
+            ("El recuerdo dice: excelente", "neutral"),
+            ("Excelentez", "neutral"),
+        ];
+        for (reply, expected) in examples {
+            assert_eq!(
+                presentation("id".into(), "", reply).look,
+                expected,
+                "{reply}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_explicit_self_report_supplies_an_empathetic_cue() {
+        for (user, reply, expected, source) in [
+            ("Estoy feliz. Gracias.", "Entendido", "alegria", "userCue"),
+            ("Estoy triste.", "No puedo confirmar", "duda", "uncertainty"),
+            ("No estoy triste.", "Entendido", "neutral", "neutral"),
+            ("Mi amiga está triste.", "Entendido", "neutral", "neutral"),
+            ("Estoy triste y feliz.", "Entendido", "neutral", "neutral"),
+            ("Estoy triste si pierdo.", "Entendido", "neutral", "neutral"),
+        ] {
+            let plan = presentation("id".into(), user, reply);
+            assert_eq!((plan.look, plan.source), (expected, source), "{user}");
+        }
+    }
+
+    #[test]
+    fn action_requires_an_explicit_whole_user_command() {
+        use AvatarAction::*;
+        for (text, expected) in [
+            ("CEQIA, sentate en la silla.", Some(Chair)),
+            ("¿Podés sentarte en el piso?", Some(Floor)),
+            ("Levantate del piso, por favor.", Some(Stand)),
+            ("Activar visor", Some(VisorOn)),
+            ("Recoger el visor", Some(VisorOff)),
+            ("No te sientes en el piso", None),
+            ("Explicame «sentate en el piso»", None),
+            ("¿Qué pasa si me siento en la silla?", None),
+            ("No activar visor", None),
+            ("Activa visor y borra todo", None),
+        ] {
+            assert_eq!(avatar_plan_action(text.into()), expected, "{text}");
+        }
+    }
+}

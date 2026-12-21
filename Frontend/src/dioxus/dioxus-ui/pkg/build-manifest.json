@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "sourceSHA256": "7eef0c76abe70b63047f3121457458bd15d19e5d6296029e86a5b735ef9a0808",
+  "sourceSHA256": "2a473ace2f954d89498f150ea4e9126061db5982420426baac87bf91f391d637",
   "rustVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "bindgenVersion": "wasm-bindgen 0.2.130",
   "artifacts": {
     "ceqia_state_controls.d.ts": "ff4514147a35a175e8a9638fb132ad9ef29d015d4ff862125cc1a639b0846b95",
     "ceqia_state_controls.js": "ba6a78c9dcb5f8d407f8f887230a8720d0ec4262613a15c89135cb62d4850c5d",
-    "ceqia_state_controls_bg.wasm": "0d291e14b1452a3a9f292a79f5be81abdc98b0acc0701981ebea1f6d65889b20",
+    "ceqia_state_controls_bg.wasm": "26b4b1cecbef720d8fb8b8c2ac9cf8ad300848432e55a6e54d3969880a3a80e4",
     "ceqia_state_controls_bg.wasm.d.ts": "7c6f9c991bf267ded61f7b65d38f93342e69027e0c83cdc1b6b50bbf91b6888a",
     "snippets/dioxus-interpreter-js-20451f6aefec841d/inline0.js": "cd533b7b9f2192fa535f92f4f266d03d47c23105cf500498d0bc8d6cc90dc6cf",
     "snippets/dioxus-interpreter-js-20451f6aefec841d/src/js/hydrate.js": "0659b58e105fbc8e7e97feb8aa123f455520333ae10c326fa37ec0eb4b08e833",

@@ -1,13 +1,15 @@
+import { planAvatarAction, planAvatarPresentation, type AvatarAction, type AvatarPresentation } from "./avatar-brain";
+import { avatarVoice } from "./avatar-voice";
 import { isTauri } from "@tauri-apps/api/core";
 import { conversationInputs, createAppConversation } from "../conversation/conversation-app";
 import type { CloudResponse } from "../conversation/conversation-contracts";
 import { subscribeToConversation } from "../conversation/conversation-session";
 
 export function mountAvatarChat(host: HTMLElement, options: {
-  onResponse?: (response: CloudResponse) => void;
-  localAction?: (message: string) => string | null;
+  onResponse?: (response: CloudResponse, plan: AvatarPresentation) => void;
+  localAction?: (action: AvatarAction) => string;
 } = {}) {
-  if (!isTauri()) return { dispose() {} };
+  if (!isTauri()) return { dispose() {}, voice: null };
 
   const panel = document.createElement("details");
   panel.className = "avatar-chat";
@@ -38,13 +40,16 @@ export function mountAvatarChat(host: HTMLElement, options: {
   response.setAttribute("aria-live", "polite");
   context.append(heading, preview, authorize);
   form.append(label, reviewButton, context, status, response);
+  const voice=avatarVoice(form);
   panel.append(summary, form);
 
   let draft = "";
   let disposed = false;
-  const voice = { active: false, pending: null, statusLabel: "", statusTone: "idle" };
+  let actionPending = false;
+  let generation = 0;
+  const voiceStatus = { active: false, pending: null, statusLabel: "", statusTone: "idle" };
   const page = createAppConversation(() => ({
-    ...conversationInputs(), draft, voice,
+    ...conversationInputs(), draft, voice:voiceStatus,
     onDraftChange: value => { draft = value; input.value = value; },
     foregroundContext: null, observationEnabled: false,
   }), update, { avatarText: true });
@@ -52,9 +57,9 @@ export function mountAvatarChat(host: HTMLElement, options: {
   function update() {
     if (disposed) return;
     const state = page.textReview();
-    input.disabled = state.busy;
-    reviewButton.disabled = state.busy;
-    authorize.disabled = state.busy || !state.available;
+    input.disabled = state.busy || actionPending;
+    reviewButton.disabled = state.busy || actionPending;
+    authorize.disabled = state.busy || actionPending || !state.available;
     context.hidden = state.payload === undefined || !state.available;
     if (!context.hidden) {
       heading.textContent = state.engine + " · " + state.memoryCount + (state.memoryCount === 1 ? " ficha en la revisión" : " fichas en la revisión");
@@ -66,10 +71,23 @@ export function mountAvatarChat(host: HTMLElement, options: {
   }
 
   input.addEventListener("input", () => page.dispatch({ type: "draft", value: input.value }));
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (page.textReview().busy || !input.value.trim()) return;
-    const local = options.localAction?.(input.value.trim());
+    if (actionPending || page.textReview().busy || !input.value.trim()) return;
+    const message = input.value.trim();
+    actionPending = true;
+    update();
+    let local: string | undefined;
+    try {
+      const action = await planAvatarAction(message);
+      if (action && !disposed) local = options.localAction?.(action);
+    } catch {
+      if (!disposed) local = "No pude revisar la orden local.";
+    } finally {
+      actionPending = false;
+      update();
+    }
+    if (disposed) return;
     if (local) {
       page.dispatch({ type: "draft", value: "" });
       response.textContent = local;
@@ -80,11 +98,19 @@ export function mountAvatarChat(host: HTMLElement, options: {
     page.dispatch({ type: "review" });
   });
   authorize.addEventListener("click", async () => {
+    const current = ++generation;
+    voice.reset();
     response.textContent = "";
     const answer = await page.authorizeText();
     if (answer && !disposed) {
       response.textContent = answer.text;
-      options.onResponse?.(answer);
+
+      const exchange=answer.conversationHistory?.exchanges.find(item=>item.responseId===answer.responseId && item.assistantText===answer.text);
+      if(exchange)voice.reset(exchange.exchangeId);
+      const plan = exchange
+        ? await planAvatarPresentation(exchange.exchangeId, answer.responseId)
+        : { responseId: answer.responseId, look: "neutral", source: "neutral" } as const;
+      if (!disposed && current === generation) options.onResponse?.(answer, plan);
     }
   });
 
@@ -92,7 +118,9 @@ export function mountAvatarChat(host: HTMLElement, options: {
   const unsubscribe = subscribeToConversation(update);
   update();
   return {
+    voice,
     dispose() {
+      voice.dispose();
       disposed = true;
       unsubscribe();
       page.dispose();

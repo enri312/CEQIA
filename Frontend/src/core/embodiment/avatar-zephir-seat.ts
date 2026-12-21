@@ -1,3 +1,4 @@
+import { seatRows, type SeatSample } from "./avatar-ceqia";
 import * as THREE from "three";
 import type { VRMHumanBoneName } from "@pixiv/three-vrm";
 import { zephirSeatBones } from "./avatar-zephir";
@@ -52,6 +53,9 @@ function segment<T extends readonly number[]>(rows:T[], t:number): [T,T,number] 
 export function createZephirSeat(host: HTMLElement, sitAsset: unknown, riseAsset: unknown, seat: "floor" | "chair", buttonMount = host) {
   const sit = parseFloorClip(sitAsset);
   const rise = parseFloorClip(riseAsset);
+  const descending=sit && seatRows(sitAsset,sit.seconds);
+  const ascending=rise && seatRows(riseAsset,rise.seconds);
+  let sample:SeatSample|null=null;
   const location = seat === "floor" ? "en el piso" : "en la silla";
   const from = seat === "floor" ? "del piso" : "de la silla";
   const datasetKey = seat === "floor" ? "zephirFloor" : "zephirChair";
@@ -90,8 +94,11 @@ export function createZephirSeat(host: HTMLElement, sitAsset: unknown, riseAsset
   }
   return {
     request,
+    get drop() { return hips ? Math.max(0, -offset.y) : 0; },
+    get sample(){return sample},
     get active() { return phase !== "standing"; },
     apply(delta:number, eligible:boolean, resolve:(bone:VRMHumanBoneName)=>THREE.Object3D|null) {
+      sample=null;
       if (!sit || !rise || !button) return;
       allowed = eligible && !motion.matches && !!resolve("hips" as VRMHumanBoneName);
       if (!allowed) { phase = "standing"; elapsed = 0; }
@@ -111,6 +118,11 @@ export function createZephirSeat(host: HTMLElement, sitAsset: unknown, riseAsset
       const t = seatPlaybackTime(elapsed, clip.seconds);
       const weight = phase === "sitting-down" ? THREE.MathUtils.smoothstep(t,0,motionDuration)
         : phase === "standing-up" ? THREE.MathUtils.smoothstep(clip.seconds-t,0,motionDuration) : 1;
+      const rows=phase==="standing-up"?ascending:descending;
+      if(rows){
+        const index=Math.min(rows.length-1,Math.round(t*30));
+        sample={row:rows[index],weight,frame:seat==="floor"?-1:index+(phase==="standing-up"?251:32)};
+      }
       for (const [i,key] of zephirSeatBones.entries()) {
         const rows = clip.tracks[key];
         const node = rows ? resolve(key as VRMHumanBoneName) : null;

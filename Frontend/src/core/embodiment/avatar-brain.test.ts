@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { requestedAvatarPosture } from "./avatar-brain";
+import { validateAvatarPresentation } from "./avatar-brain";
 
-describe("órdenes del avatar por texto",()=>{
-  it("distingue una petición explícita de silla, piso y levantarse",()=>{
-    expect(requestedAvatarPosture("CEQIA, sentate en la silla.")).toBe("chair");
-    expect(requestedAvatarPosture("¿Podés sentarte en el piso?")).toBe("floor");
-    expect(requestedAvatarPosture("Levantate del piso, por favor.")).toBe("stand");
+describe("verified avatar presentation", () => {
+  it("accepts the matching response plan", () => {
+    const plan = { responseId: "current", look: "duda", source: "uncertainty" } as const;
+    expect(validateAvatarPresentation(plan, "current")).toEqual(plan);
   });
-  it("no confunde instrucciones negadas, citas ni preguntas generales con órdenes",()=>{
-    expect(requestedAvatarPosture("No te sientes en el piso")).toBeNull();
-    expect(requestedAvatarPosture("Explicame qué significa «sentate en el piso»")).toBeNull();
-    expect(requestedAvatarPosture("¿Qué pasa si me siento en la silla?")).toBeNull();
+  it("rejects a stale response plan", () => {
+    expect(validateAvatarPresentation({ responseId: "previous", look: "alegria", source: "responseCue" }, "current"))
+      .toEqual({ responseId: "current", look: "neutral", source: "neutral" });
   });
 });

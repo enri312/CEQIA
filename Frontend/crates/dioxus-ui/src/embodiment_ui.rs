@@ -306,7 +306,7 @@ fn avatar_page(
         section { class: "avatar-page", "aria-labelledby": "avatar-title",
             div { class: "avatar-heading",
                 div { p { class: "eyebrow", "AVATAR LOCAL · VRM 1.0" } h2 { id: "avatar-title", "Cuerpo visible de CEQIA" }
-                    p { "El avatar responde y cambia de expresión con Gemma local por texto. Podés pedirle que se siente o se levante; la voz, la cámara y la captura de movimiento no están activadas." } }
+                    p { "Conversá con Gemma local o pedile a CEQIA que se siente o se levante. Para escuchar una respuesta guardada, revisá el texto y autorizá la voz de Fish Audio." } }
                 div { class: if ready { "avatar-file-state ready" } else { "avatar-file-state" }, i {}
                     if ready { "MODELO CARGADO" } else if model.is_some_and(|item| item.available) { "ARCHIVO ENCONTRADO" } else { "SIN MODELO" } }
             }
@@ -329,7 +329,7 @@ fn avatar_page(
             div { class: "avatar-boundaries",
                 article { span { "01" } strong { "Render local" } small { if ready { "Activo y comprobado" } else { "Esperando carga" } } }
                 article { span { "02" } strong { "Expresión dirigida" } small { "Ligada al turno de texto" } }
-                article { span { "03" } strong { "Voz y labios" } small { "Desconectados" } }
+                article { span { "03" } strong { "Voz y labios" } small { "Fish Audio · bajo petición" } }
                 article { span { "04" } strong { "Cuerpo y Ragdoll" } small { "{motor}" } }
             }
             p { class: "avatar-footnote", "La entrada PS5 es manual. Las expresiones se aplican al recibir respuestas de Gemma. La postura cambia ante una orden textual explícita o si usás sus botones." }

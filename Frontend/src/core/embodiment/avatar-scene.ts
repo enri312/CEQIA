@@ -1,3 +1,4 @@
+import { prepareCeqia } from "./avatar-ceqia";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -30,7 +31,7 @@ import { applyAvatarClothingSurfaceDetail, avatarClothingFinish } from "./avatar
 import { createAvatarClothingDetail } from "./avatar-clothing-detail";
 import { buildZephirIdle, createZephirPresence, type ZephirAssets } from "./avatar-zephir";
 import { createZephirSeat } from "./avatar-zephir-seat";
-import { requestedAvatarPosture } from "./avatar-brain";
+
 import { mountAvatarChat } from "./avatar-chat";
 import { createZephirFace } from "./avatar-zephir-face";
 import {
@@ -259,6 +260,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   const abortController = new AbortController();
   let disposed = false;
   let frame = 0;
+  let ceqia: Awaited<ReturnType<typeof prepareCeqia>> = null;
   let currentVrm: VRM | null = null;
   let clothingDetail: ReturnType<typeof createAvatarClothingDetail> | null = null;
   let animationMixer: THREE.AnimationMixer | null = null;
@@ -428,12 +430,16 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   const floorSeat = createZephirSeat(host, zephirAssets.floorSit, zephirAssets.floorRise, "floor", zephirControls);
   const chairSeat = createZephirSeat(host, zephirAssets.chairSit, zephirAssets.chairRise, "chair", zephirControls);
   const avatarChat = mountAvatarChat(interactionDock, {
-    onResponse(answer) {
-      zephirFace.respond(answer.memoryContextMode === "full" ? "concentracion" : "neutral");
+    onResponse(answer, plan) {
+      if(ceqia)ceqia.respond(plan);
+      else zephirFace.respond(answer.memoryContextMode === "full" ? "concentracion" : "neutral");
     },
-    localAction(message) {
-      const posture = requestedAvatarPosture(message);
-      if (!posture) return null;
+    localAction(posture) {
+
+      if (posture === "visorOn" || posture === "visorOff") {
+        if (!ceqia?.requestVisor(posture === "visorOn")) return "El visor no está disponible.";
+        return posture === "visorOn" ? "Activo el visor." : "Recojo el visor.";
+      }
       const applied = posture === "stand" ? floorSeat.request("stand") || chairSeat.request("stand")
         : posture === "floor" ? !chairSeat.active && floorSeat.request("sit")
         : !floorSeat.active && chairSeat.request("sit");
@@ -501,6 +507,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
   resizeObserver.observe(host);
   scheduleResize();
 
+  let seatCameraY = 0;
   const clock = new THREE.Clock();
   const render = () => {
     if (disposed) return;
@@ -720,12 +727,22 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     const thinkingState = thinkingPose ? "active" : "rest";
     if (host.dataset.thinkingPose !== thinkingState) host.dataset.thinkingPose = thinkingState;
     try {
-      zephirFace.apply(vrm,delta);
+      if(!ceqia)zephirFace.apply(vrm,delta);
+      const slot=ceqia?.before(delta,avatarChat.voice?.playing??false,avatarChat.voice?.level()??0,settled && !avatarConversation.processing)??0;
       vrm?.update(delta);
+      ceqia?.after(chairSeat.sample??floorSeat.sample,slot);
       zephirFace.afterVrmUpdate();
+      if (ceqia) {
+        // Translate both ends of the orbit, preserving manual zoom and rotation.
+        const y = -Math.min(.39, floorSeat.drop * .52) - Math.min(.12, chairSeat.drop * .30);
+        camera.position.y += y - seatCameraY;
+        controls.target.y += y - seatCameraY;
+        seatCameraY = y;
+      }
       controls.update();
       renderer.render(scene, camera);
     } finally {
+      ceqia?.restore();
       zephirFace.restore();
       zephirPresence.restore();
       floorSeat.restore();
@@ -752,6 +769,21 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       }
       const vrm = gltf.userData.vrm as VRM | undefined;
       if (!vrm) throw new Error("El archivo no contiene una extensión VRM reconocible");
+      ceqia=await prepareCeqia(gltf,vrm,zephirControls,zephirAssets.expressions);
+      if(disposed){ceqia?.dispose();VRMUtils.deepDispose(vrm.scene);return}
+      if(ceqia){
+        renderer.toneMapping=THREE.NoToneMapping;
+        renderer.shadowMap.enabled=false;
+        renderer.setPixelRatio(1);
+        shadowGround.visible=false;
+        ambient.color.set(0xffffff);
+        ambient.groundColor.set(0xc7d1ef);
+        ambient.intensity=1.53;
+        keyLight.color.set(0xfff2e9);
+        keyLight.intensity=1.87;
+        keyLight.position.set(2,4,3);
+        scene.remove(rimLight,fabricFill,violetRim);
+      }
       currentVrm = vrm;
       initialAvatarPosition.copy(vrm.scene.position);
       initialAvatarQuaternion.copy(vrm.scene.quaternion);
@@ -834,6 +866,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       const resetCamera = () => {
         const horizontalDistance = size.x / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * camera.aspect);
         const distance = Math.max(1.3, verticalDistance * 1.13, horizontalDistance * 1.16);
+        seatCameraY = 0;
         controls.target.copy(center);
         camera.position.set(center.x, center.y + size.y * .015, center.z + distance);
         camera.near = Math.max(.01, distance / 100);
@@ -867,6 +900,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     resetManual = () => undefined;
     manualMode = "off";
     clothingDetail?.dispose();
+    ceqia?.dispose();
     zephirFace.dispose();
     if (currentVrm) {
       scene.remove(currentVrm.scene);
@@ -892,6 +926,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     dispose,
     resetCamera: () => resetView(),
     togglePosture() {
+      if(ceqia && !floorSeat.active && chairSeat.request(chairSeat.active?"stand":"sit"))return;
       if (floorSeat.active || chairSeat.active) return;
       if (currentVrm && pose !== "reference" && !isBodyTransition(bodyState) && animationUrls["standing-up"] && animationUrls["sitting-idle"]) postureRequested = true;
     },

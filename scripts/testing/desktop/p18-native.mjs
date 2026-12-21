@@ -13,6 +13,7 @@ import { openDashboardDestination } from './dashboard-navigation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
+const p19 = process.argv.includes('--p19');
 const seconds = process.argv.includes('--seconds') ? Number(arg('--seconds')) : 1800;
 assert(Number.isInteger(seconds) && seconds >= 60 && seconds <= 3600);
 const out = path.resolve(arg('--out'));
@@ -20,7 +21,7 @@ assert(out.startsWith(path.resolve(root, 'runtime/artifacts') + path.sep));
 const data = path.join(out, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const cases = ['Mirlo','Yvoty','Laurel','Tordillo','Barro','Coral','Ciprés','Aliso','Cedro','Pampa','Nube','Faro'].map((name, index) => ({
-  question: `¿Cuál es el código del pedido del proyecto ${name}?`,
+  question: `${p19 ? "Estoy feliz. " : ""}¿Cuál es el código del pedido del proyecto ${name}?`,
   title: `Proyecto ${name}`,
   expected: `JADE-${43 + index}`,
   distractor: `LUNA-${73 + index}`,
@@ -148,6 +149,43 @@ try {
   })()`);
   await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
   await screenshot('avatar-inicio.png');
+  if (p19) {
+    const select = 'select[aria-label="Expresión de CEQIA"]';
+    const looks = await evaluate(`Array.from(document.querySelector(${JSON.stringify(select)}).options).map(o=>o.value).filter(Boolean)`);
+    assert.equal(looks.length,12);
+    for (const [slot,look] of looks.entries()) {
+      await evaluate(`(()=>{const s=document.querySelector(${JSON.stringify(select)});s.value=${JSON.stringify(look)};s.dispatchEvent(new Event('change'))})()`);
+      await until(()=>evaluate(`document.querySelector('[data-ceqia-look]')?.dataset.ceqiaLook===${JSON.stringify(look)}`),look);
+      await until(()=>evaluate(`(()=>{const d=document.querySelector('[data-ceqia-look]')?.dataset;return d&&Number(d.ceqiaExpressionWeight)>.95&&d.ceqiaIrisSlot===${JSON.stringify(String(slot))}})()`),'morfología e iris '+look);
+      await screenshot('expresion-'+look+'.png');
+      actions.push({name:'expression '+look,ok:true});
+    }
+    await evaluate(`document.querySelector(${JSON.stringify(select)}).value=''`);
+    async function order(message, selector, expected) {
+      await evaluate('document.querySelector(".avatar-chat textarea").focus()');
+      await send('Input.insertText',{text:message});
+      await click('.avatar-chat button[type=submit]');
+      await until(()=>evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent.startsWith(${JSON.stringify(expected)})`),message,40000);
+      actions.push({name:message,ok:true});
+      await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+      await screenshot('accion-'+actions.length+'.png');
+    }
+    await order('CEQIA, sentate en la silla.','.avatar-zephir-chair','Levantarse');
+    await order('Levantate.','.avatar-zephir-chair','Sentarse');
+    await order('Sentate en el piso.','.avatar-zephir-floor','Levantarse');
+    await order('Levantate.','.avatar-zephir-floor','Sentarse');
+    for (const [message,amount] of [['Activar visor','1.000'],['Recoger visor','0.000']]) {
+      await evaluate('document.querySelector(".avatar-chat textarea").focus()');
+      await send('Input.insertText',{text:message});
+      await click('.avatar-chat button[type=submit]');
+      await until(()=>evaluate(`document.querySelector('[data-ceqia-visor]')?.dataset.ceqiaVisor===${JSON.stringify(amount)}`),message);
+      actions.push({name:message,ok:true});
+      await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+      await screenshot('accion-'+actions.length+'.png');
+    }
+    assert.equal(await invoke('avatar_plan_action',{message:'No activar visor'}),null);
+    assert.equal(await invoke('avatar_plan_action',{message:'Explicame «sentate en el piso»'}),null);
+  }
   await evaluate(`(()=>{
     const canvas=document.querySelector('.avatar-viewer canvas');
     const f=globalThis.__p18Frames={intervals:[],lost:0,hidden:0,frames:0};
@@ -184,6 +222,15 @@ try {
       },'respuesta real',230000);
       turn.modelSeconds=(Date.now()-begin)/1000;
       turn.response=exchange.assistantText;
+      if (p19) {
+        turn.presentation=await invoke('avatar_plan_presentation',{exchangeId:exchange.exchangeId});
+        assert.equal(turn.presentation.responseId,exchange.responseId);
+        assert.equal(turn.presentation.look,"alegria");
+        await until(()=>evaluate('document.querySelector("[data-ceqia-look]")?.dataset.ceqiaLook==="alegria"'),'expresión automática de alegría');
+        await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
+        await screenshot('avatar-alegria-automatica.png');
+        await until(()=>evaluate(`document.querySelector('[data-ceqia-expression-source]')?.dataset.ceqiaExpressionSource===${JSON.stringify(turn.presentation.source)}`),'plan de presentación');
+      }
       turn.answerCorrect=turn.response.includes(c.expected)&&!turn.response.includes(c.distractor)&&/ficha|\[F\d+\]/i.test(turn.response);
       await phase('fish-'+turn.id);
       const voiceStart=Date.now();
@@ -194,6 +241,10 @@ try {
       await evaluate('(()=>{const a=document.querySelector(".avatar-chat audio"); if(a.paused&&a.currentTime===0)return a.play();})()');
       await evaluate('document.querySelector(".avatar-viewer canvas").scrollIntoView({block:"center"})');
       await until(()=>evaluate('document.querySelector(".avatar-chat audio")?.currentTime>0'),'reproducción real');
+      if(p19) {
+        await until(()=>evaluate('Number(document.querySelector("[data-ceqia-mouth]")?.dataset.ceqiaMouth)>.01'),'labios movidos por voz',20000);
+        turn.lipSync=true;
+      }
       if(index===0)await screenshot('avatar-voz.png');
       await until(()=>evaluate('document.querySelector(".avatar-chat audio")?.ended'),'fin de reproducción',90000);
       turn.audioSeconds=await evaluate('document.querySelector(".avatar-chat audio").duration');

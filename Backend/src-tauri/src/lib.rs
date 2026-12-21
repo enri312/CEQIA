@@ -50,7 +50,7 @@ mod voice;
 mod working_memory;
 
 use audit::{audit_snapshot, record_process_started};
-use avatar::{avatar_animation_status, avatar_status, avatar_zephir_clips, record_avatar_motor_transition};
+use avatar::{avatar_plan_action, avatar_plan_presentation, avatar_animation_status, avatar_status, avatar_zephir_clips, record_avatar_motor_transition};
 use capabilities::capability_registry_status;
 use cloud::{cloud_status, send_cloud_message};
 use conversation::history::conversation_history_status;
@@ -248,6 +248,8 @@ pub fn run() {
             restore_memory_backup,
             open_memory_directory,
             avatar_status,
+            avatar_plan_action,
+            avatar_plan_presentation,
             avatar_animation_status,
             avatar_zephir_clips,
             record_avatar_motor_transition,

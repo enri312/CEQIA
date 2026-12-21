@@ -1,13 +1,29 @@
+import { invoke } from "@tauri-apps/api/core";
+import { looks, type Look } from "./avatar-reaction";
+
 export const avatarEmotions = ["neutral","alegria","tristeza","ira","sorpresa","calma","desagrado","miedo","aburrimiento","verguenza","concentracion","ansiedad","envidia","nostalgia"] as const;
 export type AvatarEmotion = typeof avatarEmotions[number];
-export type AvatarPosture = "floor" | "chair" | "stand";
+export type AvatarAction = "floor" | "chair" | "stand" | "visorOn" | "visorOff";
+export type AvatarPresentation = { responseId: string; look: Look; source: "neutral" | "uncertainty" | "responseCue" | "userCue" };
 
-export function requestedAvatarPosture(text:string): AvatarPosture | null {
-  const simple = text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()
-    .replace(/^[¿¡]+/,"").replace(/^(?:ceqia[,:]?\s+)?(?:por favor[,:]?\s+)?(?:pod(?:es|rias)\s+)?/,"")
-    .replace(/(?:,?\s+por favor)?[.!?]*$/,"").trim();
-  if (/^(?:(?:sentate|sientate|sentar(?:te)?|senta a ceqia) (?:en el (?:piso|suelo)|(?:al|en) suelo))$/.test(simple)) return "floor";
-  if (/^(?:sentate|sientate|sentar(?:te)?|senta a ceqia) en (?:la|una) silla$/.test(simple)) return "chair";
-  if (/^(?:levantate|levantarte|ponte de pie|ponete de pie|ponerte de pie)(?: (?:del piso|del suelo|de la silla))?$/.test(simple)) return "stand";
-  return null;
+export async function planAvatarAction(message: string): Promise<AvatarAction | null> {
+  const action = await invoke<AvatarAction | null>("avatar_plan_action", { message });
+  return action;
+}
+
+export function validateAvatarPresentation(value: AvatarPresentation, responseId: string): AvatarPresentation {
+  if (value.responseId !== responseId || !looks.includes(value.look)
+      || !["neutral", "uncertainty", "responseCue", "userCue"].includes(value.source)) {
+    return { responseId, look: "neutral", source: "neutral" };
+  }
+  return value;
+}
+
+export async function planAvatarPresentation(exchangeId: string, responseId: string): Promise<AvatarPresentation> {
+  try {
+    const plan = await invoke<AvatarPresentation>("avatar_plan_presentation", { exchangeId });
+    return validateAvatarPresentation(plan, responseId);
+  } catch {
+    return { responseId, look: "neutral", source: "neutral" };
+  }
 }
