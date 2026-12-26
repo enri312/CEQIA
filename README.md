@@ -24,7 +24,9 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**Buscar sin conocer la ruta** · En Conversación o en el avatar, probá «Buscá informes de cosecha» para listar nombres o «Analizá Ventas en los informes de cosecha» para que CEQIA elija el cálculo local. [Permisos, pruebas y 192 ejemplos sintéticos para entrenar la selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md).
+**Gemma 4 E2B y selección de herramientas** · [Piloto de 72 decisiones y criterio para LoRA](docs/architecture/P12_GEMMA_LORA.md). La mejor variante acertó 11/24. Rust conserva el control de permisos. El generador v2 prepara 576 ejemplos ficticios.
+
+**Buscar sin conocer la ruta** · En Conversación o en el avatar, probá «Buscá informes de cosecha» para listar nombres o «Analizá Ventas en los informes de cosecha» para que CEQIA elija el cálculo local. [Permisos, pruebas y el primer lote de 192 ejemplos sintéticos para entrenar la selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md).
 
 **Análisis de documentos** · Probá «Analizá Ventas en enero.md, febrero.txt y marzo.md» en Conversación o en el visor. CEQIA selecciona la comparación según encuentre números o listas, cita cada fuente y muestra en Volumen los análisis con alertas. [Ejemplo y límites de la regla](docs/architecture/P12_ANALISIS_DOCUMENTAL.md).
 

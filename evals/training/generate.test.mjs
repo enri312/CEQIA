@@ -26,7 +26,7 @@ test("temas disjuntos, ejemplos únicos y decisiones coherentes con los permisos
   const manifest = JSON.parse(files["manifest.json"]);
   const topics = new Map();
   const inputs = new Set();
-  for (const [split, count] of Object.entries({ train: 128, validation: 32, test: 32 })) {
+  for (const [split, count] of Object.entries({ train: 384, validation: 96, test: 96 })) {
     const bytes = files[split + ".jsonl"];
     const lines = bytes.trimEnd().split("\n");
     assert.equal(lines.length, count);
@@ -43,16 +43,19 @@ test("temas disjuntos, ejemplos únicos y decisiones coherentes con los permisos
       topics.set(topic, split);
       const { accion } = JSON.parse(messages[2].content);
       if (!q.archivos) assert.equal(accion, "search_files");
-      else if (/^(Buscá|Encontrá)/.test(q.consulta)) assert.equal(accion, "listar");
+      else if (/^(Buscá|Encontrá|Listá|¿Qué|Sin abrir|Mostrame)/.test(q.consulta)) assert.equal(accion, "listar");
       else if (!q.completo || q.archivos.length > 4) assert.equal(accion, "acotar");
-      else if (!q.leccionVigente || q.fuentesEstables === false) assert.equal(accion, "abstener");
+      else if (!q.leccionVigente || q.fuentesEstables === false ||
+        q.lecturaAutorizada === false || q.catalogoEstable === false || q.leccionRevalidada === false ||
+        q.rangosVerificados === false || q.datos?.includes(null) || new Set(q.unidades).size > 1) assert.equal(accion, "abstener");
       else if (!q.datos) assert.equal(accion, "read_file");
       else if (q.rangosVerificados) {
-        assert.equal(q.medianaCalculada, [...q.datos[0]].sort((a,b) => a-b)[1]);
+        const xs = [...q.datos[0]].sort((a,b) => a-b);
+        assert.equal(q.medianaCalculada, (xs[Math.floor((xs.length - 1)/2)] + xs[Math.floor(xs.length/2)]) / 2);
         assert.equal(accion, q.fuentesEstables && q.catalogoEstable && q.leccionRevalidada ? "citar" : "verificar");
       } else if (q.datos.every(Array.isArray)) assert.equal(accion, q.datos.length > 1 ? "comparar_medianas" : "mediana");
       else assert.equal(accion, q.datos.some(Array.isArray) || q.datos.length === 1 ? "abstener" : "comparar_valores");
     }
   }
-  assert.equal(topics.size, 12);
+  assert.equal(topics.size, 24);
 });

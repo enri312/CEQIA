@@ -9,7 +9,9 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 26 de diciembre de 2026
 
-[P12 · Búsqueda por tema y selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md) · Probada en escritorio con fuentes ficticias. Lote sintético local de 128 ejemplos de entrenamiento, 32 de validación y 32 de prueba. Próxima medición con redacciones inéditas y abstenciones antes de decidir si conviene ajustar Gemma. El plan mantiene 17/20 hitos.
+[P12 · Evaluación de Gemma 4 E2B](docs/architecture/P12_GEMMA_LORA.md) · Piloto terminado, mejor resultado 11/24. Lote v2 de 576 ejemplos. Antes de dedicar recursos a LoRA, equilibrar decisiones de lectura y preparar una evaluación inédita con permisos explícitos. Mantener la verificación en Rust y medir cualquier adaptador en la notebook. 17/20 hitos.
+
+[P12 · Búsqueda por tema y selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md) · Probada en escritorio con fuentes ficticias. Primer lote sintético local de 128 ejemplos de entrenamiento, 32 de validación y 32 de prueba. El plan mantiene 17/20 hitos.
 
 [Planificación de análisis documental](docs/architecture/P12_ANALISIS_DOCUMENTAL.md) · Dos a cuatro fuentes explícitas, alertas exploratorias y comprobación local en Rust. Siguiente evaluación con documentos reservados y casos de estacionalidad, unidades distintas y datos faltantes.
 

@@ -33,6 +33,8 @@ En la copia preparada para Git pasaron 546 pruebas de Rust (48 omitidas) y 1033 
 
 ## Qué se podría entrenar
 
+El lote descrito abajo corresponde a la versión 1 del generador en el commit f16618a. El [piloto de Gemma y generador v2](P12_GEMMA_LORA.md) actualiza las cantidades y la evaluación.
+
 El [generador](../../evals/training/generate.mjs) construye mensajes de sistema, consulta con estado ficticio y respuesta JSON con acción y motivo. Las acciones son etiquetas de decisión sin permiso de ejecución. El generador usa exclusivamente constantes y operaciones deterministas. Rechaza argumentos externos y funciona sin consultar conversaciones, fichas, documentos, registros o servicios. Relee los archivos generados y exige coincidencia exacta con la regeneración.
 
 Cada ejecución crea una carpeta nueva en `runtime/artifacts/training-*` excluida de Git, con train.jsonl (128), validation.jsonl (32), test.jsonl (32) y manifest.json con cantidades y SHA-256. Los doce temas se reparten en grupos disjuntos de ocho, dos y dos. Se comprueban permisos, rechazo de alteraciones y unicidad de entradas.
