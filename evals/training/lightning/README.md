@@ -46,6 +46,10 @@ python train.py data --mode train --revision "$REVISION"
 
 Cada ejecución usa una carpeta nueva adapter-*. Guardá el adaptador, su configuración y run.json. Detené la máquina al terminar. No se publica ningún resultado automáticamente. Las bibliotecas pueden acceder a la red para resolver el modelo.
 
+## Comparación opcional del piloto
+
+El archivo compare.py está versionado en el repositorio aparte del ZIP. Desde la carpeta que contiene train.py, ejecutá `python compare.py data RUTA_DEL_ADAPTADOR` con el modelo en caché. Compara generación sin muestreo en las mismas veinte preguntas de validación, sin proporcionar las respuestas esperadas. Exige JSON con acción exacta y motivo no vacío. La comparación es exploratoria, diferente del examen local de cien casos y del formato restringido de llama.cpp.
+
 ## Alcance
 
 LoRA de rango 8, alfa 16 y dropout 0,05 en q_proj y v_proj del lenguaje. Una época de 1200 ejemplos en orden barajado, una secuencia por paso, acumulación de ocho, AdamW a 0,0001 y semilla 42. La pérdida se limita a la respuesta del asistente. Los 240 ejemplos de validación miden pérdida media por secuencia. El examen de cien situaciones queda fuera del paquete.

@@ -7,9 +7,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 import train
+from compare import decision
 
 
 class GuardTests(unittest.TestCase):
+    def test_decision(self):
+        self.assertEqual(decision('{"accion":"listar","motivo":"Solo nombres"}'),"listar")
+        for raw in ("", "[]", "null", '{"accion":"leer"}',
+                    '{"accion":"leer","motivo":""}', '{"accion":0,"motivo":"a"}'):
+            self.assertIsNone(decision(raw))
+
     def test_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
