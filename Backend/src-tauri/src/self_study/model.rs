@@ -48,6 +48,8 @@ pub(crate) struct StudyRecord {
     pub(super) last_passed: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) practice: Vec<Practice>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) repair: Option<super::repair::Repair>,
     pub(super) active: bool,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]

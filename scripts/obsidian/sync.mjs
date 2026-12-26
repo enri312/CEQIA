@@ -1,3 +1,4 @@
+import { validRepair } from "../../Frontend/src/core/memory/study-repair.ts";
 /** Private, one-way projection. JSON remains the application's source of truth. */
 import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
@@ -143,7 +144,8 @@ function validateStudy(value) {
     || !(value.lastError === null || bounded(value.lastError, 2000))) fail("Documento de autoestudio no valido.");
   const list = records(value.records, STUDY_TRACKS.length * 3, "autoestudio", ["lessonId", "track", "domain", "title", "content", "sourceUrl", "sourceTitle", "lessonSha256", "studiedAt"]);
   for (const record of list) {
-    if (!exactKeys(record, recordKeys) || !/^[a-z0-9-]{1,96}$/.test(record.lessonId) || record.id !== `study:${record.lessonId}`
+    const repaired = Object.hasOwn(record, "repair");
+    if (!(repaired ? exactKeys(record, [...recordKeys, "repair"]) && validRepair(record) : exactKeys(record, recordKeys)) || !/^[a-z0-9-]{1,96}$/.test(record.lessonId) || record.id !== `study:${record.lessonId}`
       || !STUDY_TRACKS.includes(record.track) || record.domain !== studyDomain(record.track)
       || !bounded(record.title, 240) || !bounded(record.content, 8000) || !bounded(record.sourceTitle, 300) || !source(record.sourceUrl)
       || !/^sha256:[a-f0-9]{64}$/i.test(record.lessonSha256) || !date(record.studiedAt)

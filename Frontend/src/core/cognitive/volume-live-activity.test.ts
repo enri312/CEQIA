@@ -16,6 +16,16 @@ const study: SelfStudySnapshot = {
 };
 
 describe("actividad visible respaldada por fuentes nativas", () => {
+  it("distingue diagnóstico, corrección guiada y práctica posterior sin pista", () => {
+    const view = (attempts: number) => {
+      const item = { ...record("statistics", stamp("04"), attempts > 2, "Mediana"), lessonId: "statistics-2",
+        repair: { step: "order" as const, attempt: 2 }, attempts, passes: attempts - 2 };
+      return projectVolumeLiveActivity(true, "ready", { ...study, records: [item] }, new Set(), receipt).latestExercise;
+    };
+    expect(view(2)).toContain("Corrección pendiente · ordenar sin perder datos");
+    expect(view(3)).toContain("Acierto con pista");
+    expect(view(4)).toContain("Aciertos sin pista tras corregir · 1");
+  });
   it("separa una consulta, su comprobación y un turno que espera, sin perder el ciclo anterior", () => {
     const view = (phase: SelfStudySnapshot["phase"]) => projectVolumeLiveActivity(true, "ready", { ...study, phase }, new Set(), receipt);
     expect(view("consulting")).toMatchObject({ label: "Consultando a Gemma", tone: "active", latestExercise: "Probabilidad · Regla de probabilidad · requiere repaso" });

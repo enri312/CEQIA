@@ -19,7 +19,8 @@ await fs.mkdir(artifactRoot, { recursive: true });
 const choice = process.argv.includes('--choice');
 const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
-const measures = reasoning || process.argv.includes('--p08');
+const repair = process.argv.includes('--repair');
+const measures = repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
@@ -35,6 +36,13 @@ await fs.writeFile(sourcePath, JSON.stringify(records));
 await fs.writeFile(path.join(data, 'memory/automatic-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, records: [], decisions: [] }));
 await fs.writeFile(path.join(data, 'memory/self-study-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, biblicalTradition: 'catholic', phase: 'idle',
   lastStartedAt: null, lastCompletedAt: null, lastError: null, records: [] }));
+if (repair) {
+  const sample = JSON.parse(await fs.readFile(path.join(root,'runtime/artifacts/repair-sample.json'),'utf8'));
+  assert.equal(sample.enabled,false);
+  assert.equal(sample.records.length,1);
+  assert.equal(sample.records[0].repair.step,'product');
+  await fs.writeFile(path.join(data,'memory/self-study-v1.json'),JSON.stringify(sample));
+}
 const binary = path.join(root, '.cargo-target/debug/ceqia.exe');
 const env = { ...process.env };
 for (const name of Object.keys(env)) {
@@ -131,6 +139,18 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (repair) {
+          await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+          const result = await until(async () => {
+            const text = await evaluate('document.querySelector(".volume-live-result")?.innerText');
+            return text?.includes('Corrección pendiente · multiplicar antes de sumar') && text;
+          }, 'Diagnóstico del repaso persistido');
+          console.log(result);
+          await evaluate('document.querySelector(".volume-live-result").scrollIntoView({block:"center",behavior:"instant"})');
+          await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+          await screenshot('volumen-correccion.png');
+          return;
+        }
         if (reasoning) {
           const { checkReasoning } = await import('./reasoning-native.mjs');
           return await checkReasoning({ evaluate, send, until, click, screenshot, data, artifacts });
@@ -242,7 +262,7 @@ try {
   if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log(reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
+    console.log(repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');

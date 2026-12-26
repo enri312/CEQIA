@@ -7,6 +7,7 @@ mod prompts;
 mod storage;
 pub(crate) mod transfer;
 mod variants;
+mod repair;
 
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;
@@ -143,6 +144,7 @@ fn save_review(
     }
     let final_error = response.as_ref().ok().filter(|_| lesson.id == "statistics-3")
         .map(|value| prompts::first_error(value, offset));
+    let diagnosis = response.as_ref().ok().and_then(|v| repair::diagnose(exercise, v));
     let assessment = match response {
         Ok(value) => checked_answer(&value, exercise, offset).map_err(|_| {
             "La respuesta del ejercicio no pudo evaluarse; se conservó el resultado anterior sin calificar el ejercicio"
@@ -160,6 +162,10 @@ fn save_review(
     match assessment {
         Ok(passed) => {
             apply_answer(&mut state, lesson, passed, now)?;
+            if !passed {
+                let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
+                record.repair = diagnosis.map(|step| repair::Repair { attempt: record.attempts, step });
+            }
             if lesson.id == "statistics-3" {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
                 let final_error = final_error.flatten();

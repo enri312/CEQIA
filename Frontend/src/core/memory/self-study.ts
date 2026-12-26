@@ -1,3 +1,5 @@
+import { repairDetail, validRepair, type StudyRepair } from "./study-repair";
+
 export const selfStudyTracks = ["arithmetic", "algebra", "geometry", "trigonometry", "calculus", "linear-algebra", "probability", "statistics", "logic", "biblical-history", "emotional-intelligence", "empathy", "solidarity", "humility", "critical-thinking", "ethics", "ethics-specializations"] as const;
 export type SelfStudyTrack = typeof selfStudyTracks[number];
 export type SelfStudyDomain = "mathematics" | "biblical-history" | "emotional-intelligence" | "empathy" | "solidarity" | "humility" | "critical-thinking" | "ethics";
@@ -7,6 +9,7 @@ type Procedure = { sample: number[]; mean: number; squares: number; divisor: num
 type Practice = { finalError?: keyof typeof steps; firstMode?: "practice" | "recall" | "independent"; firstError: keyof typeof steps | null; passed: boolean; procedure?: Procedure };
 export type SelfStudyRecord = {
   practice?: Practice[];
+  repair?: StudyRepair;
   id: string;
   lessonId: string;
   track: SelfStudyTrack;
@@ -64,6 +67,7 @@ function validProcedure(value: unknown) {
 }
 
 function validPractice(r: Record<string, unknown>) {
+  if (Object.hasOwn(r, "repair")) return exactKeys(r, [...recordKeys, "repair"]) && validRepair(r);
   if (!Object.hasOwn(r, "practice")) return exactKeys(r, recordKeys);
   const list = r.practice;
   return exactKeys(r, [...recordKeys, "practice"]) && r.lessonId === "statistics-3"
@@ -79,6 +83,7 @@ function validPractice(r: Record<string, unknown>) {
 }
 
 export function practiceDetail(record: SelfStudyRecord) {
+  if (record.repair) return repairDetail(record.repair, record.attempts);
   const last = record.practice?.at(-1);
   if (!last) return "";
   if (!last.firstError) return last.firstMode === "recall" ? "al primer intento con memoria procedimental"
@@ -133,9 +138,11 @@ export function selfStudyForCognitiveVolume(snapshot: SelfStudySnapshot | null) 
   return (snapshot?.records ?? []).map(record => ({
     id: record.id, kind: "Autoestudio" as const, studyLearning: true,
     studyPasses: record.passes,
-    studyState: record.practice?.length && !record.lastPassed ? "review" as const : !record.active ? "withdrawn" as const
+    studyState: (record.repair || record.practice?.length) && !record.lastPassed ? "review" as const : !record.active ? "withdrawn" as const
       : studyIsAvailable(record) ? "available" as const : "review" as const,
-    intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.practice?.length
+    intention: `${selfStudyTrackLabels[record.track]} · ${record.title}`, summary: record.repair
+      ? record.content + "\nÚltimo intento · " + practiceDetail(record)
+      : record.practice?.length
       ? record.content + "\nÚltimo intento · " + practiceDetail(record)
         + ". Aciertos al primer intento en el historial reciente · " + record.practice.filter(p => !p.firstError).length + "/" + record.practice.length
         + (["recall", "independent"] as const).map(mode => {

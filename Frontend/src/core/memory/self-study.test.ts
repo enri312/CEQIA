@@ -23,6 +23,17 @@ const snapshot: SelfStudySnapshot = {
 };
 
 describe("autoestudio separado y recuperable", () => {
+  it("conserva el diagnóstico en el visor sin autorizar un fallo como contexto", () => {
+    const pending = { ...record, id: "study:arithmetic-1", lessonId: "arithmetic-1", lastPassed: false,
+      active: false, repair: { step: "product", attempt: 2 } };
+    const parse = (repair: unknown) => parseSelfStudySnapshot({ ...snapshot, records: [{ ...pending, repair }] });
+    const saved = parse(pending.repair);
+    expect(selfStudyForConversation(saved)).toEqual([]);
+    expect(selfStudyForCognitiveVolume(saved)[0]).toMatchObject({ studyState: "review",
+      summary: expect.stringContaining("Corrección pendiente · multiplicar antes de sumar") });
+    for (const invalid of [{ step: "order", attempt: 2 }, { step: "product", attempt: 3 },
+      { ...pending.repair, answer: "privado" }, null]) expect(() => parse(invalid)).toThrow();
+  });
   it("cuenta sólo los recuerdos disponibles y conserva los registros restringidos para el inspector", () => {
     const episode: MemorySession = {
       id: "available", kind: "Conversación", intention: "Turnos de la biblioteca",

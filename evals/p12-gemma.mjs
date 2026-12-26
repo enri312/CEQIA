@@ -37,6 +37,8 @@ try {
   }
   if (generalized || process.argv.includes('--tutor') || memoryTransfer || independentWork || procedureRevision) {
     const environment = {...process.env, CEQIA_QUIZ_PORT:String(port)};
+    delete environment.CEQIA_QUIZ_MEDIAN_ONLY;
+    if (generalized && process.argv.includes('--median-only')) environment.CEQIA_QUIZ_MEDIAN_ONLY='1';
     if (memoryTransfer) environment.CEQIA_P12_TRANSFER_REPORT = path.resolve(dir,'memory-transfer.json');
     if (independentWork) environment.CEQIA_P12_WORK_REPORT = path.resolve(dir,'independent-work.json');
     delete environment.CEQIA_P12_CHECK;

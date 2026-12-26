@@ -59,7 +59,14 @@ fn error_changes_the_next_task_and_success_removes_guidance() {
                 let copied = serde_json::json!({
                     "lessonId": task.id, "calculo": "Explicación", "pasos": format!("- {option}")
                 });
-                assert_eq!(checked_answer(&serde_json::json!({"choices":[{"message":{"content":copied.to_string()}}]}), &task, 0), Ok(i == task.correct_option));
+                assert_eq!(
+                    checked_answer(
+                        &serde_json::json!({"choices":[{"message":{"content":copied.to_string()}}]}),
+                        &task,
+                        0
+                    ),
+                    Ok(i == task.correct_option)
+                );
             }
             assert!(checked_answer(&reply(&task, 0), &task, 0).is_err());
         }
@@ -147,6 +154,9 @@ fn live_generalized() {
             .build()
             .unwrap();
         for (i, id) in IDS.iter().enumerate() {
+            if std::env::var_os("CEQIA_QUIZ_MEDIAN_ONLY").is_some() && *id != "statistics-2" {
+                continue;
+            }
             let lesson = curriculum()
                 .unwrap()
                 .into_iter()
@@ -155,7 +165,7 @@ fn live_generalized() {
             // Start with a controlled failure, then use only the model's actual grades.
             let wrong = reply(&lesson, (lesson.correct_option + 1) % 3);
             save_attempt(&store.0, &lesson, 0, Ok(wrong), None, None, NOW, || true).unwrap();
-            for turn in 0..3 {
+            for turn in 0..5 {
                 let state = read_at(&store.0).unwrap();
                 let task = variants::next(&lesson, &state);
                 let shift = (i + turn) % 3;
@@ -190,6 +200,9 @@ fn live_generalized() {
                     || true,
                 )
                 .unwrap();
+                let state = read_at(&store.0).unwrap();
+                let record = state.records.iter().find(|r| r.lesson_id == *id).unwrap();
+                println!("REPAIR {id} turn={turn} {:?}", record.repair);
                 match saved {
                     AttemptOutcome::Evaluated { passed, .. } => assert_eq!(grade, Ok(passed)),
                     AttemptOutcome::TechnicalFailure { .. } => assert!(grade.is_err()),
@@ -198,4 +211,154 @@ fn live_generalized() {
             }
         }
     });
+}
+
+#[test]
+fn repair_survives_reload_then_fades_after_verified_transfer() {
+    let store = Store::new();
+    for lesson in curriculum()
+        .unwrap()
+        .into_iter()
+        .filter(|l| IDS.contains(&l.id.as_str()))
+    {
+        save_attempt(
+            &store.0,
+            &lesson,
+            0,
+            Ok(reply(&lesson, lesson.correct_option)),
+            None,
+            None,
+            NOW,
+            || true,
+        )
+        .unwrap();
+        let mut previous = String::new();
+        for (turn, choice) in [1, 0, 0, 1].into_iter().enumerate() {
+            let state = read_at(&store.0).unwrap();
+            let task = variants::next(&lesson, &state);
+            assert_ne!(task.question, previous);
+            previous = task.question.clone();
+            let record = state
+                .records
+                .iter()
+                .find(|r| r.lesson_id == lesson.id)
+                .unwrap();
+            if turn == 1 {
+                let focus = if lesson.id == "statistics-2" {
+                    assert_eq!(task.steps.as_ref().unwrap().1, vec![12]);
+                    let wrong = worked(&task, 1);
+                    assert_eq!(checked_answer(&wrong, &task, 0), Ok(false));
+                    assert_eq!(
+                        super::super::repair::diagnose(&task, &wrong),
+                        Some(super::super::repair::Fault::Center)
+                    );
+                    "Rust ordenó la nueva lista: [4, 8, 16, 28]"
+                } else {
+                    record.repair.as_ref().unwrap().hint()
+                };
+                assert!(task.content.contains(focus));
+                assert!(prompts::adaptive_request(&task, 0, None, &[])
+                    .to_string()
+                    .contains(focus));
+                save_review(
+                    &task,
+                    &store.0,
+                    &lesson,
+                    0,
+                    Ok(serde_json::json!({})),
+                    None,
+                    None,
+                    NOW,
+                    || true,
+                )
+                .unwrap();
+                assert_eq!(
+                    read_at(&store.0)
+                        .unwrap()
+                        .records
+                        .iter()
+                        .find(|r| r.lesson_id == lesson.id)
+                        .unwrap()
+                        .attempts,
+                    2
+                );
+            } else {
+                assert!(!task.content.contains("Repaso"));
+            }
+            save_review(
+                &task,
+                &store.0,
+                &lesson,
+                0,
+                Ok(worked(&task, choice)),
+                None,
+                None,
+                NOW,
+                || true,
+            )
+            .unwrap();
+            let state = read_at(&store.0).unwrap();
+            let r = state
+                .records
+                .iter()
+                .find(|r| r.lesson_id == lesson.id)
+                .unwrap();
+            assert_eq!(
+                r.repair.as_ref().unwrap().attempt,
+                if turn == 3 { 5 } else { 2 }
+            );
+            assert_eq!(r.last_passed, choice == 0);
+            if turn == 0 && lesson.id == "arithmetic-1" {
+                if let Ok(path) = std::env::var("CEQIA_TEST_REPAIR_SNAPSHOT") {
+                    let mut sample = state.clone();
+                    sample.enabled = false;
+                    sample.last_completed_at = Some(NOW.into());
+                    std::fs::write(path, serde_json::to_vec(&sample).unwrap()).unwrap();
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn distinguish_first_mismatch_in_each_checked_field() {
+    use super::super::repair::{diagnose, Fault::*};
+    let store = Store::new();
+    for (id, expected) in [
+        ("arithmetic-1", vec![Product, Addition]),
+        ("statistics-1", vec![Total, Count, Average]),
+        ("statistics-2", vec![Order, Order, Order, Order, Center]),
+        ("logic-2", vec![Inputs, Inputs, And, Or]),
+        ("logic-3", vec![Contra]),
+        ("critical-thinking-2", vec![Argument]),
+    ] {
+        let lesson = curriculum()
+            .unwrap()
+            .into_iter()
+            .find(|l| l.id == id)
+            .unwrap();
+        save_attempt(
+            &store.0,
+            &lesson,
+            0,
+            Ok(reply(&lesson, lesson.correct_option)),
+            None,
+            None,
+            NOW,
+            || true,
+        )
+        .unwrap();
+        let task = variants::next(&lesson, &read_at(&store.0).unwrap());
+        for (index, step) in expected.into_iter().enumerate() {
+            let mut altered = task.clone();
+            if let Some((_, numbers)) = &mut altered.steps {
+                for value in &mut numbers[index..] {
+                    *value += 1;
+                }
+            }
+            let response = worked(&altered, usize::from(task.exact_text));
+            assert_eq!(checked_answer(&response, &task, 0), Ok(false));
+            assert_eq!(diagnose(&task, &response), Some(step));
+        }
+    }
 }

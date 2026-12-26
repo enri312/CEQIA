@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Memoria de correcciones** · Autoestudio reconoce el primer paso incorrecto en seis lecciones y adapta el próximo problema. En Volumen cognitivo se distingue una corrección pendiente, un acierto con pista y los aciertos posteriores sin ella. [Resultados en la notebook y límites](docs/architecture/P12_CORRECCIONES.md).
+
 **Volumen Cognitivo** · El encabezado muestra cuándo se tomó la muestra y cuántas salidas registró la auditoría en cinco minutos. El cálculo local y las escrituras de historial se distinguen de las consultas de lenguaje y la recuperación de recuerdos. [Cómo interpretar y verificar las señales](docs/architecture/P12_REPASO_VARIABLE.md#precisión-del-volumen-cognitivo).
 
 **Repaso con problemas nuevos** · Después del primer ejercicio, seis lecciones alternan ejemplos según el historial. Si hubo un error, el siguiente repaso incluye el método. Tras un acierto, se retira esa pista. En Conversación probá «Si hay corriente entonces hay señal. No hay señal. ¿Hay corriente?» o «¿Cuánto vale 17 + 8 × 6?». [Aprendizaje, autorización y medición](docs/architecture/P12_REPASO_VARIABLE.md).

@@ -35,6 +35,8 @@ El [controlador](../../Frontend/src/core/conversation/conversation-page-controll
 
 ## Cómo reproducir
 
+El registro de 18 respuestas corresponde al commit `42fd8b4`. La orden actual ejecuta cinco rondas por tema. Ver el [diagnóstico y las pruebas posteriores](P12_CORRECCIONES.md).
+
 ```powershell
 npm run build
 node scripts/testing/desktop/p13-native.mjs --choice

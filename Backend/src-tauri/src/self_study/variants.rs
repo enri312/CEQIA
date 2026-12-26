@@ -11,6 +11,7 @@ pub(super) fn next(lesson: &Lesson, state: &StudySnapshot) -> Lesson {
     let x = 3 + i % 47;
     let y = 2 + i / 3 % 7;
     let z = 3 + i % 5;
+    let mut median_sample = [x + 12 * d, x + 2 * d, x, x + 6 * d];
     let (question, answers, reminder) = match lesson.id.as_str() {
         "arithmetic-1" => (
             format!("¿Cuánto vale {x} + {y} × {z}?"),
@@ -29,13 +30,7 @@ pub(super) fn next(lesson: &Lesson, state: &StudySnapshot) -> Lesson {
             "Sumá por pares, sumá ambos subtotales y dividí la suma total por la cantidad. Para [2,4,8,10] se obtiene 6 + 18 = 24, cantidad 4, media 6. pasos = [24,4,6].",
         ),
         "statistics-2" => (
-            format!(
-                "¿Cuál es la mediana de [{}, {}, {}, {}]?",
-                x + 12 * d,
-                x + 2 * d,
-                x,
-                x + 6 * d
-            ),
+            format!("¿Cuál es la mediana de {median_sample:?}?"),
             [x + 4 * d, x + 5 * d, x + 2 * d].map(|v| v.to_string()),
             "Ordená los cuatro números. Sumá el segundo y el tercero y dividí por dos. Para [11,2,6,1] el orden es 1,2,6,11 y la mediana (2+6)/2 = 4. pasos = [1,2,6,11,4]. Usá solo los datos del ejercicio actual.",
         ),
@@ -117,8 +112,18 @@ pub(super) fn next(lesson: &Lesson, state: &StudySnapshot) -> Lesson {
     task.correct_option = 0;
     task.content = if previous.last_passed {
         "Resolvé este caso nuevo y justificá tu elección.".into()
+    } else if matches!(
+        previous.repair.as_ref().map(|r| r.step),
+        Some(super::repair::Fault::Order)
+    ) && lesson.id == "statistics-2"
+    {
+        // Sort the new input, never pass the answer key or the central average.
+        median_sample.sort_unstable();
+        task.steps = Some(("mediana", vec![x + 4 * d]));
+        format!("Repaso tras un error en orden. Rust ordenó la nueva lista: {median_sample:?}. Calculá (segundo + tercero) / 2. En pasos escribí únicamente el promedio obtenido.")
     } else {
-        format!("Repaso tras un error en esta lección. {reminder}")
+        let focus = previous.repair.as_ref().map_or("", |r| r.hint());
+        format!("Repaso tras un error en esta lección. {focus} {reminder}")
     };
     task
 }

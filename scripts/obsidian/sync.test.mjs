@@ -142,7 +142,7 @@ test('Python launch failure and invalid modes do not create or change a vault', 
 test('projects separately sourced self-study, failed exercises and curriculum progress without changing source stores', async (t) => {
   const f = await fixture(t);
   const learned = study();
-  const failed = { ...study('arithmetic-ratios'), content: 'FAILED_STUDY_MARKER', attempts: 2, lastPassed: false, active: false };
+  const failed = { ...study('arithmetic-1'), repair: { step: 'product', attempt: 2 }, content: 'FAILED_STUDY_MARKER', attempts: 2, lastPassed: false, active: false };
   const critical = { ...study('critical-thinking-1'), track: 'critical-thinking', domain: 'critical-thinking' };
   const ethics = { ...study('ethics-1'), track: 'ethics', domain: 'ethics' };
   await json(path.join(f.memoryRoot, 'self-study-v1.json'), studyDocument([learned, failed, critical, ethics]));
