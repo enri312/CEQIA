@@ -19,18 +19,22 @@ python train.py data --mode smoke
 
 La primera orden solo comprueba los archivos y sus huellas. La segunda instala las bibliotecas de entrenamiento. smoke usa un Gemma 4 diminuto aleatorio, codificación por bytes y 40 ejemplos de entrenamiento y 20 de validación. Descarta ese adaptador para uso real.
 
+## Acceso antes de alquilar GPU
+
+En CPU, ejecutá `python train.py data --mode access`. Consulta los metadatos de cada archivo de pesos sin descargar los tensores, descarga el tokenizador y comprueba la plantilla sobre las 1440 filas. Una respuesta correcta no garantiza que se pueda terminar la descarga. Si falla, resolvé primero la conectividad o el permiso. Fijá el SHA que devuelve en la variable REVISION.
+
 ## GPU y modelo completo
 
 Elegí una GPU con BF16 y memoria suficiente. Como punto de partida, probá 24 GB o más y verificá el consumo real. Es una estimación. La compatibilidad y la memoria de entrenamiento están pendientes. Si el repositorio de Hugging Face requiere acceso, gestioná los permisos en tu cuenta y usá los secretos privados del entorno. Nunca escribas tokens en el código o el paquete.
 
 ```bash
-python train.py data --mode preflight
+export REVISION=REEMPLAZAR_POR_SHA
+python train.py data --mode preflight --revision "$REVISION"
 ```
 
 Descarga google/gemma-4-E2B-it, resuelve su revisión, valida las capas y comprueba la plantilla y el límite de 1024 tokens en los 1440 ejemplos. Detenete si falla. Si termina, copiá el SHA impreso de 40 caracteres.
 
 ```bash
-export REVISION=REEMPLAZAR_POR_SHA
 python train.py data --mode pilot --revision "$REVISION"
 ```
 

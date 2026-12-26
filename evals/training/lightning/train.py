@@ -89,6 +89,35 @@ def pilot_indices(rows, count):
     return [i for bucket in picked.values() for i in bucket]
 
 
+def inspect_access(api, metadata, tokenizer_for, splits, revision=None):
+    """Check every shard by HEAD without requesting the full model or CUDA."""
+    info = api.model_info(MODEL, revision=revision, timeout=30)
+    sha = info.sha
+    if not sha or len(sha)!=40 or (revision and sha!=revision):
+        raise ValueError("Revisión inesperada")
+    shards = [s.rfilename for s in info.siblings if s.rfilename.endswith(".safetensors")
+              and "/" not in s.rfilename]
+    if not shards:
+        raise ValueError("No hay pesos safetensors")
+    sizes = [metadata(MODEL, name, sha).size for name in shards]
+    if not all(size and size > 0 for size in sizes):
+        raise ValueError("Tamaño de pesos sin verificar")
+    tokenizer = tokenizer_for(MODEL, revision=sha)
+    longest = max(len(encode(row,tokenizer)[0]) for split in splits for row in split)
+    return dict(revision=sha, shards=len(shards), bytes=sum(sizes), longest=longest)
+
+
+def access(args, splits):
+    from huggingface_hub import HfApi, get_hf_file_metadata, hf_hub_url
+    from transformers import AutoTokenizer
+
+    def metadata(repo, filename, sha):
+        return get_hf_file_metadata(hf_hub_url(repo,filename,revision=sha),timeout=30)
+
+    report = inspect_access(HfApi(),metadata,AutoTokenizer.from_pretrained,splits,args.revision)
+    print(json.dumps(report))
+
+
 def train(args, splits):
     import torch
     from transformers import Gemma4TextConfig, Gemma4Config, AutoModelForMultimodalLM
@@ -186,7 +215,7 @@ def train(args, splits):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("data",type=Path)
-    parser.add_argument("--mode",choices=["check","smoke","preflight","pilot","train"],default="check")
+    parser.add_argument("--mode",choices=["check","smoke","access","preflight","pilot","train"],default="check")
     parser.add_argument("--revision",help="SHA validado por preflight")
     args = parser.parse_args()
     if args.mode in ("pilot", "train") and not args.revision:
@@ -195,5 +224,7 @@ if __name__ == "__main__":
         parser.error("Se requiere el SHA completo")
     splits = load(args.data)
     print("Verificado", *map(len,splits))
-    if args.mode != "check":
+    if args.mode == "access":
+        access(args,splits)
+    elif args.mode != "check":
         train(args,splits)

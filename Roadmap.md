@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 26 de diciembre de 2026
 
+[P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
+
 [P12 · Piloto 01 de LoRA](docs/architecture/P12_PILOTO_01.md) · Paquete y prueba técnica local completados. Próximo control en Studio con la plantilla real, revisión fijada y presupuesto definido. Conservar el examen de 100 casos fuera del entrenamiento. Las lecciones privadas de programación siguen separadas.
 
 [P12 · Referencia de 100 situaciones y LoRA v3](docs/architecture/P12_LORA_STUDIO.md) · 68 aciertos, 14 propuestas de lectura fuera de turno. Lote equilibrado y prueba de CPU terminados. Próximo paso condicionado al presupuesto de Studio y la comprobación del modelo completo. La publicación de un adaptador requiere nueva evaluación local y mantener permisos en Rust.

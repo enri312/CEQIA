@@ -56,6 +56,29 @@ class GuardTests(unittest.TestCase):
         rows[1][1]["content"] = rows[0][1]["content"]
         self.assertRaises(ValueError,train.pilot_indices,rows,4)
 
+    def test_access(self):
+        from types import SimpleNamespace as NS
+        from unittest.mock import Mock
+        sha = "a"*40
+        info = NS(sha=sha,siblings=[NS(rfilename=f) for f in
+                  ("model-1.safetensors","model-2.safetensors","config.json")])
+        api = Mock()
+        api.model_info.return_value=info
+        tok = Mock()
+        tok.apply_chat_template.side_effect=["a","ab"]
+        tok.encode.side_effect=lambda text,**kw:list(text.encode())
+        meta = Mock(return_value=NS(size=30))
+        factory = Mock(return_value=tok)
+        result=train.inspect_access(api,meta,factory,[[[{}, {}, {}]]])
+        self.assertEqual(result,dict(revision=sha,shards=2,bytes=60,longest=2))
+        self.assertEqual(meta.call_count,2)
+        factory.assert_called_once_with(train.MODEL,revision=sha)
+        self.assertRaises(ValueError,train.inspect_access,api,meta,factory,[],"b"*40)
+        meta.side_effect=PermissionError
+        self.assertRaises(PermissionError,train.inspect_access,api,meta,factory,[])
+        info.siblings=[]
+        self.assertRaises(ValueError,train.inspect_access,api,meta,factory,[])
+
     def test_prefix(self):
         class Fake:
             def apply_chat_template(self, turns, **kwargs):

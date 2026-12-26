@@ -25,6 +25,14 @@ Con Python 3.13, torch 2.16.0+cpu y las versiones del paquete se ejecutó smoke.
 
 Se ejecutaron ocho pruebas Node y cuatro pruebas Python. Se verificó la lista de archivos del ZIP y se ejecutaron las celdas Python del [cuaderno](../../evals/training/lightning/piloto.ipynb) en orden desde una extracción nueva. En su estado inicial comprobó ambos archivos sin entrenar ni crear un adaptador. Esta comprobación no incluyó la interfaz de Studio.
 
+## Comprobar acceso en CPU
+
+El modo `access` admite una revisión opcional por SHA. Comprueba la resolución del modelo, los metadatos de cada archivo de pesos y la plantilla de conversación. Una sesión autenticada del conector no acredita acceso desde Studio. En la notebook el acceso directo de Python terminó con WinError 10054 antes de comprobar los pesos. Los ensayos simulados cubren revisión incorrecta, permiso denegado, ausencia de pesos y respuesta válida. Se probaron las celdas por defecto del ZIP sin iniciar entrenamiento.
+
+## Aprendizaje gradual
+
+El piloto solo usa ejemplos sintéticos de selección de herramientas. Las fichas y correcciones siguen en el sistema local. Para incorporar nuevas lecciones, registrar procedencia y aprobación, agrupar duplicados antes de separar los conjuntos y probar su aplicación con preguntas inéditas. Evaluar primero la recuperación de material técnico y sus citas. Conservar un examen por capacidad y volver a medir las anteriores después de cada ajuste para detectar regresiones. Mantener fuera del lote los registros personales y respuestas sin revisión.
+
 ## Ejecución pendiente en Lightning AI
 
 Seguí la [guía del paquete](../../evals/training/lightning/README.md) en un [Studio privado](https://lightning.ai/docs/platform/build/ai-studio). Antes de activar una GPU, comprobá su coste y los límites de la cuenta. El modo preflight resuelve la revisión del [modelo de Google](https://huggingface.co/google/gemma-4-E2B-it), carga el modelo y valida la plantilla sobre las 1440 secuencias. El piloto exige el SHA validado. La notebook local recibió una desconexión al consultar Hugging Face y no dispone de los pesos completos de entrenamiento. No se subieron archivos ni se inició una máquina remota.
