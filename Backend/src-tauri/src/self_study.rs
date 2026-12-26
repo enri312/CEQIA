@@ -8,6 +8,7 @@ mod storage;
 pub(crate) mod transfer;
 mod variants;
 mod repair;
+mod resolver;
 
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;
@@ -164,7 +165,11 @@ fn save_review(
             apply_answer(&mut state, lesson, passed, now)?;
             if !passed {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
-                record.repair = diagnosis.map(|step| repair::Repair { attempt: record.attempts, step });
+                record.repair = diagnosis.map(|step| {
+                    let prior = record.repair.as_ref().and_then(|r| r.solution.as_ref());
+                    let solution = resolver::solve(exercise, prior.map(|s| s.method));
+                    repair::Repair { attempt: record.attempts, step, solution }
+                });
             }
             if lesson.id == "statistics-3" {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();

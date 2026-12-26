@@ -203,6 +203,15 @@ fn live_generalized() {
                 let state = read_at(&store.0).unwrap();
                 let record = state.records.iter().find(|r| r.lesson_id == *id).unwrap();
                 println!("REPAIR {id} turn={turn} {:?}", record.repair);
+                if grade == Ok(false) {
+                    let proof = record
+                        .repair
+                        .as_ref()
+                        .and_then(|r| r.solution.as_ref())
+                        .expect("failed variant missing verified solution");
+                    assert!(!record.active && !record.last_passed);
+                    println!("RUST {id} turn={turn} {:?} {}", proof.method, proof.work);
+                }
                 match saved {
                     AttemptOutcome::Evaluated { passed, .. } => assert_eq!(grade, Ok(passed)),
                     AttemptOutcome::TechnicalFailure { .. } => assert!(grade.is_err()),
@@ -308,7 +317,29 @@ fn repair_survives_reload_then_fades_after_verified_transfer() {
                 if turn == 3 { 5 } else { 2 }
             );
             assert_eq!(r.last_passed, choice == 0);
+            let saved = r.repair.as_ref().unwrap().solution.as_ref().unwrap();
+            if choice != 0 {
+                assert!(!r.active);
+                assert_eq!(
+                    super::super::resolver::solve(&task, Some(saved.method)).as_ref(),
+                    Some(saved)
+                );
+            }
             if turn == 0 && lesson.id == "arithmetic-1" {
+                assert_eq!(saved.work, "2 × 3 = 6, 3 + 6 = 9");
+                let mut altered = state.clone();
+                altered.records[0]
+                    .repair
+                    .as_mut()
+                    .unwrap()
+                    .solution
+                    .as_mut()
+                    .unwrap()
+                    .work
+                    .push('0');
+                assert!(
+                    super::super::domain::validate_state(&altered, &curriculum().unwrap()).is_err()
+                );
                 if let Ok(path) = std::env::var("CEQIA_TEST_REPAIR_SNAPSHOT") {
                     let mut sample = state.clone();
                     sample.enabled = false;
@@ -361,4 +392,36 @@ fn distinguish_first_mismatch_in_each_checked_field() {
             assert_eq!(diagnose(&task, &response), Some(step));
         }
     }
+}
+
+#[test]
+fn procedures_recompute_new_inputs_and_reject_wrong_keys_or_history() {
+    use super::super::resolver::{solve, Method};
+    let mut checked = 0;
+    for lesson in curriculum()
+        .unwrap()
+        .into_iter()
+        .filter(|l| IDS.contains(&l.id.as_str()))
+    {
+        let mut previous = None;
+        for i in 0..64 {
+            let mut task = variants::generate(&lesson, i, true, None);
+            let result = solve(&task, previous).unwrap();
+            previous = Some(result.method);
+            let incompatible = if result.method == Method::Mean {
+                Method::Median
+            } else {
+                Method::Mean
+            };
+            assert!(solve(&task, Some(incompatible)).is_none());
+            if let Some((_, key)) = &mut task.steps {
+                key[0] += 1;
+            } else {
+                task.correct_option = 1;
+            }
+            assert!(solve(&task, previous).is_none());
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 384);
 }

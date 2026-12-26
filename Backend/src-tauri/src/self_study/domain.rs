@@ -130,7 +130,7 @@ pub(super) fn validate_state(state: &StudySnapshot, lessons: &[Lesson]) -> Resul
             || record.source_url != lesson.source_url
             || record.source_title != lesson.source_title
             || record.lesson_sha256 != lesson_digest(lesson)?
-            || record.repair.as_ref().is_some_and(|fix| !fix.valid(record))
+            || record.repair.as_ref().is_some_and(|fix| !fix.valid(record, lesson))
             || (!record.practice.is_empty() && (record.lesson_id != "statistics-3"
                 || record.practice.len() > 16
                 || record.practice.len() > record.attempts as usize

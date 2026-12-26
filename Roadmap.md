@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 25 de diciembre de 2026
 
+[Procedimientos verificados en Rust](docs/architecture/P12_PROCEDIMIENTOS_RUST.md) · Medir aparte la solución del sistema y el acierto posterior de Gemma con datos nuevos.
+
 [Memoria de correcciones](docs/architecture/P12_CORRECCIONES.md) · El próximo control es comprobar si la corrección se conserva al retirar la ayuda en problemas reservados. Mantener separados los resultados con herramientas y los de Gemma sin pista.
 
 [Repaso variable y revisión del envío](docs/architecture/P12_REPASO_VARIABLE.md) · Seis lecciones con ejercicios alternativos y refuerzo tras errores. Sigue medir transferencia con preguntas abiertas reservadas y comparar el desempeño con y sin pistas en casos equivalentes. Mantener la prueba de autorización durante el seguimiento de P20.

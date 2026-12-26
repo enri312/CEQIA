@@ -19,7 +19,8 @@ await fs.mkdir(artifactRoot, { recursive: true });
 const choice = process.argv.includes('--choice');
 const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
-const repair = process.argv.includes('--repair');
+const solver = process.argv.includes('--solver');
+const repair = solver || process.argv.includes('--repair');
 const measures = repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
@@ -36,8 +37,10 @@ await fs.writeFile(sourcePath, JSON.stringify(records));
 await fs.writeFile(path.join(data, 'memory/automatic-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, records: [], decisions: [] }));
 await fs.writeFile(path.join(data, 'memory/self-study-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, biblicalTradition: 'catholic', phase: 'idle',
   lastStartedAt: null, lastCompletedAt: null, lastError: null, records: [] }));
+let sampleHasSolution = false;
 if (repair) {
-  const sample = JSON.parse(await fs.readFile(path.join(root,'runtime/artifacts/repair-sample.json'),'utf8'));
+  const sample = JSON.parse(await fs.readFile(path.join(root,solver ? 'runtime/artifacts/solver-sample.json' : 'runtime/artifacts/repair-sample.json'),'utf8'));
+  sampleHasSolution = Boolean(sample.records[0]?.repair?.solution);
   assert.equal(sample.enabled,false);
   assert.equal(sample.records.length,1);
   assert.equal(sample.records[0].repair.step,'product');
@@ -143,6 +146,9 @@ async function session(stage) {
           await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
           const result = await until(async () => {
             const text = await evaluate('document.querySelector(".volume-live-result")?.innerText');
+            if (solver || sampleHasSolution) return text?.includes('Gemma falló') &&
+              text.includes('Rust verificó orden de operaciones · 2 × 3 = 6, 3 + 6 = 9') &&
+              text.includes('Repaso pendiente') && text;
             return text?.includes('Corrección pendiente · multiplicar antes de sumar') && text;
           }, 'Diagnóstico del repaso persistido');
           console.log(result);

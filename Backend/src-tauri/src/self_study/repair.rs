@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 pub(super) struct Repair {
     pub(super) attempt: u32,
     pub(super) step: Fault,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) solution: Option<super::resolver::Solution>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
@@ -41,13 +43,18 @@ fn fields(id: &str) -> &'static [Fault] {
 }
 
 impl Repair {
-    pub(super) fn valid(&self, r: &StudyRecord) -> bool {
+    pub(super) fn valid(&self, r: &StudyRecord, lesson: &Lesson) -> bool {
         fields(&r.lesson_id).contains(&self.step)
             && self.attempt >= 2
             && self.attempt <= r.attempts
             && r.last_passed == (self.attempt < r.attempts)
             && r.passes >= r.attempts - self.attempt
             && r.passes < r.attempts
+            && self.solution.as_ref().is_none_or(|saved| {
+                let original =
+                    super::variants::generate(lesson, (self.attempt - 2) as usize, true, None);
+                super::resolver::solve(&original, None).as_ref() == Some(saved)
+            })
     }
 
     pub(super) fn hint(&self) -> &'static str {

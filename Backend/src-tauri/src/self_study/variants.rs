@@ -2,11 +2,25 @@
 use super::model::{Lesson, StudySnapshot};
 
 pub(super) fn next(lesson: &Lesson, state: &StudySnapshot) -> Lesson {
-    let mut task = lesson.clone();
+    let task = lesson.clone();
     let Some(previous) = state.records.iter().find(|r| r.lesson_id == lesson.id) else {
         return task;
     };
-    let i = previous.attempts as usize - 1;
+    generate(
+        lesson,
+        previous.attempts as usize - 1,
+        previous.last_passed,
+        previous.repair.as_ref(),
+    )
+}
+
+pub(super) fn generate(
+    lesson: &Lesson,
+    i: usize,
+    passed: bool,
+    repair: Option<&super::repair::Repair>,
+) -> Lesson {
+    let mut task = lesson.clone();
     let d = 1 + i % 4;
     let x = 3 + i % 47;
     let y = 2 + i / 3 % 7;
@@ -110,19 +124,17 @@ pub(super) fn next(lesson: &Lesson, state: &StudySnapshot) -> Lesson {
     task.question = question;
     task.options = answers.into();
     task.correct_option = 0;
-    task.content = if previous.last_passed {
+    task.content = if passed {
         "Resolvé este caso nuevo y justificá tu elección.".into()
-    } else if matches!(
-        previous.repair.as_ref().map(|r| r.step),
-        Some(super::repair::Fault::Order)
-    ) && lesson.id == "statistics-2"
+    } else if matches!(repair.map(|r| r.step), Some(super::repair::Fault::Order))
+        && lesson.id == "statistics-2"
     {
         // Sort the new input, never pass the answer key or the central average.
         median_sample.sort_unstable();
         task.steps = Some(("mediana", vec![x + 4 * d]));
         format!("Repaso tras un error en orden. Rust ordenó la nueva lista: {median_sample:?}. Calculá (segundo + tercero) / 2. En pasos escribí únicamente el promedio obtenido.")
     } else {
-        let focus = previous.repair.as_ref().map_or("", |r| r.hint());
+        let focus = repair.map_or("", |r| r.hint());
         format!("Repaso tras un error en esta lección. {focus} {reminder}")
     };
     task

@@ -28,6 +28,13 @@ describe("autoestudio separado y recuperable", () => {
       active: false, repair: { step: "product", attempt: 2 } };
     const parse = (repair: unknown) => parseSelfStudySnapshot({ ...snapshot, records: [{ ...pending, repair }] });
     const saved = parse(pending.repair);
+    const solution = { method: "precedence", work: "2 × 3 = 6, 3 + 6 = 9" };
+    const repaired = parse({ ...pending.repair, solution });
+    expect(selfStudyForConversation(repaired)).toEqual([]);
+    expect(selfStudyForCognitiveVolume(repaired)[0].summary).toContain("Rust verificó orden de operaciones");
+    for (const wrong of [null, { ...solution, method: "mean" }, { ...solution, work: "" }, { ...solution, extra: true }]) {
+      expect(() => parse({ ...pending.repair, solution: wrong })).toThrow();
+    }
     expect(selfStudyForConversation(saved)).toEqual([]);
     expect(selfStudyForCognitiveVolume(saved)[0]).toMatchObject({ studyState: "review",
       summary: expect.stringContaining("Corrección pendiente · multiplicar antes de sumar") });

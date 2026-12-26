@@ -2,6 +2,8 @@
 
 25 de diciembre de 2026 · CEQIA 0.2 Alfa · 17/20 hitos para 1.0
 
+Desde la [ampliación de procedimientos](P12_PROCEDIMIENTOS_RUST.md), el diagnóstico puede incluir una solución local verificada. Las mediciones de esta página corresponden al paso anterior.
+
 ## Qué cambia en Autoestudio
 
 1. Si falla el ejercicio inicial de opción múltiple, se repasa la lección con una consigna general. Aún no hay evidencia de un paso concreto.

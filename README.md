@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Cuando Gemma falla en Autoestudio** · CEQIA recuerda el procedimiento, lo vuelve a ejecutar con los datos nuevos y muestra en Volumen cognitivo la solución comprobada por Rust. La lección queda pendiente hasta que Gemma acierte. [Seis familias compatibles y resultados](docs/architecture/P12_PROCEDIMIENTOS_RUST.md).
+
 **Memoria de correcciones** · Autoestudio reconoce el primer paso incorrecto en seis lecciones y adapta el próximo problema. En Volumen cognitivo se distingue una corrección pendiente, un acierto con pista y los aciertos posteriores sin ella. [Resultados en la notebook y límites](docs/architecture/P12_CORRECCIONES.md).
 
 **Volumen Cognitivo** · El encabezado muestra cuándo se tomó la muestra y cuántas salidas registró la auditoría en cinco minutos. El cálculo local y las escrituras de historial se distinguen de las consultas de lenguaje y la recuperación de recuerdos. [Cómo interpretar y verificar las señales](docs/architecture/P12_REPASO_VARIABLE.md#precisión-del-volumen-cognitivo).

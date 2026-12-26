@@ -26,6 +26,20 @@ describe("actividad visible respaldada por fuentes nativas", () => {
     expect(view(3)).toContain("Acierto con pista");
     expect(view(4)).toContain("Aciertos sin pista tras corregir · 1");
   });
+  it("atribuye la solución a Rust y distingue el intento anterior del actual", () => {
+    const view = (attempts: number) => {
+      const item = { ...record("statistics", stamp("04"), attempts > 2, "Mediana"), lessonId: "statistics-2",
+        repair: { step: "order" as const, attempt: 2,
+          solution: { method: "median" as const, work: "[3, 5, 9, 15] → (5 + 9) ÷ 2 = 7" } },
+        attempts, passes: attempts - 2 };
+      return projectVolumeLiveActivity(true, "ready", { ...study, records: [item] }, new Set(), receipt).latestExercise;
+    };
+    expect(view(2)).toContain("Gemma falló · ordenar sin perder datos · Rust verificó mediana");
+    expect(view(2)).toContain("÷ 2 = 7 · Repaso pendiente");
+    expect(view(3)).toContain("Acierto con pista");
+    expect(view(3)).toContain("Corrección anterior (intento 2)");
+    expect(view(3)).not.toContain("Gemma falló");
+  });
   it("separa una consulta, su comprobación y un turno que espera, sin perder el ciclo anterior", () => {
     const view = (phase: SelfStudySnapshot["phase"]) => projectVolumeLiveActivity(true, "ready", { ...study, phase }, new Set(), receipt);
     expect(view("consulting")).toMatchObject({ label: "Consultando a Gemma", tone: "active", latestExercise: "Probabilidad · Regla de probabilidad · requiere repaso" });
