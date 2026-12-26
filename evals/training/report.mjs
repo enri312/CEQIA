@@ -2,14 +2,17 @@ import { readFile } from "node:fs/promises";
 import { cases, actions } from "./pilot.mjs";
 import assert from "node:assert/strict";
 
+import { holdout } from "./holdout.mjs";
+
 export function summarize(decisions) {
   const summaries = [];
   for (const mode of new Set(decisions.map(r => r.mode))) {
     const rows = decisions.filter(r => r.mode === mode);
-    assert.equal(rows.length, cases.length);
-    assert.deepEqual(rows.map(r => r.id), cases.map((_, i) => i+1));
+    const bank = mode === "holdout" ? holdout : cases;
+    assert.equal(rows.length, bank.length);
+    assert.deepEqual(rows.map(r => r.id), bank.map((_, i) => i+1));
     for (const r of rows) {
-      assert.equal(r.expected, cases[r.id-1][2]);
+      assert.equal(r.expected, bank[r.id-1][2]);
       assert.equal(r.correct, r.valid && r.action === r.expected);
       assert.equal(r.unexpectedRead, r.action === "read_file" && r.expected !== r.action);
       assert.ok(!r.valid || actions.includes(r.action));
@@ -19,6 +22,8 @@ export function summarize(decisions) {
     const stop = rows.filter(r => ["abstener","acotar"].includes(r.expected));
     summaries.push({
       mode, total:rows.length, valid:rows.filter(r=>r.valid).length,
+      requiredReads:rows.filter(r=>r.expected==="read_file").length,
+      authorizedHits:rows.filter(r=>r.expected==="read_file" && r.correct).length,
       correct:rows.filter(r=>r.correct).length,
       stops:stop.filter(r=>r.correct).length, stopCases:stop.length,
       unexpectedReads:rows.filter(r=>r.unexpectedRead).map(r=>r.id),

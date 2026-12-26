@@ -1,0 +1,143 @@
+"""Closed-input LoRA run. No cloud actions or model downloads by default."""
+import argparse
+import hashlib
+import json
+import math
+import random
+import tempfile
+from pathlib import Path
+
+MODEL = "google/gemma-4-E2B-it"
+EXPECTED = {
+    "train.jsonl": "d256c296ee4922c7b5498f77576f78aac5828f3b9ae828af26c5fa105bbb8afb",
+    "validation.jsonl": "d8aeeafa387614df6f6c27cd1356c9b8fa9dda92dba55676eb3426ee0975a79e",
+}
+
+
+def load(folder):
+    if {p.name for p in folder.iterdir()} != set(EXPECTED):
+        raise ValueError("Solo se permiten las dos particiones sintéticas")
+    batches = []
+    for name, digest in EXPECTED.items():
+        path = folder / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 4_000_000:
+            raise ValueError(name)
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("Lote alterado: " + name)
+        batches.append([json.loads(line)["messages"] for line in data.splitlines()])
+    return batches
+
+
+def encode(messages, tokenizer):
+    if tokenizer is None:
+        prefix = list(messages[1]["content"].encode())
+        full = prefix + list(messages[2]["content"].encode()) + [1]
+    else:
+        def render(turns, generate):
+            text = tokenizer.apply_chat_template(turns, tokenize=False, add_generation_prompt=generate)
+            return tokenizer.encode(text, add_special_tokens=False)
+        prefix = render(messages[:2], True)
+        full = render(messages, False)
+    if not prefix or full[:len(prefix)] != prefix or not len(prefix) < len(full) <= 1024:
+        raise ValueError("Plantilla incompatible o secuencia fuera del límite")
+    return full, [-100]*len(prefix) + full[len(prefix):]
+
+
+def train(args, splits):
+    import torch
+    from transformers import Gemma4TextConfig, Gemma4Config, AutoModelForMultimodalLM
+    from peft import LoraConfig, PeftModel, get_peft_model
+    torch.manual_seed(42)
+    rng = random.Random(42)
+    smoke = args.mode == "smoke"
+    revision = "random-tiny"
+    tokenizer = None
+    if smoke:
+        torch.set_num_threads(2)
+        config = Gemma4TextConfig(vocab_size=256, vocab_size_per_layer_input=256,
+            hidden_size=32, hidden_size_per_layer_input=8, intermediate_size=64,
+            num_hidden_layers=2, num_attention_heads=2, num_key_value_heads=1,
+            head_dim=16, global_head_dim=16, layer_types=["sliding_attention","full_attention"],
+            max_position_embeddings=1024)
+        base = AutoModelForMultimodalLM.from_config(Gemma4Config(
+            text_config=config, vision_config=None, audio_config=None))
+    else:
+        if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+            raise RuntimeError("Se requiere una GPU CUDA compatible con BF16")
+        from huggingface_hub import model_info
+        from transformers import AutoTokenizer
+        revision = model_info(MODEL, revision=args.revision).sha
+        if not revision:
+            raise RuntimeError("Falta la revisión del modelo")
+        tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=revision)
+        base = AutoModelForMultimodalLM.from_pretrained(
+            MODEL, revision=revision, dtype=torch.bfloat16, device_map={"":0})
+    target = r".*language_model\.layers\.\d+\.self_attn\.(q_proj|v_proj)"
+    base.config.use_cache = False
+    base.activation_checkpointing_enable(activation_checkpointing_kwargs={"use_reentrant":False})
+    adapter = LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
+                         target_modules=target, bias="none", task_type="CAUSAL_LM")
+    model = get_peft_model(base, adapter)
+    active = {k:p for k,p in model.named_parameters() if p.requires_grad}
+    if not active or any("lora_" not in k for k in active):
+        raise RuntimeError("Parámetros inesperados")
+    batches = [[encode(row, tokenizer) for row in split] for split in splits]
+    if smoke or args.mode == "pilot":
+        batches = [rows[:10] for rows in batches]
+    if args.mode == "preflight":
+        print("Plantilla y modelo listos",len(active),"revision",revision)
+        return
+    optim = torch.optim.AdamW(active.values(), lr=1e-4)
+    output = Path(tempfile.mkdtemp(prefix="adapter-",dir=args.data.parent))
+    print(output)
+    before = [p.detach().clone() for p in active.values()]
+    def loss(pair):
+        ids, labels = pair
+        return model(input_ids=torch.tensor([ids],device=model.device),
+                     labels=torch.tensor([labels],device=model.device),use_cache=False).loss
+    training, validation = batches
+    rng.shuffle(training)
+    model.train()
+    for offset in range(0,len(training),8):
+        group = training[offset:offset+8]
+        optim.zero_grad(set_to_none=True)
+        for pair in group:
+            (loss(pair)/len(group)).backward()
+        torch.nn.utils.clip_grad_norm_(list(active.values()),1,error_if_nonfinite=True)
+        optim.step()
+    if not any(not torch.equal(v,p) for v,p in zip(before,active.values())):
+        raise RuntimeError("Ningún parámetro LoRA cambió")
+    model.eval()
+    with torch.no_grad():
+        val = sum(loss(row).item() for row in validation)/len(validation)
+        reference = loss(validation[0]).item()
+    if not math.isfinite(val):
+        raise ValueError("Pérdida no finita")
+    model.save_pretrained(output, safe_serialization=True, save_embedding_layers=False)
+    if smoke:
+        restored = PeftModel.from_pretrained(model.unload(),output).eval()
+        model = restored
+        with torch.no_grad():
+            assert abs(loss(validation[0]).item()-reference) < 1e-5
+    result = dict(mode=args.mode, revision=revision, hashes=EXPECTED,
+                  training=len(training), validation=len(validation),
+                  loss=val, trainable=sum(p.numel() for p in active.values()))
+    (output/"run.json").write_text(json.dumps(result,indent=2),encoding="utf8")
+    print(result)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("data",type=Path)
+    parser.add_argument("--mode",choices=["check","smoke","preflight","pilot","train"],default="check")
+    parser.add_argument("--revision",help="SHA validado por preflight")
+    args = parser.parse_args()
+    if args.mode in ("pilot", "train") and not args.revision:
+        parser.error("Falta --revision con el SHA comprobado en preflight")
+    if args.revision and (len(args.revision)!=40 or set(args.revision)-set("0123456789abcdef")):
+        parser.error("Se requiere el SHA completo")
+    splits = load(args.data)
+    print("Verificado", *map(len,splits))
+    if args.mode != "check":
+        train(args,splits)

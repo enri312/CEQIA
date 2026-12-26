@@ -1,0 +1,47 @@
+# CEQIA · Piloto LoRA en Lightning AI Studio
+
+Trabajá en un Studio privado, primero en CPU. Descomprimí el paquete en un directorio vacío. Contiene este documento, train.py, requirements.txt y dos JSONL sintéticos en data. No necesitás clonar el proyecto ni subir conversaciones, registros, GGUF, resultados o preguntas del examen.
+
+## Preparación
+
+Usá un entorno aislado de Python 3.13 con PyTorch y CUDA compatibles con la máquina. El ensayo local usó torch 2.16.0+cpu. Conservá la instalación de PyTorch con soporte de GPU del Studio para las fases CUDA. Revisá el coste y el espacio disponible antes de cambiar de máquina.
+
+```bash
+python train.py data
+python -m pip install -r requirements.txt
+python -m pip check
+python train.py data --mode smoke
+```
+
+La primera orden solo comprueba los archivos y sus huellas. La segunda instala las bibliotecas de entrenamiento. smoke usa un Gemma 4 diminuto aleatorio, codificación por bytes y diez ejemplos por partición. Descarta ese adaptador para uso real.
+
+## GPU y modelo completo
+
+Elegí una GPU con BF16 y memoria suficiente. Como punto de partida, probá 24 GB o más y verificá el consumo real. Es una estimación. La compatibilidad y la memoria de entrenamiento están pendientes. Si el repositorio de Hugging Face requiere acceso, gestioná los permisos en tu cuenta y usá los secretos privados del entorno. Nunca escribas tokens en el código o el paquete.
+
+```bash
+python train.py data --mode preflight
+```
+
+Descarga google/gemma-4-E2B-it, resuelve su revisión, valida las capas y comprueba la plantilla y el límite de 1024 tokens en los 1440 ejemplos. Detenete si falla. Si termina, copiá el SHA impreso de 40 caracteres.
+
+```bash
+export REVISION=REEMPLAZAR_POR_SHA
+python train.py data --mode pilot --revision "$REVISION"
+```
+
+El piloto ejecuta diez ejemplos por partición. Revisá memoria, pérdida finita, artefactos y presupuesto antes de decidir si ejecutar la época completa, que parte otra vez del modelo base.
+
+```bash
+python train.py data --mode train --revision "$REVISION"
+```
+
+Cada ejecución usa una carpeta nueva adapter-*. Guardá el adaptador, su configuración y run.json. Detené la máquina al terminar. No se publica ningún resultado automáticamente. Las bibliotecas pueden acceder a la red para resolver el modelo.
+
+## Alcance
+
+LoRA de rango 8, alfa 16 y dropout 0,05 en q_proj y v_proj del lenguaje. Una época de 1200 ejemplos en orden barajado, una secuencia por paso, acumulación de ocho, AdamW a 0,0001 y semilla 42. La pérdida se limita a la respuesta del asistente. Los 240 ejemplos de validación miden pérdida media por secuencia. El examen de cien situaciones queda fuera del paquete.
+
+La validación técnica de CPU no certifica que el adaptador sea convertible o compatible con el GGUF en llama.cpp. Verificar exportación, plantilla, revisión y calidad en la notebook antes de cualquier integración. No reemplazar el modelo de producción.
+
+[Guía de Studio](https://lightning.ai/docs/platform/build/ai-studio) · [Modelo oficial](https://huggingface.co/google/gemma-4-E2B-it)

@@ -2,6 +2,8 @@
 
 26 de diciembre de 2026 · CEQIA 0.2 Alfa · 17/20 hitos (85 %). La evaluación amplía P12.
 
+Seguimiento posterior en [P12 · Lote equilibrado y referencia de cien situaciones](P12_LORA_STUDIO.md).
+
 ## Decisión
 
 Mantener el control de herramientas en Rust. Hay errores repetidos que justifican investigar un adaptador para seleccionar el siguiente paso. Antes de gastar recursos en Lightning AI conviene equilibrar ejemplos, explicitar permisos y reservar preguntas independientes. Todavía no se entrenó ni se subió ningún modelo o lote.

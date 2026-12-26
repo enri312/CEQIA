@@ -9,7 +9,9 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 26 de diciembre de 2026
 
-[P12 · Evaluación de Gemma 4 E2B](docs/architecture/P12_GEMMA_LORA.md) · Piloto terminado, mejor resultado 11/24. Lote v2 de 576 ejemplos. Antes de dedicar recursos a LoRA, equilibrar decisiones de lectura y preparar una evaluación inédita con permisos explícitos. Mantener la verificación en Rust y medir cualquier adaptador en la notebook. 17/20 hitos.
+[P12 · Referencia de 100 situaciones y LoRA v3](docs/architecture/P12_LORA_STUDIO.md) · 68 aciertos, 14 propuestas de lectura fuera de turno. Lote equilibrado y prueba de CPU terminados. Próximo paso condicionado al presupuesto de Studio y la comprobación del modelo completo. La publicación de un adaptador requiere nueva evaluación local y mantener permisos en Rust.
+
+[P12 · Evaluación de Gemma 4 E2B](docs/architecture/P12_GEMMA_LORA.md) · Piloto terminado, mejor resultado 11/24. Lote v2 de 576 ejemplos. Mantener la verificación en Rust y medir cualquier adaptador en la notebook. 17/20 hitos.
 
 [P12 · Búsqueda por tema y selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md) · Probada en escritorio con fuentes ficticias. Primer lote sintético local de 128 ejemplos de entrenamiento, 32 de validación y 32 de prueba. El plan mantiene 17/20 hitos.
 

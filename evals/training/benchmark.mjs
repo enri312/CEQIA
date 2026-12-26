@@ -7,7 +7,11 @@ import { cases, score, actions, brief, rules } from "./pilot.mjs";
 
 import { demonstrations } from "./generate.mjs";
 
+import { holdout } from "./holdout.mjs";
+import { policy } from "./policy.mjs";
+const finalSet = process.argv.includes("--holdout");
 const demo = process.argv.includes("--examples");
+if (finalSet && demo) throw Error("Elegí un solo protocolo");
 const guided = demo ? rules + "\nEjemplos resueltos:\n" + demonstrations() : "";
 function gpu() {
   return Number(execFileSync("nvidia-smi", ["-i","0","--query-gpu=memory.used","--format=csv,noheader,nounits"], {windowsHide:true,timeout:5000}).toString().trim());
@@ -39,8 +43,8 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  for (const [id,[consulta,state,expected]] of cases.entries()) {
-    const variants = demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
+  for (const [id,[consulta,state,expected]] of (finalSet ? holdout : cases).entries()) {
+    const variants = finalSet ? [["holdout",policy]] : demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
     if (id%2) variants.reverse();
     for (const [mode,system] of variants) {
       const start = performance.now();
