@@ -39,6 +39,52 @@ function conversation(causeFollowup?: CauseFollowupState) {
 }
 
 describe("autorización de la recuperación en Conversación", () => {
+  it.each([false, true])("conserva la revisión ante una recarga idéntica con recuerdos %s", included => {
+    const { inputs } = conversation();
+    const mount = createConversationPage(() => ({ ...inputs }), () => {});
+    mount.dispatch({ type: "memory", included });
+    mount.dispatch({ type: "review" });
+    const before = mount.snapshot(external).review;
+    expect(before?.canSend).toBe(true);
+    inputs.memories = structuredClone(inputs.memories);
+    expect(mount.snapshot(external).review).toEqual(before);
+    if (!included) {
+      inputs.memories = [];
+      expect(mount.snapshot(external).review).toEqual(before);
+    }
+    mount.dispose();
+  });
+
+  it("anula la revisión si cambia la evidencia durante una recarga", () => {
+    const { inputs } = conversation();
+    const mount = createConversationPage(() => ({ ...inputs }), () => {});
+    inputs.onSend = vi.fn(unavailable);
+    mount.dispatch({ type: "review" });
+    expect(mount.snapshot(external).review?.payload).toContain("Reserva del espacio");
+    inputs.memories = inputs.memories.filter(m => m.id !== "reservation");
+    expect(mount.snapshot(external).review).toBeNull();
+    mount.dispatch({ type: "authorize" });
+    expect(inputs.onSend).not.toHaveBeenCalled();
+  });
+
+  it("revalida hasta el envío sin autorizar automáticamente una recarga", () => {
+    const { inputs } = conversation();
+    const mount = createConversationPage(() => ({ ...inputs }), () => {});
+    const send = vi.fn<ConversationPageInputs["onSend"]>(unavailable);
+    inputs.onSend = send;
+    mount.dispatch({ type: "review" });
+    inputs.memories = structuredClone(inputs.memories);
+    mount.snapshot(external);
+    expect(send).not.toHaveBeenCalled();
+    mount.dispatch({ type: "authorize" });
+    expect(send).toHaveBeenCalledTimes(1);
+    const check = send.mock.calls[0][3]!.verifyReview;
+    inputs.memories = structuredClone(inputs.memories);
+    expect(check).not.toThrow();
+    inputs.memories = [];
+    expect(check).toThrow(/contexto/);
+  });
+
   it("usa la fecha aclarada sólo cuando la causa la identifica como vencimiento", () => {
     const day = clarificationDetail("Venció el 30 de abril de 2025.")!;
     expect(clarificationMatchesCause(day, causeFixture.records.find(record => record.id === "garantia")!.text.split(" porque ")[1].replace(/\.$/u, ""))).toBe(true);

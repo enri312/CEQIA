@@ -40,9 +40,14 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
   const latestExercise = record && (!records[1] || Date.parse(record.studiedAt) !== Date.parse(records[1].studiedAt))
     ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso")) + transfer
     : null;
-  const memory = receipt.size > 0 ? receipt.size === 1
+  const memory = recall.phase === "failed" ? "La consulta falló. No se confirmó el uso de recuerdos."
+    : recall.phase === "responded" && recall.contextMode === "limited" ? "Contexto parcial. No se pueden identificar todas las fichas incluidas."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("reasoning:") ? "Última respuesta calculada en Rust, sin recuerdos."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:") ? "Última consulta de NOD sin fichas confirmadas en el contexto."
+    : receipt.size > 0 ? receipt.size === 1
     ? "1 recuerdo se incluyó como contexto en la última respuesta. Su fibra está iluminada."
     : receipt.size + " recuerdos se incluyeron como contexto en la última respuesta. Sus fibras están iluminadas."
+    : recall.phase === "sending" && !recall.count ? "Consulta autorizada en curso. Todavía no llegó la respuesta."
     : recall.phase === "sending" && recall.count > 0 ? "Hay recuerdos seleccionados. Falta confirmar si llegaron a la respuesta."
       : recall.phase === "prepared" && recall.count > 0 ? "Hay coincidencias en la búsqueda. Todavía no se incluyeron en ninguna respuesta."
         : null;

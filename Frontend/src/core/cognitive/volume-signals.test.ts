@@ -1,3 +1,4 @@
+import { volumeActivityFrame } from "./volume-projection";
 import { describe, expect, it } from "vitest";
 import type { CoreActivitySnapshot } from "./core-activity";
 import { buildVolumeSignalSnapshot, VOLUME_SIGNAL_SNAPSHOT_MAX_AGE_MS } from "./volume-signals";
@@ -136,4 +137,13 @@ describe("evidencia visual de señales del volumen", () => {
     expect(first.lastEventAt).toBe(next.lastEventAt);
     expect(next.recentEventCount).toBe(first.recentEventCount);
   });
+});
+
+it("el encabezado se apaga junto a las señales obsoletas y no confunde error con reposo", () => {
+  const data = sample();
+  const last = now + VOLUME_SIGNAL_SNAPSHOT_MAX_AGE_MS;
+  expect(volumeActivityFrame(data,"ready",last)).toMatchObject({view:"ready",summary:expect.stringContaining("SALIDAS 0")});
+  for (const at of [last+1, now-1]) expect(volumeActivityFrame(data,"ready",at).view).toBe("unavailable");
+  expect(volumeActivityFrame({...data,auditHealthy:false},"ready",now).view).toBe("unavailable");
+  expect(volumeActivityFrame(null,"ready",now).view).toBe("unavailable");
 });

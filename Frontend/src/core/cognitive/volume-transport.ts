@@ -25,6 +25,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   let reply: ((value: unknown) => void) | undefined;
   let disposed = false;
   let stopActivity: (() => void) | undefined;
+  let lastSignalState: string | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let sourceKey: string | undefined;
   let sourceRevision = 0;
@@ -65,6 +66,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   function publishSignals() {
     const nowMs = Date.now();
     const signals = buildVolumeSignalSnapshot(activity, activityStatus === "ready", nowMs);
+    lastSignalState = signals.state;
     if (view.reduced !== preference.matches) {
       view = { ...view, reduced: preference.matches };
       canvas?.setView(view);
@@ -103,7 +105,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     const nowMs = Date.now();
     reply?.({
       type: "projection", projection: {
-        frame: volumeActivityFrame(activity, activityStatus), nodes: graph.nodes.map(({ id, label }) => ({ id, label })),
+        frame: volumeActivityFrame(activity, activityStatus, nowMs), nodes: graph.nodes.map(({ id, label }) => ({ id, label })),
         totals: {
           records: graph.persistentNodeCount, retrieved: recallFibers.size, processes: graph.processNodeCount,
           associations: graph.persistentAssociationCount, edges: graph.edges.length,
@@ -119,7 +121,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
         liveActivity: projectVolumeLiveActivity(desktopApp, learningActivity?.selfStudySource.status ?? "loading", selfStudy ?? null, recallFibers, snapshot.retrievedMemory),
         selected: projectSelected(), learningReady,
         checkpoint: checkpoint ? Object.entries(checkpoint).map(([id, token]) => ({ id, token, label: nodes.get(`memory:${id}`)?.label ?? id })) : null,
-        dominant: dominant ? { color: dominant.color, label: `${dominant.label.toUpperCase()} · ${(dominant.value * 100).toFixed(0)}%` } : null,
+        dominant: dominant ? { color: dominant.color, label: `${dominant.label.toUpperCase()} · ESTIMACIÓN ${(dominant.value * 100).toFixed(0)}%` } : null,
         timestamp: { nowMs, clockLabel: formatClock.format(nowMs), isoTime: new Date(nowMs).toISOString() },
       },
     });
@@ -184,7 +186,11 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
           if (reply) return;
           reply = respond;
           preference.addEventListener("change", publishSignals);
-          timer = setInterval(publishSignals, 1_000);
+          timer = setInterval(() => {
+            const state = buildVolumeSignalSnapshot(activity, activityStatus === "ready").state;
+            if (state !== lastSignalState) publishGraph();
+            else publishSignals();
+          }, 1_000);
           if (readInput().desktopApp) {
             activityStatus = "loading";
             stopActivity = startSerializedPolling({

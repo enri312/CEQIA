@@ -6,6 +6,7 @@ mod model;
 mod prompts;
 mod storage;
 pub(crate) mod transfer;
+mod variants;
 
 use audit_trail::CycleAudit;
 use coordinator::Coordinator;
@@ -118,7 +119,16 @@ fn persist_checked_attempt_at(
     save_attempt(root, lesson, offset, response, None, None, now, may_save)
 }
 
-fn save_attempt(
+#[cfg(test)]
+fn save_attempt(root: &Path, lesson: &model::Lesson, offset: usize,
+    response: Result<serde_json::Value, StudyRequestFailure>, first_error: Option<model::Step>,
+    first_mode: Option<model::PracticeMode>, now: &str, may_save: impl Fn() -> bool,
+) -> Result<AttemptOutcome, String> {
+    save_review(lesson, root, lesson, offset, response, first_error, first_mode, now, may_save)
+}
+
+fn save_review(
+    exercise: &model::Lesson,
     root: &Path,
     lesson: &model::Lesson,
     offset: usize,
@@ -134,7 +144,7 @@ fn save_attempt(
     let final_error = response.as_ref().ok().filter(|_| lesson.id == "statistics-3")
         .map(|value| prompts::first_error(value, offset));
     let assessment = match response {
-        Ok(value) => checked_answer(&value, lesson, offset).map_err(|_| {
+        Ok(value) => checked_answer(&value, exercise, offset).map_err(|_| {
             "La respuesta del ejercicio no pudo evaluarse; se conservó el resultado anterior sin calificar el ejercicio"
         }),
         Err(error) => Err(error.user_message()),
@@ -282,6 +292,7 @@ async fn study_selected_lessons(
         } else {
             usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3
         };
+        let exercise = variants::next(lesson, progress);
         let mut retries_remaining = 1;
         let mut hint = None;
         let mut first_error = None;
@@ -306,7 +317,7 @@ async fn study_selected_lessons(
             let emit_status = emit.clone();
             let status_root = root.to_owned();
             match crate::local_inference::gemma_background_chat(
-                prompts::adaptive_request(lesson, offset, hint, history),
+                prompts::adaptive_request(&exercise, offset, hint, history),
                 generation,
                 move || !COORDINATOR.current(ticket) || current_voice.is_active(),
                 move || publish_stage(&status_root, ticket, StudyStage::Consulting, &emit_status),
@@ -350,7 +361,7 @@ async fn study_selected_lessons(
         }
         let now = crate::capabilities::current_utc_timestamp()?;
         let (state, passed) =
-            match save_attempt(root, lesson, offset, response, first_error, first_mode, &now, || {
+            match save_review(&exercise, root, lesson, offset, response, first_error, first_mode, &now, || {
                 COORDINATOR.current(ticket) && runtime.generation_is_current(generation)
             })? {
                 AttemptOutcome::Evaluated { state, passed } => (state, passed),

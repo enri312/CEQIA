@@ -24,6 +24,10 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Volumen Cognitivo** · El encabezado muestra cuándo se tomó la muestra y cuántas salidas registró la auditoría en cinco minutos. El cálculo local y las escrituras de historial se distinguen de las consultas de lenguaje y la recuperación de recuerdos. [Cómo interpretar y verificar las señales](docs/architecture/P12_REPASO_VARIABLE.md#precisión-del-volumen-cognitivo).
+
+**Repaso con problemas nuevos** · Después del primer ejercicio, seis lecciones alternan ejemplos según el historial. Si hubo un error, el siguiente repaso incluye el método. Tras un acierto, se retira esa pista. En Conversación probá «Si hay corriente entonces hay señal. No hay señal. ¿Hay corriente?» o «¿Cuánto vale 17 + 8 × 6?». [Aprendizaje, autorización y medición](docs/architecture/P12_REPASO_VARIABLE.md).
+
 **Razonamiento sin prefijos** · En Conversación con Gemma local, probá «Entregar después de revisar. Revisar. ¿En qué orden?» o «¿Qué archivo gana según mi criterio para cosecha al comparar Ventas en norte.md y sur.txt?». La segunda consulta requiere una ficha autorizada y la lección aprobada. [Ejemplos y verificaciones](docs/architecture/P12_AUTONOMIA_LOCAL.md). [Formatos, pruebas y límites](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md).
 
 **Selección de fuentes** · Preguntá «¿Cuál es el código del pedido del proyecto Mirlo?» para consultar una ficha confirmada o «Según ensayo.md, ¿cuál es la mediana de Norte?» para usar NOD en Conversación. Cuando un identificador requiere una segunda opinión, CEQIA puede recurrir a LFM3 y Qwen por turnos.

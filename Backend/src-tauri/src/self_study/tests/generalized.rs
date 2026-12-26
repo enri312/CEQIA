@@ -1,0 +1,201 @@
+use super::*;
+
+const IDS: [&str; 6] = [
+    "arithmetic-1",
+    "statistics-1",
+    "statistics-2",
+    "logic-2",
+    "logic-3",
+    "critical-thinking-2",
+];
+const NOW: &str = "2026-12-25T12:00:00Z";
+
+fn worked(task: &Lesson, choice: usize) -> serde_json::Value {
+    let basis = if let Some((_, steps)) = &task.steps {
+        {
+            let mut values = steps.clone();
+            if choice != task.correct_option {
+                values[0] += 1;
+            }
+            serde_json::json!(values)
+        }
+    } else {
+        serde_json::json!(task.options[choice])
+    };
+    serde_json::json!({"choices":[{"message":{"content":serde_json::json!({
+        "calculo":"Operación de prueba","pasos":basis,"lessonId":task.id
+    }).to_string()}}]})
+}
+
+#[test]
+fn error_changes_the_next_task_and_success_removes_guidance() {
+    let store = Store::new();
+    for lesson in curriculum()
+        .unwrap()
+        .into_iter()
+        .filter(|l| IDS.contains(&l.id.as_str()))
+    {
+        let original = variants::next(&lesson, &read_at(&store.0).unwrap());
+        assert_eq!(original.question, lesson.question);
+        let wrong = reply(&lesson, (lesson.correct_option + 1) % 3);
+        save_review(
+            &original,
+            &store.0,
+            &lesson,
+            0,
+            Ok(wrong),
+            None,
+            None,
+            NOW,
+            || true,
+        )
+        .unwrap();
+        let state = read_at(&store.0).unwrap();
+        let task = variants::next(&lesson, &state);
+        assert_ne!(task.question, original.question);
+        assert!(task.content.contains("Repaso tras un error"));
+        if task.exact_text {
+            for (i, option) in task.options.iter().enumerate() {
+                let copied = serde_json::json!({
+                    "lessonId": task.id, "calculo": "Explicación", "pasos": format!("- {option}")
+                });
+                assert_eq!(checked_answer(&serde_json::json!({"choices":[{"message":{"content":copied.to_string()}}]}), &task, 0), Ok(i == task.correct_option));
+            }
+            assert!(checked_answer(&reply(&task, 0), &task, 0).is_err());
+        }
+        if task.steps.is_some() {
+            let mut forged = task.clone();
+            forged.steps.as_mut().unwrap().1[0] += 1;
+            assert_eq!(checked_answer(&worked(&forged, 0), &task, 0), Ok(false));
+            assert!(checked_answer(&reply(&task, 0), &task, 0).is_err());
+        }
+        for shift in 0..3 {
+            let body = quiz_body(&task, shift).to_string();
+            assert!(!body.contains("correctOption"));
+            for choice in 0..3 {
+                assert_eq!(
+                    checked_answer(&worked(&task, (choice + shift) % 3), &task, shift),
+                    Ok((choice + shift) % 3 == task.correct_option)
+                );
+            }
+        }
+        save_review(
+            &task,
+            &store.0,
+            &lesson,
+            1,
+            Ok(worked(&task, 0)),
+            None,
+            None,
+            NOW,
+            || true,
+        )
+        .unwrap();
+        let state = read_at(&store.0).unwrap();
+        let saved = state
+            .records
+            .iter()
+            .find(|r| r.lesson_id == lesson.id)
+            .unwrap();
+        assert_eq!((saved.attempts, saved.passes, saved.active), (2, 1, true));
+        assert_eq!(saved.content, lesson.content);
+        let next = variants::next(&lesson, &state);
+        assert_ne!(next.question, task.question);
+        assert!(!next.content.contains("Repaso"));
+        let mut state = state;
+        for n in 1..=64 {
+            state
+                .records
+                .iter_mut()
+                .find(|r| r.lesson_id == lesson.id)
+                .unwrap()
+                .attempts = n;
+            let q = variants::next(&lesson, &state);
+            assert_eq!(q.options.iter().collect::<HashSet<_>>().len(), 3);
+            if let Some(s) = q
+                .question
+                .split_once('[')
+                .and_then(|(_, s)| s.split_once(']'))
+            {
+                let mut values =
+                    s.0.split(", ")
+                        .map(|v| v.parse::<i32>().unwrap())
+                        .collect::<Vec<_>>();
+                values.sort();
+                let expected = if lesson.id == "statistics-1" {
+                    values.iter().sum::<i32>() / 4
+                } else {
+                    (values[1] + values[2]) / 2
+                };
+                assert_eq!(q.options[q.correct_option], expected.to_string());
+            }
+        }
+    }
+    assert_eq!(read_at(&store.0).unwrap().records.len(), IDS.len());
+}
+
+#[test]
+#[ignore = "requires an isolated local Gemma server on CEQIA_QUIZ_PORT"]
+fn live_generalized() {
+    let port: u16 = std::env::var("CEQIA_QUIZ_PORT").unwrap().parse().unwrap();
+    let store = Store::new();
+    tauri::async_runtime::block_on(async {
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(120))
+            .build()
+            .unwrap();
+        for (i, id) in IDS.iter().enumerate() {
+            let lesson = curriculum()
+                .unwrap()
+                .into_iter()
+                .find(|l| l.id == *id)
+                .unwrap();
+            // Start with a controlled failure, then use only the model's actual grades.
+            let wrong = reply(&lesson, (lesson.correct_option + 1) % 3);
+            save_attempt(&store.0, &lesson, 0, Ok(wrong), None, None, NOW, || true).unwrap();
+            for turn in 0..3 {
+                let state = read_at(&store.0).unwrap();
+                let task = variants::next(&lesson, &state);
+                let shift = (i + turn) % 3;
+                let guided = task.content.contains("Repaso");
+                let body = prompts::adaptive_request(&task, shift, None, &[]);
+                let out = client
+                    .post(format!("http://127.0.0.1:{port}/v1/chat/completions"))
+                    .json(&body)
+                    .send()
+                    .await
+                    .unwrap()
+                    .error_for_status()
+                    .unwrap()
+                    .json::<serde_json::Value>()
+                    .await
+                    .unwrap();
+                let grade = checked_answer(&out, &task, shift);
+                println!(
+                    "LIVE {id} turn={turn} guided={guided} grade={grade:?} question={} output={}",
+                    task.question,
+                    out.pointer("/choices/0/message/content").unwrap()
+                );
+                let saved = save_review(
+                    &task,
+                    &store.0,
+                    &lesson,
+                    shift,
+                    Ok(out),
+                    None,
+                    None,
+                    NOW,
+                    || true,
+                )
+                .unwrap();
+                match saved {
+                    AttemptOutcome::Evaluated { passed, .. } => assert_eq!(grade, Ok(passed)),
+                    AttemptOutcome::TechnicalFailure { .. } => assert!(grade.is_err()),
+                    _ => panic!("cancelled"),
+                }
+            }
+        }
+    });
+}

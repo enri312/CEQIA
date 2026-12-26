@@ -156,6 +156,17 @@ export function createConversationPage(
     hybridRevision++;
   }
 
+  const reviewChanged = "Cambió el motor o el contexto. Revisá nuevamente el mensaje antes de procesarlo.";
+
+  function stillMatches(prepared: PreparedReview, inputs: ConversationPageInputs) {
+    const current = prepare(inputs);
+    return JSON.stringify(prepared.request) === JSON.stringify(current.request)
+      && prepared.protectionNotice === current.protectionNotice
+      && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds)
+      && JSON.stringify(prepared.retrieval.references) === JSON.stringify(current.retrieval.references)
+      && JSON.stringify(prepared.causeFollowup) === JSON.stringify(current.causeFollowup);
+  }
+
   function read() {
     const input = getInputs();
     if (input.provider !== previousInputs.provider) {
@@ -168,13 +179,26 @@ export function createConversationPage(
       review = null;
       invalidateHybrid();
     }
-    if (input.provider !== previousInputs.provider || input.model !== previousInputs.model || input.memories !== previousInputs.memories) {
+    if (input.provider !== previousInputs.provider || input.model !== previousInputs.model) {
       review = null;
       invalidateHybrid();
     }
     if (previousInputs.observationEnabled && !input.observationEnabled) {
       includeWindow = false;
       review = null;
+    }
+    // Background refreshes can recreate the list while the owner reads the review.
+    // Rebuild the request before retaining it. Never send on a refresh.
+    if (input.memories !== previousInputs.memories) {
+      if (!hybrid || JSON.stringify(hybrid.input.memories) !== JSON.stringify(input.memories)) {
+        invalidateHybrid();
+      } else {
+        hybrid.input = input;
+      }
+      if (review && !stillMatches(review, input)) {
+        review = null;
+        error = reviewChanged;
+      }
     }
     previousInputs = input;
     if (enteredDraft?.base === input.draft && enteredDraft.value !== input.draft) {
@@ -384,18 +408,7 @@ export function createConversationPage(
     if (!isPublicWebCommand(review.request.message)
         && (!input.status.providers.find(item => item.id === input.provider)?.configured || !review.request.model.trim())) return;
     const prepared = review;
-    // Toggling a source or changing the engine invalidates the reviewed text.
-    function stillMatches(inputs: ConversationPageInputs) {
-      const current = prepare(inputs);
-      return prepared.request.provider === inputs.provider && prepared.request.model === inputs.model
-        && prepared.request.message === current.request.message && prepared.request.payload === current.request.payload
-        && JSON.stringify(prepared.request.localVersions) === JSON.stringify(current.request.localVersions)
-        && prepared.protectionNotice === current.protectionNotice
-        && JSON.stringify(prepared.memoryIds) === JSON.stringify(current.memoryIds)
-        && JSON.stringify(prepared.retrieval.references) === JSON.stringify(current.retrieval.references);
-    }
-    const reviewChanged = "Cambió el motor o el contexto. Revisá nuevamente el mensaje antes de procesarlo.";
-    if (!stillMatches(input)) {
+    if (!stillMatches(prepared, input)) {
       review = null;
       error = reviewChanged;
       changed();
@@ -411,7 +424,7 @@ export function createConversationPage(
         window: includesWindow ? input.foregroundContext ?? undefined : undefined,
         verifyReview: () => {
           const latest = read();
-          if (disposed || review !== prepared || !stillMatches(latest)) {
+          if (disposed || review !== prepared || !stillMatches(prepared, latest)) {
             review = null;
             throw new Error(reviewChanged);
           }

@@ -723,6 +723,17 @@ pub(crate) fn record_process_started(app: &AppHandle) -> Result<(), String> {
 }
 
 fn snapshot_at(data_root: &Path) -> Result<AuditSnapshot, String> {
+    snapshot_with_limit(data_root, AUDIT_VISIBLE_EVENT_LIMIT)
+}
+
+// Only the aggregate projection reads past the UI list. The IPC audit command
+// still returns at most AUDIT_VISIBLE_EVENT_LIMIT records.
+pub(crate) fn activity_events_at(data_root: &Path) -> Result<(bool, Vec<AuditEvent>), String> {
+    let snapshot = snapshot_with_limit(data_root, usize::MAX)?;
+    Ok((snapshot.healthy, snapshot.events))
+}
+
+fn snapshot_with_limit(data_root: &Path, limit: usize) -> Result<AuditSnapshot, String> {
     let guard = AUDIT_IO_LOCK
         .lock()
         .map_err(|_| "La auditoría R3 está bloqueada")?;
@@ -749,7 +760,7 @@ fn snapshot_at(data_root: &Path) -> Result<AuditSnapshot, String> {
         }
     }
     let total_valid_events = valid_events.len();
-    let visible_from = total_valid_events.saturating_sub(AUDIT_VISIBLE_EVENT_LIMIT);
+    let visible_from = total_valid_events.saturating_sub(limit);
     let events = valid_events.split_off(visible_from);
     Ok(AuditSnapshot {
         schema_version: AUDIT_SCHEMA_VERSION,
@@ -791,6 +802,20 @@ pub(crate) fn audit_snapshot(app: AppHandle) -> Result<AuditSnapshot, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn activity_reads_beyond_the_ui_page_without_expanding_the_public_list() {
+        let root = std::env::temp_dir().join(format!("ceqia-window-{}", Uuid::new_v4()));
+        let (file, _) = audit_paths(&root);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let rows: Vec<_> = (0..351).map(|_| serde_json::to_string(&test_event()).unwrap()).collect();
+        fs::write(&file, rows.join("\n")).unwrap();
+        assert_eq!(snapshot_at(&root).unwrap().events.len(), AUDIT_VISIBLE_EVENT_LIMIT);
+        let (healthy, events) = activity_events_at(&root).unwrap();
+        assert!(healthy);
+        assert_eq!(events.len(), 351);
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     fn test_event() -> AuditEvent {
         AuditEvent {

@@ -16,6 +16,11 @@ pub(super) struct Lesson {
     pub(super) correct_option: usize,
     pub(super) explanation: String,
     pub(super) level: u8,
+    // Generated on demand. Never persist the answer key or change curricular hashes.
+    #[serde(skip)]
+    pub(super) steps: Option<(&'static str, Vec<usize>)>,
+    #[serde(skip)]
+    pub(super) exact_text: bool,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

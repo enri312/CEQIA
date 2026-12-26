@@ -12,6 +12,29 @@ pub(super) fn quiz_body(lesson: &Lesson, offset: usize) -> serde_json::Value {
     let options: Vec<_> = (0..3)
         .map(|index| format!("{index}: {}", lesson.options[(index + offset) % 3]))
         .collect();
+    if lesson.steps.is_some() || lesson.exact_text {
+        let (instruction, schema) = if let Some((fields, expected)) = &lesson.steps {
+            (format!("Primero escribí en calculo una operación matemática breve con su resultado para este ejercicio. Luego transcribí en pasos exactamente {} enteros en este orden: {fields}.", expected.len()),
+                serde_json::json!({"type":"array","items":{"type":"integer"},"minItems":expected.len(),"maxItems":expected.len()}))
+        } else {
+            ("Primero justificá brevemente la elección en calculo. Después copiá en pasos únicamente el texto completo de la opción correcta.".to_owned(),
+                serde_json::json!({"type":"string","minLength":1,"maxLength":MAX_BASIS_CHARS}))
+        };
+        let choices = if lesson.exact_text {
+            (0..3).map(|i|format!("\n- {}",lesson.options[(i+offset)%3])).collect::<String>()
+        } else {String::new()};
+        return serde_json::json!({
+            "model":crate::local_inference::GEMMA_MODEL,"temperature":0,"max_tokens":192,
+            "messages":[
+                {"role":"system","content":format!("{instruction} Respondé en JSON e incluí lessonId.")},
+                {"role":"user","content":format!("LECCION {}\n{}\n{}\nEJERCICIO\n{}{choices}",lesson.id,lesson.title,lesson.content,lesson.question)}
+            ],
+            "response_format":{"type":"json_schema","json_schema":{"name":"verified_steps","strict":true,"schema":{
+                "type":"object","properties":{"calculo":{"type":"string","minLength":1,"maxLength":240},"pasos":schema,"lessonId":{"type":"string","enum":[lesson.id]}},
+                "required":["calculo","pasos","lessonId"],"additionalProperties":false
+            }}}
+        });
+    }
     serde_json::json!({
         "model": crate::local_inference::GEMMA_MODEL, "temperature": 0, "max_tokens": 192,
         "messages": [
@@ -51,13 +74,35 @@ pub(super) fn checked_answer(
         }
         return Ok(answer == variance_solution(offset));
     }
+    if lesson.steps.is_some() || lesson.exact_text {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase", deny_unknown_fields)]
+        struct Evidence { lesson_id: String, calculo: String, pasos: serde_json::Value }
+        let answer: Evidence = serde_json::from_str(text).map_err(|_| "Falta la respuesta del repaso")?;
+        if answer.lesson_id != lesson.id { return Err("Lección incorrecta".into()); }
+        if answer.calculo.trim().is_empty() || answer.calculo.chars().count() > 240 {
+            return Err("Falta la operación del ejercicio".into());
+        }
+        if let Some((_, expected)) = &lesson.steps {
+            let actual: Vec<usize> = serde_json::from_value(answer.pasos)
+                .map_err(|_| "El ejercicio requiere pasos enteros")?;
+            if actual.len() != expected.len() { return Err("Faltan pasos del ejercicio".into()); }
+            return Ok(&actual == expected);
+        }
+        let basis = answer.pasos.as_str().map(str::trim)
+            .filter(|s| !s.is_empty() && s.chars().count() <= MAX_BASIS_CHARS)
+            .ok_or("Falta el texto del ejercicio")?;
+        // The prompt renders each option with this list marker.
+        let basis = basis.strip_prefix("- ").unwrap_or(basis).trim();
+        return Ok(basis.trim_end_matches('.').to_lowercase() == lesson.options[lesson.correct_option].to_lowercase());
+    }
     let answer: QuizAnswer = serde_json::from_str(text)
         .map_err(|_| "La respuesta al ejercicio no cumple el contrato")?;
-    if answer.basis.trim().is_empty() || answer.basis.chars().count() > MAX_BASIS_CHARS {
-        return Err("El ejercicio no recibio una justificacion breve".into());
-    }
     if answer.lesson_id != lesson.id || answer.choice >= 3 {
         return Err("La respuesta no corresponde al ejercicio actual".into());
+    }
+    if answer.basis.trim().is_empty() || answer.basis.chars().count() > MAX_BASIS_CHARS {
+        return Err("El ejercicio no recibio una justificacion breve".into());
     }
     Ok((answer.choice + offset) % 3 == lesson.correct_option)
 }

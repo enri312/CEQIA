@@ -38,6 +38,10 @@ export async function checkReasoning(ui) {
     assert.ok(answer.includes(a) && answer.includes(b),kind+' '+answer);
   }
   const fresh=[
+    ['Si hay actividad entonces hay consumo. Si hay consumo entonces hay registro. No hay registro. ¿Hay actividad?', 'No. Se deduce «no hay registro → por contraposición, no hay consumo → por contraposición, no hay actividad»'],
+    ['¿Cuánto vale 17 + 8 × 6?', 'Resultado: 65.'],
+    ['El depósito está vacío porque falta el material. ¿Cuál es la premisa?', 'premisa expresada es «falta el material»'],
+    ['El suelo está mojado, por eso la pista está cerrada. ¿Cuál es la conclusión?', 'conclusión expresada es «la pista está cerrada»'],
     ['Hay niebla. Si hay niebla entonces baja la visibilidad. ¿Baja la visibilidad?', 'Sí'],
     ['Pintar después de lijar. Lijar después de limpiar. Limpiar. ¿En qué orden?', 'Limpiar → Lijar → Pintar'],
     ['Sara envió la maqueta a Leo. ¿A quién envió la maqueta?', 'Leo'],
@@ -72,5 +76,29 @@ export async function checkReasoning(ui) {
   assert.equal(count('NOD_DOCUMENT_WITHHELD'),4);
   const tools=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);
   assert.ok(tools.length>0 && tools.every(t=>['search_files','read_file'].includes(t)));
+  // Compare the actual Rust snapshot and the visible frame with the same audit window.
+  await ui.click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+  const snapshot = await ui.evaluate('__TAURI_INTERNALS__.invoke("core_activity_snapshot")');
+  const recent=audit.filter(e=>e.timestampMs<=snapshot.generatedAtMs && snapshot.generatedAtMs-e.timestampMs<snapshot.windowMs);
+  const outputs=recent.filter(e=>['LOCAL_REASONING_RETURNED','NOD_DOCUMENT_VERIFIED','NOD_DOCUMENT_WITHHELD'].includes(e.reasonCode));
+  const writes=recent.filter(e=>['CONVERSATION_HISTORY_APPENDED','WORKING_MEMORY_RECORDED'].includes(e.reasonCode));
+  const region=id=>snapshot.regions.find(r=>r.id===id).eventCount;
+  const link=id=>snapshot.links.find(r=>r.id===id).evidenceCount;
+  assert.equal(snapshot.auditHealthy,true);
+  assert.equal(snapshot.windowEventCount,recent.length);
+  assert.equal(outputs.length,results.length);
+  assert.equal(region('output'),outputs.length);
+  assert.equal(link('workspace-output'),outputs.length);
+  assert.equal(region('memory'),writes.length);
+  assert.equal(link('memory-workspace'),0);
+  assert.equal(region('language'),0);
+  assert.equal(link('language-workspace'),0);
+  const visible=await ui.until(async()=>{
+    const text=await ui.evaluate('document.querySelector(".core-activity-provenance")?.textContent');
+    return text?.includes(recent.length+' EVENTOS') && text.includes('SALIDAS '+outputs.length) && text;
+  },'Volumen coincide con el registro de auditoría');
+  await ui.screenshot('volumen-eventos.png');
+  await fs.writeFile(path.join(ui.artifacts,'volume-audit.json'),JSON.stringify({snapshot,visible},null,2));
+  console.log('Volumen',visible);
   await fs.writeFile(path.join(ui.artifacts,'results.json'),JSON.stringify({results,tools},null,2));
 }

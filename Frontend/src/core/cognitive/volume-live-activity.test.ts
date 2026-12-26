@@ -50,3 +50,12 @@ describe("actividad visible respaldada por fuentes nativas", () => {
     expect(projectVolumeLiveActivity(true, "ready", study, confirmedVolumeRecall(receipt), receipt).memory).toContain("Su fibra está iluminada");
   });
 });
+
+it("distingue la espera, el cálculo local, el contexto parcial y una consulta fallida", () => {
+  const message = (recall: typeof receipt) => projectVolumeLiveActivity(true,"ready",study,confirmedVolumeRecall(recall),recall).memory;
+  expect(message({...receipt,phase:"sending",count:0})).toContain("en curso");
+  expect(message({...receipt,phase:"bypassed",responseId:"reasoning:test"})).toContain("Rust");
+  expect(message({...receipt,phase:"bypassed",responseId:"workspace:test"})).toContain("NOD");
+  expect(message({...receipt,contextMode:"limited"})).toContain("parcial");
+  expect(message({...receipt,phase:"failed"})).toContain("falló");
+});

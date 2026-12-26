@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 25 de diciembre de 2026
 
+[Repaso variable y revisión del envío](docs/architecture/P12_REPASO_VARIABLE.md) · Seis lecciones con ejercicios alternativos y refuerzo tras errores. Sigue medir transferencia con preguntas abiertas reservadas y comparar el desempeño con y sin pistas en casos equivalentes. Mantener la prueba de autorización durante el seguimiento de P20.
+
 [Autonomía local de P12](docs/architecture/P12_AUTONOMIA_LOCAL.md) · Detección sin prefijos, elección del cálculo entre documentos mediante preferencias confirmadas y comprobación adicional ante errores repetidos de varianza. Sigue evaluar consultas inéditas, medir activaciones incorrectas en conversación libre y ampliar la práctica a otras familias de problemas.
 
 [Extensión de P08 y P12](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md) · 15 ejercicios locales y 8 consultas multidocumentales en escritorio. Queda evaluar redacciones inéditas y comparar asistentes en condiciones locales equivalentes.

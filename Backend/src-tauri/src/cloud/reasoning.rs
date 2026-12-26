@@ -12,8 +12,20 @@ fn infer(input: &str) -> Option<(&'static str, String)> {
         return None;
     }
     let lower = input.to_lowercase();
+    static PRIORITY: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^¿cu[aá]nto (?:vale|es) ([0-9]{1,9}) *\+ *([0-9]{1,9}) *[×*] *([0-9]{1,9})\?$")
+            .unwrap()
+    });
+    if let Some(m) = PRIORITY.captures(&lower) {
+        let a = m[1].parse::<u64>().ok()?;
+        let b = m[2].parse::<u64>().ok()?;
+        let c = m[3].parse::<u64>().ok()?;
+        let product = b * c;
+        let result = a + product;
+        return Some(("Orden de operaciones", format!("Resultado: {result}. Primero {b} × {c} = {product}. Después {a} + {product} = {result}.")));
+    }
     if let Some((context, goal)) = question(&lower) {
-        if let Some(text) = reading(input) {
+        if let Some(text) = argument(input).or_else(|| reading(input)) {
             return Some(("Lectura literal", text));
         }
         let opposite_goal = opposite(&goal);
@@ -112,6 +124,32 @@ fn opposite(s: &str) -> String {
         .unwrap_or_else(|| format!("no {s}"))
 }
 
+fn argument(body: &str) -> Option<String> {
+    let (context, goal) = question(body)?;
+    let line = context.strip_suffix('.')?;
+    let lower = line.to_lowercase();
+    let (premise, conclusion) = if let Some((a, b)) = lower.split_once(" porque ") {
+        (b, a)
+    } else {
+        lower.split_once(", por eso ")?
+    };
+    if ![premise, conclusion].iter().all(|s| {
+        phrase(s)
+            && !s
+                .split_whitespace()
+                .any(|w| matches!(w, "porque" | "entonces" | "si"))
+            && !s.contains(" por eso ")
+    }) {
+        return None;
+    }
+    let (role, value) = match goal.as_str() {
+        "cuál es la premisa" | "cual es la premisa" => ("premisa", premise),
+        "cuál es la conclusión" | "cual es la conclusion" => ("conclusión", conclusion),
+        _ => return None,
+    };
+    Some(format!("La {role} expresada es «{value}». Texto: «{line}». Esto identifica su función en el argumento, sin confirmar su veracidad."))
+}
+
 fn logic(body: &str) -> Option<String> {
     let (context, goal) = question(body)?;
     let valid = |s: &str| {
@@ -134,9 +172,11 @@ fn logic(body: &str) -> Option<String> {
             if !valid(a) || !valid(b) {
                 return None;
             }
-            rules.push((a, b));
+            rules.push((a.to_owned(), b.to_owned(), false));
+            // Modus tollens requires explicit evidence for the negated consequent.
+            rules.push((opposite(b), opposite(a), true));
         } else if valid(part) {
-            proof.insert(part, part.to_string());
+            proof.insert(part.to_string(), part.to_string());
         } else {
             return None;
         }
@@ -144,12 +184,17 @@ fn logic(body: &str) -> Option<String> {
     // Fixed point. Unknown premises and unsupported cycles do not imply false.
     loop {
         let size = proof.len();
-        for &(a, b) in &rules {
+        for (a, b, reversed) in &rules {
             if proof.contains_key(b) {
                 continue;
             }
             if let Some(path) = proof.get(a) {
-                proof.insert(b, format!("{path} → {b}"));
+                let arrow = if *reversed {
+                    " → por contraposición, "
+                } else {
+                    " → "
+                };
+                proof.insert(b.clone(), format!("{path}{arrow}{b}"));
             }
         }
         if size == proof.len() {
@@ -330,6 +375,23 @@ mod tests {
             .unwrap();
             assert!(text.contains(&a) && text.contains(&b), "{text}");
         }
+    }
+    #[test]
+    fn logical_transfer_needs_explicit_negation() {
+        assert!(logic("Si A entonces B. Si B entonces C. No C. ¿A?")
+            .unwrap()
+            .starts_with("No."));
+        assert!(logic("Si A entonces B. B. ¿A?")
+            .unwrap()
+            .starts_with("No consta"));
+        assert!(logic("Si A entonces B. No A. ¿B?")
+            .unwrap()
+            .starts_with("No consta"));
+        assert!(logic("Si A entonces B. A. No B. ¿B?")
+            .unwrap()
+            .starts_with("Conflicto"));
+        assert!(argument("A porque B porque C. ¿Cuál es la premisa?").is_none());
+        assert!(infer("¿Cuánto vale 2 + 4 × 8? Explicá otro ejemplo").is_none());
     }
     #[test]
     fn leaves_ordinary_requests_alone() {

@@ -1,5 +1,5 @@
 use crate::audit::{
-    validated_visible_events_at, AuditEvent, AuditOutcome, AuditSource, AuditStage,
+    activity_events_at, AuditEvent, AuditOutcome, AuditSource, AuditStage,
 };
 use crate::util::{ceqia_data_root_path, timestamp_ms};
 use serde::Serialize;
@@ -163,6 +163,33 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                     add_region(&mut regions, "workspace", event, weight);
                 }
             }
+            // Saving a turn is a memory write, not evidence of retrieving it.
+            AuditSource::Memory if matches!(event.reason_code.as_str(),
+                "CONVERSATION_HISTORY_APPEND_REQUESTED" | "CONVERSATION_HISTORY_APPENDED"
+                | "WORKING_MEMORY_RECORD_REQUESTED" | "WORKING_MEMORY_RECORDED") => {
+                if event.stage == AuditStage::Execution && event.outcome == AuditOutcome::Success {
+                    add_region(&mut regions, "memory", event, weight);
+                }
+            }
+            // Transport source alone cannot identify a language-model call.
+            AuditSource::Cloud | AuditSource::Capability if matches!(event.reason_code.as_str(),
+                "LOCAL_REASONING_REQUESTED" | "LOCAL_REASONING_RETURNED"
+                | "LOCAL_CALCULATION_CLARIFICATION_REQUESTED" | "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
+                | "LOCAL_CALCULATION_ACCEPTED" | "LOCAL_CALCULATION_VERIFIED"
+                | "LOCAL_MEMORY_CODE_REQUESTED" | "LOCAL_MEMORY_CODE_RETURNED"
+                | "LOCAL_MEMORY_LINKS_ACCEPTED" | "LOCAL_MEMORY_LINKS_RETURNED"
+                | "LOCAL_MEMORY_TIMELINE_ACCEPTED" | "LOCAL_MEMORY_TIMELINE_RETURNED"
+                | "NOD_DOCUMENT_REQUESTED" | "NOD_DOCUMENT_VERIFIED" | "NOD_DOCUMENT_WITHHELD") => {
+                add_region(&mut regions, "workspace", event, weight);
+                if event.stage == AuditStage::Execution && event.outcome == AuditOutcome::Success {
+                    add_region(&mut regions, "output", event, weight);
+                    add_link(&mut links, "workspace-output", weight);
+                    if event.reason_code.starts_with("LOCAL_MEMORY_") {
+                        add_region(&mut regions, "memory", event, weight);
+                        add_link(&mut links, "memory-workspace", weight);
+                    }
+                }
+            }
             AuditSource::Memory => {
                 add_region(&mut regions, "memory", event, weight);
                 add_region(&mut regions, "workspace", event, weight);
@@ -264,7 +291,7 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
 }
 
 fn snapshot_at(data_root: &Path, now_ms: u64) -> Result<CoreActivitySnapshot, String> {
-    let (audit_healthy, events) = validated_visible_events_at(data_root)?;
+    let (audit_healthy, events) = activity_events_at(data_root)?;
     Ok(derive_at(&events, audit_healthy, now_ms))
 }
 
@@ -435,6 +462,33 @@ mod tests {
         assert!(link(&snapshot, "memory-workspace").signal > 0.0);
         assert!(link(&snapshot, "language-workspace").signal > 0.0);
         assert!(link(&snapshot, "workspace-output").signal > 0.0);
+    }
+
+    #[test]
+    fn separates_local_answers_from_model_and_history_from_retrieval() {
+        let mut events = Vec::new();
+        for (source, code) in [
+            (AuditSource::Cloud, "LOCAL_REASONING_RETURNED"),
+            (AuditSource::Cloud, "LOCAL_CALCULATION_VERIFIED"),
+            (AuditSource::Capability, "NOD_DOCUMENT_WITHHELD"),
+            (AuditSource::Memory, "CONVERSATION_HISTORY_APPENDED"),
+            (AuditSource::Memory, "WORKING_MEMORY_RECORDED"),
+        ] {
+            let mut entry = event(source, None, AuditStage::Execution, AuditOutcome::Success, 10);
+            entry.reason_code = code.into();
+            events.push(entry);
+        }
+        let snapshot = derive_at(&events, true, NOW);
+        assert_eq!(region(&snapshot, "language").event_count, 0);
+        assert_eq!(region(&snapshot, "memory").event_count, 2);
+        assert_eq!(link(&snapshot, "memory-workspace").evidence_count, 0);
+        assert_eq!(link(&snapshot, "workspace-output").evidence_count, 3);
+        let mut entry = event(AuditSource::Cloud, None, AuditStage::Execution, AuditOutcome::Success, 1);
+        entry.reason_code = "LOCAL_MEMORY_CODE_RETURNED".into();
+        events.push(entry);
+        let snapshot = derive_at(&events, true, NOW);
+        assert_eq!(link(&snapshot, "memory-workspace").evidence_count, 1);
+        assert_eq!(region(&snapshot, "output").event_count, 4);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 import { affectPalette } from "./affect";
 import type { CoreActivitySnapshot } from "./core-activity";
-import { hasCoreActivitySignal } from "./core-activity";
+import { buildVolumeSignalSnapshot } from "./volume-signals";
 import { resolveCognitiveMemoryAppearance, type CognitiveVolumeNode, type ConfirmedMemoryAssociation } from "./cognitive-volume";
 import { resolveKnowledgeGraphEvidenceQuote } from "../memory/knowledge-graph-volume";
 import type { CognitiveMemoryNode } from "../memory/cognitive-memory";
@@ -43,15 +43,18 @@ const studyStateLabels = { available: "Disponible para conversación", review: "
 const date = new Intl.DateTimeFormat("es-PY", { dateStyle: "medium", timeStyle: "short" });
 const clock = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-export function volumeActivityFrame(activity: CoreActivitySnapshot | null, status: "loading" | "ready" | "unavailable") {
-  const view = status === "ready" && !hasCoreActivitySignal(activity) ? "idle" : status;
+export function volumeActivityFrame(activity: CoreActivitySnapshot | null, status: "loading" | "ready" | "unavailable", nowMs = Date.now()) {
+  const sample = buildVolumeSignalSnapshot(activity, status === "ready", nowMs);
+  const view = status !== "ready" ? status : sample.state === "live" ? "ready" : sample.state === "idle" ? "idle" : "unavailable";
+  const outputs = activity?.regions.find(region => region.id === "output")?.eventCount ?? 0;
   const eventCount = activity?.windowEventCount ?? 0;
   const audit = activity ? (activity.auditHealthy ? "healthy" : "degraded") : "unknown";
   return {
-    status, view, audit, eventCount,
+    status: view === "unavailable" ? view : status, view, audit, eventCount,
     method: activity?.method?.toUpperCase() ?? "R3-RECENCY-MOTOR-V2",
     summary: status === "loading" ? "LEYENDO AUDITORÍA LOCAL…" : status === "unavailable" ? "SNAPSHOT NATIVO NO DISPONIBLE"
-      : `${eventCount} ${eventCount === 1 ? "EVENTO" : "EVENTOS"} / ${Math.round((activity?.windowMs ?? 0) / 60_000)} MIN · SEÑAL ${(activity?.overallSignal ?? 0).toFixed(3)} · ${activity?.auditHealthy ? "AUDITORÍA ÍNTEGRA" : "AUDITORÍA CON LÍNEAS INVÁLIDAS"}`,
+      : view === "unavailable" ? sample.description
+      : `${eventCount} ${eventCount === 1 ? "EVENTO" : "EVENTOS"} / ${Math.round((activity?.windowMs ?? 0) / 60_000)} MIN · SALIDAS ${outputs} · INTENSIDAD ESTIMADA ${sample.overallSignal.toFixed(2)} · MUESTRA ${clock.format(activity!.generatedAtMs)}`,
   };
 }
 

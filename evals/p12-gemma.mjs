@@ -5,6 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import net from 'node:net';
+const generalized = process.argv.includes('--generalized');
 const memoryTransfer = process.argv.includes('--memory-transfer');
 const expandedWork = process.argv.includes('--independent-expanded');
 const checkWork = process.argv.includes('--independent-check');
@@ -24,7 +25,7 @@ const dir=await mkdtemp('runtime/artifacts/p12-gemma-');
 console.log(dir);
 const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b13368/bin/llama-server.exe'),
   ['-m',path.join(home,'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'),'--host','127.0.0.1','--port',String(port),
-   '-c','4096','-np','1','-ngl',independentWork || procedureRevision ? '24' : memoryTransfer ? '12' : '0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
+   '-c','4096','-np','1','-ngl',generalized ? '4' : independentWork || procedureRevision ? '24' : memoryTransfer ? '12' : '0','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent'],
   {windowsHide:true,stdio:'ignore'});
 const rows=[];
 try {
@@ -34,7 +35,7 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  if (process.argv.includes('--tutor') || memoryTransfer || independentWork || procedureRevision) {
+  if (generalized || process.argv.includes('--tutor') || memoryTransfer || independentWork || procedureRevision) {
     const environment = {...process.env, CEQIA_QUIZ_PORT:String(port)};
     if (memoryTransfer) environment.CEQIA_P12_TRANSFER_REPORT = path.resolve(dir,'memory-transfer.json');
     if (independentWork) environment.CEQIA_P12_WORK_REPORT = path.resolve(dir,'independent-work.json');
@@ -42,7 +43,7 @@ try {
     delete environment.CEQIA_P12_EXPANDED;
     if (checkWork) environment.CEQIA_P12_CHECK='1';
     if (expandedWork) environment.CEQIA_P12_EXPANDED='1';
-    const test=spawn('cargo',['test','--locked','--no-default-features','--lib',independentWork ? 'live_independent_work' : procedureRevision ? 'live_procedure_revision' : 'live_adaptive_practice','--','--ignored','--nocapture'],{
+    const test=spawn('cargo',['test','--locked','--no-default-features','--lib',generalized ? 'live_generalized' : independentWork ? 'live_independent_work' : procedureRevision ? 'live_procedure_revision' : 'live_adaptive_practice','--','--ignored','--nocapture'],{
       cwd:'Backend/src-tauri',env:environment,windowsHide:true,stdio:'inherit'});
     const [code]=await once(test,'exit');
     assert.equal(code,0);
