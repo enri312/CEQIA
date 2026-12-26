@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Primer piloto LoRA** · [Cuaderno para Lightning AI y verificación local](docs/architecture/P12_PILOTO_01.md). Cinco pasos con 40 ejemplos de entrenamiento y 20 de validación. Las opciones iniciales solo comprueban datos. El entrenamiento con Gemma completo sigue pendiente.
+
 **Preparación de LoRA** · [Referencia de Gemma 4 E2B y guía para Lightning AI](docs/architecture/P12_LORA_STUDIO.md). Gemma acertó 68/100 decisiones antes del ajuste. Hay 1200 ejemplos de entrenamiento y 240 de validación. Se probó la mecánica de LoRA en CPU con pesos aleatorios. El modelo instalado se conserva.
 
 **Gemma 4 E2B y selección de herramientas** · [Piloto de 72 decisiones y criterio para LoRA](docs/architecture/P12_GEMMA_LORA.md). La mejor variante acertó 11/24. Rust conserva el control de permisos. El generador v2 prepara 576 ejemplos ficticios.

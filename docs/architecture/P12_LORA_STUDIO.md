@@ -46,7 +46,9 @@ python -B evals/training/lightning/package_lora.py $lote
 
 Para obtener las métricas de una nueva ejecución, indicar al comando report.mjs el summary.json de la carpeta impresa por benchmark.mjs. La publicación contiene el código y los registros de decisiones sin los textos generados. El ZIP local se construye por lista cerrada y se comprueban ambos SHA-256 al extraerlo.
 
-## Prueba de entrenamiento
+## Prueba de entrenamiento original
+
+El [piloto 01](P12_PILOTO_01.md) actualiza la selección de ejemplos y las instrucciones de reproducción. Los diez casos por partición descritos abajo corresponden al commit b139b7d.
 
 Se usó Python 3.13, torch 2.16.0+cpu y las dependencias de [Lightning](../../evals/training/lightning/README.md) en un entorno aislado. Ejecutar `python train.py data --mode smoke` desde el paquete. Con pesos aleatorios y dos capas de texto de Gemma 4, se entrenaron 1792 parámetros LoRA en diez ejemplos, se validaron otros diez y se comprobó la pérdida de una muestra tras guardar y recargar. Este ensayo utiliza bytes en vez del tokenizador real y comprueba la mecánica. No estima mejora del modelo.
 

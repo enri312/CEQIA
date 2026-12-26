@@ -1,4 +1,6 @@
 import tempfile
+import json
+from collections import Counter
 import unittest
 from hashlib import sha256
 from pathlib import Path
@@ -25,6 +27,34 @@ class GuardTests(unittest.TestCase):
                 (root/"train.jsonl").write_bytes(data+b" ")
                 with self.assertRaises(ValueError):
                     train.load(root)
+
+    def test_selection(self):
+        rows = [[{}, {"content":json.dumps({"consulta":"tema "+str(i)})},
+                 {"content":json.dumps({"accion":a})}] for a in range(10) for i in range(8)]
+        ids = train.pilot_indices(rows,4)
+        self.assertEqual(ids,train.pilot_indices(rows,4))
+        self.assertEqual(len(set(ids)),40)
+        self.assertEqual(Counter(i//8 for i in ids),dict.fromkeys(range(10),4))
+        self.assertRaises(ValueError,train.pilot_indices,rows,9)
+        self.assertRaises(ValueError,train.pilot_indices,rows[8:],2)
+
+    def test_permissions(self):
+        rows = []
+        for i in range(4):
+            ok = dict(consulta="dato "+str(i),archivos=["a"],leccionVigente=True,lecturaAutorizada=True)
+            denied = ok.copy()
+            if i%2:
+                del denied["lecturaAutorizada"]
+            else:
+                denied["lecturaAutorizada"] = False
+            for action in ["read_file","abstener",*map(str,range(8))]:
+                state = denied if action=="abstener" else ok
+                rows.append([{},{"content":json.dumps(state)},{"content":json.dumps({"accion":action})}])
+        indices = train.pilot_indices(rows,4)
+        self.assertEqual(indices[:4],[0,10,20,30])
+        self.assertEqual(indices[4:8],[1,11,21,31])
+        rows[1][1]["content"] = rows[0][1]["content"]
+        self.assertRaises(ValueError,train.pilot_indices,rows,4)
 
     def test_prefix(self):
         class Fake:

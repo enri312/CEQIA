@@ -1,6 +1,10 @@
 # CEQIA · Piloto LoRA en Lightning AI Studio
 
-Trabajá en un Studio privado, primero en CPU. Descomprimí el paquete en un directorio vacío. Contiene este documento, train.py, requirements.txt y dos JSONL sintéticos en data. No necesitás clonar el proyecto ni subir conversaciones, registros, GGUF, resultados o preguntas del examen.
+Trabajá en un Studio privado, primero en CPU. Descomprimí el paquete en un directorio vacío. Contiene este documento, train.py, requirements.txt, piloto.ipynb y dos JSONL sintéticos en data. No necesitás clonar el proyecto ni subir conversaciones, registros, GGUF, resultados o preguntas del examen.
+
+## Cuaderno o terminal
+
+Abrí piloto.ipynb en la carpeta descomprimida para usarlo por etapas. Con las opciones predeterminadas solo se verifican las huellas. Instalá las dependencias desde la terminal del mismo entorno antes del ensayo de CPU. Las órdenes de abajo son la alternativa por terminal. No hace falta ejecutar las dos rutas.
 
 ## Preparación
 
@@ -13,7 +17,7 @@ python -m pip check
 python train.py data --mode smoke
 ```
 
-La primera orden solo comprueba los archivos y sus huellas. La segunda instala las bibliotecas de entrenamiento. smoke usa un Gemma 4 diminuto aleatorio, codificación por bytes y diez ejemplos por partición. Descarta ese adaptador para uso real.
+La primera orden solo comprueba los archivos y sus huellas. La segunda instala las bibliotecas de entrenamiento. smoke usa un Gemma 4 diminuto aleatorio, codificación por bytes y 40 ejemplos de entrenamiento y 20 de validación. Descarta ese adaptador para uso real.
 
 ## GPU y modelo completo
 
@@ -30,7 +34,7 @@ export REVISION=REEMPLAZAR_POR_SHA
 python train.py data --mode pilot --revision "$REVISION"
 ```
 
-El piloto ejecuta diez ejemplos por partición. Revisá memoria, pérdida finita, artefactos y presupuesto antes de decidir si ejecutar la época completa, que parte otra vez del modelo base.
+El piloto usa cuatro ejemplos por acción para entrenar y dos por acción para validar. Selecciona temas diferentes dentro de cada acción. Los casos read_file y abstener forman pares con permiso concedido, ausente o denegado. Son cinco pasos del optimizador. El informe run.json conserva índices, semilla, consumo máximo asignado por PyTorch, duración, pérdida previa, posterior y al recargar. La memoria asignada por PyTorch no incluye todo el uso del sistema. La pérdida no mide la precisión de selección de herramientas. Revisá memoria, pérdida finita, artefactos y presupuesto antes de decidir si ejecutar la época completa, que parte otra vez del modelo base.
 
 ```bash
 python train.py data --mode train --revision "$REVISION"

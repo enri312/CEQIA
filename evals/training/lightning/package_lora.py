@@ -1,4 +1,4 @@
-"""Package only the verified synthetic splits and the three runtime files."""
+"""Package only the verified synthetic splits and the Studio files."""
 import argparse
 import tempfile
 import zipfile
@@ -11,9 +11,9 @@ parser.add_argument("data", type=Path)
 args = parser.parse_args()
 load(args.data)
 folder = Path(__file__).parent
-output = Path(tempfile.mkdtemp(prefix="studio-", dir=args.data.parent)) / "CEQIA-LoRA-v3.zip"
+output = Path(tempfile.mkdtemp(prefix="studio-", dir=args.data.parent)) / "CEQIA-LoRA-piloto-01.zip"
 with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
-    for name in ("train.py", "README.md", "requirements.txt"):
+    for name in ("train.py", "README.md", "requirements.txt", "piloto.ipynb"):
         archive.write(folder / name, name)
     for name in EXPECTED:
         archive.write(args.data / name, "data/" + name)

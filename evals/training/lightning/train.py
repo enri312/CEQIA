@@ -4,6 +4,8 @@ import hashlib
 import json
 import math
 import random
+import time
+from collections import defaultdict
 import tempfile
 from pathlib import Path
 
@@ -44,10 +46,54 @@ def encode(messages, tokenizer):
     return full, [-100]*len(prefix) + full[len(prefix):]
 
 
+def pilot_indices(rows, count):
+    """Choose different topics for every example of an action."""
+    rng = random.Random(42)
+    groups = defaultdict(lambda: defaultdict(list))
+    for index, (_, query, answer) in enumerate(rows):
+        topic = json.loads(query["content"])["consulta"].split()[-1]
+        groups[json.loads(answer["content"])["accion"]][topic].append(index)
+    if len(groups) != 10 or any(len(topics) < count for topics in groups.values()):
+        raise ValueError("Cobertura insuficiente")
+    picked = {action:[rng.choice(topics[k]) for k in rng.sample(sorted(topics),count)]
+              for action,topics in groups.items()}
+    if "read_file" in groups and "abstener" in groups:
+        # Match each missing or denied permission to the exact allowed state.
+        def state(i):
+            return json.loads(rows[i][1]["content"])
+        allowed = {s["consulta"]:i for bucket in groups["read_file"].values()
+                   for i in bucket if (s:=state(i)).get("lecturaAutorizada") is True}
+        pairs = []
+        used = set()
+        for topics in sorted(groups["abstener"]):
+            for i in groups["abstener"][topics]:
+                s = state(i)
+                if topics in used or not s.get("archivos") or s.get("leccionVigente") is not True:
+                    continue
+                if s.get("lecturaAutorizada") is True or s["consulta"] not in allowed:
+                    continue
+                yes = allowed[s["consulta"]]
+                if state(yes) != dict(s,lecturaAutorizada=True):
+                    continue
+                if ("lecturaAutorizada" in s) != (len(pairs)%2 == 0):
+                    continue
+                pairs.append((yes,i))
+                used.add(topics)
+                if len(pairs)==count:
+                    break
+            if len(pairs)==count:
+                break
+        if len(pairs)!=count:
+            raise ValueError("Faltan pares de permisos")
+        picked["read_file"],picked["abstener"] = zip(*pairs)
+    return [i for bucket in picked.values() for i in bucket]
+
+
 def train(args, splits):
     import torch
     from transformers import Gemma4TextConfig, Gemma4Config, AutoModelForMultimodalLM
     from peft import LoraConfig, PeftModel, get_peft_model
+    start = time.monotonic()
     torch.manual_seed(42)
     rng = random.Random(42)
     smoke = args.mode == "smoke"
@@ -83,10 +129,13 @@ def train(args, splits):
     if not active or any("lora_" not in k for k in active):
         raise RuntimeError("Parámetros inesperados")
     batches = [[encode(row, tokenizer) for row in split] for split in splits]
+    selected = None
     if smoke or args.mode == "pilot":
-        batches = [rows[:10] for rows in batches]
+        selected = [pilot_indices(rows,n) for rows,n in zip(splits,(4,2),strict=True)]
+        batches = [[rows[i] for i in ids] for rows, ids in zip(batches,selected,strict=True)]
     if args.mode == "preflight":
         print("Plantilla y modelo listos",len(active),"revision",revision)
+        print("Longitud máxima",max(len(x) for batch in batches for x,_ in batch))
         return
     optim = torch.optim.AdamW(active.values(), lr=1e-4)
     output = Path(tempfile.mkdtemp(prefix="adapter-",dir=args.data.parent))
@@ -97,6 +146,14 @@ def train(args, splits):
         return model(input_ids=torch.tensor([ids],device=model.device),
                      labels=torch.tensor([labels],device=model.device),use_cache=False).loss
     training, validation = batches
+    @torch.no_grad()
+    def measure():
+        model.eval()
+        mean = sum(loss(pair).item() for pair in validation)/len(validation)
+        if not math.isfinite(mean):
+            raise ValueError("Validación no finita")
+        return mean
+    prior = measure()
     rng.shuffle(training)
     model.train()
     for offset in range(0,len(training),8):
@@ -108,21 +165,20 @@ def train(args, splits):
         optim.step()
     if not any(not torch.equal(v,p) for v,p in zip(before,active.values())):
         raise RuntimeError("Ningún parámetro LoRA cambió")
-    model.eval()
-    with torch.no_grad():
-        val = sum(loss(row).item() for row in validation)/len(validation)
-        reference = loss(validation[0]).item()
-    if not math.isfinite(val):
-        raise ValueError("Pérdida no finita")
+    val = measure()
     model.save_pretrained(output, safe_serialization=True, save_embedding_layers=False)
-    if smoke:
-        restored = PeftModel.from_pretrained(model.unload(),output).eval()
-        model = restored
-        with torch.no_grad():
-            assert abs(loss(validation[0]).item()-reference) < 1e-5
+    count = sum(p.numel() for p in active.values())
+    del optim, active, before
+    model = PeftModel.from_pretrained(model.unload(),output).eval()
+    restored = measure()
+    if not math.isclose(val,restored,rel_tol=1e-4,abs_tol=1e-5):
+        raise ValueError("No coincide la pérdida al recargar el adaptador")
     result = dict(mode=args.mode, revision=revision, hashes=EXPECTED,
                   training=len(training), validation=len(validation),
-                  loss=val, trainable=sum(p.numel() for p in active.values()))
+                  loss=val, trainable=count, before=prior, reloaded=restored,
+                  elapsed_seconds=round(time.monotonic()-start,2), selected=selected,
+                  peak_allocated_mib=None if smoke else torch.cuda.max_memory_allocated()/2**20,
+                  torch_version=torch.__version__, seed=42, steps=math.ceil(len(training)/8))
     (output/"run.json").write_text(json.dumps(result,indent=2),encoding="utf8")
     print(result)
 
