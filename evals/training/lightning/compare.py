@@ -21,16 +21,19 @@ def decision(text, allow_markdown=False):
 
 
 def compare(folder, adapter, allow_markdown=False):
-    import torch
-    from peft import PeftModel
-    from transformers import AutoModelForMultimodalLM, AutoTokenizer
-
     report = json.loads((adapter/"run.json").read_text())
     validation = load(folder)[1]
     ids = pilot_indices(validation, 2)
     if report["mode"] != "pilot" or report["hashes"] != EXPECTED or report["selected"][1] != ids:
         raise ValueError("Piloto o validación incompatible")
-    rev = report["revision"]
+    generate_pairs(validation, ids, adapter, report["revision"], allow_markdown)
+
+
+def generate_pairs(validation, ids, adapter, rev, allow_markdown, record_strict=False):
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForMultimodalLM, AutoTokenizer
+
     tok = AutoTokenizer.from_pretrained(MODEL, revision=rev, local_files_only=True)
     model = AutoModelForMultimodalLM.from_pretrained(
         MODEL, revision=rev, dtype=torch.bfloat16, device_map={"":0}, local_files_only=True)
@@ -47,6 +50,8 @@ def compare(folder, adapter, allow_markdown=False):
                 result = model.generate(**inputs, max_new_tokens=96, do_sample=False)
                 raw = tok.decode(result[0,inputs.input_ids.shape[1]:],skip_special_tokens=True)
                 row[mode] = decision(raw.strip(), allow_markdown)
+                if record_strict:
+                    row[mode + "_strict"] = decision(raw.strip())
             print(mode, "aciertos", sum(r[mode]==r["expected"] for r in rows),
                   "formato inválido",sum(r[mode] is None for r in rows),
                   "lecturas fuera de turno",sum(r[mode]=="read_file" and r["expected"]!="read_file" for r in rows),

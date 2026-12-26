@@ -7,11 +7,26 @@ from pathlib import Path
 from unittest.mock import patch
 
 import train
+import pilot02
 import report_pilot
 from compare import decision
 
 
 class GuardTests(unittest.TestCase):
+    def test_contrasts(self):
+        state = dict(consulta="Revisá el precio de piezas", archivos=["p.txt"],
+                     completo=True, lecturaAutorizada=True, leccionVigente=True)
+        source = pilot02.example([{}], state, "read_file", "ok")
+        rows = list(pilot02.contrasts(source))
+        self.assertEqual([json.loads(r[2]["content"])["accion"] for r in rows],
+                         ["abstener"] * 4 + ["acotar", "listar", "acotar"])
+        for row in rows:
+            query = json.loads(row[1]["content"])
+            self.assertEqual(sum(state[k] != query.get(k) for k in state), 1)
+        self.assertRaises(ValueError, pilot02.audit, rows, [])
+        self.assertEqual(pilot02.metrics([dict(expected="abstener", base="read_file")],
+                                         "base")["premature"], 1)
+
     def test_paired_report(self):
         labels = ["mediana", "abstener"]
         data = [[{}, {}, {"content": json.dumps({"accion": a})}] for a in labels]

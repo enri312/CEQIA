@@ -159,7 +159,7 @@ def train(args, splits):
         raise RuntimeError("Parámetros inesperados")
     batches = [[encode(row, tokenizer) for row in split] for split in splits]
     selected = None
-    if smoke or args.mode == "pilot":
+    if args.mode == "pilot" or (smoke and not getattr(args, "pilot02", False)):
         selected = [pilot_indices(rows,n) for rows,n in zip(splits,(4,2),strict=True)]
         batches = [[rows[i] for i in ids] for rows, ids in zip(batches,selected,strict=True)]
     if args.mode == "preflight":
@@ -210,6 +210,7 @@ def train(args, splits):
                   torch_version=torch.__version__, seed=42, steps=math.ceil(len(training)/8))
     (output/"run.json").write_text(json.dumps(result,indent=2),encoding="utf8")
     print(result)
+    return output
 
 
 if __name__ == "__main__":
