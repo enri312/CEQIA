@@ -41,6 +41,8 @@ pub(crate) struct CoreActivitySnapshot {
     audit_healthy: bool,
     visible_event_count: usize,
     window_event_count: usize,
+    nod_calculations: usize,
+    nod_recalled: usize,
     latest_event_at_ms: Option<u64>,
     overall_signal: f64,
     regions: Vec<CoreActivityRegion>,
@@ -144,6 +146,8 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
     let mut regions = empty_regions();
     let mut links = empty_links();
     let mut window_event_count = 0;
+    let mut nod_calculations = 0;
+    let mut nod_recalled = 0;
     let mut overall_weight = 0.0;
     let mut latest_event_at_ms = None;
 
@@ -179,12 +183,17 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                 | "LOCAL_MEMORY_CODE_REQUESTED" | "LOCAL_MEMORY_CODE_RETURNED"
                 | "LOCAL_MEMORY_LINKS_ACCEPTED" | "LOCAL_MEMORY_LINKS_RETURNED"
                 | "LOCAL_MEMORY_TIMELINE_ACCEPTED" | "LOCAL_MEMORY_TIMELINE_RETURNED"
+                | "NOD_RECALLED_VERIFIED" | "NOD_STUDY_VERIFIED"
                 | "NOD_DOCUMENT_REQUESTED" | "NOD_DOCUMENT_VERIFIED" | "NOD_DOCUMENT_WITHHELD") => {
                 add_region(&mut regions, "workspace", event, weight);
                 if event.stage == AuditStage::Execution && event.outcome == AuditOutcome::Success {
                     add_region(&mut regions, "output", event, weight);
                     add_link(&mut links, "workspace-output", weight);
-                    if event.reason_code.starts_with("LOCAL_MEMORY_") {
+                    let recalled = event.reason_code == "NOD_RECALLED_VERIFIED";
+                    let study = recalled || event.reason_code == "NOD_STUDY_VERIFIED";
+                    if study { nod_calculations += 1; }
+                    if recalled { nod_recalled += 1; }
+                    if study || event.reason_code.starts_with("LOCAL_MEMORY_") {
                         add_region(&mut regions, "memory", event, weight);
                         add_link(&mut links, "memory-workspace", weight);
                     }
@@ -283,6 +292,8 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
         audit_healthy,
         visible_event_count: events.len(),
         window_event_count,
+        nod_calculations,
+        nod_recalled,
         latest_event_at_ms,
         overall_signal: (overall_weight / 4.0).clamp(0.0, 1.0),
         regions,
@@ -489,6 +500,21 @@ mod tests {
         let snapshot = derive_at(&events, true, NOW);
         assert_eq!(link(&snapshot, "memory-workspace").evidence_count, 1);
         assert_eq!(region(&snapshot, "output").event_count, 4);
+    }
+
+    #[test]
+    fn only_completed_document_calculations_count_as_transfer() {
+        let mut ok = event(AuditSource::Capability, None, AuditStage::Execution, AuditOutcome::Success, 10);
+        ok.reason_code = "NOD_RECALLED_VERIFIED".into();
+        let mut study = event(AuditSource::Capability, None, AuditStage::Execution, AuditOutcome::Success, 10);
+        study.reason_code = "NOD_STUDY_VERIFIED".into();
+        let mut err = event(AuditSource::Capability, None, AuditStage::Error, AuditOutcome::Error, 10);
+        err.reason_code = "NOD_RECALLED_VERIFIED".into();
+        let s=derive_at(&[ok,study,err],true,NOW);
+        assert_eq!((s.nod_calculations,s.nod_recalled),(2,1));
+        assert_eq!(link(&s,"memory-workspace").evidence_count,2);
+        assert_eq!(region(&s,"output").event_count,2);
+        assert_eq!(region(&s,"language").event_count,0);
     }
 
     #[test]

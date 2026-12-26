@@ -425,3 +425,59 @@ fn procedures_recompute_new_inputs_and_reject_wrong_keys_or_history() {
     }
     assert_eq!(checked, 384);
 }
+
+#[test]
+fn transfer_only_approved_corrections_into_new_document_values() {
+    use super::super::transfer::application;
+    let store = Store::new();
+    for (id, method, expected) in [
+        ("statistics-1", "media", "Media: 4."),
+        ("statistics-2", "mediana", "Mediana: 3."),
+    ] {
+        let lesson = curriculum()
+            .unwrap()
+            .into_iter()
+            .find(|l| l.id == id)
+            .unwrap();
+        save_attempt(
+            &store.0,
+            &lesson,
+            0,
+            Ok(reply(&lesson, lesson.correct_option)),
+            None,
+            None,
+            NOW,
+            || true,
+        )
+        .unwrap();
+        let data = "[-1.5, 2, 4, 11.5]";
+        assert!(!application(&store.0, method, data).unwrap().1);
+        for choice in [1, 0] {
+            let task = variants::next(&lesson, &read_at(&store.0).unwrap());
+            save_review(
+                &task,
+                &store.0,
+                &lesson,
+                0,
+                Ok(worked(&task, choice)),
+                None,
+                None,
+                NOW,
+                || true,
+            )
+            .unwrap();
+            if choice == 1 {
+                assert!(application(&store.0, method, data).is_err());
+            }
+        }
+        let (answer, used) = application(&store.0, method, data).unwrap();
+        assert!(used && answer.contains(expected), "{answer}");
+        assert!(application(&store.0, method, "[1,2.0001]").is_err());
+    }
+    if let Ok(path) = std::env::var("CEQIA_TEST_TRANSFER_SNAPSHOT") {
+        let mut sample = read_at(&store.0).unwrap();
+        sample.enabled = false;
+        sample.last_completed_at = Some(NOW.into());
+        std::fs::write(path, serde_json::to_vec(&sample).unwrap()).unwrap();
+    }
+}

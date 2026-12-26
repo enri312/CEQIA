@@ -48,7 +48,12 @@ fn readings(data: &str) -> Result<Vec<i128>, String> {
         .collect()
 }
 
-pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, String> {
+#[cfg(test)]
+fn apply(root: &Path, task: &str, data: &str) -> Result<String, String> {
+    application(root, task, data).map(|(text, _)| text)
+}
+
+pub(crate) fn application(root: &Path, task: &str, data: &str) -> Result<(String, bool), String> {
     let id = match task.to_lowercase().as_str() {
         "media" | "promedio" | "media aritmética" => "statistics-1",
         "mediana" => "statistics-2",
@@ -62,9 +67,29 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
         .find(|r| r.lesson_id == id && r.active && r.last_passed)
         .ok_or("La lección solicitada no tiene una aprobación vigente en Autoestudio.")?;
 
+    // read_at replays the original proof. Never reuse its operands or answer.
+    use super::resolver::Method;
+    let method = lesson
+        .repair
+        .as_ref()
+        .and_then(|r| r.solution.as_ref())
+        .map(|s| s.method);
     let n = xs.len() as i128;
     let result = match id {
-        "statistics-1" | "statistics-2" => center(&xs, id == "statistics-2")?.2,
+        "statistics-1" | "statistics-2" => {
+            let median = match (id, method) {
+                ("statistics-1", None | Some(Method::Mean)) => false,
+                ("statistics-2", None | Some(Method::Median)) => true,
+                _ => return Err(CHECK.into()),
+            };
+            let (_, _, answer) = center(&xs, median)?;
+            let check = if median {
+                "rango de las posiciones centrales"
+            } else {
+                "suma de las desviaciones igual a cero"
+            };
+            format!("{answer}\nComprobación en Rust: {check}.")
+        }
         _ => {
             let work = Variance::compute(&xs);
             if !work.valid(&xs) {
@@ -74,9 +99,17 @@ pub(crate) fn apply(root: &Path, task: &str, data: &str) -> Result<String, Strin
                 fraction(work.sum,n*SCALE),fraction(work.squares,n*n*SQUARED),work.divisor,fraction(work.numerator,n*n*work.divisor*SQUARED),fraction(pairs(&xs),SQUARED),n,work.divisor)
         }
     };
-    Ok(format!(
-        "{result}\nLección: {} ({id}) · {}.",
-        lesson.title, lesson.source_title
+    let origin = if method.is_some() {
+        "Procedimiento recuperado de una corrección verificada de Autoestudio."
+    } else {
+        "Método de la lección aprobada en Autoestudio."
+    };
+    Ok((
+        format!(
+            "{result}\n{origin}\nLección: {} ({id}) · {}.",
+            lesson.title, lesson.source_title
+        ),
+        method.is_some(),
     ))
 }
 

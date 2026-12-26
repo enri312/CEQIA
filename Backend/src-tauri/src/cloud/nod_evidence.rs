@@ -266,19 +266,51 @@ fn criterion(decision: &str) -> Result<(Method, bool), String> {
     Ok((method, highest))
 }
 
+// The avatar can request a single explicit numeric field, never a raw read or a workspace action.
+pub(super) fn avatar_statistic(message: &str) -> bool {
+    if message.chars().count() > 400 || message.contains(['\n', '\r']) || !requested(message) {
+        return false;
+    }
+    let normalized;
+    let text = if message.trim().to_lowercase().starts_with(PREFIX) {
+        message.trim()
+    } else {
+        let Ok(s) = natural(message) else {
+            return false;
+        };
+        normalized = s;
+        normalized.as_str()
+    };
+    let Some((prefix, body)) = text.split_once(':') else {
+        return false;
+    };
+    let parts = body.split('|').map(str::trim).collect::<Vec<_>>();
+    let [file, key, operation] = parts.as_slice() else {
+        return false;
+    };
+    prefix.trim().to_lowercase() == PREFIX
+        && file.split('/').all(name_valid)
+        && name_valid(key)
+        && (file.to_lowercase().ends_with(".md") || file.to_lowercase().ends_with(".txt"))
+        && matches!(
+            operation.to_lowercase().as_str(),
+            "media" | "media aritmética" | "promedio" | "mediana" | "varianza muestral"
+        )
+}
+
 pub(super) fn query(
     root: &Path,
     message: &str,
     titles: &[(String, Option<String>)],
-) -> Result<(String, bool), String> {
+) -> Result<(String, bool, Option<bool>), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
     }
     if let Some(result) = multi::rank(root, message, titles) {
-        return result.map(|answer| (answer, true));
+        return result.map(|answer| (answer, true, None));
     }
     if let Some(result) = multi::compare(root, message) {
-        return result.map(|answer| (answer, false));
+        return result.map(|answer| (answer, false, None));
     }
     let plan = comparison(root, message, titles)?;
     let normalized;
@@ -317,6 +349,7 @@ pub(super) fn query(
     let read = || execute_read_only_tool(root, &python, "read_file", &json!({"subpath":path}));
     let first = read()?;
     let (text, hash) = checked(&first, path)?;
+    let mut calculation = None;
     let answer = if let Some(Plan {
         keys,
         highest,
@@ -349,7 +382,11 @@ pub(super) fn query(
         let (line, quote, value) = field(text, key)?;
         let result = match tail {
             [] => String::new(),
-            [task] => format!("{}\n", transfer::apply(root, task, value)?),
+            [task] => {
+                let (answer, recalled) = transfer::application(root, task, value)?;
+                calculation = Some(recalled);
+                format!("{answer}\n")
+            }
             _ => return Err(USAGE.into()),
         };
         format!("{result}Fuente: {path}, línea {line}.\nCita literal: «{quote}»")
@@ -369,6 +406,7 @@ pub(super) fn query(
     Ok((
         format!("{answer}{citation}\nSHA-256: {hash}"),
         evidence.is_some(),
+        calculation,
     ))
 }
 
@@ -395,7 +433,10 @@ mod tests {
                 "mediana",
             ),
             ("¿Qué dice Ventas en informe.md?", "Ventas"),
-            ("Según informe.md, ¿cuál es la mediana de Ventas?", "mediana"),
+            (
+                "Según informe.md, ¿cuál es la mediana de Ventas?",
+                "mediana",
+            ),
             ("Según el archivo datos.txt, ¿qué dice Pedido?", "Pedido"),
         ] {
             assert!(requested(q));

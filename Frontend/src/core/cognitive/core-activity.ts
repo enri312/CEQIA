@@ -28,6 +28,8 @@ export type CoreActivitySnapshot = {
   auditHealthy: boolean;
   visibleEventCount: number;
   windowEventCount: number;
+  nodCalculations?: number;
+  nodRecalled?: number;
   latestEventAtMs: number | null;
   overallSignal: number;
   regions: CoreActivityRegion[];
@@ -102,7 +104,8 @@ function parseLink(value: unknown): CoreActivityLink {
 
 export function parseCoreActivitySnapshot(value: unknown): CoreActivitySnapshot {
   if (!isObject(value)
-    || !exactKeys(value, snapshotKeys)
+    || !(exactKeys(value, snapshotKeys) || (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled"])
+      && count(value.nodCalculations) && count(value.nodRecalled) && value.nodRecalled <= value.nodCalculations))
     || value.schemaVersion !== 2
     || !count(value.generatedAtMs) || value.generatedAtMs === 0
     || value.method !== "r3-recency-motor-v2"
@@ -119,7 +122,9 @@ export function parseCoreActivitySnapshot(value: unknown): CoreActivitySnapshot 
   }
   const regions = value.regions.map(parseRegion);
   const links = value.links.map(parseLink);
-  if (regions.length !== regionIds.length
+  if ((typeof value.nodCalculations === "number" && (value.nodCalculations > value.windowEventCount
+      || value.nodCalculations > (regions.find(r => r.id === "output")?.eventCount ?? 0)))
+    || regions.length !== regionIds.length
     || links.length !== linkIds.length
     || new Set(regions.map((item) => item.id)).size !== regionIds.length
     || new Set(links.map((item) => item.id)).size !== linkIds.length

@@ -43,6 +43,8 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
   const memory = recall.phase === "failed" ? "La consulta falló. No se confirmó el uso de recuerdos."
     : recall.phase === "responded" && recall.contextMode === "limited" ? "Contexto parcial. No se pueden identificar todas las fichas incluidas."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("reasoning:") ? "Última respuesta calculada en Rust, sin recuerdos."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:recalled:") ? "NOD leyó el campo. Rust reutilizó una corrección de Autoestudio y verificó el cálculo."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:study:") ? "NOD leyó el campo. Rust verificó el cálculo con una lección aprobada."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:") ? "Última consulta de NOD sin fichas confirmadas en el contexto."
     : receipt.size > 0 ? receipt.size === 1
     ? "1 recuerdo se incluyó como contexto en la última respuesta. Su fibra está iluminada."

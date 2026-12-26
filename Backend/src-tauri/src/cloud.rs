@@ -589,8 +589,8 @@ fn validate_avatar_text_request(request: &CloudRequest) -> Result<(), String> {
         || crate::media::actions::clarification(message).is_some()
         || crate::desktop_actions::direct_target(message).is_some()
         || crate::desktop_actions::tool_candidate(message).is_some()
-        || nod_evidence::requested(message)
-        || crate::nod_executor::workspace_turn_candidate(message)
+        || ((nod_evidence::requested(message) || crate::nod_executor::workspace_turn_candidate(message))
+            && !nod_evidence::avatar_statistic(message))
     {
         return Err("Abrí Conversación para revisar y autorizar esa acción.".into());
     }
@@ -627,7 +627,7 @@ pub(crate) async fn send_cloud_message(
 
     let document_query = request.provider == "llamacpp"
         && request.voice_session_id.is_none() && request.vision.is_none()
-        && !request.avatar_text && nod_evidence::requested(&request.message);
+        && nod_evidence::requested(&request.message);
     let exercise = if document_query { None } else { reasoning::answer(&request) };
     let reasoned = exercise.is_some();
     let timeline = if document_query || reasoned { None } else { direct_memory_timeline(&request) };
@@ -812,7 +812,11 @@ pub(crate) async fn send_cloud_message(
                 } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
                 } else if document_query {
-                    if response.model == "NOD · fuente verificada" {
+                    if response.response_id.starts_with("workspace:recalled:") {
+                        "NOD_RECALLED_VERIFIED"
+                    } else if response.response_id.starts_with("workspace:study:") {
+                        "NOD_STUDY_VERIFIED"
+                    } else if response.model == "NOD · fuente verificada" {
                         "NOD_DOCUMENT_VERIFIED"
                     } else {
                         "NOD_DOCUMENT_WITHHELD"
@@ -967,7 +971,7 @@ async fn send_cloud_message_inner(
 ) -> Result<CloudResponse, String> {
     if request.provider == "llamacpp" {
         if request.voice_session_id.is_none() && request.vision.is_none()
-            && !request.avatar_text && nod_evidence::requested(&request.message)
+            && nod_evidence::requested(&request.message)
         {
             let root = crate::util::ceqia_data_root_path(app)?;
             let message = request.message.clone();
@@ -975,11 +979,18 @@ async fn send_cloud_message_inner(
             if titles.len() > request.memory_count { titles.clear(); }
             let outcome = tauri::async_runtime::spawn_blocking(move || nod_evidence::query(&root, &message, &titles))
                 .await.map_err(|_| "Se interrumpió la consulta documental".to_string())?;
-            let (text, label, used) = match outcome {
-                Ok((text, used)) => (text, "NOD · fuente verificada", used),
-                Err(error) => (error, "NOD · revisión necesaria", false),
+            let (text, label, used, namespace) = match outcome {
+                Ok((text, used, calculation)) => {
+                    let namespace = match calculation {
+                        Some(true) => "workspace:recalled",
+                        Some(false) => "workspace:study",
+                        None => "workspace",
+                    };
+                    (text, "NOD · fuente verificada", used, namespace)
+                }
+                Err(error) => (error, "NOD · revisión necesaria", false, "workspace"),
             };
-            let mut reply = local_conversation_response(text, "Espacio de trabajo local", label, "workspace");
+            let mut reply = local_conversation_response(text, "Espacio de trabajo local", label, namespace);
             if used { reply.memory_context_mode = MemoryContextMode::Limited; }
             return Ok(reply);
         }
@@ -1637,7 +1648,14 @@ mod tests {
         request.message = "¿Qué recuerdas del sensor Pino?".into();
         assert!(validate_avatar_text_request(&request).is_ok());
 
-        for message in ["/leer-web https://example.org/", "Abre Spotify"] {
+        for message in ["Según ensayo.md, ¿cuál es la mediana de Norte?", "Calculá el promedio de Turnos en horas.txt"] {
+            request.message = message.into();
+            assert!(validate_avatar_text_request(&request).is_ok(), "{message}");
+        }
+        for message in ["/leer-web https://example.org/", "Abre Spotify", "¿Qué dice Nota en ensayo.md?",
+            "Consulta en el espacio de trabajo: ../datos.txt | Norte | media",
+            "Consulta en el espacio de trabajo: datos.md | Nota | escribir",
+            "Compará Estado en norte.md y sur.txt"] {
             request.message = message.into();
             assert!(validate_avatar_text_request(&request).is_err(), "{message}");
         }

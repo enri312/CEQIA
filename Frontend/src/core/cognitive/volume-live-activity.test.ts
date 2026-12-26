@@ -79,6 +79,8 @@ it("distingue la espera, el cálculo local, el contexto parcial y una consulta f
   const message = (recall: typeof receipt) => projectVolumeLiveActivity(true,"ready",study,confirmedVolumeRecall(recall),recall).memory;
   expect(message({...receipt,phase:"sending",count:0})).toContain("en curso");
   expect(message({...receipt,phase:"bypassed",responseId:"reasoning:test"})).toContain("Rust");
+  expect(message({...receipt,phase:"bypassed",responseId:"workspace:recalled:test"})).toContain("reutilizó una corrección");
+  expect(message({...receipt,phase:"bypassed",responseId:"workspace:study:test"})).toContain("lección aprobada");
   expect(message({...receipt,phase:"bypassed",responseId:"workspace:test"})).toContain("NOD");
   expect(message({...receipt,contextMode:"limited"})).toContain("parcial");
   expect(message({...receipt,phase:"failed"})).toContain("falló");

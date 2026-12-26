@@ -1,13 +1,15 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-25**.  
+Última actualización: **2026-12-26**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 25 de diciembre de 2026
+## Prioridad actual · 26 de diciembre de 2026
+
+[Transferencia documental en Conversación y el visor](docs/architecture/P12_NOD_VISOR.md) · Comprobada con media y mediana. Queda medir el uso cotidiano y ampliar las familias de problemas con casos reservados.
 
 [Procedimientos verificados en Rust](docs/architecture/P12_PROCEDIMIENTOS_RUST.md) · Medir aparte la solución del sistema y el acierto posterior de Gemma con datos nuevos.
 

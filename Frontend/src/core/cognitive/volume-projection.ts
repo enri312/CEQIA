@@ -48,13 +48,15 @@ export function volumeActivityFrame(activity: CoreActivitySnapshot | null, statu
   const view = status !== "ready" ? status : sample.state === "live" ? "ready" : sample.state === "idle" ? "idle" : "unavailable";
   const outputs = activity?.regions.find(region => region.id === "output")?.eventCount ?? 0;
   const eventCount = activity?.windowEventCount ?? 0;
+  const procedures = activity?.nodCalculations
+    ? " · NOD → RUST " + activity.nodCalculations + " · CORRECCIONES REUTILIZADAS " + activity.nodRecalled : "";
   const audit = activity ? (activity.auditHealthy ? "healthy" : "degraded") : "unknown";
   return {
     status: view === "unavailable" ? view : status, view, audit, eventCount,
     method: activity?.method?.toUpperCase() ?? "R3-RECENCY-MOTOR-V2",
     summary: status === "loading" ? "LEYENDO AUDITORÍA LOCAL…" : status === "unavailable" ? "SNAPSHOT NATIVO NO DISPONIBLE"
       : view === "unavailable" ? sample.description
-      : `${eventCount} ${eventCount === 1 ? "EVENTO" : "EVENTOS"} / ${Math.round((activity?.windowMs ?? 0) / 60_000)} MIN · SALIDAS ${outputs} · INTENSIDAD ESTIMADA ${sample.overallSignal.toFixed(2)} · MUESTRA ${clock.format(activity!.generatedAtMs)}`,
+      : `${eventCount} ${eventCount === 1 ? "EVENTO" : "EVENTOS"} / ${Math.round((activity?.windowMs ?? 0) / 60_000)} MIN · SALIDAS ${outputs}${procedures} · INTENSIDAD ESTIMADA ${sample.overallSignal.toFixed(2)} · MUESTRA ${clock.format(activity!.generatedAtMs)}`,
   };
 }
 

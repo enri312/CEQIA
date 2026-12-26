@@ -57,6 +57,11 @@ const procedureOnly = {
 };
 
 describe("parseCoreActivitySnapshot", () => {
+  it("rechaza recuentos documentales sin cálculo o sin salida", () => {
+    expect(parseCoreActivitySnapshot({ ...raw, nodCalculations: 0, nodRecalled: 0 }).nodRecalled).toBe(0);
+    expect(() => parseCoreActivitySnapshot({ ...raw, nodCalculations: 0, nodRecalled: 1 })).toThrow();
+    expect(() => parseCoreActivitySnapshot({ ...procedureOnly, nodCalculations: 1, nodRecalled: 1 })).toThrow();
+  });
   it("acepta el contrato cerrado y conserva la etiqueta heurística", () => {
     const parsed = parseCoreActivitySnapshot(raw);
     expect(parsed.heuristic).toBe(true);

@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Cálculos desde el visor y Conversación** · Preguntá «Según prueba.md, ¿cuál es la mediana de Sur?». NOD consulta la fuente local, Rust aplica la lección aprobada y el Volumen distingue las correcciones reutilizadas. [Ejemplos y pruebas](docs/architecture/P12_NOD_VISOR.md).
+
 **Cuando Gemma falla en Autoestudio** · CEQIA recuerda el procedimiento, lo vuelve a ejecutar con los datos nuevos y muestra en Volumen cognitivo la solución comprobada por Rust. La lección queda pendiente hasta que Gemma acierte. [Seis familias compatibles y resultados](docs/architecture/P12_PROCEDIMIENTOS_RUST.md).
 
 **Memoria de correcciones** · Autoestudio reconoce el primer paso incorrecto en seis lecciones y adapta el próximo problema. En Volumen cognitivo se distingue una corrección pendiente, un acierto con pista y los aciertos posteriores sin ella. [Resultados en la notebook y límites](docs/architecture/P12_CORRECCIONES.md).

@@ -64,6 +64,9 @@ export function mountAvatarChat(host: HTMLElement, options: {
     if (!context.hidden) {
       heading.textContent = state.engine + " · " + state.memoryCount + (state.memoryCount === 1 ? " ficha en la revisión" : " fichas en la revisión");
     }
+    const documentReview = !context.hidden && /\.(?:md|txt)\b/i.test(input.value);
+    authorize.textContent = documentReview ? "Autorizar lectura local y cálculo" : "Autorizar y enviar";
+    if (documentReview) heading.textContent += " · NOD puede leer el archivo local indicado para calcular el campo solicitado.";
     const reviewPayload = context.hidden ? "" : state.payload ?? "";
     if (preview.textContent !== reviewPayload) preview.textContent = reviewPayload;
     status.textContent = state.busy ? "CEQIA está respondiendo…" : state.error || state.protectionNotice

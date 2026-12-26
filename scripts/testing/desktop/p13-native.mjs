@@ -21,7 +21,8 @@ const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
 const solver = process.argv.includes('--solver');
 const repair = solver || process.argv.includes('--repair');
-const measures = repair || reasoning || process.argv.includes('--p08');
+const learned = process.argv.includes('--learned');
+const measures = learned || repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
@@ -37,6 +38,10 @@ await fs.writeFile(sourcePath, JSON.stringify(records));
 await fs.writeFile(path.join(data, 'memory/automatic-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, records: [], decisions: [] }));
 await fs.writeFile(path.join(data, 'memory/self-study-v1.json'), JSON.stringify({ schemaVersion: 1, enabled: false, biblicalTradition: 'catholic', phase: 'idle',
   lastStartedAt: null, lastCompletedAt: null, lastError: null, records: [] }));
+if (learned) {
+  const { prepareLearned } = await import('./learned-native.mjs');
+  await prepareLearned(root,data);
+}
 let sampleHasSolution = false;
 if (repair) {
   const sample = JSON.parse(await fs.readFile(path.join(root,solver ? 'runtime/artifacts/solver-sample.json' : 'runtime/artifacts/repair-sample.json'),'utf8'));
@@ -142,6 +147,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (learned) {
+          const { checkLearned } = await import('./learned-native.mjs');
+          return await checkLearned({ evaluate, send, until, click, screenshot, data, artifacts, go });
+        }
         if (repair) {
           await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
           const result = await until(async () => {
@@ -268,7 +277,7 @@ try {
   if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log(repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
+    console.log(learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');
