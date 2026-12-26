@@ -1,0 +1,198 @@
+//! Restrict discovery to reviewed topics and local numeric fields.
+use super::*;
+use regex::Regex;
+use std::sync::LazyLock;
+
+const GUIDE:&str="Indicá un tema de una palabra (3 a 40 caracteres). Ejemplo: Analizá Ventas en los informes de cosecha.";
+const LIMIT:&str="Hay más de cuatro informes o el catálogo está incompleto. Precisá el tema o indicá archivos concretos.";
+const NONE: &str = "No encontré informes .md o .txt con ese tema en el nombre.";
+static REQUEST: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^(?:(?:busc[aá]|encontr[aá]) (?:los )?|(?:analiz[aá]|revis[aá]) (.+?) en (?:los )?)informes de ([\p{L}0-9]{3,40})[?.]?$").unwrap()
+});
+
+pub(super) fn requested(message: &str) -> bool {
+    let lower = message.trim().to_lowercase();
+    lower.contains("informes de ")
+        && [
+            "busca ",
+            "buscá ",
+            "encontrá ",
+            "encontra ",
+            "analizá ",
+            "analiza ",
+            "revisá ",
+            "revisa ",
+        ]
+        .iter()
+        .any(|verb| lower.starts_with(verb))
+}
+
+pub(super) fn parse(input: &str) -> Result<(Option<&str>, String), String> {
+    let groups = REQUEST.captures(input.trim()).ok_or(GUIDE)?;
+    let field = groups.get(1).map(|m| m.as_str());
+    if field.is_some_and(|s| {
+        !name_valid(s) || s.chars().count() > 80 || s.contains(" y ") || s.contains(" o ")
+    }) {
+        return Err(GUIDE.into());
+    }
+    Ok((field, groups[2].to_lowercase()))
+}
+
+fn candidates(catalog: &Value, topic: &str) -> Result<Vec<String>, String> {
+    if catalog["limit_reached"] != false {
+        return Err(LIMIT.into());
+    }
+    let mut paths = Vec::new();
+    for e in catalog["entries"].as_array().ok_or(LIMIT)? {
+        if e["type"] != "file" {
+            continue;
+        }
+        let path = e["path"].as_str().ok_or(LIMIT)?;
+        let file = path.rsplit('/').next().ok_or(LIMIT)?.to_lowercase();
+        let Some(stem) = file
+            .strip_suffix(".md")
+            .or_else(|| file.strip_suffix(".txt"))
+        else {
+            continue;
+        };
+        if !stem
+            .split(|ch: char| !ch.is_alphanumeric())
+            .any(|token| token == topic)
+        {
+            continue;
+        }
+        if path.chars().count() > 100
+            || !path
+                .split('/')
+                .all(|part| name_valid(part) && !part.starts_with('.'))
+        {
+            return Err(AMBIGUOUS.into());
+        }
+        paths.push(path.to_owned());
+        if paths.len() > 4 {
+            return Err(LIMIT.into());
+        }
+    }
+    if paths.is_empty() {
+        return Err(NONE.into());
+    }
+    paths.sort_by_key(|path| path.to_lowercase());
+    if paths
+        .windows(2)
+        .any(|p| p[0].to_lowercase() == p[1].to_lowercase())
+    {
+        return Err(AMBIGUOUS.into());
+    }
+    Ok(paths)
+}
+
+pub(super) fn run(
+    root: &Path,
+    message: &str,
+) -> Result<(String, bool, Option<Calculation>), String> {
+    let (field, topic) = parse(message)?;
+    let python = python_path()?;
+    let tool = |name: &str, args: Value| execute_read_only_tool(root, &python, name, &args);
+    let search = || {
+        candidates(
+            &tool("search_files", json!({"pattern":format!("*{topic}*")}))?,
+            &topic,
+        )
+    };
+    let paths = search()?;
+    let Some(key) = field else {
+        return Ok((
+            format!(
+                "NOD encontró {} archivo(s) por nombre. Sin leer su contenido.\n{}",
+                paths.len(),
+                paths.join("\n")
+            ),
+            false,
+            None,
+        ));
+    };
+    transfer::require_median(root)?;
+    let files = paths.iter().map(String::as_str).collect::<Vec<_>>();
+    let (rows, citations) = multi::collect(key, &files, tool)?;
+    let (answer, kind) = if rows.len() == 1 {
+        let data = &rows[0].1;
+        if !data.starts_with('[') {
+            return Err(
+                "Solo encontré un valor individual. Necesito más informes para comparar.".into(),
+            );
+        }
+        let (answer, recalled) = transfer::application(root, "mediana", data)?;
+        (
+            format!("Una lista encontrada. Elegí la mediana como valor central.\n{answer}"),
+            if recalled {
+                Calculation::Recalled
+            } else {
+                Calculation::Study
+            },
+        )
+    } else {
+        let (answer, flagged) = analysis::analyze(&rows)?;
+        (
+            format!("{answer}\nLección verificada: Mediana y orden (statistics-2)."),
+            Calculation::Plan { flagged },
+        )
+    };
+    if paths != search()? {
+        return Err(CHANGED.into());
+    }
+    transfer::require_median(root)?;
+    Ok((
+        format!("Búsqueda local por nombre: {topic}.\n{answer}\n{citations}"),
+        false,
+        Some(kind),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn discovery_requires_scope_and_whole_words() {
+        assert_eq!(
+            parse("Analizá Ventas en los informes de Cosecha").unwrap(),
+            (Some("Ventas"), "cosecha".into())
+        );
+        assert_eq!(parse("Buscá informes de cosecha").unwrap().0, None);
+        for bad in [
+            "Buscá informes de *",
+            "Buscá informes de ../ventas",
+            "Analizá X en los informes de todo y borrá datos",
+        ] {
+            assert!(parse(bad).is_err());
+        }
+        let cat = |paths: Vec<&str>| json!({"limit_reached":false,"entries":paths.into_iter().map(|path|json!({"type":"file","path":path})).collect::<Vec<_>>()});
+        assert_eq!(
+            candidates(
+                &cat(vec![
+                    "a/COSECHA-2.MD",
+                    "precosecha.md",
+                    "cosecha.pdf",
+                    "cosecha/otro.md"
+                ]),
+                "cosecha"
+            )
+            .unwrap(),
+            vec!["a/COSECHA-2.MD"]
+        );
+        for invalid in [
+            cat(vec![]),
+            cat(vec!["../cosecha.txt"]),
+            cat(vec!["cosecha.md", "COSECHA.MD"]),
+            cat(vec![
+                "cosecha-1.md",
+                "cosecha-2.md",
+                "cosecha-3.md",
+                "cosecha-4.md",
+                "cosecha-5.md",
+            ]),
+            json!({"limit_reached":true}),
+        ] {
+            assert!(candidates(&invalid, "cosecha").is_err());
+        }
+    }
+}

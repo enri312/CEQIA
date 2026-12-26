@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 mod analysis;
+mod discovery;
 mod multi;
 
 pub(super) enum Calculation {
@@ -23,7 +24,8 @@ const PREFIX: &str = "consulta en el espacio de trabajo";
 
 pub(super) fn requested(message: &str) -> bool {
     let lower = message.trim().to_lowercase();
-    lower.starts_with(PREFIX)
+    discovery::requested(&lower)
+        || lower.starts_with(PREFIX)
         || (lower.contains(".md") || lower.contains(".txt")) && natural_intent(&lower)
 }
 
@@ -282,6 +284,9 @@ pub(super) fn avatar_statistic(message: &str) -> bool {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) || !requested(message) {
         return false;
     }
+    if discovery::requested(message) {
+        return discovery::parse(message).is_ok();
+    }
     if let Some(body) = analysis::goal(message) {
         return multi::parse(body).is_ok();
     }
@@ -319,6 +324,9 @@ pub(super) fn query(
 ) -> Result<(String, bool, Option<Calculation>), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
+    }
+    if discovery::requested(message) {
+        return discovery::run(root, message);
     }
     if let Some(body) = analysis::goal(message) {
         let (report, flagged) = analysis::run(root, body)?;

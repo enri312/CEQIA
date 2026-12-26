@@ -2,6 +2,8 @@
 
 26 de diciembre de 2026 · CEQIA 0.2 Alfa · 17/20 hitos para 1.0
 
+Si desconocés las rutas, podés [buscar informes por tema](P12_BUSQUEDA_ENTRENAMIENTO.md). Las instrucciones siguientes usan rutas explícitas.
+
 ## Qué pedirle a CEQIA
 
 Con Gemma local seleccionada y la lección de mediana aprobada en Autoestudio, creá entre dos y cuatro archivos .md o .txt en el espacio de trabajo de NOD. Cada campo debe aparecer una sola vez por archivo. Usá las mismas unidades.

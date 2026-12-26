@@ -64,8 +64,11 @@ export function mountAvatarChat(host: HTMLElement, options: {
     if (!context.hidden) {
       heading.textContent = state.engine + " · " + state.memoryCount + (state.memoryCount === 1 ? " ficha en la revisión" : " fichas en la revisión");
     }
-    const documentReview = !context.hidden && /\.(?:md|txt)\b/i.test(input.value);
-    authorize.textContent = documentReview ? "Autorizar lectura local y cálculo" : "Autorizar y enviar";
+    const topic = !context.hidden && /informes de /i.test(input.value);
+    const namesOnly = topic && /^(?:busc[aá]|encontr[aá]) /i.test(input.value.trim());
+    const documentReview = !context.hidden && !topic && /\.(?:md|txt)\b/i.test(input.value);
+    authorize.textContent = namesOnly ? "Autorizar búsqueda por nombre"
+      : topic || documentReview ? "Autorizar lectura local y cálculo" : "Autorizar y enviar";
     if (documentReview) heading.textContent += " · NOD puede leer los archivos locales indicados para analizar el campo solicitado.";
     const reviewPayload = context.hidden ? "" : state.payload ?? "";
     if (preview.textContent !== reviewPayload) preview.textContent = reviewPayload;

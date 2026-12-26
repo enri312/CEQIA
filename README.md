@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Buscar sin conocer la ruta** · En Conversación o en el avatar, probá «Buscá informes de cosecha» para listar nombres o «Analizá Ventas en los informes de cosecha» para que CEQIA elija el cálculo local. [Permisos, pruebas y 192 ejemplos sintéticos para entrenar la selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md).
+
 **Análisis de documentos** · Probá «Analizá Ventas en enero.md, febrero.txt y marzo.md» en Conversación o en el visor. CEQIA selecciona la comparación según encuentre números o listas, cita cada fuente y muestra en Volumen los análisis con alertas. [Ejemplo y límites de la regla](docs/architecture/P12_ANALISIS_DOCUMENTAL.md).
 
 **Cálculos desde el visor y Conversación** · Preguntá «Según prueba.md, ¿cuál es la mediana de Sur?». NOD consulta la fuente local, Rust aplica la lección aprobada y el Volumen distingue las correcciones reutilizadas. [Ejemplos y pruebas](docs/architecture/P12_NOD_VISOR.md).

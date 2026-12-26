@@ -270,6 +270,10 @@ export function createConversationPage(
 
   function prepare(input: ConversationPageInputs) {
     const publicWeb = isPublicWebCommand(input.draft);
+    const discovery = input.provider === "llamacpp" && /informes de /i.test(input.draft)
+      ? /^(?:busc[aá]|encontr[aá]) /i.test(input.draft.trim()) ? "NOD buscará solo nombres en el espacio de trabajo local."
+        : /^(?:analiz[aá]|revis[aá]) /i.test(input.draft.trim()) ? "NOD buscará por tema y leerá hasta cuatro archivos locales .md o .txt para analizar el campo solicitado." : ""
+      : "";
     const { history, matches, hybridActive, followup } = context(input);
     const memories = matches.map(match => match.memory);
     const evidence = JSON.stringify(memories.map(memoryContentKey).sort());
@@ -291,7 +295,7 @@ export function createConversationPage(
         memoryCount: includeMemory ? memories.length : 0,
       },
       fragments: payload.budget,
-      protectionNotice: contextProtectionNotice(payload.trimmedSources),
+      protectionNotice: [contextProtectionNotice(payload.trimmedSources), discovery].filter(Boolean).join(" "),
       causeFollowup: payload.causeFollowup && { scope: payload.causeFollowup.scope, evidence },
       memoryIds: selectReinforceableMemoryIds(completeMatches.filter(match => !("sharedReference" in match)).map(match => match.memory)),
       retrieval: prepareMemoryRetrieval(completeMatches, hybridActive ? "rank" : "lexical", true, input.draft.trim()),

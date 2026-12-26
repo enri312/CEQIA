@@ -1654,7 +1654,7 @@ mod tests {
         request.message = "¿Qué recuerdas del sensor Pino?".into();
         assert!(validate_avatar_text_request(&request).is_ok());
 
-        for message in ["Analizá Ventas en uno.md y dos.txt", "Según ensayo.md, ¿cuál es la mediana de Norte?", "Calculá el promedio de Turnos en horas.txt"] {
+        for message in ["Analizá Ventas en los informes de cosecha", "Buscá informes de cosecha", "Analizá Ventas en uno.md y dos.txt", "Según ensayo.md, ¿cuál es la mediana de Norte?", "Calculá el promedio de Turnos en horas.txt"] {
             request.message = message.into();
             assert!(validate_avatar_text_request(&request).is_ok(), "{message}");
         }

@@ -21,7 +21,8 @@ const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
 const solver = process.argv.includes('--solver');
 const repair = solver || process.argv.includes('--repair');
-const plans = process.argv.includes('--plans');
+const discovery = process.argv.includes('--discovery');
+const plans = discovery || process.argv.includes('--plans');
 const learned = plans || process.argv.includes('--learned');
 const measures = learned || repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
@@ -148,6 +149,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (discovery) {
+          const { checkDiscovery } = await import('./discovery-native.mjs');
+          return await checkDiscovery({ evaluate, send, until, click, screenshot, data, artifacts, go });
+        }
         if (plans) {
           const { checkPlans } = await import('./plans-native.mjs');
           return await checkPlans({ evaluate, send, until, click, screenshot, data, artifacts, go });

@@ -99,7 +99,7 @@ fn inspect(xs: &[i128], scale: i128, labels: &[String]) -> Result<(String, bool)
     ))
 }
 
-fn analyze(rows: &[(String, String)]) -> Result<(String, bool), String> {
+pub(super) fn analyze(rows: &[(String, String)]) -> Result<(String, bool), String> {
     if !(2..=4).contains(&rows.len()) {
         return Err(GUIDE.into());
     }

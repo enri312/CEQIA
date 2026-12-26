@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 26 de diciembre de 2026
 
+[P12 · Búsqueda por tema y selección de herramientas](docs/architecture/P12_BUSQUEDA_ENTRENAMIENTO.md) · Probada en escritorio con fuentes ficticias. Lote sintético local de 128 ejemplos de entrenamiento, 32 de validación y 32 de prueba. Próxima medición con redacciones inéditas y abstenciones antes de decidir si conviene ajustar Gemma. El plan mantiene 17/20 hitos.
+
 [Planificación de análisis documental](docs/architecture/P12_ANALISIS_DOCUMENTAL.md) · Dos a cuatro fuentes explícitas, alertas exploratorias y comprobación local en Rust. Siguiente evaluación con documentos reservados y casos de estacionalidad, unidades distintas y datos faltantes.
 
 [Transferencia documental en Conversación y el visor](docs/architecture/P12_NOD_VISOR.md) · Comprobada con media y mediana. Queda medir el uso cotidiano y ampliar las familias de problemas con casos reservados.
