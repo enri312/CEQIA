@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 26 de diciembre de 2026
 
+[Planificación de análisis documental](docs/architecture/P12_ANALISIS_DOCUMENTAL.md) · Dos a cuatro fuentes explícitas, alertas exploratorias y comprobación local en Rust. Siguiente evaluación con documentos reservados y casos de estacionalidad, unidades distintas y datos faltantes.
+
 [Transferencia documental en Conversación y el visor](docs/architecture/P12_NOD_VISOR.md) · Comprobada con media y mediana. Queda medir el uso cotidiano y ampliar las familias de problemas con casos reservados.
 
 [Procedimientos verificados en Rust](docs/architecture/P12_PROCEDIMIENTOS_RUST.md) · Medir aparte la solución del sistema y el acierto posterior de Gemma con datos nuevos.

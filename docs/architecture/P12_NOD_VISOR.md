@@ -2,6 +2,8 @@
 
 26 de diciembre de 2026 · CEQIA 0.2 Alfa · 85 % del plan de producto
 
+Para comparar el mismo campo en varios documentos desde el visor, ver [análisis documental](P12_ANALISIS_DOCUMENTAL.md). Esta página describe la consulta individual.
+
 ## Cómo usarlo
 
 Elegí Gemma local y una lección de estadística con último ejercicio aprobado. En el espacio de trabajo local de CEQIA, guardá un archivo `prueba.md` con los campos en líneas separadas.

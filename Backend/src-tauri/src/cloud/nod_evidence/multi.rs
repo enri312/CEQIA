@@ -3,7 +3,7 @@ use std::collections::HashSet;
 
 const GUIDE:&str="Indicá un campo y entre dos y cuatro archivos distintos. Ejemplo: Compará Estado en uno.md y dos.txt";
 
-fn parse(input: &str) -> Result<(&str, Vec<&str>), String> {
+pub(super) fn parse(input: &str) -> Result<(&str, Vec<&str>), String> {
     let (key, list) = input
         .trim_end_matches(['.', '?'])
         .split_once(" en ")
@@ -104,7 +104,7 @@ fn verify(
 }
 
 type Evidence = (Vec<(String, String)>, String);
-fn collect(
+pub(super) fn collect(
     key: &str,
     files: &[&str],
     mut call: impl FnMut(&str, Value) -> Result<Value, String>,

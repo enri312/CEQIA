@@ -30,6 +30,8 @@ export type CoreActivitySnapshot = {
   windowEventCount: number;
   nodCalculations?: number;
   nodRecalled?: number;
+  nodPlans?: number;
+  nodFlaggedPlans?: number;
   latestEventAtMs: number | null;
   overallSignal: number;
   regions: CoreActivityRegion[];
@@ -104,8 +106,11 @@ function parseLink(value: unknown): CoreActivityLink {
 
 export function parseCoreActivitySnapshot(value: unknown): CoreActivitySnapshot {
   if (!isObject(value)
-    || !(exactKeys(value, snapshotKeys) || (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled"])
-      && count(value.nodCalculations) && count(value.nodRecalled) && value.nodRecalled <= value.nodCalculations))
+    || !(exactKeys(value, snapshotKeys) || (count(value.nodCalculations) && count(value.nodRecalled)
+      && value.nodRecalled <= value.nodCalculations
+      && (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled"])
+        || (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled", "nodPlans", "nodFlaggedPlans"])
+          && count(value.nodPlans) && count(value.nodFlaggedPlans) && value.nodFlaggedPlans <= value.nodPlans))))
     || value.schemaVersion !== 2
     || !count(value.generatedAtMs) || value.generatedAtMs === 0
     || value.method !== "r3-recency-motor-v2"
@@ -122,8 +127,9 @@ export function parseCoreActivitySnapshot(value: unknown): CoreActivitySnapshot 
   }
   const regions = value.regions.map(parseRegion);
   const links = value.links.map(parseLink);
-  if ((typeof value.nodCalculations === "number" && (value.nodCalculations > value.windowEventCount
-      || value.nodCalculations > (regions.find(r => r.id === "output")?.eventCount ?? 0)))
+  const completed = (typeof value.nodCalculations === "number" ? value.nodCalculations : 0)
+    + (typeof value.nodPlans === "number" ? value.nodPlans : 0);
+  if (completed > value.windowEventCount || completed > (regions.find(r => r.id === "output")?.eventCount ?? 0)
     || regions.length !== regionIds.length
     || links.length !== linkIds.length
     || new Set(regions.map((item) => item.id)).size !== regionIds.length

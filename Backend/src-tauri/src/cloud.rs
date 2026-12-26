@@ -812,7 +812,11 @@ pub(crate) async fn send_cloud_message(
                 } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
                 } else if document_query {
-                    if response.response_id.starts_with("workspace:recalled:") {
+                    if response.response_id.starts_with("workspace:alert:") {
+                        "NOD_PLAN_ALERT"
+                    } else if response.response_id.starts_with("workspace:plan:") {
+                        "NOD_PLAN_VERIFIED"
+                    } else if response.response_id.starts_with("workspace:recalled:") {
                         "NOD_RECALLED_VERIFIED"
                     } else if response.response_id.starts_with("workspace:study:") {
                         "NOD_STUDY_VERIFIED"
@@ -982,8 +986,10 @@ async fn send_cloud_message_inner(
             let (text, label, used, namespace) = match outcome {
                 Ok((text, used, calculation)) => {
                     let namespace = match calculation {
-                        Some(true) => "workspace:recalled",
-                        Some(false) => "workspace:study",
+                        Some(nod_evidence::Calculation::Plan { flagged: true }) => "workspace:alert",
+                        Some(nod_evidence::Calculation::Plan { flagged: false }) => "workspace:plan",
+                        Some(nod_evidence::Calculation::Recalled) => "workspace:recalled",
+                        Some(nod_evidence::Calculation::Study) => "workspace:study",
                         None => "workspace",
                     };
                     (text, "NOD · fuente verificada", used, namespace)
@@ -1648,14 +1654,14 @@ mod tests {
         request.message = "¿Qué recuerdas del sensor Pino?".into();
         assert!(validate_avatar_text_request(&request).is_ok());
 
-        for message in ["Según ensayo.md, ¿cuál es la mediana de Norte?", "Calculá el promedio de Turnos en horas.txt"] {
+        for message in ["Analizá Ventas en uno.md y dos.txt", "Según ensayo.md, ¿cuál es la mediana de Norte?", "Calculá el promedio de Turnos en horas.txt"] {
             request.message = message.into();
             assert!(validate_avatar_text_request(&request).is_ok(), "{message}");
         }
         for message in ["/leer-web https://example.org/", "Abre Spotify", "¿Qué dice Nota en ensayo.md?",
             "Consulta en el espacio de trabajo: ../datos.txt | Norte | media",
             "Consulta en el espacio de trabajo: datos.md | Nota | escribir",
-            "Compará Estado en norte.md y sur.txt"] {
+            "Analizá Ventas en a.md y ../b.md", "Compará Estado en norte.md y sur.txt"] {
             request.message = message.into();
             assert!(validate_avatar_text_request(&request).is_err(), "{message}");
         }

@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Análisis de documentos** · Probá «Analizá Ventas en enero.md, febrero.txt y marzo.md» en Conversación o en el visor. CEQIA selecciona la comparación según encuentre números o listas, cita cada fuente y muestra en Volumen los análisis con alertas. [Ejemplo y límites de la regla](docs/architecture/P12_ANALISIS_DOCUMENTAL.md).
+
 **Cálculos desde el visor y Conversación** · Preguntá «Según prueba.md, ¿cuál es la mediana de Sur?». NOD consulta la fuente local, Rust aplica la lección aprobada y el Volumen distingue las correcciones reutilizadas. [Ejemplos y pruebas](docs/architecture/P12_NOD_VISOR.md).
 
 **Cuando Gemma falla en Autoestudio** · CEQIA recuerda el procedimiento, lo vuelve a ejecutar con los datos nuevos y muestra en Volumen cognitivo la solución comprobada por Rust. La lección queda pendiente hasta que Gemma acierte. [Seis familias compatibles y resultados](docs/architecture/P12_PROCEDIMIENTOS_RUST.md).

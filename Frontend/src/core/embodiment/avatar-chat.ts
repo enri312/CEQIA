@@ -66,7 +66,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
     }
     const documentReview = !context.hidden && /\.(?:md|txt)\b/i.test(input.value);
     authorize.textContent = documentReview ? "Autorizar lectura local y cálculo" : "Autorizar y enviar";
-    if (documentReview) heading.textContent += " · NOD puede leer el archivo local indicado para calcular el campo solicitado.";
+    if (documentReview) heading.textContent += " · NOD puede leer los archivos locales indicados para analizar el campo solicitado.";
     const reviewPayload = context.hidden ? "" : state.payload ?? "";
     if (preview.textContent !== reviewPayload) preview.textContent = reviewPayload;
     status.textContent = state.busy ? "CEQIA está respondiendo…" : state.error || state.protectionNotice

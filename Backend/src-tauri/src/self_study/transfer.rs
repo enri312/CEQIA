@@ -7,10 +7,10 @@ const CHECK: &str = "No pude comprobar todos los pasos. No confirmo el resultado
 const DATA: &str = "Necesito una lista JSON de 2 a 64 números entre −1000000 y 1000000, con punto y hasta tres decimales.";
 // Fixed thousandths keep cross-series comparisons exact. With 64 observations
 // and |x| <= 10^9 scaled, even the variance cross-products fit in i128.
-const SCALE: i128 = 1000;
+pub(crate) const SCALE: i128 = 1000;
 const SQUARED: i128 = SCALE * SCALE;
 
-fn readings(data: &str) -> Result<Vec<i128>, String> {
+pub(crate) fn readings(data: &str) -> Result<Vec<i128>, String> {
     // Validate the JSON syntax, but convert the original digits, never an f64.
     let values = serde_json::from_str::<Vec<serde_json::Number>>(data).map_err(|_| DATA)?;
     if !(2..=64).contains(&values.len()) {
@@ -21,31 +21,36 @@ fn readings(data: &str) -> Result<Vec<i128>, String> {
         .strip_prefix('[')
         .and_then(|s| s.strip_suffix(']'))
         .ok_or(DATA)?;
-    body.split(',')
-        .map(|raw| {
-            let token = raw.trim();
-            let unsigned = token.strip_prefix('-').unwrap_or(token);
-            let (whole, digits) = unsigned.split_once('.').unwrap_or((unsigned, ""));
-            if digits.len() > 3 || !unsigned.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
-                return Err(DATA.into());
-            }
-            let units = whole.parse::<u32>().map_err(|_| DATA)?;
-            let part = if digits.is_empty() {
-                0
-            } else {
-                digits.parse::<i128>().map_err(|_| DATA)?
-            };
-            let value = i128::from(units) * SCALE + part * 10i128.pow(3 - digits.len() as u32);
-            if value > 1_000_000 * SCALE {
-                return Err(DATA.into());
-            }
-            Ok(if token.starts_with('-') {
-                -value
-            } else {
-                value
-            })
-        })
-        .collect()
+    body.split(',').map(fixed).collect()
+}
+
+pub(crate) fn scalar(data: &str) -> Result<i128, String> {
+    serde_json::from_str::<serde_json::Number>(data).map_err(|_| DATA)?;
+    fixed(data)
+}
+
+fn fixed(raw: &str) -> Result<i128, String> {
+    let token = raw.trim();
+    let unsigned = token.strip_prefix('-').unwrap_or(token);
+    let (whole, digits) = unsigned.split_once('.').unwrap_or((unsigned, ""));
+    if digits.len() > 3 || !unsigned.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return Err(DATA.into());
+    }
+    let units = whole.parse::<u32>().map_err(|_| DATA)?;
+    let part = if digits.is_empty() {
+        0
+    } else {
+        digits.parse::<i128>().map_err(|_| DATA)?
+    };
+    let value = i128::from(units) * SCALE + part * 10i128.pow(3 - digits.len() as u32);
+    if value > 1_000_000 * SCALE {
+        return Err(DATA.into());
+    }
+    Ok(if token.starts_with('-') {
+        -value
+    } else {
+        value
+    })
 }
 
 #[cfg(test)]
@@ -154,6 +159,19 @@ fn center(xs: &[i128], median: bool) -> Result<(i128, i128, String), String> {
             fraction(left + right, 2 * SCALE)
         ),
     ))
+}
+
+pub(crate) fn require_median(root: &Path) -> Result<(), String> {
+    let state = read_at(root)?;
+    if state
+        .records
+        .iter()
+        .any(|r| r.lesson_id == "statistics-2" && r.active && r.last_passed)
+    {
+        Ok(())
+    } else {
+        Err("Necesito una aprobación vigente de Mediana y orden en Autoestudio.".into())
+    }
 }
 
 pub(crate) fn compare_centers(

@@ -21,7 +21,8 @@ const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
 const solver = process.argv.includes('--solver');
 const repair = solver || process.argv.includes('--repair');
-const learned = process.argv.includes('--learned');
+const plans = process.argv.includes('--plans');
+const learned = plans || process.argv.includes('--learned');
 const measures = learned || repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
@@ -147,6 +148,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (plans) {
+          const { checkPlans } = await import('./plans-native.mjs');
+          return await checkPlans({ evaluate, send, until, click, screenshot, data, artifacts, go });
+        }
         if (learned) {
           const { checkLearned } = await import('./learned-native.mjs');
           return await checkLearned({ evaluate, send, until, click, screenshot, data, artifacts, go });
@@ -277,7 +282,7 @@ try {
   if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log(learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
+    console.log(plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');

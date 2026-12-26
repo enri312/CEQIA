@@ -58,6 +58,10 @@ const procedureOnly = {
 
 describe("parseCoreActivitySnapshot", () => {
   it("rechaza recuentos documentales sin cálculo o sin salida", () => {
+    const plans = { ...raw, nodCalculations: 0, nodRecalled: 0, nodPlans: 0, nodFlaggedPlans: 0 };
+    expect(parseCoreActivitySnapshot(plans).nodPlans).toBe(0);
+    expect(() => parseCoreActivitySnapshot({ ...plans, nodFlaggedPlans: 1 })).toThrow();
+    expect(() => parseCoreActivitySnapshot({ ...plans, nodPlans: 2 })).toThrow();
     expect(parseCoreActivitySnapshot({ ...raw, nodCalculations: 0, nodRecalled: 0 }).nodRecalled).toBe(0);
     expect(() => parseCoreActivitySnapshot({ ...raw, nodCalculations: 0, nodRecalled: 1 })).toThrow();
     expect(() => parseCoreActivitySnapshot({ ...procedureOnly, nodCalculations: 1, nodRecalled: 1 })).toThrow();

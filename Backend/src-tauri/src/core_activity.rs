@@ -43,6 +43,8 @@ pub(crate) struct CoreActivitySnapshot {
     window_event_count: usize,
     nod_calculations: usize,
     nod_recalled: usize,
+    nod_plans: usize,
+    nod_flagged_plans: usize,
     latest_event_at_ms: Option<u64>,
     overall_signal: f64,
     regions: Vec<CoreActivityRegion>,
@@ -148,6 +150,8 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
     let mut window_event_count = 0;
     let mut nod_calculations = 0;
     let mut nod_recalled = 0;
+    let mut nod_plans = 0;
+    let mut nod_flagged_plans = 0;
     let mut overall_weight = 0.0;
     let mut latest_event_at_ms = None;
 
@@ -183,17 +187,22 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                 | "LOCAL_MEMORY_CODE_REQUESTED" | "LOCAL_MEMORY_CODE_RETURNED"
                 | "LOCAL_MEMORY_LINKS_ACCEPTED" | "LOCAL_MEMORY_LINKS_RETURNED"
                 | "LOCAL_MEMORY_TIMELINE_ACCEPTED" | "LOCAL_MEMORY_TIMELINE_RETURNED"
+                | "NOD_PLAN_VERIFIED" | "NOD_PLAN_ALERT"
                 | "NOD_RECALLED_VERIFIED" | "NOD_STUDY_VERIFIED"
                 | "NOD_DOCUMENT_REQUESTED" | "NOD_DOCUMENT_VERIFIED" | "NOD_DOCUMENT_WITHHELD") => {
                 add_region(&mut regions, "workspace", event, weight);
                 if event.stage == AuditStage::Execution && event.outcome == AuditOutcome::Success {
                     add_region(&mut regions, "output", event, weight);
                     add_link(&mut links, "workspace-output", weight);
+                    let flagged = event.reason_code == "NOD_PLAN_ALERT";
+                    let planned = flagged || event.reason_code == "NOD_PLAN_VERIFIED";
+                    if planned { nod_plans += 1; }
+                    if flagged { nod_flagged_plans += 1; }
                     let recalled = event.reason_code == "NOD_RECALLED_VERIFIED";
                     let study = recalled || event.reason_code == "NOD_STUDY_VERIFIED";
                     if study { nod_calculations += 1; }
                     if recalled { nod_recalled += 1; }
-                    if study || event.reason_code.starts_with("LOCAL_MEMORY_") {
+                    if study || planned || event.reason_code.starts_with("LOCAL_MEMORY_") {
                         add_region(&mut regions, "memory", event, weight);
                         add_link(&mut links, "memory-workspace", weight);
                     }
@@ -294,6 +303,8 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
         window_event_count,
         nod_calculations,
         nod_recalled,
+        nod_plans,
+        nod_flagged_plans,
         latest_event_at_ms,
         overall_signal: (overall_weight / 4.0).clamp(0.0, 1.0),
         regions,
@@ -500,6 +511,20 @@ mod tests {
         let snapshot = derive_at(&events, true, NOW);
         assert_eq!(link(&snapshot, "memory-workspace").evidence_count, 1);
         assert_eq!(region(&snapshot, "output").event_count, 4);
+    }
+
+    #[test]
+    fn counts_only_verified_plans_and_distinguishes_alerts() {
+        let mut events=Vec::new();
+        for reason in ["NOD_PLAN_ALERT","NOD_PLAN_VERIFIED","NOD_DOCUMENT_WITHHELD"] {
+            let mut item=event(AuditSource::Capability,None,AuditStage::Execution,AuditOutcome::Success,10);
+            item.reason_code=reason.into();
+            events.push(item);
+        }
+        let s=derive_at(&events,true,NOW);
+        assert_eq!((s.nod_plans,s.nod_flagged_plans,s.nod_calculations),(2,1,0));
+        assert_eq!(region(&s,"output").event_count,3);
+        assert_eq!(region(&s,"language").event_count,0);
     }
 
     #[test]

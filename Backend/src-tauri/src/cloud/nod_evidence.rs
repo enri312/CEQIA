@@ -6,7 +6,14 @@ use crate::{
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
+mod analysis;
 mod multi;
+
+pub(super) enum Calculation {
+    Study,
+    Recalled,
+    Plan { flagged: bool },
+}
 
 const USAGE:&str="Usá «Consulta en el espacio de trabajo: archivo.md | campo» y, si querés, agregá « | media», « | mediana» o « | varianza muestral».";
 const CHANGED: &str = "El documento cambió o su huella no coincide. Repetí la consulta.";
@@ -23,6 +30,10 @@ pub(super) fn requested(message: &str) -> bool {
 fn natural_intent(lower: &str) -> bool {
     let text = lower.trim_start_matches('¿');
     [
+        "analiza ",
+        "analizá ",
+        "revisa ",
+        "revisá ",
         "compará ",
         "compara ",
         "según ",
@@ -266,10 +277,13 @@ fn criterion(decision: &str) -> Result<(Method, bool), String> {
     Ok((method, highest))
 }
 
-// The avatar can request a single explicit numeric field, never a raw read or a workspace action.
+// The avatar may analyze an explicit numeric field, never a raw read or a workspace action.
 pub(super) fn avatar_statistic(message: &str) -> bool {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) || !requested(message) {
         return false;
+    }
+    if let Some(body) = analysis::goal(message) {
+        return multi::parse(body).is_ok();
     }
     let normalized;
     let text = if message.trim().to_lowercase().starts_with(PREFIX) {
@@ -302,9 +316,13 @@ pub(super) fn query(
     root: &Path,
     message: &str,
     titles: &[(String, Option<String>)],
-) -> Result<(String, bool, Option<bool>), String> {
+) -> Result<(String, bool, Option<Calculation>), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
+    }
+    if let Some(body) = analysis::goal(message) {
+        let (report, flagged) = analysis::run(root, body)?;
+        return Ok((report, false, Some(Calculation::Plan { flagged })));
     }
     if let Some(result) = multi::rank(root, message, titles) {
         return result.map(|answer| (answer, true, None));
@@ -384,7 +402,11 @@ pub(super) fn query(
             [] => String::new(),
             [task] => {
                 let (answer, recalled) = transfer::application(root, task, value)?;
-                calculation = Some(recalled);
+                calculation = Some(if recalled {
+                    Calculation::Recalled
+                } else {
+                    Calculation::Study
+                });
                 format!("{answer}\n")
             }
             _ => return Err(USAGE.into()),
