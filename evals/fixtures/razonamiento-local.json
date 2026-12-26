@@ -1,0 +1,17 @@
+[
+  ["logic","Lógica: llueve. Si llueve entonces se moja el patio. Si se moja el patio entonces hay charcos. ¿Hay charcos?","Sí","hay charcos"],
+  ["logic","Lógica: hay luz. Si hay sol entonces hay luz. ¿Hay sol?","No consta","hay sol"],
+  ["logic","Lógica: está cerrado. Si está cerrado entonces no entra aire. ¿Entra aire?","No","entra aire"],
+  ["logic","Lógica: hay señal. Si hay señal entonces hay red. No hay red. ¿Hay red?","Conflicto","hay red"],
+  ["logic","Lógica: si hay gas entonces hay presión. Si hay presión entonces hay gas. ¿Hay presión?","No consta","hay presión"],
+  ["plan","Planificá: publicar después de revisar. Escribir. Revisar después de escribir.","Escribir → Revisar → Publicar","3 tareas"],
+  ["plan","Planifica: archivar después de revisar y firmar. Firmar después de revisar. Revisar.","Revisar → Firmar → Archivar","3 tareas"],
+  ["plan","Planificá: A después de B. B después de A.","Ciclo","A"],
+  ["plan","Planifica: enviar después de confirmar.","Falta","confirmar"],
+  ["plan","Planifica: compilar. Probar después de compilar. Documentar después de compilar. Publicar después de probar y documentar.","Compilar → Probar → Documentar → Publicar","4 tareas"],
+  ["text","Texto: Ana entregó el informe a Luis. Luis envió la carta a Eva. ¿Quién entregó el informe?","Ana","Ana entregó el informe a Luis"],
+  ["text","Texto: Rosa envió el paquete a Pablo. ¿A quién envió el paquete?","Pablo","Rosa envió el paquete a Pablo"],
+  ["text","Texto: El informe fue revisado por Julia. ¿Quién revisó el informe?","Julia","El informe fue revisado por Julia"],
+  ["text","Texto: Ana firmó el acta. Eva firmó el acta. ¿Quién firmó el acta?","Varias","Eva firmó el acta"],
+  ["text","Texto: Martín revisó el informe. ¿Quién aprobó el informe?","No consta","aprobó"]
+]

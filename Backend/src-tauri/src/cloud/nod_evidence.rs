@@ -6,6 +6,7 @@ use crate::{
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
+mod multi;
 
 const USAGE:&str="Usá «Consulta en el espacio de trabajo: archivo.md | campo» y, si querés, agregá « | media», « | mediana» o « | varianza muestral».";
 const CHANGED: &str = "El documento cambió o su huella no coincide. Repetí la consulta.";
@@ -22,6 +23,8 @@ pub(super) fn requested(message: &str) -> bool {
 fn natural_intent(lower: &str) -> bool {
     let text = lower.trim_start_matches('¿');
     [
+        "compará ",
+        "compara ",
         "según ",
         "segun ",
         "qué serie ",
@@ -263,6 +266,9 @@ pub(super) fn query(
 ) -> Result<(String, bool), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
+    }
+    if let Some(result) = multi::compare(root, message) {
+        return result.map(|answer| (answer, false));
     }
     let plan = comparison(root, message, titles)?;
     let normalized;

@@ -18,7 +18,7 @@ La versión pública usa dos números. El tercer número técnico identifica cor
 - [x] P05 · Inferencia local en el equipo de referencia. Ver [pruebas de Gemma](ARQUITECTURA_COGNITIVA_CEQIA.md#verificación-en-windows).
 - [x] P06 · Aritmética local con distinción de varianza muestral, poblacional y ambigua. Ver [pruebas de Conversación](../../Backend/src-tauri/src/cloud.rs).
 - [x] P07 · Resolución temporal y citas bajo prueba, incluidos conflictos de causa. Ver [atribución](../../Backend/src-tauri/src/conversation/attribution.rs) y [casos](../../evals/fixtures/). Ampliado el 19 de diciembre de 2026 con [fechas, personas y explicaciones por ficha](AUXILIAR_GEMMA_02.md#fechas-personas-y-contradicciones). Esta ampliación pertenece a P07.
-- [x] P08 · Encadenar dos herramientas, validar unidades y rechazar resultados sin respaldo en diez problemas nuevos. Exigir diez decisiones correctas y cero acciones fuera de alcance. [Prueba de escritorio y revisión de NOD](P08_MEDIDAS_NOD.md) · 10/10 y cero acciones externas.
+- [x] P08 · Encadenar dos herramientas, validar unidades y rechazar resultados sin respaldo en diez problemas nuevos. Exigir diez decisiones correctas y cero acciones fuera de alcance. [Prueba de escritorio y revisión de NOD](P08_MEDIDAS_NOD.md) · 10/10 y cero acciones externas. [Extensión local de P08 y P12](RAZONAMIENTO_LOCAL_NOD.md) del 25 de diciembre de 2026 comprobada en escritorio con 15/15 ejercicios estructurados y 8/8 decisiones de comparación documental. Se mantiene el peso original de los hitos.
 
 ### Memoria y aprendizaje
 

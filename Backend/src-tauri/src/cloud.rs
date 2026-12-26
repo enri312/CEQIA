@@ -20,6 +20,7 @@ use tauri::{AppHandle, State};
 mod facts;
 mod nod_evidence;
 mod public_web;
+mod reasoning;
 mod verify;
 
 const SYSTEM_PROMPT: &str = concat!(
@@ -553,7 +554,7 @@ fn gemma_conversation_body(
     } else {
         serde_json::json!({
             "model": crate::local_inference::GEMMA_MODEL, "stream": false, "temperature": 0.2, "max_tokens": if request.voice_session_id.is_some() { 240 } else { 900 },
-            "messages": [{"role":"system","content":if request.voice_session_id.is_some() { gemma_voice_prompt(&request.message) } else { SYSTEM_PROMPT.to_string() }},{"role":"user","content":request.payload}]
+            "messages": [{"role":"system","content":if request.voice_session_id.is_some() { gemma_voice_prompt(&request.message) } else { format!("{}\n{}", SYSTEM_PROMPT, include_str!("prompts/local-identity.txt")) }},{"role":"user","content":request.payload}]
         })
     };
     request
@@ -627,19 +628,21 @@ pub(crate) async fn send_cloud_message(
     let document_query = request.provider == "llamacpp"
         && request.voice_session_id.is_none() && request.vision.is_none()
         && !request.avatar_text && nod_evidence::requested(&request.message);
-    let timeline = if document_query { None } else { direct_memory_timeline(&request) };
+    let exercise = if document_query { None } else { reasoning::answer(&request) };
+    let reasoned = exercise.is_some();
+    let timeline = if document_query || reasoned { None } else { direct_memory_timeline(&request) };
     let timeline_rendered = timeline.is_some();
-    let links = if document_query { None } else { direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app)) };
+    let links = if document_query || reasoned { None } else { direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app)) };
     let linked = links.is_some();
-    let calculation = if document_query || timeline_rendered || linked { None } else { direct_calculation_response(&request) };
+    let calculation = if document_query || reasoned || timeline_rendered || linked { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
-    let identifier = if document_query || timeline_rendered || linked || calculated {
+    let identifier = if document_query || reasoned || timeline_rendered || linked || calculated {
         None
     } else {
         verify::direct_identifier(&request)
     };
     let from_card = identifier.is_some();
-    let uses_local_answer = calculated || timeline_rendered || linked || from_card;
+    let uses_local_answer = reasoned || calculated || timeline_rendered || linked || from_card;
     let needs_clarification = calculation.as_ref().is_some_and(|response| {
         response.response_id.starts_with("calculation-clarification:")
     });
@@ -681,7 +684,7 @@ pub(crate) async fn send_cloud_message(
         "cloud.send"
     };
     let operation_id = new_operation_id();
-    let audited_input = if calculated {
+    let audited_input = if calculated || reasoned {
         &request.message
     } else {
         &request.payload
@@ -702,6 +705,8 @@ pub(crate) async fn send_cloud_message(
         Some(request_digest.clone()),
         if document_query {
             "NOD_DOCUMENT_REQUESTED"
+        } else if reasoned {
+            "LOCAL_REASONING_REQUESTED"
         } else if from_card {
             "LOCAL_MEMORY_CODE_REQUESTED"
         } else if needs_clarification {
@@ -718,7 +723,7 @@ pub(crate) async fn send_cloud_message(
     )?;
 
     let started = Instant::now();
-    let result = match links.or(timeline).or(calculation).or(identifier) {
+    let result = match exercise.or(links).or(timeline).or(calculation).or(identifier) {
         Some(response) => Ok(response),
         None => send_cloud_message_inner(&app, &request).await,
     };
@@ -812,6 +817,8 @@ pub(crate) async fn send_cloud_message(
                     } else {
                         "NOD_DOCUMENT_WITHHELD"
                     }
+                } else if reasoned {
+                    "LOCAL_REASONING_RETURNED"
                 } else if from_card {
                     "LOCAL_MEMORY_CODE_RETURNED"
                 } else if needs_clarification {
@@ -1879,7 +1886,7 @@ mod tests {
                     "model": crate::local_inference::GEMMA_MODEL, "stream": false,
                     "temperature": 0.2, "max_tokens": if oral {240} else {900},
                     "messages": [
-                        {"role":"system", "content": if oral {gemma_voice_prompt(&request.message)} else {SYSTEM_PROMPT.to_string()}},
+                        {"role":"system", "content": if oral {gemma_voice_prompt(&request.message)} else {format!("{}\n{}", SYSTEM_PROMPT, include_str!("prompts/local-identity.txt"))}},
                         {"role":"user", "content":request.payload}
                     ]
                 })

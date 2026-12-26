@@ -1,0 +1,298 @@
+//! Bounded, text-only exercises. No tool execution or access to the user's files.
+use super::{local_conversation_response, CloudRequest, CloudResponse};
+use regex::Regex;
+use std::collections::BTreeMap;
+use std::sync::LazyLock;
+
+const GUIDE: &str = "No puedo comprobar ese formato. Usá frases cortas separadas por puntos y una sola pregunta final.";
+
+pub(super) fn answer(r: &CloudRequest) -> Option<CloudResponse> {
+    if r.provider != "llamacpp" || r.voice_session_id.is_some() || r.vision.is_some() {
+        return None;
+    }
+    let (prefix, body) = r.message.trim().split_once(':')?;
+    let (name, solve): (&str, fn(&str) -> Option<String>) =
+        match prefix.trim().to_lowercase().as_str() {
+            "lógica" | "logica" => ("Implicaciones", logic),
+            "planifica" | "planificá" | "planificar" => ("Dependencias", plan),
+            "texto" if body.contains('¿') => ("Lectura literal", reading),
+            _ => return None,
+        };
+    let result = (body.len() <= 1800).then(|| solve(body.trim())).flatten();
+    Some(local_conversation_response(
+        result.unwrap_or_else(|| match name {
+            "Dependencias" => "Separá las tareas con puntos y escribí los requisitos de cada una con «después de». Por ejemplo, «Revisar después de escribir. Escribir.»".into(),
+            "Lectura literal" => "Para comprobar una cita, usá frases simples y preguntá quién realizó o recibió una acción. Para una lectura abierta, repetí la consulta sin el prefijo «Texto:».".into(),
+            _ => GUIDE.into(),
+        }),
+        "Razonamiento local",
+        name,
+        "reasoning",
+    ))
+}
+
+fn lines(input: &str) -> Option<Vec<&str>> {
+    let parts: Vec<_> = input
+        .trim_end_matches('.')
+        .split('.')
+        .map(str::trim)
+        .collect();
+    (parts.len() <= 24
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.chars().count() <= 140))
+    .then_some(parts)
+}
+
+fn question(input: &str) -> Option<(&str, String)> {
+    let (context, ask) = input.strip_suffix('?')?.split_once('¿')?;
+    if !context.trim_end().ends_with('.') || ask.contains(['¿', '?', '.']) {
+        return None;
+    }
+    Some((context.trim(), ask.trim().to_lowercase()))
+}
+
+fn phrase(s: &str) -> bool {
+    !s.is_empty()
+        && s.split_whitespace().count() <= 12
+        && s.chars()
+            .all(|ch| ch.is_alphanumeric() || matches!(ch, ' ' | '-' | '_'))
+}
+
+fn opposite(s: &str) -> String {
+    s.strip_prefix("no ")
+        .map(str::to_string)
+        .unwrap_or_else(|| format!("no {s}"))
+}
+
+fn logic(body: &str) -> Option<String> {
+    let (context, goal) = question(body)?;
+    let valid = |s: &str| {
+        phrase(s)
+            && !s
+                .split_whitespace()
+                .any(|w| matches!(w, "y" | "o" | "si" | "entonces" | "ni"))
+            && !s.starts_with("no no ")
+    };
+    if !valid(&goal) {
+        return None;
+    }
+    let mut proof = BTreeMap::new();
+    let mut rules = Vec::new();
+    let lower = context.to_lowercase();
+    for part in lines(&lower)? {
+        if let Some(rule) = part.strip_prefix("si ") {
+            let (a, b) = rule.split_once(" entonces ")?;
+            let a = a.trim_end_matches(',');
+            if !valid(a) || !valid(b) {
+                return None;
+            }
+            rules.push((a, b));
+        } else if valid(part) {
+            proof.insert(part, part.to_string());
+        } else {
+            return None;
+        }
+    }
+    // Fixed point. Unknown premises and unsupported cycles do not imply false.
+    loop {
+        let size = proof.len();
+        for &(a, b) in &rules {
+            if proof.contains_key(b) {
+                continue;
+            }
+            if let Some(path) = proof.get(a) {
+                proof.insert(b, format!("{path} → {b}"));
+            }
+        }
+        if size == proof.len() {
+            break;
+        }
+    }
+    for (key, path) in &proof {
+        if let Some(other) = proof.get(opposite(key).as_str()) {
+            return Some(format!(
+                "Conflicto. Las premisas permiten «{path}» y «{other}». No confirmo «{goal}»."
+            ));
+        }
+    }
+    Some(if let Some(path) = proof.get(goal.as_str()) {
+        format!("Sí. Se deduce «{path}».")
+    } else if let Some(path) = proof.get(opposite(&goal).as_str()) {
+        format!("No. Se deduce «{path}».")
+    } else {
+        format!("No consta. Falta una premisa que permita deducir «{goal}» o su negación.")
+    })
+}
+
+fn plan(body: &str) -> Option<String> {
+    let mut tasks = Vec::new();
+    let mut display = BTreeMap::new();
+    let originals = lines(body)?;
+    let lower = body.to_lowercase();
+    for (part, original) in lines(&lower)?.into_iter().zip(originals) {
+        let (name, needs) = match part.split_once(" después de ") {
+            Some((task, deps)) => (task, deps.split(" y ").collect::<Vec<_>>()),
+            None => (part, vec![]),
+        };
+        if std::iter::once(&name).chain(needs.iter()).any(|s| {
+            !phrase(s)
+                || s.contains(" después ")
+                || s.contains(" antes ")
+                || s.contains(" o ")
+                || s.contains(" y ")
+        }) {
+            return None;
+        }
+        if tasks.iter().any(|(key, _)| *key == name) {
+            return Some(format!(
+                "La tarea «{name}» está repetida. Unificá sus requisitos."
+            ));
+        }
+        let mut chars = original.chars().take(name.chars().count());
+        display.insert(
+            name,
+            format!(
+                "{}{}",
+                chars.next()?.to_uppercase(),
+                chars.collect::<String>()
+            ),
+        );
+        tasks.push((name, needs));
+    }
+    for (name, needs) in &tasks {
+        for dep in needs {
+            if !tasks.iter().any(|(key, _)| key == dep) {
+                return Some(format!("Falta declarar «{dep}» antes de «{name}»."));
+            }
+        }
+    }
+    let mut order = Vec::new();
+    while order.len() < tasks.len() {
+        let next = tasks
+            .iter()
+            .find(|(task, deps)| !order.contains(task) && deps.iter().all(|d| order.contains(d)));
+        let Some((task, _)) = next else {
+            let blocked = tasks
+                .iter()
+                .filter(|(t, _)| !order.contains(t))
+                .map(|(t, _)| display[t].as_str())
+                .collect::<Vec<_>>();
+            return Some(format!(
+                "Ciclo de dependencias. Quedan bloqueadas {}.",
+                blocked.join(", ")
+            ));
+        };
+        order.push(*task);
+    }
+    let mut labels = Vec::new();
+    for (i, key) in order.iter().enumerate() {
+        let (_, deps) = tasks.iter().find(|(t, _)| t == key)?;
+        if !deps.iter().all(|d| order[..i].contains(d)) {
+            return None;
+        }
+        labels.push(display[key].as_str());
+    }
+    Some(format!("{} tareas en un orden válido. {}. Comprobé los requisitos de cada paso. No ejecuté las tareas.",labels.len(),labels.join(" → ")))
+}
+
+fn reading(body: &str) -> Option<String> {
+    static ACTIVE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^(\p{Lu}\p{Ll}+) (entregó|envió|revisó|firmó|aprobó) ((?:el|la) [\p{L}\d_-]+)(?: a (\p{Lu}\p{Ll}+))?$").unwrap()
+    });
+    static PASSIVE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^((?:El|La) [\p{L}\d_-]+) fue (entregad|enviad|revisad|firmad|aprobad)[oa] por (\p{Lu}\p{Ll}+)$").unwrap()
+    });
+    static ASK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^(a )?qui[eé]n (entregó|envió|revisó|firmó|aprobó) ((?:el|la) [\p{L}\d_-]+)$")
+            .unwrap()
+    });
+    let (context, q) = question(body)?;
+    let ask = ASK.captures(&q)?;
+    let mut people = Vec::new();
+    let mut quotes = Vec::new();
+    for sentence in lines(context)? {
+        let (verb, item, who) = if let Some(m) = ACTIVE.captures(sentence) {
+            let person = if ask.get(1).is_some() {
+                m.get(4)
+            } else {
+                m.get(1)
+            };
+            (
+                m[2].to_string(),
+                m[3].to_lowercase(),
+                person.map(|v| v.as_str().to_string()),
+            )
+        } else {
+            let m = PASSIVE.captures(sentence)?;
+            let verb = match &m[2] {
+                "entregad" => "entregó",
+                "enviad" => "envió",
+                "revisad" => "revisó",
+                "firmad" => "firmó",
+                "aprobad" => "aprobó",
+                _ => return None,
+            };
+            (
+                verb.to_owned(),
+                m[1].to_lowercase(),
+                ask.get(1).is_none().then(|| m[3].to_owned()),
+            )
+        };
+        if verb == ask[2] && item == ask[3] {
+            if let Some(person) = who {
+                if !people.contains(&person) {
+                    people.push(person)
+                }
+                quotes.push(format!("«{sentence}»"));
+            }
+        }
+    }
+    Some(match people.len() {
+        0 => format!("No consta. El texto no responde a «¿{q}?»."),
+        1 => format!("{}. El texto dice {}.", people[0], quotes.join(" ")),
+        _ => format!(
+            "Varias personas aparecen en el texto. {}. {}",
+            people.join(", "),
+            quotes.join(" ")
+        ),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn local_bank_preserves_expected_evidence() {
+        let bank: Vec<[String; 4]> = serde_json::from_str(include_str!(
+            "../../../../evals/fixtures/razonamiento-local.json"
+        ))
+        .unwrap();
+        for [kind, input, a, b] in bank {
+            let body = input.split_once(':').unwrap().1.trim();
+            let text = match kind.as_str() {
+                "logic" => logic(body),
+                "plan" => plan(body),
+                "text" => reading(body),
+                _ => None,
+            }
+            .unwrap();
+            assert!(text.contains(&a) && text.contains(&b), "{text}");
+        }
+    }
+    #[test]
+    fn rejects_partial_or_unsupported_exercises() {
+        assert!(logic("si hay frío entonces nieva. ¿Nieva y llueve?").is_none());
+        assert!(plan("A antes de B. B.").is_none());
+        assert!(reading("Ana no firmó el acta. ¿Quién firmó el acta?").is_none());
+        assert!(
+            reading("Eva aprobó el informe. ¿A quién aprobó el informe?")
+                .unwrap()
+                .starts_with("No consta")
+        );
+        assert!(logic("Si b entonces c. Si a entonces b. A. ¿C?")
+            .unwrap()
+            .contains("a → b → c"));
+        assert!(plan("A. A.").unwrap().contains("repetida"));
+    }
+}

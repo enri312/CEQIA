@@ -18,8 +18,9 @@ const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
 const choice = process.argv.includes('--choice');
 const transfer = choice || process.argv.includes('--p12');
-const measures = process.argv.includes('--p08');
-const artifacts = await fs.mkdtemp(path.join(artifactRoot, transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
+const reasoning = process.argv.includes('--reasoning');
+const measures = reasoning || process.argv.includes('--p08');
+const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
@@ -130,6 +131,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (reasoning) {
+          const { checkReasoning } = await import('./reasoning-native.mjs');
+          return await checkReasoning({ evaluate, send, until, click, screenshot, data, artifacts });
+        }
         if (choice) {
           const { checkChoice } = await import('./p12-choice.mjs');
           return await checkChoice({ evaluate, send, until, click, screenshot, data, artifacts });
@@ -237,7 +242,7 @@ try {
   if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log(transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
+    console.log(reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');

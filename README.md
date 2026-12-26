@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**Lógica, planificación y lectura local** · Probá «Planificá: entregar después de revisar. Revisar.» o «Compará Estado en norte.md y sur.txt». [Formatos, pruebas y límites](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md).
+
 **Selección de fuentes** · Preguntá «¿Cuál es el código del pedido del proyecto Mirlo?» para consultar una ficha confirmada o «Según ensayo.md, ¿cuál es la mediana de Norte?» para usar NOD en Conversación. Cuando un identificador requiere una segunda opinión, CEQIA puede recurrir a LFM3 y Qwen por turnos.
 
 **Razonamiento matemático propio** · Gemma resolvió 19 de 20 ejercicios nuevos de varianza muestral sin pistas. CEQIA verifica los valores y recuerda el error que persiste. Volumen Cognitivo muestra la transferencia sin pistas y el cambio entre error inicial y final. [Evaluación y modelos públicos candidatos](docs/architecture/P12_RAZONAMIENTO_PROPIO.md).

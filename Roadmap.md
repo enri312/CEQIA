@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 20 de diciembre de 2026
 
+[Extensión de P08 y P12](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md) · 15 ejercicios locales y 8 consultas multidocumentales en escritorio. Queda evaluar redacciones inéditas y comparar asistentes en condiciones locales equivalentes.
+
 [P12 verificado en varianza muestral](docs/architecture/P12_RAZONAMIENTO_PROPIO.md) · 10/10 y 9/10 en dos series nuevas sin pistas. Rust comprueba los cuatro resultados. Queda medir la generalización a otros problemas y aislar el efecto de la memoria en ensayos pareados.
 
 [P08 completado](docs/architecture/P08_MEDIDAS_NOD.md) · Conversión y cálculo con verificación en Rust, 10/10 decisiones en escritorio.
