@@ -6,7 +6,9 @@ from pathlib import Path
 from train import EXPECTED, MODEL, load, pilot_indices
 
 
-def decision(text):
+def decision(text, allow_markdown=False):
+    if allow_markdown and text.startswith("```json\n") and text.endswith("\n```"):
+        text = text[8:-4].strip()
     try:
         obj = json.loads(text)
     except ValueError:
@@ -18,7 +20,7 @@ def decision(text):
     return None
 
 
-def compare(folder, adapter):
+def compare(folder, adapter, allow_markdown=False):
     import torch
     from peft import PeftModel
     from transformers import AutoModelForMultimodalLM, AutoTokenizer
@@ -44,17 +46,20 @@ def compare(folder, adapter):
                 inputs = tok(prompt, add_special_tokens=False, return_tensors="pt").to("cuda")
                 result = model.generate(**inputs, max_new_tokens=96, do_sample=False)
                 raw = tok.decode(result[0,inputs.input_ids.shape[1]:],skip_special_tokens=True)
-                row[mode] = decision(raw.strip())
+                row[mode] = decision(raw.strip(), allow_markdown)
             print(mode, "aciertos", sum(r[mode]==r["expected"] for r in rows),
                   "formato inválido",sum(r[mode] is None for r in rows),
                   "lecturas fuera de turno",sum(r[mode]=="read_file" and r["expected"]!="read_file" for r in rows),
                   "lecturas correctas",sum(r[mode]==r["expected"]=="read_file" for r in rows),flush=True)
-    (adapter/"comparison.json").write_text(json.dumps(rows,indent=2))
+    filename = "markdown.json" if allow_markdown else "comparison.json"
+    (adapter/filename).write_text(json.dumps(rows,indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("data", type=Path)
     parser.add_argument("adapter", type=Path)
+    parser.add_argument("--allow-markdown",action="store_true",
+                        help="Admitir también un único bloque JSON Markdown sin prosa")
     args = parser.parse_args()
-    compare(args.data, args.adapter)
+    compare(args.data, args.adapter, args.allow_markdown)

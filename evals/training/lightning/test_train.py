@@ -7,15 +7,46 @@ from pathlib import Path
 from unittest.mock import patch
 
 import train
+import report_pilot
 from compare import decision
 
 
 class GuardTests(unittest.TestCase):
+    def test_paired_report(self):
+        labels = ["mediana", "abstener"]
+        data = [[{}, {}, {"content": json.dumps({"accion": a})}] for a in labels]
+        rows = [dict(id=0, expected=labels[0], base=None, adapter="mediana"),
+                dict(id=1, expected=labels[1], base="abstener", adapter="read_file")]
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(report_pilot, "load", return_value=([], data)), \
+                patch.object(report_pilot, "pilot_indices", return_value=[0, 1]):
+            folder = Path(tmp)
+            meta = dict(mode="pilot", hashes=train.EXPECTED, selected=[[0, 1], [0, 1]])
+            (folder / "run.json").write_text(json.dumps(meta))
+            for name in ("comparison.json", "markdown.json"):
+                (folder / name).write_text(json.dumps(rows))
+            scores = report_pilot.audit(None, folder)["markdown.json"]
+            self.assertEqual((scores["fixed"], scores["lost"]), ([0], [1]))
+            self.assertEqual(scores["adapter"]["early_reads"], 1)
+            self.assertEqual(scores["base"]["stops"], 1)
+            (folder / "markdown.json").write_text(json.dumps(rows[::-1]))
+            self.assertRaises(ValueError, report_pilot.audit, None, folder)
+
     def test_decision(self):
         self.assertEqual(decision('{"accion":"listar","motivo":"Solo nombres"}'),"listar")
         for raw in ("", "[]", "null", '{"accion":"leer"}',
                     '{"accion":"leer","motivo":""}', '{"accion":0,"motivo":"a"}'):
             self.assertIsNone(decision(raw))
+
+    def test_markdown(self):
+        raw = '{"accion":"listar","motivo":"Solo nombres"}'
+        block = "```json\n" + raw + "\n```"
+        self.assertIsNone(decision(block))
+        self.assertEqual(decision(raw,True),"listar")
+        self.assertEqual(decision(block,True),"listar")
+        for bad in ("prosa"+block,block+"prosa",block+block,block[:-1],
+                    block.replace("json","python"),block.replace(raw,"{}")):
+            self.assertIsNone(decision(bad,True))
 
     def test_closed(self):
         with tempfile.TemporaryDirectory() as folder:
