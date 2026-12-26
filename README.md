@@ -59,11 +59,11 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 <details>
 <summary>Versiones, navegación y documentación técnica</summary>
 
-[![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-DEA584?logo=rust&logoColor=black)](rust-toolchain.toml)
+[![Rust 1.101.0](https://img.shields.io/badge/Rust-1.101.0-DEA584?logo=rust&logoColor=black)](rust-toolchain.toml)
 [![TypeScript 7.0.2](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)](package-lock.json)
 [![Dioxus 0.7.10](https://img.shields.io/badge/Dioxus-0.7.10-25A7D7?logo=rust&logoColor=white)](Frontend/crates/dioxus-ui/Cargo.toml)
-[![Tauri 2.13.0](https://img.shields.io/badge/Tauri-2.13.0-FFC131?logo=tauri&logoColor=black)](Backend/src-tauri/Cargo.lock)
-[![Node.js 26.14.0](https://img.shields.io/badge/Node.js-26.14.0-339933?logo=nodedotjs&logoColor=white)](.node-version)
+[![Tauri 2.13.1](https://img.shields.io/badge/Tauri-2.13.1-FFC131?logo=tauri&logoColor=black)](Backend/src-tauri/Cargo.lock)
+[![Node.js 26.15.1](https://img.shields.io/badge/Node.js-26.15.1-339933?logo=nodedotjs&logoColor=white)](.node-version)
 [![npm 11.21.3](https://img.shields.io/badge/npm-11.21.3-CB3837?logo=npm&logoColor=white)](package.json)
 [![Vite 8.4.1](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)](package-lock.json)
 [![Vitest 5.1.2](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)](package-lock.json)
