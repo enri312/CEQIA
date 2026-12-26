@@ -6,9 +6,56 @@ use std::sync::LazyLock;
 
 const GUIDE: &str = "No puedo comprobar ese formato. Usá frases cortas separadas por puntos y una sola pregunta final.";
 
+// Only commit to an implicit route when the entire exercise parses.
+fn infer(input: &str) -> Option<(&'static str, String)> {
+    if input.len() > 1800 || input.contains([':', '\n', '\r']) {
+        return None;
+    }
+    let lower = input.to_lowercase();
+    if let Some((context, goal)) = question(&lower) {
+        if let Some(text) = reading(input) {
+            return Some(("Lectura literal", text));
+        }
+        let opposite_goal = opposite(&goal);
+        if lines(context)?.iter().any(|s| {
+            s.starts_with("si ")
+                && s.split_once(" entonces ").is_some_and(|(a, b)| {
+                    [a.trim_end_matches(',').trim_start_matches("si "), b]
+                        .iter()
+                        .any(|&x| x == goal || x == opposite_goal)
+                })
+        }) {
+            return Some(("Implicaciones", logic(input)?));
+        }
+    }
+    let tasks = input
+        .strip_suffix("¿En qué orden?")
+        .or_else(|| input.strip_suffix("¿Cómo las ordeno?"))
+        .unwrap_or(input)
+        .trim();
+    if !tasks.to_lowercase().contains(" después de ") {
+        return None;
+    }
+    static TASK: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^(?:[A-Z]|(?i:\p{L}+(?:ar|er|ir)))(?: |$)").unwrap());
+    if !lines(tasks)?.iter().all(|s| TASK.is_match(s)) {
+        return None;
+    }
+    Some(("Dependencias", plan(tasks)?))
+}
+
 pub(super) fn answer(r: &CloudRequest) -> Option<CloudResponse> {
     if r.provider != "llamacpp" || r.voice_session_id.is_some() || r.vision.is_some() {
         return None;
+    }
+    if !r.message.contains(':') {
+        let (label, text) = infer(r.message.trim())?;
+        return Some(local_conversation_response(
+            text,
+            "Razonamiento local",
+            label,
+            "reasoning",
+        ));
     }
     let (prefix, body) = r.message.trim().split_once(':')?;
     let (name, solve): (&str, fn(&str) -> Option<String>) =
@@ -270,6 +317,10 @@ mod tests {
         .unwrap();
         for [kind, input, a, b] in bank {
             let body = input.split_once(':').unwrap().1.trim();
+            assert!(
+                infer(body).is_some_and(|(_, t)| t.contains(&a) && t.contains(&b)),
+                "{body}"
+            );
             let text = match kind.as_str() {
                 "logic" => logic(body),
                 "plan" => plan(body),
@@ -278,6 +329,18 @@ mod tests {
             }
             .unwrap();
             assert!(text.contains(&a) && text.contains(&b), "{text}");
+        }
+    }
+    #[test]
+    fn leaves_ordinary_requests_alone() {
+        for q in [
+            "Me siento mejor después de dormir.",
+            "¿Quién firmó el acta?",
+            "Si llueve entonces hay agua. ¿Qué hora es?",
+            "Abrí la carpeta después de comer.",
+            "Contame un cuento.",
+        ] {
+            assert!(infer(q).is_none(), "{q}");
         }
     }
     #[test]

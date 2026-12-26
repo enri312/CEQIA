@@ -818,6 +818,9 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
         save_attempt(&store.0,&lesson,offset,Ok(corrected),fault,None,now,||true).unwrap();
     }
     let reloaded = read_at(&store.0).unwrap();
+    let applied = transfer::compare(&store.0, &[("A","[0,7,10,12]"),("B","[8,8,8,8,8]")],false).unwrap();
+    assert!(applied.starts_with("Menor dispersión: B."));
+    assert!(applied.contains("Por errores previos en divisor"));
     let history = &reloaded.records[0].practice;
     assert_eq!(history.len(),2);
     assert!(history.iter().all(|p| p.passed && p.first_error == Some(model::Step::Divisor)));
@@ -842,6 +845,7 @@ fn repeated_errors_persist_and_guide_review_without_leaking_into_transfer() {
     assert_eq!(latest.first_error, Some(model::Step::Squares));
     assert_eq!(latest.final_error, Some(model::Step::Divisor));
     assert!(!latest.passed && latest.procedure.is_none());
+    assert!(transfer::compare(&store.0, &[("A","[0,7,10,12]"),("B","[8,8,8,8,8]")],false).is_err());
     let mut persisted = state.records[0].practice.clone();
     let next = |history: &[model::Practice]| prompts::adaptive_request(&lesson,3,None,history).to_string();
     assert!(next(&persisted).contains("Revisá el divisor"));

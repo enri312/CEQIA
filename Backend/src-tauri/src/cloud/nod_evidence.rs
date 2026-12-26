@@ -27,6 +27,8 @@ fn natural_intent(lower: &str) -> bool {
         "compara ",
         "según ",
         "segun ",
+        "qué archivo ",
+        "que archivo ",
         "qué serie ",
         "que serie ",
         "cuál es ",
@@ -227,7 +229,18 @@ fn comparison(
     } else {
         goal.trim_start_matches("tiene ").to_string()
     };
-    let method = match decision.as_str() {
+    let (method, highest) = criterion(&decision)?;
+    Ok(Some(Plan {
+        file: m[3].to_string(),
+        keys,
+        method,
+        highest,
+        evidence,
+    }))
+}
+
+fn criterion(decision: &str) -> Result<(Method, bool), String> {
+    let method = match decision {
         "mayor media"
         | "menor media"
         | "mayor promedio"
@@ -250,13 +263,7 @@ fn comparison(
     };
     let highest =
         decision.starts_with("mayor ") || decision.ends_with("más") || decision.ends_with("mas");
-    Ok(Some(Plan {
-        file: m[3].to_string(),
-        keys,
-        method,
-        highest,
-        evidence,
-    }))
+    Ok((method, highest))
 }
 
 pub(super) fn query(
@@ -266,6 +273,9 @@ pub(super) fn query(
 ) -> Result<(String, bool), String> {
     if message.chars().count() > 400 || message.contains(['\n', '\r']) {
         return Err(USAGE.into());
+    }
+    if let Some(result) = multi::rank(root, message, titles) {
+        return result.map(|answer| (answer, true));
     }
     if let Some(result) = multi::compare(root, message) {
         return result.map(|answer| (answer, false));

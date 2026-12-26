@@ -217,6 +217,24 @@ impl Variance {
     }
 }
 
+// A recurring mistake calls for a second derivation around the first
+// observation, independent of the computed mean and pairwise differences.
+fn recheck(xs: &[i128], work: &Variance) -> bool {
+    let Some(&origin) = xs.first() else {
+        return false;
+    };
+    let n = xs.len() as i128;
+    let offset = xs.iter().map(|x| x - origin).sum::<i128>();
+    let energy = xs.iter().map(|x| (x - origin).pow(2)).sum::<i128>();
+    let divisor = xs.iter().skip(1).count() as i128;
+    let squares = n * (n * energy - offset * offset);
+    n > 1
+        && work.sum == origin * n + offset
+        && work.squares == squares
+        && work.divisor == divisor
+        && work.numerator == squares
+}
+
 // The plan has one verified branch per series. Its final comparison uses exact
 // cross products, including ties and lists of different lengths.
 pub(crate) fn compare(
@@ -248,6 +266,7 @@ pub(crate) fn compare(
     {
         return Err(CHECK.into());
     }
+    let focus = super::prompts::recurring_error(&lesson.practice);
     let correction = example.len() as i128 - reference.divisor;
     let mut scores = Vec::new();
     let mut steps = Vec::new();
@@ -255,7 +274,10 @@ pub(crate) fn compare(
         let xs = readings(data)?;
         let n = xs.len() as i128;
         let work = Variance::compute(&xs);
-        if !work.valid(&xs) || work.divisor != n - correction {
+        if !work.valid(&xs)
+            || work.divisor != n - correction
+            || (focus.is_some() && !recheck(&xs, &work))
+        {
             return Err(CHECK.into());
         }
         let denominator = n * n * work.divisor;
@@ -293,6 +315,17 @@ pub(crate) fn compare(
         "Menor dispersión"
     };
     let tie = if winners.len() > 1 { " (empate)" } else { "" };
+    if let Some(step) = focus {
+        use super::model::Step;
+        let label = match step {
+            Step::Format => "formato",
+            Step::Mean => "media",
+            Step::Squares => "suma de cuadrados",
+            Step::Divisor => "divisor",
+            Step::Quotient => "cociente",
+        };
+        steps.push(format!("Por errores previos en {label}, repetí el cálculo tomando el primer valor como referencia y conté los datos restantes para verificar el divisor."));
+    }
     let support = if trial.first_error.is_some() {
         "con ayuda"
     } else {
@@ -305,6 +338,17 @@ pub(crate) fn compare(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn independent_check_rejects_bad_divisor_and_squares() {
+        let xs = [-1000000000, 1000000000, 7, 15];
+        let mut work = Variance::compute(&xs);
+        assert!(recheck(&xs, &work));
+        work.divisor += 1;
+        assert!(!recheck(&xs, &work));
+        work.divisor -= 1;
+        work.squares += 1;
+        assert!(!recheck(&xs, &work));
+    }
     #[test]
     fn rejects_wrong_steps_even_with_correct_final_value() {
         let xs = [-2, 0, 6, 9];

@@ -24,7 +24,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**Lógica, planificación y lectura local** · Probá «Planificá: entregar después de revisar. Revisar.» o «Compará Estado en norte.md y sur.txt». [Formatos, pruebas y límites](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md).
+**Razonamiento sin prefijos** · En Conversación con Gemma local, probá «Entregar después de revisar. Revisar. ¿En qué orden?» o «¿Qué archivo gana según mi criterio para cosecha al comparar Ventas en norte.md y sur.txt?». La segunda consulta requiere una ficha autorizada y la lección aprobada. [Ejemplos y verificaciones](docs/architecture/P12_AUTONOMIA_LOCAL.md). [Formatos, pruebas y límites](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md).
 
 **Selección de fuentes** · Preguntá «¿Cuál es el código del pedido del proyecto Mirlo?» para consultar una ficha confirmada o «Según ensayo.md, ¿cuál es la mediana de Norte?» para usar NOD en Conversación. Cuando un identificador requiere una segunda opinión, CEQIA puede recurrir a LFM3 y Qwen por turnos.
 

@@ -33,6 +33,16 @@ export async function checkReasoning(ui) {
     if(kind==='text'&&a!=='No consta') assert.ok(answer.includes('«'+b+'»'),answer);
     if([5,10,15].includes(results.length))await ui.screenshot(kind+'.png');
   }
+  for (const [kind,q,a,b] of cases) {
+    const answer=await ask(q.slice(q.indexOf(':')+1).trim(),'reasoning');
+    assert.ok(answer.includes(a) && answer.includes(b),kind+' '+answer);
+  }
+  const fresh=[
+    ['Hay niebla. Si hay niebla entonces baja la visibilidad. ¿Baja la visibilidad?', 'Sí'],
+    ['Pintar después de lijar. Lijar después de limpiar. Limpiar. ¿En qué orden?', 'Limpiar → Lijar → Pintar'],
+    ['Sara envió la maqueta a Leo. ¿A quién envió la maqueta?', 'Leo'],
+  ];
+  for (const [q,expected] of fresh) assert.ok((await ask(q,'reasoning')).includes(expected));
   for(const [q,prefix,names] of [
     ['Compará Estado en norte.md y sur.txt','Valores distintos',['norte.md','sur.txt']],
     ['Compara Zona en norte.md, sur.txt y este.md','Coincidencia literal',['norte.md','sur.txt','este.md']],
@@ -57,7 +67,7 @@ export async function checkReasoning(ui) {
   for(const [name,text] of Object.entries(docs))assert.equal(await fs.readFile(path.join(root,name),'utf8'),text);
   const audit=(await fs.readFile(path.join(ui.data,'audit/events-v1.jsonl'),'utf8')).trim().split(/\r?\n/).map(s=>JSON.parse(s));
   const count=key=>audit.filter(e=>e.reasonCode===key).length;
-  assert.equal(count('LOCAL_REASONING_RETURNED'),cases.length);
+  assert.equal(count('LOCAL_REASONING_RETURNED'),2*cases.length+fresh.length);
   assert.equal(count('NOD_DOCUMENT_VERIFIED'),4);
   assert.equal(count('NOD_DOCUMENT_WITHHELD'),4);
   const tools=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);

@@ -4,7 +4,7 @@
 
 ## Uso en Conversación
 
-Seleccioná Gemma local. Los tres prefijos activan resolutores de Rust sobre el mensaje actual, sin recuperar datos adicionales ni ejecutar las acciones descritas. En una consulta abierta sin esos prefijos se mantiene la conversación habitual. La verificación cubre formatos acotados en español.
+Seleccioná Gemma local. Los tres prefijos activan resolutores de Rust sobre el mensaje actual, sin recuperar datos adicionales ni ejecutar las acciones descritas. También se reconocen [ejercicios completos sin prefijo y comparaciones con recuerdos](P12_AUTONOMIA_LOCAL.md). Las demás consultas abiertas mantienen la conversación habitual. La verificación cubre formatos acotados en español.
 
 | Pregunta de prueba | Resultado esperado |
 |---|---|

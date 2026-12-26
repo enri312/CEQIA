@@ -1,13 +1,15 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-20**.  
+Última actualización: **2026-12-25**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 20 de diciembre de 2026
+## Prioridad actual · 25 de diciembre de 2026
+
+[Autonomía local de P12](docs/architecture/P12_AUTONOMIA_LOCAL.md) · Detección sin prefijos, elección del cálculo entre documentos mediante preferencias confirmadas y comprobación adicional ante errores repetidos de varianza. Sigue evaluar consultas inéditas, medir activaciones incorrectas en conversación libre y ampliar la práctica a otras familias de problemas.
 
 [Extensión de P08 y P12](docs/architecture/RAZONAMIENTO_LOCAL_NOD.md) · 15 ejercicios locales y 8 consultas multidocumentales en escritorio. Queda evaluar redacciones inéditas y comparar asistentes en condiciones locales equivalentes.
 

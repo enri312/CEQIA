@@ -79,7 +79,42 @@ export async function checkChoice(ui) {
   assert.match(code.assistantText,/ficha/i);
   results.push({question:code.userText,text:code.assistantText});
   await screenshot('codigo.png');
+  const learned = state.records.find(r=>r.lessonId==='statistics-3');
+  const original = structuredClone(learned);
+  const rank = async (topic,expected,extra=false)=>{
+    const question='¿Qué archivo gana según mi criterio para '+topic+' al comparar Ventas en alfa.md y beta.txt?';
+    const e=await desktopExchange(ui,question,results.length);
+    const text=e.assistantText;
+    console.log(results.length+1,text.split('\n')[0]);
+    assert.match(e.responseId,/^workspace:/);
+    assert.ok(text.startsWith(expected),text);
+    assert.equal(text.includes('Por errores previos en divisor'),extra);
+    if(expected.startsWith('M')) {
+      assert.ok(text.includes('ficha «Criterio para '+topic+':'),text);
+      for(const name of ['alfa.md','beta.txt']){
+        assert.ok(text.includes('Fuente: '+name+', línea 1.'),text);
+        assert.ok(text.includes(sha(await fs.readFile(path.join(data,'workspace',name)))),text);
+      }
+    } else assert.ok(!text.includes('Fuente:'),text);
+    results.push({question,text});
+  };
+  await fs.writeFile(path.join(data,'workspace/alfa.md'),'Ventas: [1, 1, 40]');
+  await fs.writeFile(path.join(data,'workspace/beta.txt'),'Ventas: [8, 9, 10, 9]');
+  await rank('cosecha','Mayor mediana: beta.txt.');
+  await rank('producción','Mayor media: alfa.md.');
+  await rank('taller','Hay varias fichas');
+  await rank('precisión','Menor dispersión: beta.txt.');
+  learned.attempts=learned.passes=2;
+  learned.practice.push({firstMode:'practice',firstError:'divisor',passed:true,
+    procedure:{sample:[3,6,9],mean:6,squares:18,divisor:2,variance:9}});
+  await fs.writeFile(study,JSON.stringify(state));
+  await fs.writeFile(path.join(data,'workspace/alfa.md'),'Ventas: [5, 5, 5, 5, 5]');
+  await rank('precisión','Menor dispersión: alfa.md.',true);
+  await screenshot('criterio-aprendido.png');
+  Object.assign(learned,original);
+  await fs.writeFile(study,JSON.stringify(state));
   await click(toggle);
+  await rank('precisión','Necesito una ficha');
   await ask(preference+'cosecha','Necesito una ficha');
   await ask('tiene mayor reparto por igual','Mayor media: Norte.');
   await ask('tiene menor valor central al ordenar','Menor mediana: Norte.');
@@ -96,8 +131,10 @@ export async function checkChoice(ui) {
   const audit=(await fs.readFile(path.join(data,'audit/events-v1.jsonl'),'utf8')).trim().split(/\r?\n/).map(s=>JSON.parse(s));
   assert.equal(audit.filter(e=>e.reasonCode==='LOCAL_MEMORY_CODE_RETURNED').length,1);
   const calls=audit.filter(e=>e.reasonCode==='NOD_TOOL_COMPLETED').map(e=>e.operation);
-  assert.deepEqual(calls,Array.from({length:9},()=>['search_files','read_file','read_file']).flat());
-  assert.equal(audit.filter(e=>e.reasonCode==='NOD_DOCUMENT_WITHHELD').length,4);
+  const single=['search_files','read_file','read_file'];
+  const pair=['search_files','read_file','search_files','read_file','read_file','read_file'];
+  assert.deepEqual(calls,[...Array(3).fill(single).flat(),...Array(4).fill(pair).flat(),...Array(6).fill(single).flat()]);
+  assert.equal(audit.filter(e=>e.reasonCode==='NOD_DOCUMENT_WITHHELD').length,6);
   const record = state.records.find(r=>r.lessonId==='statistics-3');
   Object.assign(record,{attempts:2,active:false,lastPassed:false,studiedAt:'2026-12-20T00:01:00Z'});
   record.practice.push({firstMode:'independent',firstError:'squares',finalError:'divisor',passed:false});

@@ -203,7 +203,7 @@ fn reminder(step: Step) -> &'static str {
     }
 }
 
-fn recurring_error(history: &[Practice]) -> Option<Step> {
+pub(super) fn recurring_error(history: &[Practice]) -> Option<Step> {
     // Two unassisted successes retire older reminders. A failed final step
     // has priority even when another error used to be more frequent.
     let independent = |p: &Practice| p.passed && p.first_error.is_none()

@@ -34,6 +34,47 @@ fn parse(input: &str) -> Result<(&str, Vec<&str>), String> {
     Ok((key, files))
 }
 
+pub(super) fn rank(
+    root: &Path,
+    message: &str,
+    titles: &[(String, Option<String>)],
+) -> Option<Result<String, String>> {
+    use std::sync::LazyLock;
+    static REQUEST: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+        r"(?i)^¿?qu[eé] archivo (?:gana|conviene) seg[uú]n mi criterio para ([\p{L}\d_-]{2,40}) al comparar (.+)$"
+    ).unwrap()
+    });
+    let m = REQUEST.captures(message.trim())?;
+    Some((|| {
+        let (key, files) = parse(&m[2])?;
+        let topic = &m[1];
+        let title = crate::memory::reviewed_criterion(root, titles, topic)?;
+        let (_, decision) = title.split_once(": ").ok_or(GUIDE)?;
+        let (method, highest) = criterion(&decision.to_lowercase())?;
+        let python = python_path()?;
+        let (rows, citations) = collect(key, &files, |name, args| {
+            execute_read_only_tool(root, &python, name, &args)
+        })?;
+        let inputs = rows
+            .iter()
+            .map(|(path, value)| (path.as_str(), value.as_str()))
+            .collect::<Vec<_>>();
+        let answer = match method {
+            Method::Variance => transfer::compare(root, &inputs, highest)?,
+            Method::Mean | Method::Median => {
+                transfer::compare_centers(root, &inputs, matches!(method, Method::Median), highest)?
+            }
+        };
+        if crate::memory::reviewed_criterion(root, titles, topic)? != title {
+            return Err("La ficha cambió durante la consulta. Revisá el criterio.".into());
+        }
+        Ok(format!(
+            "{answer}\nCriterio tomado de la ficha «{title}».\n{citations}"
+        ))
+    })())
+}
+
 pub(super) fn compare(root: &Path, message: &str) -> Option<Result<String, String>> {
     let (action, input) = message.trim().split_once(' ')?;
     if !matches!(action.to_lowercase().as_str(), "compará" | "compara") {
@@ -51,8 +92,23 @@ pub(super) fn compare(root: &Path, message: &str) -> Option<Result<String, Strin
 fn verify(
     key: &str,
     files: &[&str],
-    mut call: impl FnMut(&str, Value) -> Result<Value, String>,
+    call: impl FnMut(&str, Value) -> Result<Value, String>,
 ) -> Result<String, String> {
+    let (rows, citations) = collect(key, files, call)?;
+    let summary = if rows.windows(2).all(|pair| pair[0].1 == pair[1].1) {
+        "Coincidencia literal. Los archivos contienen el mismo valor. Su vigencia requiere confirmación."
+    } else {
+        "Valores distintos. No confirmo cuál está vigente. Falta una fecha de vigencia o una corrección autorizada."
+    };
+    Ok(format!("{summary}\n{citations}"))
+}
+
+type Evidence = (Vec<(String, String)>, String);
+fn collect(
+    key: &str,
+    files: &[&str],
+    mut call: impl FnMut(&str, Value) -> Result<Value, String>,
+) -> Result<Evidence, String> {
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
     for requested in files {
@@ -83,12 +139,10 @@ fn verify(
             "Fuente: {path}, línea {line}. «{quote}»\nSHA-256: {hash}"
         ));
     }
-    let summary = if rows.windows(2).all(|pair| pair[0].1 == pair[1].1) {
-        "Coincidencia literal. Los archivos contienen el mismo valor. Su vigencia requiere confirmación."
-    } else {
-        "Valores distintos. No confirmo cuál está vigente. Falta una fecha de vigencia o una corrección autorizada."
-    };
-    Ok(format!("{summary}\n{}", citations.join("\n")))
+    Ok((
+        rows.into_iter().map(|(p, v, ..)| (p, v)).collect(),
+        citations.join("\n"),
+    ))
 }
 
 #[cfg(test)]
