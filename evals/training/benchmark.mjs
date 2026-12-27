@@ -10,6 +10,9 @@ import { demonstrations } from "./generate.mjs";
 import { holdout } from "./holdout.mjs";
 import { policy } from "./policy.mjs";
 import { probes } from "./pilot03-probes.mjs";
+import { transfer } from "./transfer04.mjs";
+const fresh = process.argv.includes("--transfer");
+if (fresh && ["--probes","--examples","--holdout"].some(x => process.argv.includes(x))) throw Error("Elegí un solo protocolo");
 const diagnostic = process.argv.includes("--probes");
 const finalSet = process.argv.includes("--holdout");
 if (diagnostic && finalSet) throw Error("No mezclar los dos exámenes");
@@ -51,8 +54,8 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  for (const [id,[consulta,state,expected]] of (diagnostic ? probes : finalSet ? holdout : cases).entries()) {
-    const variants = diagnostic ? [["probes",policy]] : finalSet ? [["holdout",policy]] : demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
+  for (const [id,[consulta,state,expected]] of (fresh ? transfer : diagnostic ? probes : finalSet ? holdout : cases).entries()) {
+    const variants = fresh ? [["transfer",policy]] : diagnostic ? [["probes",policy]] : finalSet ? [["holdout",policy]] : demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
     if (id%2) variants.reverse();
     for (const [mode,system] of variants) {
       const start = performance.now();

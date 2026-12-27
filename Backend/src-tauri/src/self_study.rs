@@ -29,6 +29,18 @@ use storage::update_at;
 use storage::{read_at, write_at, WRITE_LOCK};
 use tauri::{AppHandle, Emitter, Manager};
 
+#[cfg(test)]
+pub(crate) fn seed_median_test(root: &Path, passed: bool) {
+    let lesson = curriculum()
+        .unwrap()
+        .into_iter()
+        .find(|l| l.id == "statistics-2")
+        .unwrap();
+    let mut state = StudySnapshot::default();
+    apply_answer(&mut state, &lesson, passed, "2026-12-20T00:00:00Z").unwrap();
+    write_at(root, &state).unwrap();
+}
+
 static COORDINATOR: Coordinator = Coordinator::new();
 static STUDY_STAGE: AtomicU8 = AtomicU8::new(0);
 const BACKGROUND_REVIEW_INTERVAL: Duration = Duration::from_secs(600);
@@ -529,13 +541,17 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
                 voice.is_active() || !runtime.generation_is_current(runtime.current_generation());
             if adaptive {
                 let epoch = COORDINATOR.ticket();
-                if !window.ready(
+                let ready = window.ready(
                     start.elapsed(),
                     BACKGROUND_REVIEW_INTERVAL,
                     epoch,
                     busy || !COORDINATOR.current(epoch) || runtime.foreground_pending(),
                     idle_snn::sample,
-                ) {
+                );
+                if window.spikes.contains(&true) {
+                    let _ = app.emit("idle-snn-spikes", window.spikes);
+                }
+                if !ready {
                     continue;
                 }
             } else if busy {

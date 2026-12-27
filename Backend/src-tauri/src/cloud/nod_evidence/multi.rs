@@ -107,8 +107,18 @@ type Evidence = (Vec<(String, String)>, String);
 pub(super) fn collect(
     key: &str,
     files: &[&str],
-    mut call: impl FnMut(&str, Value) -> Result<Value, String>,
+    call: impl FnMut(&str, Value) -> Result<Value, String>,
 ) -> Result<Evidence, String> {
+    with_verified(key, files, call, |rows| Ok(rows.to_vec()))
+}
+
+// Run the calculation between the initial extraction and the final hash check.
+pub(super) fn with_verified<T>(
+    key: &str,
+    files: &[&str],
+    mut call: impl FnMut(&str, Value) -> Result<Value, String>,
+    calculate: impl FnOnce(&[(String, String)]) -> Result<T, String>,
+) -> Result<(T, String), String> {
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
     for requested in files {
@@ -129,6 +139,11 @@ pub(super) fn collect(
             quote.to_owned(),
         ));
     }
+    let values = rows
+        .iter()
+        .map(|(p, v, ..)| (p.clone(), v.clone()))
+        .collect::<Vec<_>>();
+    let result = calculate(&values)?;
     let mut citations = Vec::new();
     for (path, _, hash, line, quote) in &rows {
         let doc = call("read_file", json!({"subpath":path}))?;
@@ -139,10 +154,7 @@ pub(super) fn collect(
             "Fuente: {path}, línea {line}. «{quote}»\nSHA-256: {hash}"
         ));
     }
-    Ok((
-        rows.into_iter().map(|(p, v, ..)| (p, v)).collect(),
-        citations.join("\n"),
-    ))
+    Ok((result, citations.join("\n")))
 }
 
 #[cfg(test)]

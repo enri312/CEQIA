@@ -12,7 +12,7 @@ export type CognitiveVolumeNode = {
   z: number;
   signal: number;
   memory: CognitiveMemoryNode | null;
-  processRegion: CoreActivityRegionId | "retrieval" | "runtime" | null;
+  processRegion: CoreActivityRegionId | "retrieval" | "runtime" | "snn" | null;
 };
 
 export type CognitiveVolumeEdge = {
@@ -141,6 +141,7 @@ export function cognitiveMemoryRadius(importance: number | null): number {
 
 export function cognitiveVolumeNodeColor(node: CognitiveVolumeNode): RGB {
   if (node.kind === "process") {
+    if (node.processRegion === "snn") return [94, 234, 167];
     if (node.processRegion === "output" || node.processRegion === "motor") return [251, 191, 36];
     if (node.processRegion === "memory" || node.processRegion === "workspace" || node.processRegion === "retrieval") return [56, 189, 248];
     return [45, 212, 191];
@@ -167,11 +168,20 @@ export function currentVolumeAssociations(
   });
 }
 
+export type IdleSpikes = readonly [boolean, boolean, boolean];
+
+export function parseIdleSpikes(payload: unknown): IdleSpikes | null {
+  if (!Array.isArray(payload) || payload.length !== 3 ||
+      !payload.every(value => typeof value === "boolean") || !payload.some(Boolean)) return null;
+  return [payload[0], payload[1], payload[2]];
+}
+
 export function buildCognitiveVolumeGraph(
   memoryNodes: CognitiveMemoryNode[],
   activity: CoreActivitySnapshot | null,
   associations: readonly ConfirmedMemoryAssociation[] = [],
   runtimeActive = false,
+  spikes: IdleSpikes | null = null,
 ): CognitiveVolumeGraph {
   const nodes: CognitiveVolumeNode[] = memoryNodes.map((memory) => ({
     id: `memory:${memory.id}`,
@@ -188,6 +198,17 @@ export function buildCognitiveVolumeGraph(
   if (runtimeActive) nodes.push({id:"process:runtime",kind:"process",label:"Núcleo en ejecución",
     detail:"La aplicación nativa responde. Latido de presencia técnica; no indica razonamiento, aprendizaje ni eventos R3 inventados.",
     x:0.17,y:-0.42,z:0.03,signal:.18,memory:null,processRegion:"runtime"});
+  const impulses = [
+    ["Reposo", "Impulso por inactividad sostenida.", -0.34, -0.15],
+    ["Recursos", "Impulso por margen de memoria y alimentación.", 0.37, -0.27],
+    ["Repaso", "Señal para consultar al coordinador. No confirma el inicio de una lección.", -0.15, -0.36],
+  ] as const;
+  impulses.forEach(([label, detail, x, y], index) => {
+    if (spikes?.[index]) nodes.push({
+      id: "process:snn-" + index, kind: "process", processRegion: "snn",
+      label: "SNN · " + label, detail, x, y, z: 0.12, signal: 1, memory: null,
+    });
+  });
   const activeRegions = activity?.regions.filter((region) => region.eventCount > 0) ?? [];
   for (const region of activeRegions) {
     const [x, y, z] = processPositions[region.id];

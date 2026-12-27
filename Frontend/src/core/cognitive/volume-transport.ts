@@ -1,10 +1,11 @@
+import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { startSerializedPolling } from "../shared/polling";
 import { parseKnowledgeGraphVolumeProjection, type KnowledgeGraphVolumeState } from "../memory/knowledge-graph-volume";
 import type { SelfStudySnapshot } from "../memory/self-study";
 import type { BrainSnapshot } from "./brain";
 import { parseCoreActivitySnapshot, type CoreActivitySnapshot } from "./core-activity";
-import { buildCognitiveVolumeGraph, currentVolumeAssociations, type ConfirmedMemoryAssociation } from "./cognitive-volume";
+import { parseIdleSpikes, type IdleSpikes, buildCognitiveVolumeGraph, currentVolumeAssociations, type ConfirmedMemoryAssociation } from "./cognitive-volume";
 import type { LearningArrival, mountVolumeScene } from "./volume-canvas";
 import { buildVolumeLearningSnapshot, createVolumeLearningCheckpoint } from "./volume-learning";
 import { projectLearningActivity, projectVolumeInspector, volumeActivityFrame, type VolumeLearningActivityState } from "./volume-projection";
@@ -24,6 +25,9 @@ export type VolumeInputs = {
 export function createVolumeTransport(canvasId: string, readInput: () => VolumeInputs) {
   let reply: ((value: unknown) => void) | undefined;
   let disposed = false;
+  let spikes: IdleSpikes | null = null;
+  let stopSpikes: (() => void) | undefined;
+  let expiry: ReturnType<typeof setTimeout> | undefined;
   let stopActivity: (() => void) | undefined;
   let lastSignalState: string | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -90,7 +94,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     const recallFibers = new Set(snapshot.memoryNodes.filter(memory => confirmed.has(memory.id) && canDrawVolumeFiber(memory)).map(memory => memory.id));
     const volumeMemories = snapshot.memoryNodes.map(memory =>
       memory.retrieved === recallFibers.has(memory.id) ? memory : { ...memory, retrieved: recallFibers.has(memory.id) });
-    graph = buildCognitiveVolumeGraph(volumeMemories, activity, validAssociations, activityStatus === "ready");
+    graph = buildCognitiveVolumeGraph(volumeMemories, activity, validAssociations, activityStatus === "ready", desktopApp ? spikes : null);
     nodes = new Map(graph.nodes.map(node => [node.id, node]));
     if (view.selected && !nodes.has(view.selected)) {
       view = { ...view, selected: null };
@@ -192,6 +196,20 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
             else publishSignals();
           }, 1_000);
           if (readInput().desktopApp) {
+            void listen<unknown>("idle-snn-spikes", ({ payload }) => {
+              const sample = parseIdleSpikes(payload);
+              if (disposed || !sample) return;
+              spikes = sample;
+              clearTimeout(expiry);
+              expiry = setTimeout(() => {
+                spikes = null;
+                if (!disposed) publishGraph();
+              }, 8000);
+              publishGraph();
+            }).then(off => {
+              if (disposed) off();
+              else stopSpikes = off;
+            }).catch(() => console.warn("No se pudo conectar la señal SNN del Volumen"));
             activityStatus = "loading";
             stopActivity = startSerializedPolling({
               intervalMs: 5_000,
@@ -230,6 +248,8 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       disposed = true;
       reply = undefined;
       stopActivity?.();
+      stopSpikes?.();
+      clearTimeout(expiry);
       clearInterval(timer);
       preference.removeEventListener("change", publishSignals);
       canvas?.dispose();

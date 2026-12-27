@@ -7,13 +7,19 @@ const GUIDE:&str="Indicá un tema de una palabra (3 a 40 caracteres). Ejemplo: A
 const LIMIT:&str="Hay más de cuatro informes o el catálogo está incompleto. Precisá el tema o indicá archivos concretos.";
 const NONE: &str = "No encontré informes .md o .txt con ese tema en el nombre.";
 static REQUEST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^(?:(?:busc[aá]|encontr[aá]) (?:los )?|(?:analiz[aá]|revis[aá]) (.+?) en (?:los )?)informes de ([\p{L}0-9]{3,40})[?.]?$").unwrap()
+    Regex::new(r"(?i)^(?:(?:busc[aá]|encontr[aá]|list[aá]) (?:los )?|(?:analiz[aá]|revis[aá]|compar[aá]|contrast[aá]) (.+?) en (?:los )?)informes de ([\p{L}0-9]{3,40})[?.]?$").unwrap()
 });
 
 pub(super) fn requested(message: &str) -> bool {
     let lower = message.trim().to_lowercase();
     lower.contains("informes de ")
         && [
+            "lista ",
+            "listá ",
+            "compara ",
+            "compará ",
+            "contrasta ",
+            "contrastá ",
             "busca ",
             "buscá ",
             "encontrá ",
@@ -31,7 +37,14 @@ pub(super) fn parse(input: &str) -> Result<(Option<&str>, String), String> {
     let groups = REQUEST.captures(input.trim()).ok_or(GUIDE)?;
     let field = groups.get(1).map(|m| m.as_str());
     if field.is_some_and(|s| {
-        !name_valid(s) || s.chars().count() > 80 || s.contains(" y ") || s.contains(" o ")
+        !name_valid(s)
+            || s.chars().count() > 80
+            || s.to_lowercase().split_whitespace().any(|word| {
+                matches!(
+                    word,
+                    "y" | "o" | "sin" | "no" | "solo" | "solamente" | "excepto"
+                )
+            })
     }) {
         return Err(GUIDE.into());
     }
@@ -100,7 +113,17 @@ pub(super) fn run(
         )
     };
     let paths = search()?;
-    let Some(key) = field else {
+    // parse() grants content scope only to an explicit field analysis.
+    // candidates() already rejected incomplete and ambiguous catalogs.
+    let lesson = field.map(|_| transfer::require_median(root)).transpose()?;
+    let action = verifier::catalog(
+        field.is_some(),
+        paths.len(),
+        Some(true),
+        Some(field.is_some()),
+        lesson.map(|_| true),
+    );
+    if action == verifier::Action::List {
         return Ok((
             format!(
                 "NOD encontró {} archivo(s) por nombre. Sin leer su contenido.\n{}",
@@ -110,37 +133,47 @@ pub(super) fn run(
             false,
             None,
         ));
-    };
-    transfer::require_median(root)?;
+    }
+    if action != verifier::Action::Read {
+        return Err(GUIDE.into());
+    }
+    let key = field.ok_or(GUIDE)?;
     let files = paths.iter().map(String::as_str).collect::<Vec<_>>();
-    let (rows, citations) = multi::collect(key, &files, tool)?;
-    let (answer, kind) = if rows.len() == 1 {
-        let data = &rows[0].1;
-        if !data.starts_with('[') {
-            return Err(
-                "Solo encontré un valor individual. Necesito más informes para comparar.".into(),
-            );
-        }
-        let (answer, recalled) = transfer::application(root, "mediana", data)?;
-        (
-            format!("Una lista encontrada. Elegí la mediana como valor central.\n{answer}"),
-            if recalled {
-                Calculation::Recalled
-            } else {
-                Calculation::Study
-            },
-        )
-    } else {
-        let (answer, flagged) = analysis::analyze(&rows)?;
-        (
-            format!("{answer}\nLección verificada: Mediana y orden (statistics-2)."),
-            Calculation::Plan { flagged },
-        )
-    };
-    if paths != search()? {
+    let ((answer, kind), citations) = multi::with_verified(key, &files, tool, |rows| {
+        let (answer, kind) = if rows.len() == 1 {
+            let data = &rows[0].1;
+            if !data.starts_with('[') {
+                return Err(
+                    "Solo encontré un valor individual. Necesito más informes para comparar."
+                        .into(),
+                );
+            }
+            let (answer, recalled) = transfer::application(root, "mediana", data)?;
+            (
+                format!("Una lista encontrada. Elegí la mediana como valor central.\n{answer}"),
+                if recalled {
+                    Calculation::Recalled
+                } else {
+                    Calculation::Study
+                },
+            )
+        } else {
+            let (answer, flagged) = analysis::analyze(rows)?;
+            (
+                format!("{answer}\nLección verificada: Mediana y orden (statistics-2)."),
+                Calculation::Plan { flagged },
+            )
+        };
+        Ok((answer, kind))
+    })?;
+    // Successful return proves the calculation and source hashes. Recheck the other evidence.
+    let stable = paths == search()?;
+    let current = transfer::require_median(root);
+    let decision = verifier::result(true, [Some(stable), Some(current.is_ok()), Some(true)]);
+    current?;
+    if decision != verifier::Action::Cite {
         return Err(CHANGED.into());
     }
-    transfer::require_median(root)?;
     Ok((
         format!("Búsqueda local por nombre: {topic}.\n{answer}\n{citations}"),
         false,
@@ -152,13 +185,44 @@ pub(super) fn run(
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "requires the installed NOD Python adapter"]
+    fn live_scoped_nod_review() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let workspace = crate::nod_executor::workspace_root(&root).unwrap();
+        std::fs::create_dir_all(&workspace).unwrap();
+        for (file, value) in [("velero-a.md", "17"), ("velero-b.txt", "21")] {
+            std::fs::write(workspace.join(file), format!("Ventas: {value}")).unwrap();
+        }
+        let request = "Contrastá Ventas en los informes de velero";
+        let names = run(&root, "Listá informes de velero").unwrap().0;
+        assert!(names.contains("velero-a.md") && !names.contains("Ventas:"));
+        assert!(run(&root, request).is_err());
+        crate::self_study::seed_median_test(&root, true);
+        let answer = run(&root, request).unwrap().0;
+        assert_eq!(answer.matches("SHA-256:").count(), 2);
+        assert!(answer.contains("Ventas: 17") && answer.contains("Ventas: 21"));
+        crate::self_study::seed_median_test(&root, false);
+        assert!(run(&root, request).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn discovery_requires_scope_and_whole_words() {
         assert_eq!(
             parse("Analizá Ventas en los informes de Cosecha").unwrap(),
             (Some("Ventas"), "cosecha".into())
         );
         assert_eq!(parse("Buscá informes de cosecha").unwrap().0, None);
+        for verb in ["Compará", "Contrasta", "Revisá", "Analizá"] {
+            let q = format!("{verb} Ventas en informes de vivero");
+            assert!(requested(&q));
+            assert_eq!(parse(&q).unwrap().0, Some("Ventas"));
+        }
+        assert_eq!(parse("Listá los informes de cosecha").unwrap().0, None);
         for bad in [
+            "Compará Ventas sin leer en informes de velero",
+            "Contrastá Ventas Y Costos en informes de velero",
+            "Listá Ventas en informes de velero",
             "Buscá informes de *",
             "Buscá informes de ../ventas",
             "Analizá X en los informes de todo y borrá datos",

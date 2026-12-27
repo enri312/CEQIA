@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCognitiveMemoryNodes } from "../memory/cognitive-memory";
-import { buildCognitiveVolumeGraph, cognitiveVolumeNodeColor, cognitiveMemoryRadius, currentVolumeAssociations, resolveCognitiveMemoryAppearance } from "./cognitive-volume";
+import { parseIdleSpikes, buildCognitiveVolumeGraph, cognitiveVolumeNodeColor, cognitiveMemoryRadius, currentVolumeAssociations, resolveCognitiveMemoryAppearance } from "./cognitive-volume";
 import type { ConfirmedMemoryAssociation } from "./cognitive-volume";
 import type { CoreActivitySnapshot } from "./core-activity";
 
@@ -239,4 +239,15 @@ describe("grafo trazable del volumen cognitivo", () => {
     });
     expect(resolveCognitiveMemoryAppearance({ ...original, version: 2 }).fillMode).toBe("layer");
   });
+});
+
+it("muestra solo impulsos SNN recibidos sin contabilizarlos como fichas", () => {
+  for (const invalid of [true, [true], [1,false,false], [false,false,false], [true,false,false,0]]) {
+    expect(parseIdleSpikes(invalid)).toBeNull();
+  }
+  const graph = buildCognitiveVolumeGraph([], null, [], false, parseIdleSpikes([true,false,true]));
+  expect(graph.nodes.map(node => node.label)).toEqual(["SNN · Reposo", "SNN · Repaso"]);
+  expect(graph.persistentNodeCount).toBe(0);
+  expect(graph.edges).toHaveLength(0);
+  expect(buildCognitiveVolumeGraph([], null).nodes).toHaveLength(0);
 });

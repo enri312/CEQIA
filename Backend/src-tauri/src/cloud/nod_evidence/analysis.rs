@@ -22,10 +22,12 @@ pub(super) fn run(root: &Path, body: &str) -> Result<(String, bool), String> {
     let (key, files) = multi::parse(body).map_err(|_| GUIDE)?;
     transfer::require_median(root)?;
     let python = python_path()?;
-    let (rows, cites) = multi::collect(key, &files, |name, args| {
-        execute_read_only_tool(root, &python, name, &args)
-    })?;
-    let (report, flagged) = analyze(&rows)?;
+    let ((report, flagged), cites) = multi::with_verified(
+        key,
+        &files,
+        |name, args| execute_read_only_tool(root, &python, name, &args),
+        analyze,
+    )?;
     transfer::require_median(root)?;
     Ok((
         format!("{report}\nLección verificada: Mediana y orden (statistics-2).\n{cites}"),

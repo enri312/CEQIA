@@ -9,6 +9,7 @@ use std::path::Path;
 mod analysis;
 mod discovery;
 mod multi;
+mod verifier;
 
 pub(super) enum Calculation {
     Study,

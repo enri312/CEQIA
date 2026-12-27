@@ -5,6 +5,7 @@ pub const SAMPLE_INTERVAL: Duration = Duration::from_secs(30);
 
 pub struct ReviewWindow {
     gate: Gate,
+    pub spikes: [bool; 3],
     epoch: u64,
     next: Duration,
     last_sample: Option<Duration>,
@@ -14,6 +15,7 @@ impl ReviewWindow {
     pub fn new(epoch: u64, interval: Duration) -> Self {
         Self {
             gate: Gate::default(),
+            spikes: [false; 3],
             epoch,
             next: interval,
             last_sample: None,
@@ -28,6 +30,7 @@ impl ReviewWindow {
         busy: bool,
         sample: impl FnOnce() -> Option<Signals>,
     ) -> bool {
+        self.spikes = [false; 3];
         if busy
             || self.epoch != epoch
             || self
@@ -47,11 +50,14 @@ impl ReviewWindow {
             return false;
         }
         self.last_sample = Some(now);
-        if !self.gate.tick(sample(), false) || now < self.next {
-            return false;
+        let fired = self.gate.tick(sample(), false);
+        let spikes = self.gate.spikes;
+        let ready = fired && now >= self.next;
+        if ready {
+            *self = Self::new(epoch, now + interval);
         }
-        *self = Self::new(epoch, now + interval);
-        true
+        self.spikes = spikes;
+        ready
     }
 }
 
@@ -72,6 +78,7 @@ impl Lif {
 
 #[derive(Default)]
 pub struct Gate {
+    spikes: [bool; 3],
     quiet: Lif,
     capacity: Lif,
     review: Lif,
@@ -98,8 +105,11 @@ impl Gate {
         let capacity = self
             .capacity
             .tick(if s.available_mib >= 8192 { 0.8 } else { 0.6 });
-        self.review
-            .tick(u8::from(quiet) as f32 + u8::from(capacity) as f32)
+        let review = self
+            .review
+            .tick(u8::from(quiet) as f32 + u8::from(capacity) as f32);
+        self.spikes = [quiet, capacity, review];
+        review
     }
 }
 
@@ -193,6 +203,18 @@ mod tests {
             }
             std::thread::sleep(Duration::from_secs(1));
         }
+    }
+
+    #[test]
+    fn volume_reports_only_current_spikes_even_after_reset() {
+        let period = Duration::from_secs(600);
+        let mut window = ReviewWindow::new(1, period);
+        for t in [540, 570, 600] {
+            window.ready(Duration::from_secs(t), period, 1, false, || Some(GOOD));
+            assert_eq!(window.spikes, [t == 600; 3]);
+        }
+        window.ready(Duration::from_secs(630), period, 1, true, || panic!());
+        assert_eq!(window.spikes, [false; 3]);
     }
 
     #[test]
