@@ -4,7 +4,7 @@
 
 Con la aplicación de escritorio abierta, CEQIA ya intenta un repaso de Autoestudio cada diez minutos. El experimento permite posponer ese repaso sin una orden nueva. Se habilita únicamente en Windows iniciando el escritorio desde una sesión con `$env:CEQIA_IDLE_SNN = "1"`. Para volver al comportamiento anterior cerrar CEQIA, poner `$env:CEQIA_IDLE_SNN = $null` y reiniciar. La opción de pausar Autoestudio sigue teniendo prioridad. No se instala un servicio ni se inicia la aplicación con Windows.
 
-La [red en Rust](../../Backend/src-tauri/src/self_study/idle_snn.rs) se aplica a los repasos programados. El inicio de la aplicación y la reanudación manual conservan sus rutas previas. El impulso solo permite consultar al [coordinador de Autoestudio](../../Backend/src-tauri/src/self_study.rs). Si no hay lección pendiente, ya existe un ciclo o el estudio se pausó, no hay lanzamiento. La conversación y la voz mantienen prioridad. El planificador de recursos sigue siendo responsable de la admisión de inferencias.
+La [red en Rust](../../Backend/src-tauri/src/self_study/idle_snn.rs) se aplica a los repasos programados y al arranque automático. Con el filtro activado, el arranque espera ahora el primer impulso admisible. Sin el filtro y al reanudar manualmente se conservan las rutas previas. Ver [mirada y ciclo autónomo](P19_MIRADA_AUTOESTUDIO.md). El impulso solo permite consultar al [coordinador de Autoestudio](../../Backend/src-tauri/src/self_study.rs). Si no hay lección pendiente, ya existe un ciclo o el estudio se pausó, no hay lanzamiento. La conversación y la voz mantienen prioridad. El planificador de recursos sigue siendo responsable de la admisión de inferencias.
 
 ## Qué percibe
 

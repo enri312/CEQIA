@@ -631,6 +631,24 @@ fn redundant_enable_keeps_the_active_phase_and_does_not_queue_another_cycle() {
 }
 
 #[test]
+fn adaptive_startup_waits_for_admission_and_preserves_owner_pause() {
+    let store = Store::new();
+    write_at(&store.0, &StudySnapshot::default()).unwrap();
+    let coordinator = Coordinator::new();
+    assert_eq!(claim_startup_at(&store.0, &coordinator, true).unwrap(), None);
+    assert!(coordinator.schedule.lock().unwrap().active.is_none());
+    assert_eq!(claim_review_at(&store.0, &coordinator).unwrap(), Some(coordinator.ticket()));
+    assert_eq!(claim_review_at(&store.0, &coordinator).unwrap(), None);
+    let normal = Coordinator::new();
+    assert_eq!(claim_startup_at(&store.0, &normal, false).unwrap(), Some(normal.ticket()));
+    let paused = Coordinator::new();
+    set_enabled_at(&store.0, false, &paused).unwrap();
+    assert_eq!(claim_startup_at(&store.0, &paused, true).unwrap(), None);
+    assert_eq!(claim_review_at(&store.0, &paused).unwrap(), None);
+    assert!(!paused.current(paused.ticket()));
+}
+
+#[test]
 fn disabled_startup_has_no_worker_and_enabling_claims_exactly_one() {
     let store = Store::new();
     let coordinator = Coordinator::new();
@@ -644,11 +662,11 @@ fn disabled_startup_has_no_worker_and_enabling_claims_exactly_one() {
     )
     .unwrap();
     let before = fs::read(store.0.join("memory").join(FILE)).unwrap();
-    assert_eq!(claim_startup_at(&store.0, &coordinator).unwrap(), None);
+    assert_eq!(claim_startup_at(&store.0, &coordinator, false).unwrap(), None);
     assert_eq!(fs::read(store.0.join("memory").join(FILE)).unwrap(), before);
     let (_, launch) = set_enabled_at(&store.0, true, &coordinator).unwrap();
     assert_eq!(launch, Some(coordinator.ticket()));
-    assert_eq!(claim_startup_at(&store.0, &coordinator).unwrap(), None);
+    assert_eq!(claim_startup_at(&store.0, &coordinator, false).unwrap(), None);
 }
 
 #[test]
@@ -677,6 +695,46 @@ fn paused_then_resumed_cycle_cannot_commit_an_old_answer_or_phase() {
         coordinator.schedule.lock().unwrap().finish(old, true),
         Some(coordinator.ticket())
     );
+}
+
+#[test]
+#[ignore = "one isolated scheduled review with installed Gemma and synthetic idle signals"]
+fn live_single_review_after_simulated_idle() {
+    assert_eq!(std::env::var("CEQIA_SELF_STUDY_LIVE").as_deref(), Ok("1"));
+    let runtime = crate::local_inference::runtime();
+    assert!(!runtime.snapshot().unwrap().running);
+    let store = Store::new();
+    write_at(&store.0, &StudySnapshot::default()).unwrap();
+    let epoch = COORDINATOR.ticket();
+    let mut window = idle_snn::ReviewWindow::new(epoch, BACKGROUND_REVIEW_INTERVAL);
+    for seconds in [540, 570, 600] {
+        let ready = window.ready(
+            Duration::from_secs(seconds), BACKGROUND_REVIEW_INTERVAL, epoch, false,
+            || Some(idle_snn::Signals {
+                idle_seconds: seconds as u32, available_mib: 8192, plugged_in: true,
+            }),
+        );
+        assert_eq!(ready, seconds == 600);
+    }
+    let ticket = claim_review_at(&store.0, &COORDINATOR).unwrap().unwrap();
+    let result = tauri::async_runtime::block_on(run_cycle_at(
+        &store.0,
+        crate::voice::session::VoiceSessionStore::default(),
+        |state| println!("stage={}", state.phase),
+        ticket,
+        true,
+    ));
+    runtime.stop().unwrap();
+    COORDINATOR.schedule.lock().unwrap().finish(ticket, true);
+    let state = result.unwrap();
+    assert!(matches!(state.phase.as_str(), "completed" | "partial"), "{:?}", state.last_error);
+    let saved = read_at(&store.0).unwrap();
+    assert_eq!(saved.records.len(), 1);
+    assert_eq!(saved.records[0].attempts, 1);
+    assert!(saved.last_completed_at.is_some());
+    let record = &saved.records[0];
+    assert_eq!(record.last_passed, saved.phase == "completed");
+    println!("lesson={} attempts={} passed={}", record.lesson_id, record.attempts, record.last_passed);
 }
 
 #[test]

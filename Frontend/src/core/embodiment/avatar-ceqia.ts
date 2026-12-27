@@ -1,3 +1,6 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { createGaze } from "./avatar-gaze";
 import { createAttention } from "./avatar-attention";
 import { lightenCeqiaHair } from "./avatar-appearance";
 import { createContacts } from "./avatar-contacts";
@@ -132,6 +135,19 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
   const baseHead=new THREE.Quaternion();
   let moved=false;
   const attention = createAttention();
+  const gaze = createGaze(head, vrm.humanoid.getNormalizedBoneNode("neck"),
+    vrm.humanoid.getNormalizedBoneNode("leftEye"), vrm.humanoid.getNormalizedBoneNode("rightEye"));
+  const off: UnlistenFn[] = [];
+  let closed = false;
+  if (isTauri()) {
+    const connect = (event: string, accept: (payload: unknown) => void) => {
+      void listen(event, ({payload}) => { if (!closed) accept(payload); })
+        .then(stop => { if (closed) stop(); else off.push(stop); })
+        .catch(() => console.warn("No se pudo conectar el gesto del avatar", event));
+    };
+    connect("idle-snn-spikes", attention.spike);
+    connect("self-study-updated", attention.lesson);
+  }
   let dragging = false;
   const beginDrag = () => { dragging = true; attention.reset(); };
   const endDrag = () => { dragging = false; };
@@ -160,7 +176,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
       remaining=6;
       nod=0.95;
     },
-    restore(){authored?.restore();if(moved && head)head.quaternion.copy(baseHead);moved=false},
+    restore(){authored?.restore();gaze.restore();if(moved && head)head.quaternion.copy(baseHead);moved=false},
     before(delta:number,playing:boolean,level:number,gesture:boolean,allowed:boolean,processing:boolean){
       remaining=playing?1.25:Math.max(0,remaining-delta);
       const emotion=remaining>0?feeling:"neutral";
@@ -183,12 +199,10 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
       if (dock.dataset.ceqiaAttention !== focus.state) dock.dataset.ceqiaAttention = focus.state;
       const angle = focus.yaw.toFixed(3);
       if (dock.dataset.ceqiaYaw !== angle) dock.dataset.ceqiaYaw = angle;
-      if (head && (focus.yaw || focus.pitch)) {
-        baseHead.copy(head.quaternion);
-        moved = true;
-        head.rotateY(focus.yaw);
-        head.rotateX(focus.pitch);
-      } else if(head && gesture && !reduced.matches && (nod>0||mouth>0)){
+      gaze.apply(delta,focus.yaw,focus.pitch,focus.state === "blocked");
+      const angles = [...gaze.yaw,...gaze.pitch].map(value => value.toFixed(4)).join(",");
+      if (dock.dataset.ceqiaGaze !== angles) dock.dataset.ceqiaGaze = angles;
+      if(head && gesture && !reduced.matches && (nod>0||mouth>0)){
         baseHead.copy(head.quaternion);
         moved=true;
         const beat=Math.sin(Math.PI*nod/.95)**2;
@@ -246,6 +260,10 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
       contacts?.();
     },
     dispose(){
+      closed = true;
+      off.forEach(stop => stop());
+      gaze.restore();
+      delete dock.dataset.ceqiaGaze;
       canvas.removeEventListener("pointermove", notice);
       canvas.removeEventListener("pointerdown", beginDrag);
       window.removeEventListener("pointerup", endDrag);

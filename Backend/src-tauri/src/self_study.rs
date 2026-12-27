@@ -538,15 +538,15 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
     if desktop_probe::start(&app) {
         return;
     }
+    let adaptive = cfg!(windows) && std::env::var("CEQIA_IDLE_SNN").as_deref() == Ok("1");
     let launch = crate::util::ceqia_data_root_path(&app)
         .ok()
-        .and_then(|root| claim_startup_at(&root, &COORDINATOR).ok().flatten());
+        .and_then(|root| claim_startup_at(&root, &COORDINATOR, adaptive).ok().flatten());
     if let Some(ticket) = launch {
         launch_worker(app.clone(), ticket, false);
     }
     // The schedule belongs to the running desktop app, not the open screen.
     tauri::async_runtime::spawn(async move {
-        let adaptive = cfg!(windows) && std::env::var("CEQIA_IDLE_SNN").as_deref() == Ok("1");
         let mut window =
             idle_snn::ReviewWindow::new(COORDINATOR.ticket(), BACKGROUND_REVIEW_INTERVAL);
         let start = Instant::now();
@@ -607,7 +607,7 @@ fn claim_review_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64>
     Ok(schedule.request(ticket, false))
 }
 
-fn claim_startup_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64>, String> {
+fn claim_startup_at(root: &Path, coordinator: &Coordinator, adaptive: bool) -> Result<Option<u64>, String> {
     let mut schedule = coordinator
         .schedule
         .lock()
@@ -618,6 +618,10 @@ fn claim_startup_at(root: &Path, coordinator: &Coordinator) -> Result<Option<u64
     if !read_at(root)?.enabled {
         coordinator.control(false);
         schedule.cancel();
+        return Ok(None);
+    }
+    // Adaptive studies must also wait for admission on a cold start.
+    if adaptive {
         return Ok(None);
     }
     Ok(schedule.request(coordinator.ticket(), false))

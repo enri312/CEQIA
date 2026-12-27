@@ -1,17 +1,31 @@
 // Local, transient targets in viewer coordinates. Angles are relative to the animated pose.
 export function createAttention() {
   let x = 0, y = 0, age = Infinity, quiet = 0, side = 1, yaw = 0, pitch = 0;
+  let review = 0, study = 0;
   function reset() {
+    review = study = 0;
     age = Infinity;
     quiet = yaw = pitch = x = y = 0;
   }
   return {
     reset,
+    spike(signals: unknown) {
+      if (Array.isArray(signals) && signals.length === 3 &&
+          signals.every(v => typeof v === "boolean") && signals[2] && age >= 2) review = 1.4;
+    },
+    lesson(value: unknown) {
+      if (!value || typeof value !== "object" || !("phase" in value) || !("enabled" in value)) return;
+      if (value.enabled !== true || !["preparing","waiting","consulting","checking","studying"].includes(String(value.phase))) {
+        review = study = 0;
+      } else if (age >= 2 && (value.phase === "consulting" || value.phase === "checking")) {
+        study = 3;
+      }
+    },
     notice(nx: number, ny: number) {
       if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
       x = Math.min(1, Math.max(-1, nx));
       y = Math.min(1, Math.max(-1, ny));
-      age = quiet = 0;
+      review = study = age = quiet = 0;
     },
     step(dt: number, available: boolean) {
       if (!available) reset();
@@ -24,6 +38,18 @@ export function createAttention() {
           state = "orient";
           tx = .18 * x;
           ty = .085 * y;
+        }
+      } else if (available && (review > 0 || study > 0)) {
+        quiet = 0;
+        if (review > 0) {
+          state = "review";
+          ty = .08;
+          review = Math.max(0, review - delta);
+        } else {
+          state = "study";
+          ty = .058;
+          tx = .07 * Math.sin(2 * Math.PI * study / 3);
+          study = Math.max(0, study - delta);
         }
       } else if (available) {
         quiet += delta;

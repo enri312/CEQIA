@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Mirada y Autoestudio adaptativo](docs/architecture/P19_MIRADA_AUTOESTUDIO.md)** · El avatar orienta los ojos, la cabeza y el cuello. Una señal de la SNN provoca una mirada breve. La consulta y la verificación de una lección tienen un gesto propio. El modo de reposo sigue siendo opcional.
+
 **[Medianas verificadas y atención del avatar](docs/architecture/P12_P19_ATENCION.md)** · La política alcanzó 100/100 al repetir los casos conocidos. Los cuatro cálculos se comprobaron en Conversación con archivos de prueba. En Tauri se observó una señal de repaso de la SNN con datos reales de Windows y el movimiento de cabeza por reposo y puntero.
 
 **[Verificador de NOD en Rust](docs/architecture/P12_VERIFICADOR_TRANSFERENCIA.md)** · En 100 estados nuevos Gemma base acertó 38 y LoRA 03 acertó 73. Con la política de Rust y el alcance simulado ambos alcanzaron 96, con 20/20 lecturas necesarias. La [SNN opcional](docs/architecture/P12_REPOSO_SNN.md) comunica sus impulsos al Volumen Cognitivo.

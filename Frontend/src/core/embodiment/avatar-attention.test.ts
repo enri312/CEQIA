@@ -24,3 +24,39 @@ it("alternancia en reposo y prioridad del control manual sin movimiento residual
   expect(a.step(.05,false)).toEqual({state:"blocked",yaw:0,pitch:0});
   expect(a.step(.05,true).state).toBe("rest");
 });
+
+it("una señal SNN de repaso no acredita una consulta a Gemma", () => {
+  const a = createAttention();
+  for (const value of [null, [0,0,1], [true,true,false], [true], [false,false,true,false]]) {
+    a.spike(value);
+    expect(a.step(.05,true).state).toBe("rest");
+  }
+  a.spike([false,false,true]);
+  expect(a.step(.05,true).state).toBe("review");
+  for (let i=0;i<33;i++) expect(a.step(.05,true).state).not.toBe("study");
+  for (const phase of ["preparing","waiting"]) {
+    a.lesson({enabled:true,phase});
+    expect(a.step(.05,true).state).toBe("rest");
+  }
+  a.lesson({enabled:true,phase:"consulting"});
+  expect(a.step(.05,true).state).toBe("study");
+  a.lesson({enabled:true,phase:"completed"});
+  expect(a.step(.05,true).state).toBe("rest");
+});
+
+it("el puntero, una pausa y el bloqueo cancelan las señales sin diferirlas", () => {
+  const a = createAttention();
+  a.spike([true,true,true]);
+  a.lesson({enabled:true,phase:"checking"});
+  a.notice(1,0);
+  a.spike([true,true,true]);
+  for(let i=0;i<6;i++) a.step(.05,true);
+  expect(a.step(.05,true).state).toBe("orient");
+  a.reset();
+  a.lesson({enabled:true,phase:"checking"});
+  a.lesson({enabled:false,phase:"disabled"});
+  expect(a.step(.05,true).state).toBe("rest");
+  a.spike([true,true,true]);
+  expect(a.step(.05,false).state).toBe("blocked");
+  expect(a.step(.05,true).state).toBe("rest");
+});

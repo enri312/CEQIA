@@ -11,7 +11,9 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
 
-[P12 y P19 · Mediana y atención local](docs/architecture/P12_P19_ATENCION.md) · Se recuperaron las cuatro medianas en escritorio. El avatar observa en reposo y se orienta hacia el puntero. Próximas pruebas con preguntas libres, coordinación de ojos y cuello, y objetivos virtuales con límites físicos.
+[P19 y P12 · Mirada y Autoestudio](docs/architecture/P19_MIRADA_AUTOESTUDIO.md) · Coordinación ocular y cervical, reacción a la SNN y a las fases del estudio local. Siguiente control con cambios de cámara, objetivos virtuales y una comparación de recursos frente al temporizador.
+
+[P12 y P19 · Mediana y atención local](docs/architecture/P12_P19_ATENCION.md) · Se recuperaron las cuatro medianas en escritorio. El avatar observa en reposo y se orienta hacia el puntero. Quedan por evaluar preguntas libres y objetivos virtuales con límites físicos.
 
 [P12 · Verificación en Rust y transferencia](docs/architecture/P12_VERIFICADOR_TRANSFERENCIA.md) · El resultado inicial de 96/100 se conserva como referencia histórica. Se mantiene el modelo base.
 

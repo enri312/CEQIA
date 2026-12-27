@@ -65,19 +65,36 @@ export async function checkAutonomy({sensors,evaluate,send,until,click,screensho
   const {x,y} = await evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return {x:r.x+r.width*.82,y:r.y+r.height*.42}})()`);
   await send("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});
   await until(()=>evaluate(`${state}?.ceqiaAttention==="orient" && Number(${state}?.ceqiaYaw)>.06`),"orientación",8000);
+  // Values are radians: head, neck, pair of eyes for yaw followed by pitch.
+  async function angles(direction) {
+    const values = await until(async () => {
+      const sample = await evaluate(`${state}?.ceqiaGaze`);
+      const row = sample?.split(",").map(Number);
+      return row?.length === 6 && row.every(Number.isFinite) &&
+        row.slice(0,3).every(n => direction*n > .003) && row;
+    }, "coordinación de los cuatro huesos", 3000);
+    assert(Math.abs(values[0]+values[1]+values[2]) <= .181);
+    assert(Math.abs(values[3]+values[4]+values[5]) <= .086);
+    return values;
+  }
+  const rightAngles = await angles(1);
   await screenshot("orientacion.png");
   const left = await evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return r.x+r.width*.18})()`);
   await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:left,y});
   await until(()=>evaluate(`${state}?.ceqiaAttention==="orient" && Number(${state}?.ceqiaYaw)<-.06`),"orientación contraria",8000);
+  const leftAngles = await angles(-1);
   await screenshot("izquierda.png");
   await until(()=>evaluate(`${state}?.ceqiaAttention==="rest" && Math.abs(Number(${state}?.ceqiaYaw))<.002`),"reposo");
   await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await send("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});
   await until(()=>evaluate(`${state}?.ceqiaAttention==="blocked" && Number(${state}?.ceqiaYaw)===0`),"movimiento reducido");
+  const allZero = async () => assert((await evaluate(`${state}.ceqiaGaze`)).split(",").every(n=>Number(n)===0));
+  await allZero();
   await send("Emulation.setEmulatedMedia",{features:[]});
   await until(()=>evaluate(`${state}?.ceqiaAttention==="rest"`),"salida del modo reducido");
   await click(".avatar-pose");
   await until(()=>evaluate(`${state}?.ceqiaAttention==="blocked" && Number(${state}?.ceqiaYaw)===0`),"prioridad de la pose manual");
+  await allZero();
   assert.equal(await fs.readFile(store,"utf8"),before);
-  await fs.writeFile(path.join(artifacts,"autonomy.json"), JSON.stringify({labels,telemetry,attention:["observe","right","left","rest","reduced","manual"]}));
+  await fs.writeFile(path.join(artifacts,"autonomy.json"), JSON.stringify({labels,telemetry,rightAngles,leftAngles,attention:["observe","right","left","rest","reduced","manual"]}));
 }

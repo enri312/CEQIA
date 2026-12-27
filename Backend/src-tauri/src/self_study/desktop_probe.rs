@@ -1,9 +1,10 @@
-//! Isolated WebView2 acceptance only. Never starts a study worker.
+//! Isolated WebView2 acceptance only. Only an explicit sandbox rehearsal can start one worker.
 use super::{idle_snn, AppHandle, Duration, Emitter, BACKGROUND_REVIEW_INTERVAL};
 
 pub(super) fn start(app: &AppHandle) -> bool {
+    let rehearsal = std::env::var("CEQIA_SNN_PROBE").as_deref() == Ok("rehearsal");
     let sensor_run = std::env::var("CEQIA_SNN_PROBE").as_deref() == Ok("sensors");
-    if (!sensor_run && std::env::var("CEQIA_SNN_PROBE").as_deref() != Ok("isolated"))
+    if (!rehearsal && !sensor_run && std::env::var("CEQIA_SNN_PROBE").as_deref() != Ok("isolated"))
         || std::env::var_os("CEQIA_DATA_DIR").is_none()
         || !std::env::current_exe().is_ok_and(|exe| {
             Some(exe.into_os_string()) == std::env::var_os("CEQIA_NATIVE_TEST_EXE")
@@ -13,6 +14,54 @@ pub(super) fn start(app: &AppHandle) -> bool {
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
+        if rehearsal {
+            // This fixture must have an empty, enabled profile inside its own temporary WebView directory.
+            let Ok(root) = crate::util::ceqia_data_root_path(&app) else {
+                return;
+            };
+            let Some(profile) = std::env::var_os("WEBVIEW2_USER_DATA_FOLDER") else {
+                return;
+            };
+            let Some(parent) = root.parent() else {
+                return;
+            };
+            if root != parent.join("data")
+                || std::path::PathBuf::from(profile) != parent.join("webview")
+                || !parent.join("study-rehearsal.marker").is_file()
+                || !super::read_at(&root).is_ok_and(|s| s.enabled && s.records.is_empty())
+            {
+                return;
+            }
+            let mut window = idle_snn::ReviewWindow::new(0, BACKGROUND_REVIEW_INTERVAL);
+            for index in 1..=30 {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+                let runtime = crate::local_inference::runtime();
+                let busy = !super::COORDINATOR.current(0)
+                    || runtime.foreground_pending()
+                    || tauri::Manager::state::<crate::voice::session::VoiceSessionStore>(&app)
+                        .is_active();
+                let ready = super::review_signal(
+                    &app,
+                    &mut window,
+                    Duration::from_secs(index * 30),
+                    0,
+                    busy,
+                    || {
+                        idle_snn::sample().map(|mut s| {
+                            s.idle_seconds = 480;
+                            s
+                        })
+                    },
+                );
+                if ready {
+                    if let Ok(Some(ticket)) = super::claim_review_at(&root, &super::COORDINATOR) {
+                        super::launch_worker(app.clone(), ticket, true);
+                    }
+                    break;
+                }
+            }
+            return;
+        }
         if sensor_run {
             // Skip only the time before sampling starts. Never inject inputs or start a lesson.
             let start = std::time::Instant::now();
