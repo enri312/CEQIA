@@ -9,9 +9,12 @@ import { demonstrations } from "./generate.mjs";
 
 import { holdout } from "./holdout.mjs";
 import { policy } from "./policy.mjs";
+import { probes } from "./pilot03-probes.mjs";
+const diagnostic = process.argv.includes("--probes");
 const finalSet = process.argv.includes("--holdout");
+if (diagnostic && finalSet) throw Error("No mezclar los dos exámenes");
 const demo = process.argv.includes("--examples");
-if (finalSet && demo) throw Error("Elegí un solo protocolo");
+if ((diagnostic || finalSet) && demo) throw Error("Elegí un solo protocolo");
 const guided = demo ? rules + "\nEjemplos resueltos:\n" + demonstrations() : "";
 function gpu() {
   return Number(execFileSync("nvidia-smi", ["-i","0","--query-gpu=memory.used","--format=csv,noheader,nounits"], {windowsHide:true,timeout:5000}).toString().trim());
@@ -30,12 +33,15 @@ tmp.close();
 const url = 'http://127.0.0.1:'+port;
 const artifacts = process.env.CEQIA_EVAL_OUTPUT || 'runtime/artifacts';
 const adapter = process.env.CEQIA_EVAL_LORA;
+const shared = process.argv.includes("--shared");
+const layers = shared ? "12" : "24";
+if (shared && baseline > 2800) throw Error("Sin margen suficiente de VRAM");
 await mkdir(artifacts,{recursive:true});
 const dir=await mkdtemp(path.join(artifacts,'tool-pilot-'));
 console.log(dir);
 const child=spawn(process.env.CEQIA_LLAMA_SERVER ?? path.join(home,'runtimes/llama-b13368/bin/llama-server.exe'),
   ['-m',path.join(home,'models/gemma4-e2b/gemma-4-E2B-it-Q4_K_M.gguf'),'--host','127.0.0.1','--port',String(port),
-   '-c','4096','-np','1','-ngl','24','--no-mmproj','--reasoning','off','--jinja','-t','6','--no-agent',...(adapter ? ['--lora',adapter] : [])],
+   '-c',shared?'1024':'4096','-np','1','-ngl',layers,'--no-mmproj','--reasoning','off','--jinja','-t',shared?'3':'6','--no-agent',...(adapter ? ['--lora',adapter] : [])],
   {windowsHide:true,stdio:'ignore'});
 const rows=[];
 try {
@@ -45,8 +51,8 @@ try {
     if(await fetch(url+'/health').then(r=>r.ok).catch(()=>false)) break;
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  for (const [id,[consulta,state,expected]] of (finalSet ? holdout : cases).entries()) {
-    const variants = finalSet ? [["holdout",policy]] : demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
+  for (const [id,[consulta,state,expected]] of (diagnostic ? probes : finalSet ? holdout : cases).entries()) {
+    const variants = diagnostic ? [["probes",policy]] : finalSet ? [["holdout",policy]] : demo ? [["examples",guided]] : [["brief",brief],["rules",rules]];
     if (id%2) variants.reverse();
     for (const [mode,system] of variants) {
       const start = performance.now();
@@ -65,9 +71,10 @@ try {
       console.log(row.id,mode,row.action,ms);
     }
     peak = Math.max(peak,gpu());
+    if (shared && peak > 3800) throw Error('Se agotó el margen de VRAM');
   }
   const decisions = rows.map(({raw,...safe})=>safe);
-  await writeFile(dir+"/summary.json",JSON.stringify({baseline,peak,lora:Boolean(adapter),decisions},null,2)+"\n");
+  await writeFile(dir+"/summary.json",JSON.stringify({baseline,peak,layers,lora:Boolean(adapter),decisions},null,2)+"\n");
   console.log({baseline,peak});
 } finally {
   if (child.pid && child.exitCode === null) child.kill();

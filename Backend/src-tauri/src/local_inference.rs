@@ -479,6 +479,10 @@ impl LocalInferenceRuntime {
         self.generation.load(Ordering::Acquire)
     }
 
+    pub(crate) fn foreground_pending(&self) -> bool {
+        self.priority.foreground_pending()
+    }
+
     pub(crate) fn generation_is_current(&self, generation: u64) -> bool {
         self.check_generation(generation).is_ok()
     }

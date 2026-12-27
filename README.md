@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Piloto LoRA 03 en la notebook](docs/architecture/P12_PILOTO_03.md)** · Con el mismo perfil compartido, Gemma base logró 69/100, LoRA 02 logró 74/100 y LoRA 03 llegó a 82/100. Recuperó 15/20 lecturas necesarias, pero solo eligió verificar en 3/7 casos. Se conserva Gemma base en producción. El [filtro de reposo para Autoestudio](docs/architecture/P12_REPOSO_SNN.md) es opcional y está desactivado por defecto.
+
 **[Piloto LoRA 02 en la notebook](docs/architecture/P12_PILOTO_02.md)** · Gemma pasó de 68 a 72 aciertos sobre 100 y redujo las lecturas prematuras de 14 a 1. Las lecturas necesarias reconocidas cayeron de 17 a 4 sobre 20. El adaptador sigue en evaluación.
 
 **Primer piloto LoRA** · [Entrenamiento en Lightning AI y verificación de recarga](docs/architecture/P12_PILOTO_01.md). Cinco pasos con 40 ejemplos de entrenamiento y 20 de validación. El adaptador se recargó correctamente en una L4. Al admitir JSON en Markdown, tanto Gemma como el adaptador acertaron 8 de 20 decisiones. CEQIA conserva el modelo original.

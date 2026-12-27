@@ -2,6 +2,7 @@
 mod audit_trail;
 mod coordinator;
 mod domain;
+mod idle_snn;
 mod model;
 mod prompts;
 mod storage;
@@ -511,11 +512,33 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
     }
     // The schedule belongs to the running desktop app, not the open screen.
     tauri::async_runtime::spawn(async move {
+        let adaptive = cfg!(windows) && std::env::var("CEQIA_IDLE_SNN").as_deref() == Ok("1");
+        let mut window =
+            idle_snn::ReviewWindow::new(COORDINATOR.ticket(), BACKGROUND_REVIEW_INTERVAL);
+        let start = Instant::now();
+        let interval = if adaptive {
+            idle_snn::SAMPLE_INTERVAL
+        } else {
+            BACKGROUND_REVIEW_INTERVAL
+        };
         loop {
-            tokio::time::sleep(BACKGROUND_REVIEW_INTERVAL).await;
+            tokio::time::sleep(interval).await;
             let voice = app.state::<crate::voice::session::VoiceSessionStore>();
             let runtime = crate::local_inference::runtime();
-            if voice.is_active() || !runtime.generation_is_current(runtime.current_generation()) {
+            let busy =
+                voice.is_active() || !runtime.generation_is_current(runtime.current_generation());
+            if adaptive {
+                let epoch = COORDINATOR.ticket();
+                if !window.ready(
+                    start.elapsed(),
+                    BACKGROUND_REVIEW_INTERVAL,
+                    epoch,
+                    busy || !COORDINATOR.current(epoch) || runtime.foreground_pending(),
+                    idle_snn::sample,
+                ) {
+                    continue;
+                }
+            } else if busy {
                 continue;
             }
             if let Some(ticket) = crate::util::ceqia_data_root_path(&app)
