@@ -61,3 +61,5 @@ La validación técnica de CPU no certifica que el adaptador sea convertible o c
 ## Auditoría del piloto
 
 Ejecutar `compare.py` primero en modo estricto y después con `--allow-markdown` genera por separado `comparison.json` y `markdown.json`. Con ambos junto a `run.json`, ejecutar desde la raíz `python -B evals/training/lightning/report_pilot.py RUTA_LOTE RUTA_ADAPTADOR`. No requiere GPU. Comprueba las huellas del lote, selección, orden y etiquetas antes de contar aciertos, correcciones y retrocesos. Ver [resultados del piloto](../../../docs/architecture/P12_PILOTO_01.md).
+
+El [piloto 02](../../../docs/architecture/P12_PILOTO_02.md) usa `pilot02.py` con el mismo lote verificado. Para reproducirlo desde un directorio independiente se necesitan también `compare.py` y `train.py` de la misma revisión. El ZIP del piloto 01 no incluye estas herramientas.

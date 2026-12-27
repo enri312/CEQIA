@@ -11,6 +11,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
 
+[P12 · Piloto 02 de LoRA](docs/architecture/P12_PILOTO_02.md) · Prueba local completada con 72/100. Recuperar las lecturas autorizadas y bloquear las propuestas con permiso ausente antes de integrar.
+
 [P12 · Piloto 01 de LoRA](docs/architecture/P12_PILOTO_01.md) · Piloto real completado en una L4 con Gemma 4 E2B. Recarga verificada. Empate de 8/20 en validación con Markdown. Reforzar permisos, alcance y selección de operaciones antes de ampliar el entrenamiento. Conservar el examen de 100 casos fuera del entrenamiento. Las lecciones privadas de programación siguen separadas.
 
 [P12 · Referencia de 100 situaciones y LoRA v3](docs/architecture/P12_LORA_STUDIO.md) · 68 aciertos, 14 propuestas de lectura fuera de turno. Lote equilibrado y prueba de CPU terminados. La publicación de un adaptador requiere nueva evaluación local y mantener permisos en Rust.

@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Piloto LoRA 02 en la notebook](docs/architecture/P12_PILOTO_02.md)** · Gemma pasó de 68 a 72 aciertos sobre 100 y redujo las lecturas prematuras de 14 a 1. Las lecturas necesarias reconocidas cayeron de 17 a 4 sobre 20. El adaptador sigue en evaluación.
+
 **Primer piloto LoRA** · [Entrenamiento en Lightning AI y verificación de recarga](docs/architecture/P12_PILOTO_01.md). Cinco pasos con 40 ejemplos de entrenamiento y 20 de validación. El adaptador se recargó correctamente en una L4. Al admitir JSON en Markdown, tanto Gemma como el adaptador acertaron 8 de 20 decisiones. CEQIA conserva el modelo original.
 
 **Preparación de LoRA** · [Referencia de Gemma 4 E2B y guía para Lightning AI](docs/architecture/P12_LORA_STUDIO.md). Gemma acertó 68/100 decisiones antes del ajuste. Hay 1200 ejemplos de entrenamiento y 240 de validación. Se probó la mecánica de LoRA en CPU con pesos aleatorios. El modelo instalado se conserva.
