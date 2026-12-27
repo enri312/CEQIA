@@ -148,7 +148,11 @@ pub(super) fn run(
                         .into(),
                 );
             }
-            let (answer, recalled) = transfer::application(root, "mediana", data)?;
+            let series = transfer::readings(data)?;
+            if verifier::single_series(rows.len(), series.len(), true) != verifier::Action::Median {
+                return Err(GUIDE.into());
+            }
+            let (answer, recalled) = transfer::median_for_series(root, series)?;
             (
                 format!("Una lista encontrada. Elegí la mediana como valor central.\n{answer}"),
                 if recalled {
@@ -201,6 +205,24 @@ mod tests {
         let answer = run(&root, request).unwrap().0;
         assert_eq!(answer.matches("SHA-256:").count(), 2);
         assert!(answer.contains("Ventas: 17") && answer.contains("Ventas: 21"));
+        for (series, median) in [
+            ("[33,31,15]", "31"),
+            ("[30,28,12]", "28"),
+            ("[34,32,16]", "32"),
+            ("[32,30,14]", "30"),
+            ("[-2.5,0,8.5,5]", "5/2"),
+        ] {
+            std::fs::write(workspace.join("laguna.md"), format!("Datos: {series}")).unwrap();
+            let reply = run(&root, "Analizá Datos en los informes de laguna")
+                .unwrap()
+                .0;
+            assert!(reply.contains(&format!("Mediana: {median}.")), "{reply}");
+            assert!(reply.contains("Fuente: laguna.md") && reply.contains("SHA-256:"));
+        }
+        for invalid in ["[1]", "[1,null,3]", "[1,2] kg", "[[1,2],[3,4]]"] {
+            std::fs::write(workspace.join("laguna.md"), format!("Datos: {invalid}")).unwrap();
+            assert!(run(&root, "Analizá Datos en los informes de laguna").is_err());
+        }
         crate::self_study::seed_median_test(&root, false);
         assert!(run(&root, request).is_err());
         std::fs::remove_dir_all(root).unwrap();

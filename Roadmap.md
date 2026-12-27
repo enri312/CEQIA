@@ -11,7 +11,9 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
 
-[P12 · Verificación en Rust y transferencia](docs/architecture/P12_VERIFICADOR_TRANSFERENCIA.md) · Corregir la selección de mediana (1/5), evaluar solicitudes libres de principio a fin y observar los impulsos de la SNN en Tauri. Se conserva el modelo base.
+[P12 y P19 · Mediana y atención local](docs/architecture/P12_P19_ATENCION.md) · Se recuperaron las cuatro medianas en escritorio. El avatar observa en reposo y se orienta hacia el puntero. Próximas pruebas con preguntas libres, coordinación de ojos y cuello, y objetivos virtuales con límites físicos.
+
+[P12 · Verificación en Rust y transferencia](docs/architecture/P12_VERIFICADOR_TRANSFERENCIA.md) · El resultado inicial de 96/100 se conserva como referencia histórica. Se mantiene el modelo base.
 
 [P12 · Piloto 03 de LoRA](docs/architecture/P12_PILOTO_03.md) · 82/100 en la notebook. Próxima prueba con temas nuevos, reglas de permisos y verificación en Rust, al menos 17/20 lecturas necesarias y cero lecturas sin autorización. [SNN de reposo](docs/architecture/P12_REPOSO_SNN.md) pendiente de comparar en escritorio con un temporizador simple.
 

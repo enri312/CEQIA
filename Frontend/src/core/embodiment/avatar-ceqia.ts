@@ -1,3 +1,4 @@
+import { createAttention } from "./avatar-attention";
 import { lightenCeqiaHair } from "./avatar-appearance";
 import { createContacts } from "./avatar-contacts";
 import {looks, type Look} from "./avatar-reaction";
@@ -31,7 +32,7 @@ export function seatRows(asset:unknown, seconds:number):Row[] | null {
 
 
 const labels = ["Neutral","Alegría","Tristeza","Enojo","Miedo","Ansiedad","Aburrimiento","Vergüenza","Desagrado","Envidia","Nostalgia","Duda"];
-export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:unknown, catalog:unknown) {
+export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas: HTMLCanvasElement, asset:unknown, catalog:unknown) {
   const manager=vrm.expressionManager;
   if (!manager?.getExpression("ceqia_duda") || !manager.getExpression("visor")) return null;
   const lens=vrm.scene.getObjectByName("Zephir_Visor");
@@ -130,6 +131,24 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
   const head=vrm.humanoid.getNormalizedBoneNode("head");
   const baseHead=new THREE.Quaternion();
   let moved=false;
+  const attention = createAttention();
+  let dragging = false;
+  const beginDrag = () => { dragging = true; attention.reset(); };
+  const endDrag = () => { dragging = false; };
+  const notice = (event: PointerEvent) => {
+    if (event.buttons || event.pointerType !== "mouse") { attention.reset(); return; }
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) attention.notice(
+      (event.clientX - rect.left) * 2 / rect.width - 1,
+      (event.clientY - rect.top) * 2 / rect.height - 1);
+  };
+  canvas.addEventListener("pointermove", notice);
+  canvas.addEventListener("pointerdown", beginDrag);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  window.addEventListener("blur", endDrag);
+  canvas.addEventListener("pointerleave", attention.reset);
+  document.addEventListener("visibilitychange", attention.reset);
   return {
     requestVisor,
     get authored() { return !!authored; },
@@ -158,7 +177,18 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       manager.setValue("aa",mouth*.84);
       manager.setValue("oh",mouth*.16);
       nod=Math.max(0,nod-delta);
-      if(head && gesture && !reduced.matches && (nod>0||mouth>0)){
+      const focus = attention.step(delta, !!head && allowed && gesture && !processing && !playing &&
+        !mouth && !remaining && !nod && !authored?.busy && !select.value &&
+        !dragging && !reduced.matches && !document.hidden);
+      if (dock.dataset.ceqiaAttention !== focus.state) dock.dataset.ceqiaAttention = focus.state;
+      const angle = focus.yaw.toFixed(3);
+      if (dock.dataset.ceqiaYaw !== angle) dock.dataset.ceqiaYaw = angle;
+      if (head && (focus.yaw || focus.pitch)) {
+        baseHead.copy(head.quaternion);
+        moved = true;
+        head.rotateY(focus.yaw);
+        head.rotateX(focus.pitch);
+      } else if(head && gesture && !reduced.matches && (nod>0||mouth>0)){
         baseHead.copy(head.quaternion);
         moved=true;
         const beat=Math.sin(Math.PI*nod/.95)**2;
@@ -215,6 +245,16 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, asset:u
       authored?.apply();
       contacts?.();
     },
-    dispose(){hairTone.restore();delete dock.dataset.ceqiaHairMaterials;authored?.dispose();select.remove();visor.remove()}
+    dispose(){
+      canvas.removeEventListener("pointermove", notice);
+      canvas.removeEventListener("pointerdown", beginDrag);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("blur", endDrag);
+      canvas.removeEventListener("pointerleave", attention.reset);
+      document.removeEventListener("visibilitychange", attention.reset);
+      delete dock.dataset.ceqiaAttention;
+      delete dock.dataset.ceqiaYaw;
+      hairTone.restore();delete dock.dataset.ceqiaHairMaterials;authored?.dispose();select.remove();visor.remove()}
   };
 }

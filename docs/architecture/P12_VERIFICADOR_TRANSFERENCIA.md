@@ -1,5 +1,7 @@
 # P12 · Verificación de lecturas y transferencia local
 
+Esta página conserva el diagnóstico previo al ajuste de mediana. El [ensayo posterior](P12_P19_ATENCION.md) vuelve a evaluar las mismas acciones con la política actual y documenta las cuatro comprobaciones de escritorio.
+
 ## Qué se integró
 
 La [política en Rust](../../Backend/src-tauri/src/cloud/nod_evidence/verifier.rs) decide sobre el catálogo y la evidencia en la [consulta por tema](../../Backend/src-tauri/src/cloud/nod_evidence/discovery.rs). Los textos del modelo y de los documentos no conceden permisos. En esta ruta se usa el alcance de la petición explícita del usuario dentro del espacio de trabajo local de NOD. No se ha añadido un permiso global ni se ha activado el adaptador LoRA.

@@ -16,6 +16,8 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL('http://localhost:5173/');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
+const sensors = process.argv.includes("--snn-live");
+const autonomy = sensors || process.argv.includes('--autonomy');
 const choice = process.argv.includes('--choice');
 const transfer = choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
@@ -24,7 +26,7 @@ const repair = solver || process.argv.includes('--repair');
 const discovery = process.argv.includes('--discovery');
 const plans = discovery || process.argv.includes('--plans');
 const learned = plans || process.argv.includes('--learned');
-const measures = learned || repair || reasoning || process.argv.includes('--p08');
+const measures = autonomy || learned || repair || reasoning || process.argv.includes('--p08');
 const artifacts = await fs.mkdtemp(path.join(artifactRoot, reasoning ? 'reasoning-' : transfer ? 'p12-' : measures ? 'p08-' : 'p13-'));
 const data = path.join(artifacts, 'data');
 await fs.mkdir(path.join(data, 'memory'), { recursive: true });
@@ -81,6 +83,7 @@ async function session(stage) {
     WEBVIEW2_USER_DATA_FOLDER: path.join(artifacts, 'webview'),
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` });
 
+  if (autonomy) env.CEQIA_SNN_PROBE = sensors ? 'sensors' : 'isolated';
   const child = spawn(binary, [], {cwd:path.join(root,'Backend/src-tauri'),env,stdio:'ignore',windowsHide:false});
   console.log(stage,child.pid);
   processes.add(child.pid);
@@ -140,6 +143,10 @@ async function session(stage) {
         await click(task==='flow'?'button[aria-label="Flujo cognitivo"]':'button[aria-label="Conversación con CEQIA"]');
       }
     };
+    if (autonomy) {
+      const { checkAutonomy } = await import('./autonomy-native.mjs');
+      return await checkAutonomy({sensors,evaluate,send,until,click,screenshot,go,data,artifacts});
+    }
     if(stage==='approve' || stage==='measures'){
       await openDashboardDestination(evaluate,until,'puentes');
       await click('button[aria-label="Configuración"]');
@@ -287,7 +294,7 @@ try {
   if (measures || transfer) {
     await session('measures');
     assert.equal(await hash(),initial);
-    console.log(plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
+    console.log(sensors ? 'Prueba de sensores SNN terminada' : autonomy ? 'SNN y atención del avatar OK' : plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
     await session('restart');

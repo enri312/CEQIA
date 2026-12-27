@@ -515,7 +515,29 @@ fn set_enabled_at(
     };
     Ok((state, launch))
 }
+#[cfg(all(debug_assertions, windows))]
+mod desktop_probe;
+
+fn review_signal(
+    app: &AppHandle,
+    window: &mut idle_snn::ReviewWindow,
+    elapsed: Duration,
+    epoch: u64,
+    busy: bool,
+    sample: impl FnOnce() -> Option<idle_snn::Signals>,
+) -> bool {
+    let ready = window.ready(elapsed, BACKGROUND_REVIEW_INTERVAL, epoch, busy, sample);
+    if window.spikes.contains(&true) {
+        let _ = app.emit("idle-snn-spikes", window.spikes);
+    }
+    ready
+}
+
 pub(crate) fn spawn_self_study(app: AppHandle) {
+    #[cfg(all(debug_assertions, windows))]
+    if desktop_probe::start(&app) {
+        return;
+    }
     let launch = crate::util::ceqia_data_root_path(&app)
         .ok()
         .and_then(|root| claim_startup_at(&root, &COORDINATOR).ok().flatten());
@@ -541,16 +563,14 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
                 voice.is_active() || !runtime.generation_is_current(runtime.current_generation());
             if adaptive {
                 let epoch = COORDINATOR.ticket();
-                let ready = window.ready(
+                let ready = review_signal(
+                    &app,
+                    &mut window,
                     start.elapsed(),
-                    BACKGROUND_REVIEW_INTERVAL,
                     epoch,
                     busy || !COORDINATOR.current(epoch) || runtime.foreground_pending(),
                     idle_snn::sample,
                 );
-                if window.spikes.contains(&true) {
-                    let _ = app.emit("idle-snn-spikes", window.spikes);
-                }
                 if !ready {
                     continue;
                 }

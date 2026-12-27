@@ -25,6 +25,11 @@ fn main() {
                 flag(permission),
                 flag(current),
             ),
+            ["series", count, size, compatible] => verifier::single_series(
+                count.parse().unwrap(),
+                size.parse().unwrap(),
+                flag(compatible) == Some(true),
+            ),
             ["result", ranks, catalog, lesson, sources] => verifier::result(
                 flag(ranks) == Some(true),
                 [flag(catalog), flag(lesson), flag(sources)],
@@ -42,6 +47,7 @@ fn main() {
                 Action::Narrow => "acotar",
                 Action::List => "listar",
                 Action::Read => "read_file",
+                Action::Median => "mediana",
                 Action::Verify => "verificar",
                 Action::Cite => "citar",
             }

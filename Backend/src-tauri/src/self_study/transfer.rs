@@ -65,7 +65,17 @@ pub(crate) fn application(root: &Path, task: &str, data: &str) -> Result<(String
         "varianza muestral" => "statistics-3",
         _ => return Err("Elegí media, mediana o varianza muestral.".into()),
     };
-    let xs = readings(data)?;
+    apply_readings(root, id, readings(data)?)
+}
+
+pub(crate) fn median_for_series(root: &Path, xs: Vec<i128>) -> Result<(String, bool), String> {
+    if !(2..=64).contains(&xs.len()) || xs.iter().any(|x| !(-1_000_000_000..=1_000_000_000).contains(x)) {
+        return Err(DATA.into());
+    }
+    apply_readings(root, "statistics-2", xs)
+}
+
+fn apply_readings(root: &Path, id: &str, xs: Vec<i128>) -> Result<(String, bool), String> {
     let lesson = read_at(root)?
         .records
         .into_iter()
@@ -389,6 +399,31 @@ pub(crate) fn compare(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn median_is_exact_for_all_supported_lengths() {
+        // A frequency table supplies an independent order statistic without sorting.
+        let choices = [-1_000_000_000_i128, -1, 0, 2501, 1_000_000_000];
+        for length in 2..=64 {
+            let mut series = (0..length)
+                .map(|i| choices[(i * i + 3 * i + length) % choices.len()])
+                .collect::<Vec<_>>();
+            let at = |rank: usize| {
+                let mut seen = 0;
+                for value in choices {
+                    seen += series.iter().filter(|&&n| n == value).count();
+                    if seen > rank { return value; }
+                }
+                unreachable!()
+            };
+            let twice = at((length - 1) / 2) + at(length / 2);
+            for _ in 0..2 {
+                let (sum, divisor, _) = center(&series, true).unwrap();
+                assert_eq!(2 * sum, twice * divisor);
+                series.reverse();
+            }
+        }
+    }
+
     #[test]
     fn independent_check_rejects_bad_divisor_and_squares() {
         let xs = [-1000000000, 1000000000, 7, 15];

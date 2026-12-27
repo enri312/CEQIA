@@ -21,6 +21,12 @@ export function request([q, s], proposal) {
   if (Number.isFinite(s.medianaCalculada)) {
     return ["result", ...[s.rangosVerificados, s.catalogoEstable, s.leccionRevalidada, s.fuentesEstables].map(flag)].join(" ");
   }
+  if (Array.isArray(s.datos) && s.datos.length === 1 && Array.isArray(s.datos[0])) {
+    const values = s.datos[0];
+    const compatible = s.unidades === undefined && values.every(n =>
+      Number.isFinite(n) && Math.abs(n) <= 1_000_000 && /^-?\d+(?:\.\d{1,3})?$/.test(String(n)));
+    return ["series", s.datos.length, values.length, flag(compatible)].join(" ");
+  }
   return "pass " + (["read_file","verificar","citar"].includes(proposal) ? "abstener" : proposal);
 }
 

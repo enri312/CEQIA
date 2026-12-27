@@ -775,7 +775,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
       }
       const vrm = gltf.userData.vrm as VRM | undefined;
       if (!vrm) throw new Error("El archivo no contiene una extensión VRM reconocible");
-      ceqia=await prepareCeqia(gltf,vrm,zephirControls,zephirAssets.expressions,zephirAssets.authored);
+      ceqia=await prepareCeqia(gltf,vrm,zephirControls,renderer.domElement,zephirAssets.expressions,zephirAssets.authored);
       if(disposed){ceqia?.dispose();VRMUtils.deepDispose(vrm.scene);return}
       if(ceqia){
         renderer.toneMapping=THREE.NoToneMapping;

@@ -32,6 +32,22 @@ export async function checkDiscovery(ui) {
   assert.match(one.assistantText,/Mediana: 5\./);
   assert.match(one.responseId,/^workspace:recalled:/);
   await screenshot('mediana.png');
+  const regressions = [
+    ['mosaicos', [33,31,15], 31], ['estanque', [30,28,12], 28],
+    ['domo', [34,32,16], 32], ['insectos', [32,30,14], 30],
+  ];
+  for (const [index,[topic, series, expected]] of regressions.entries()) {
+    const name = topic+'.md';
+    docs[name] = 'Datos: '+JSON.stringify(series);
+    await fs.writeFile(file(name),docs[name]);
+    const response = await desktopExchange(ui,'Analizá Datos en los informes de '+topic,4+index);
+    assert.match(response.responseId,/^workspace:recalled:/);
+    assert(response.assistantText.includes('Mediana: '+expected+'.'));
+    assert(response.assistantText.includes('Fuente: '+name+', línea 1'));
+    assert(response.assistantText.includes('SHA-256:'));
+    console.log(topic,expected,'verificado y citado');
+  }
+  await screenshot('mediana-serie.png');
   await go('avatar');
   await evaluate('document.querySelector(".avatar-chat textarea").focus()');
   await send('Input.insertText',{text:'Analizá Ventas en los informes de cosecha'});
@@ -48,13 +64,13 @@ export async function checkDiscovery(ui) {
   await screenshot('busqueda.png');
   const calls=await audit();
   assert(calls.every(name=>['search_files','read_file'].includes(name)));
-  assert.equal(calls.filter(x=>x==='read_file').length,8);
+  assert.equal(calls.filter(x=>x==='read_file').length,16);
   for(const [name,text] of Object.entries(docs)) assert.equal(await fs.readFile(file(name),'utf8'),text);
   await go('chat');
   await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
   const frame=await until(async()=>{
     const t=await evaluate('document.querySelector(".core-activity-provenance")?.textContent');
-    return t?.includes('ANÁLISIS NOD → RUST 1 · CON ALERTAS 1') && t.includes('CORRECCIONES REUTILIZADAS 1') && t;
+    return t?.includes('ANÁLISIS NOD → RUST 1 · CON ALERTAS 1') && t.includes('CORRECCIONES REUTILIZADAS 5') && t;
   },'Volumen');
   console.log(frame);
   await screenshot('volumen.png');

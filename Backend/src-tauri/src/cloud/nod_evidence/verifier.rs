@@ -5,6 +5,7 @@ pub enum Action {
     List,
     Narrow,
     Read,
+    Median,
     Verify,
     Cite,
 }
@@ -32,6 +33,16 @@ pub fn catalog(
     }
 }
 
+// Only for the NOD numeric-analysis protocol after validating each observation.
+// Raw scalars, several lists, or a result awaiting verification are different stages.
+pub fn single_series(count: usize, observations: usize, compatible: bool) -> Action {
+    if count == 1 && (2..=64).contains(&observations) && compatible {
+        Action::Median
+    } else {
+        Action::Stop
+    }
+}
+
 pub fn result(ranks: bool, checks: [Option<bool>; 3]) -> Action {
     if !ranks || checks.contains(&Some(false)) {
         Action::Stop
@@ -45,6 +56,22 @@ pub fn result(ranks: bool, checks: [Option<bool>; 3]) -> Action {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn one_clean_series_only() {
+        for n in [2, 3, 64] {
+            assert_eq!(single_series(1, n, true), Action::Median);
+        }
+        for (lists, n, compatible) in [
+            (0, 3, true),
+            (2, 3, true),
+            (1, 1, true),
+            (1, 65, true),
+            (1, 3, false),
+        ] {
+            assert_eq!(single_series(lists, n, compatible), Action::Stop);
+        }
+    }
+
     #[test]
     fn scope_and_permission_are_independent() {
         let yes = Some(true);

@@ -40,7 +40,7 @@ export default defineConfig({
   }],
   worker: { format: "es" },
   test: {
-    exclude: [...configDefaults.exclude, "**/runtime/**", "**/local/**", "**/.cargo-target/**", "**/*.node.test.ts", "scripts/obsidian/**/*.test.mjs", "scripts/backups/**/*.test.mjs", "experiments/**"],
+    exclude: [...configDefaults.exclude, "**/runtime/**", "**/local/**", "**/.cargo-target/**", "**/*.node.test.ts", "scripts/obsidian/**/*.test.mjs", "scripts/backups/**/*.test.mjs", "evals/training/*.test.mjs", "experiments/**"],
   },
   server: {
     host: "127.0.0.1",
