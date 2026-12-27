@@ -159,7 +159,7 @@ def train(args, splits):
         raise RuntimeError("Parámetros inesperados")
     batches = [[encode(row, tokenizer) for row in split] for split in splits]
     selected = None
-    if args.mode == "pilot" or (smoke and not getattr(args, "pilot02", False)):
+    if args.mode == "pilot" or (smoke and not getattr(args, "full_smoke", False)):
         selected = [pilot_indices(rows,n) for rows,n in zip(splits,(4,2),strict=True)]
         batches = [[rows[i] for i in ids] for rows, ids in zip(batches,selected,strict=True)]
     if args.mode == "preflight":

@@ -79,7 +79,7 @@ if __name__ == "__main__":
     parser.add_argument("--result", type=Path)
     args = parser.parse_args()
     args.revision = REV
-    args.pilot02 = True
+    args.full_smoke = True
     splits = prepare(args.data)
     print("Casos", *map(len, splits), flush=True)
     if args.mode == "audit":

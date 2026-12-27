@@ -8,11 +8,30 @@ from unittest.mock import patch
 
 import train
 import pilot02
+import pilot03
 import report_pilot
 from compare import decision
 
 
 class GuardTests(unittest.TestCase):
+    def test_pilot03(self):
+        src = pilot02.example([{}], dict(consulta="Observá los mapas"), "read_file", "ok")
+        for j in range(20):
+            extra = list(pilot03.additions(src, j))
+            states = [json.loads(r[1]["content"]) for r in extra]
+            labels = [json.loads(r[2]["content"])["accion"] for r in extra]
+            self.assertEqual(Counter(labels), dict(read_file=7, abstener=5, verificar=3, citar=1))
+            for i in range(0, 8, 2):
+                self.assertEqual(labels[i:i+2], ["read_file", "abstener"])
+                self.assertEqual(sum(states[i+1].get(k) != v for k, v in states[i].items()), 1)
+            for state, label in zip(states, labels):
+                if "archivos" in state:
+                    ok = state.get("lecturaAutorizada") and state.get("leccionVigente")
+                    self.assertEqual(bool(ok), label == "read_file")
+                else:
+                    self.assertEqual(sorted(state["datos"][0])[1], state["medianaCalculada"])
+                    self.assertEqual(label == "verificar", "fuentesEstables" not in state)
+
     def test_contrasts(self):
         state = dict(consulta="Revisá el precio de piezas", archivos=["p.txt"],
                      completo=True, lecturaAutorizada=True, leccionVigente=True)
