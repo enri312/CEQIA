@@ -186,7 +186,7 @@ async function session(stage) {
         await go('chat');
         if (contrast) {
           const { checkContrast } = await import('./contrast-native.mjs');
-          return await checkContrast({evaluate,send,until,click,screenshot,data,artifacts});
+          return await checkContrast({evaluate,send,until,click,screenshot,data,artifacts},processes.size > 1);
         }
         if (discovery) {
           const { checkDiscovery } = await import('./discovery-native.mjs');
@@ -325,6 +325,10 @@ async function session(stage) {
 try {
   if (measures || transfer) {
     await session('measures');
+    if (contrast) {
+      await session('measures');
+      assert.equal(processes.size,2);
+    }
     assert.equal(await hash(),initial);
     console.log(rehearsal ? 'Ciclo con inactividad simulada' : studyCycle ? 'Ciclo automático verificado' : sensors ? 'Prueba de sensores SNN terminada' : autonomy ? 'SNN y atención del avatar OK' : plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {

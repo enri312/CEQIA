@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 28 de diciembre de 2026
 
-[P12 · Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md) · Comparación local de campos explícitos, referencias de cada versión y resultado en el Volumen Cognitivo. Queda evaluar equivalencias de nombres y vigencia con fuentes fechadas.
+[P12 · Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md) · Comparación local de campos explícitos y correcciones aprobadas o retiradas en Conversación. Rust valida las fuentes al recuperar la elección tras reiniciar. El Volumen Cognitivo distingue cada resultado. Queda evaluar equivalencias de nombres y vigencia con fuentes fechadas.
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
 

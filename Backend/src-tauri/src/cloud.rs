@@ -609,6 +609,10 @@ pub(crate) async fn send_cloud_message(
     vision_session: State<'_, crate::conversation::vision::VisionSessionStore>,
 ) -> Result<CloudResponse, String> {
     validate_avatar_text_request(&request)?;
+    if nod_evidence::contrast::decision(&request.message)
+        && (request.provider != "llamacpp" || request.avatar_text || request.vision.is_some() || request.voice_session_id.is_some()) {
+        return Err("Las correcciones de NOD requieren Conversación local por texto.".into());
+    }
     if request.voice_session_id.is_none() {
         if let Some(argument) = public_web::command_argument(&request.message) {
             return read_public_web_turn(&app, argument).await;
@@ -818,7 +822,13 @@ pub(crate) async fn send_cloud_message(
                 } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
                 } else if document_query {
-                    if response.response_id.starts_with("workspace:conflict:") {
+                    if response.response_id.starts_with("workspace:saved:") {
+                        "NOD_MEMORY_SAVED"
+                    } else if response.response_id.starts_with("workspace:applied:") {
+                        "NOD_MEMORY_APPLIED"
+                    } else if response.response_id.starts_with("workspace:withdrawn:") {
+                        "NOD_MEMORY_WITHDRAWN"
+                    } else if response.response_id.starts_with("workspace:conflict:") {
                         "NOD_MEMORY_CONFLICT"
                     } else if response.response_id.starts_with("workspace:agreement:") {
                         "NOD_MEMORY_AGREEMENT"
@@ -1001,8 +1011,11 @@ async fn send_cloud_message_inner(
                     nod_evidence::contrast::run(&root, &message, &cards))
                     .await.map_err(|_| "Se interrumpió el contraste documental".to_string())?;
                 let (text, namespace, label) = match result {
-                    Ok((text, true)) => (text, "workspace:conflict", "NOD · contradicción"),
-                    Ok((text, false)) => (text, "workspace:agreement", "NOD · coincidencia"),
+                    Ok((text, nod_evidence::contrast::Verdict::Saved)) => (text, "workspace:saved", "NOD · corrección guardada"),
+                    Ok((text, nod_evidence::contrast::Verdict::Applied)) => (text, "workspace:applied", "NOD · corrección recordada"),
+                    Ok((text, nod_evidence::contrast::Verdict::Withdrawn)) => (text, "workspace:withdrawn", "NOD · corrección retirada"),
+                    Ok((text, nod_evidence::contrast::Verdict::Conflict)) => (text, "workspace:conflict", "NOD · contradicción"),
+                    Ok((text, nod_evidence::contrast::Verdict::Agreement)) => (text, "workspace:agreement", "NOD · coincidencia"),
                     Err(error) => (format!("Sin confirmar. {error}"), "workspace:uncertain", "NOD · evidencia insuficiente"),
                 };
                 let mut reply = local_conversation_response(text, "Espacio de trabajo local", label, namespace);

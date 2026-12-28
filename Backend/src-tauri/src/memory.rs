@@ -12,6 +12,7 @@ mod reconsolidation;
 mod records;
 mod retention;
 mod storage;
+pub(crate) mod contrast_decisions;
 mod validation;
 
 use crate::audit::new_operation_id;

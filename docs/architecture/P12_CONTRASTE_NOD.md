@@ -14,6 +14,23 @@ Código del pedido de Proyecto Mirlo: RUBI-21
 
 La respuesta incluye la referencia de ficha, el título, ambas citas, la ruta relativa, la línea y la huella SHA-256. La huella comprueba que el texto se mantuvo estable durante la lectura. No acredita autoría ni vigencia. Ninguna de las dos fuentes se corrige automáticamente.
 
+## Aprobar una corrección
+
+1. En Conversación local por texto, habilitá las fichas y pedí el contraste con el documento. Revisá las citas. Si discrepan, CEQIA ofrece una línea por cada valor distinto.
+2. Copiá **una sola línea completa** de la respuesta, desde «Apruebo guardar» hasta el nombre del archivo. Revisá y enviá ese mensaje. La línea incluye el valor elegido y una referencia entre corchetes. Un «sí» aislado no registra ninguna decisión.
+3. Repetí el contraste incluso después de reiniciar. Con las mismas fuentes autorizadas, CEQIA indica cuál es tu elección y conserva las citas de las versiones en desacuerdo.
+4. Para rectificar, enviá la línea de otra opción. Para volver a dejar el asunto abierto, enviá la línea «Retiro mi corrección…». Usá la propuesta más reciente. El Volumen Cognitivo distingue **Corrección guardada**, **Corrección recordada** y **Corrección retirada**.
+
+La elección expresa tu criterio para ese contraste. No certifica la verdad o la vigencia del dato. Solo se elige entre valores presentes en la evidencia. El mecanismo se limita a la comparación explícita de fichas con NOD en Conversación local. Una pregunta libre o una comparación exclusivamente entre fichas no recupera esta decisión.
+
+### Persistencia y revisión
+
+El [registro local de decisiones](../../Backend/src-tauri/src/memory/contrast_decisions.rs) usa un archivo por asunto, campo y ruta relativa en `memory/nod-decision-<huella>.json` dentro del perfil de datos. Guarda una revisión aleatoria y la huella de la selección, sin duplicar documentos, títulos ni valores en claro. El historial normal de Conversación sí contiene los mensajes y las citas. La elección no modifica `records.json`, el archivo de NOD ni los pesos de Gemma.
+
+La referencia de revisión depende del valor, la revisión actual, la ruta, la huella del documento completo y las fichas con sus identificadores, títulos y textos. El orden visual F1/F2 puede variar. Una versión anterior de la orden deja de servir al cambiar o retirar una decisión. La referencia identifica la propuesta y no sustituye los permisos de lectura. Las escrituras se serializan en el proceso y se reemplaza el registro de forma atómica. La retirada conserva una revisión sin selección para invalidar las órdenes previas.
+
+Si cambia incluso una línea ajena al campo, la decisión deja de aplicarse a esa versión. Si se restauran exactamente las fuentes originales y no se cambió ni retiró la decisión, vuelve a ser aplicable. Si falta contexto autorizado o el registro está dañado, el contraste queda pendiente.
+
 ## Alcance
 
 | Campo | Regla |
@@ -45,4 +62,6 @@ Desde la raíz, ejecutar `npm run build` y `node scripts/testing/desktop/p13-nat
 | Activo e inactivo en dos fichas | Contradicción con F1 y F2 |
 | Recuerdos deshabilitados | Sin confirmar y sin exponer los códigos |
 
-La prueba comprobó además que el documento permaneció intacto y que una instrucción ajena al campo no se incorporó a la respuesta. Se probó la ventana con el árbol local. En una copia del índice de Git sin los cambios previos de NOD pasaron 568 pruebas Rust y se omitieron 53. En el árbol local pasaron 1060 pruebas del frontend (2 omitidas), 15 evaluaciones (1 omitida), 23 de Obsidian, 22 de respaldos y 2 de privacidad. La compilación conservó la advertencia de paquetes grandes. El avance global se mantiene en 17 de 20 hitos, 85 %.
+Los 16 turnos incluyen el conflicto inicial, una aprobación con el documento modificado, la aprobación válida, la recuperación tras reiniciar, un cambio posterior del documento, el cambio a la versión de la ficha, el rechazo de una orden repetida, el rechazo de una retirada sin recuerdos, la recuperación de la decisión intacta, la retirada válida, la reapertura del conflicto y los otros cinco casos de la tabla.
+
+La prueba comprobó además que el documento permaneció intacto y que una instrucción ajena al campo no se incorporó a la respuesta. Se probó la ventana con el árbol local y en la copia del índice con las dependencias locales instaladas, incluido el entorno Python de NOD. En una copia del índice de Git sin los cambios previos de NOD pasaron 570 pruebas Rust y se omitieron 53. En el árbol local pasaron 1060 pruebas del frontend (2 omitidas), 15 evaluaciones (1 omitida), 23 de Obsidian, 22 de respaldos y 2 de privacidad. La compilación conservó la advertencia de paquetes grandes. El avance global se mantiene en 17 de 20 hitos, 85 %.

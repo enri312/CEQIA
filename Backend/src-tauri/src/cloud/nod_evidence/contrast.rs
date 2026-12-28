@@ -3,6 +3,7 @@
 use super::{
     checked, execute_read_only_tool, field, json, name_valid, python_path, select, CHANGED,
 };
+pub(in crate::cloud) use crate::memory::contrast_decisions::Verdict;
 use regex::Regex;
 use std::{path::Path, sync::LazyLock};
 
@@ -21,9 +22,17 @@ static DATE: LazyLock<Regex> = LazyLock::new(|| {
 ).unwrap()
 });
 
+pub(in crate::cloud) fn decision(message: &str) -> bool {
+    let lower = message.trim().to_lowercase();
+    lower.starts_with("apruebo guardar ")
+        || lower.starts_with("retiro mi corrección ")
+        || lower.starts_with("retiro mi correccion ")
+}
+
 pub(in crate::cloud) fn requested(message: &str) -> bool {
     let lower = message.trim().trim_start_matches('¿').to_lowercase();
-    lower.starts_with("contrasta ")
+    decision(message)
+        || lower.starts_with("contrasta ")
         || lower.starts_with("contrastá ")
         || REQUEST.is_match(message.trim())
 }
@@ -149,11 +158,23 @@ pub(in crate::cloud) fn run(
     root: &Path,
     message: &str,
     cards: &[(String, String)],
-) -> Result<(String, bool), String> {
-    if message.chars().count() > 400 || message.chars().any(char::is_control) {
+) -> Result<(String, Verdict), String> {
+    if message.chars().count() > 500 || message.chars().any(char::is_control) {
         return Err(GUIDE.into());
     }
-    let req = REQUEST.captures(message.trim()).ok_or(GUIDE)?;
+    let (command, query) = if decision(message) {
+        let (cmd, query) = message
+            .trim()
+            .split_once(" | ")
+            .ok_or("Copiá una orden completa de la última comparación.")?;
+        (Some(cmd), query)
+    } else {
+        (None, message.trim())
+    };
+    if query.chars().count() > 400 {
+        return Err(GUIDE.into());
+    }
+    let req = REQUEST.captures(query).ok_or(GUIDE)?;
     let key = req[1].to_lowercase().replace("codigo", "código");
     let subject = &req[2];
     let requested = &req[3];
@@ -176,17 +197,23 @@ pub(in crate::cloud) fn run(
                 .into(),
         );
     }
-    let conflict = claims.iter().any(|(v, _)| v != &document);
     if checked(&read()?, path)?.1 != hash
         || crate::memory::contrast_sources(root, subject, cards)? != sources
     {
         return Err(CHANGED.into());
     }
-    let verdict = if conflict {
-        "Contradicción entre fuentes. Los valores difieren. No puedo confirmar cuál está vigente. Hace falta una corrección explícita o una fecha de vigencia para cada versión."
-    } else {
-        "Coincidencia entre fuentes. El campo tiene el mismo valor en las fichas consultadas y el documento. La vigencia sigue sin verificar."
-    };
+    let mut values = claims.iter().map(|(v, _)| v.as_str()).collect::<Vec<_>>();
+    values.push(&document);
+    let (verdict, status) = crate::memory::contrast_decisions::Review {
+        subject,
+        key: &key,
+        path,
+        hash: &hash,
+        sources: &sources,
+        values,
+        query,
+    }
+    .resolve(root, command)?;
     let lines = claims
         .into_iter()
         .map(|(_, s)| s)
@@ -194,7 +221,7 @@ pub(in crate::cloud) fn run(
         .join("\n");
     Ok((
         format!("{verdict}\n{lines}\nNOD · {path}, línea {line}. «{quote}»\nSHA-256: {hash}"),
-        conflict,
+        status,
     ))
 }
 

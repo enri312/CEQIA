@@ -26,7 +26,7 @@ const PREFIX: &str = "consulta en el espacio de trabajo";
 
 pub(super) fn requested(message: &str) -> bool {
     let lower = message.trim().to_lowercase();
-    discovery::requested(&lower)
+    contrast::decision(message) || discovery::requested(&lower)
         || lower.starts_with(PREFIX)
         || (lower.contains(".md") || lower.contains(".txt")) && natural_intent(&lower)
 }
