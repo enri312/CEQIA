@@ -314,13 +314,23 @@ fn atomic_replace(path: &Path, bytes: &[u8]) -> Result<(), String> {
         .encode_wide()
         .chain(Some(0))
         .collect::<Vec<_>>();
-    let result = unsafe {
+    // Brief Windows sharing conflicts can outlive the previous history read.
+    // Reuse the flushed temporary while the writer lock is held.
+    let replace = || unsafe {
         MoveFileExW(
             PCWSTR(temporary_wide.as_ptr()),
             PCWSTR(destination_wide.as_ptr()),
             MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
         )
     };
+    let mut result = replace();
+    for delay in [10, 30, 80, 160] {
+        if !matches!(&result, Err(e) if matches!(e.code().0 as u32, 0x80070005 | 0x80070020 | 0x80070021)) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(delay));
+        result = replace();
+    }
     if let Err(error) = result {
         let _ = fs::remove_file(&temporary);
         return Err(format!("Falló el reemplazo atómico del historial: {error}"));
@@ -573,6 +583,23 @@ mod tests {
 
     fn temporary_root(label: &str) -> PathBuf {
         std::env::temp_dir().join(format!("alice-conversation-{label}-{}", Uuid::new_v4()))
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn history_retries_a_brief_windows_sharing_conflict() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let path = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        fs::write(&path, b"one").unwrap();
+        let held = OpenOptions::new().read(true).share_mode(1).open(&path).unwrap();
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(35));
+            drop(held);
+        });
+        atomic_replace(&path, b"two").unwrap();
+        release.join().unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"two");
+        fs::remove_file(path).unwrap();
     }
 
     #[test]

@@ -186,7 +186,7 @@ async function session(stage) {
         await go('chat');
         if (contrast) {
           const { checkContrast } = await import('./contrast-native.mjs');
-          return await checkContrast({evaluate,send,until,click,screenshot,data,artifacts},processes.size > 1);
+          return await checkContrast({evaluate,send,until,click,screenshot,data,artifacts,go},processes.size > 1);
         }
         if (discovery) {
           const { checkDiscovery } = await import('./discovery-native.mjs');

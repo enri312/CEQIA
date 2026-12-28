@@ -57,22 +57,95 @@ fn project(cards: &[(String, String)], key: &str) -> Result<(String, String), St
     found.ok_or_else(|| MISSING.to_owned())
 }
 
+fn followup(text: &str) -> Option<(Option<String>, Option<String>)> {
+    static FOLLOW: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"(?i)^¿?(?:qu[eé] corregimos|(?:recordame|recu[eé]rdame|decime|dime|cu[aá]l (?:es|era|fue)) (?:lo|el|la)(?: (c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad))? que corregimos)(?: (hoy|ayer))?[?.]?$"
+    ).unwrap()
+    });
+    let m = FOLLOW.captures(text.trim())?;
+    Some((
+        m.get(1)
+            .map(|v| v.as_str().to_lowercase().replace("codigo", "código")),
+        m.get(2).map(|v| v.as_str().to_lowercase()),
+    ))
+}
+
+fn contextual(
+    root: &Path,
+    cards: Vec<(String, String)>,
+    field: Option<String>,
+    when: Option<String>,
+) -> Result<Lookup, String> {
+    let missing="No puedo identificar una corrección aprobada en las fichas de este turno para ese período. Indicá el asunto y el campo.";
+    let day = match when.as_deref() {
+        None => None,
+        Some(w) => Some(
+            crate::memory::contrast_decisions::local_day().ok_or(missing)? - i32::from(w == "ayer"),
+        ),
+    };
+    let mut found: Option<(String, String, Candidates)> = None;
+    for (title, text) in &cards {
+        for key in [
+            "código",
+            "código del pedido",
+            "fecha",
+            "fecha de entrega",
+            "estado",
+            "sala",
+            "cantidad",
+        ] {
+            if field.as_deref().is_some_and(|v| v != key) || claim(key, text).is_none() {
+                continue;
+            }
+            if found
+                .as_ref()
+                .is_some_and(|(t, k, _)| t == title && k == key)
+            {
+                continue;
+            }
+            let files = candidates(root, title, key)?;
+            if !files.approved(day) {
+                continue;
+            }
+            if found.is_some() {
+                return Err(MULTIPLE.into());
+            }
+            found = Some((title.clone(), key.to_owned(), files));
+        }
+    }
+    let (subject, key, files) = found.ok_or(missing)?;
+    Ok(Lookup {
+        subject,
+        key,
+        files,
+        cards,
+    })
+}
+
 pub(in crate::cloud) async fn prepare(
     request: &CloudRequest,
     root: impl FnOnce() -> Result<std::path::PathBuf, String>,
 ) -> Pending {
     if request.provider != "llamacpp"
-        || request.avatar_text
         || request.vision.is_some()
         || request.voice_session_id.is_some()
         || !request.local_versions.is_empty()
     {
         return None;
     }
-    let (key, subject) = question(&request.message)?;
+    let context = followup(&request.message);
+    let explicit = question(&request.message);
+    if context.is_none() && explicit.is_none() {
+        return None;
+    }
     let cards = verify::cards(&request.payload, request.memory_count).unwrap_or_default();
     let root = root();
     tauri::async_runtime::spawn_blocking(move || {
+        if let Some((field, when)) = context {
+            return Some(root.and_then(|r| contextual(&r, cards, field, when)));
+        }
+        let (key, subject) = explicit?;
         let (subject, key) = if matches!(
             subject.to_lowercase().as_str(),
             "nuestro proyecto" | "mi proyecto" | "proyecto"
@@ -105,13 +178,17 @@ pub(in crate::cloud) fn run(
     lookup: Result<Lookup, String>,
 ) -> Result<(String, Verdict), String> {
     let lookup = lookup?;
-    compare(
+    let result = compare(
         root,
         &lookup.cards,
         &lookup.subject,
         &lookup.key,
         super::Mode::Recall(&lookup.files),
-    )
+    )?;
+    if candidates(root, &lookup.subject, &lookup.key)? != lookup.files {
+        return Err(MISSING.into());
+    }
+    Ok(result)
 }
 
 pub(super) fn locate(
@@ -152,6 +229,15 @@ mod tests {
     use super::*;
     #[test]
     fn natural_questions_do_not_authorize_writes_or_historical_guesses() {
+        assert_eq!(
+            followup("¿Qué corregimos ayer?"),
+            Some((None, Some("ayer".into())))
+        );
+        assert_eq!(
+            followup("Recordame el código que corregimos"),
+            Some((Some("código".into()), None))
+        );
+        assert!(followup("Recordame lo que corregimos y guardalo").is_none());
         for q in [
             "¿Cuál era el código del pedido del Proyecto Mirlo?",
             "Recordame el codigo del pedido de Proyecto Mirlo",

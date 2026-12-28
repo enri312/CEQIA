@@ -247,6 +247,16 @@ export function createConversationPage(
       : undefined;
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
+    // Review structured candidates together when a follow-up lacks a title.
+    if (includeMemory && input.provider === "llamacpp" && !followup &&
+      /^¿?(?:qu[eé] corregimos|(?:recordame|recu[eé]rdame|decime|dime|cu[aá]l (?:es|era|fue)) (?:lo|el|la)(?: (?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad))? que corregimos)(?: (?:hoy|ayer))?[?.]?$/iu.test(scope.trim())) {
+      const eligible = input.memories.filter(m => memoryCanEnterContext(m) && m.kind === "Enseñanza"
+        && !m.studyLearning && !m.automaticLearning && /^(?:el |la )?(?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad)(?:: | es )/iu.test(m.summary ?? ""));
+      const matches = eligible.length > 4 ? [] : eligible.map(memory => ({
+        memory, score: 1, matchedTerms: [] as string[], reason: "Posible referencia de una corrección aprobada",
+      }));
+      return { history, query, matches, hybridActive: false };
+    }
     const comparison = input.provider === "llamacpp" && historicalComparison(scope, localCalendarDay(new Date()));
     // Una cronología explícita se ordena con su propia pregunta; el historial
     // queda como recurso cuando la consulta no alcanza para identificar fichas.

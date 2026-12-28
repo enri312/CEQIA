@@ -39,6 +39,21 @@ function conversation(causeFollowup?: CauseFollowupState) {
 }
 
 describe("autorización de la recuperación en Conversación", () => {
+  it.each([false, true])("revisa una corrección sin título y excluye fichas dormidas, avatar %s", avatarText => {
+    const { inputs } = conversation();
+    inputs.draft = "Recordame lo que corregimos";
+    const card = { kind: "Enseñanza", intention: "Proyecto Mirlo", summary: "Código: AA-01", memoryStatus: "confirmed" as const };
+    inputs.memories = [card, { ...card, intention: "Proyecto Secreto", accessibilityStatus: "dormant" }];
+    const mount = createConversationPage(() => inputs, () => {}, { avatarText });
+    mount.dispatch({ type: "review" });
+    expect(mount.textReview().payload).toContain("Proyecto Mirlo");
+    expect(mount.textReview().payload).not.toContain("Proyecto Secreto");
+    mount.dispatch({ type: "memory", included: false });
+    mount.dispatch({ type: "review" });
+    expect(mount.textReview().payload).not.toContain("Proyecto Mirlo");
+    mount.dispose();
+  });
+
   it.each([false, true])("conserva la revisión ante una recarga idéntica con recuerdos %s", included => {
     const { inputs } = conversation();
     const mount = createConversationPage(() => ({ ...inputs }), () => {});

@@ -16,6 +16,8 @@ const RETRY: &str = "La orden no coincide con las fuentes y la decisión actuale
 struct Record {
     #[serde(default)]
     topic: Option<[u8; 32]>,
+    #[serde(default)]
+    approved_day: Option<i32>,
     revision: [u8; 16],
     selection: Option<[u8; 32]>,
 }
@@ -31,10 +33,22 @@ fn scope(subject: &str, key: &str, path: &str) -> [u8; 32] {
     digest(("nod-v1", subject.to_lowercase(), key, path))
 }
 
+pub(crate) fn local_day() -> Option<i32> {
+    time::OffsetDateTime::now_local()
+        .ok()
+        .map(|now| now.date().to_julian_day())
+}
+
+#[derive(PartialEq)]
 pub(crate) struct Candidates {
+    active: Option<([u8; 16], Option<i32>)>,
     files: Vec<(String, bool)>,
 }
 impl Candidates {
+    pub fn approved(&self, day: Option<i32>) -> bool {
+        self.active
+            .is_some_and(|(_, saved)| day.is_none() || saved == day)
+    }
     pub fn is_empty(&self) -> bool {
         self.files.is_empty()
     }
@@ -51,7 +65,10 @@ impl Candidates {
 // from NOD, never by opening every document or storing a plaintext path.
 pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candidates, String> {
     let dir = root.join("memory");
-    let mut found = Candidates { files: Vec::new() };
+    let mut found = Candidates {
+        active: None,
+        files: Vec::new(),
+    };
     match fs::symlink_metadata(&dir) {
         Ok(meta) if meta.is_dir() => (),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(found),
@@ -73,6 +90,7 @@ pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candid
         let record = read_record(&entry.path())?.ok_or(ERROR)?;
         if record.topic.is_none() || record.topic == Some(wanted) {
             if record.selection.is_some() && record.topic.is_some() {
+                found.active = Some((record.revision, record.approved_day));
                 active_topics += 1;
                 if active_topics > 1 {
                     return Err("Hay varias correcciones para este campo. Indicá el documento en un contraste.".into());
@@ -81,6 +99,7 @@ pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candid
             found.files.push((name, record.selection.is_some()))
         }
     }
+    found.files.sort();
     Ok(found)
 }
 
@@ -190,6 +209,7 @@ impl Review<'_> {
                 .ok_or(RETRY)?;
             let record = Record {
                 topic: Some(topic(self.subject, self.key)),
+                approved_day: value.and_then(|_| local_day()),
                 revision: *Uuid::new_v4().as_bytes(),
                 selection: value.map(choice),
             };
@@ -256,6 +276,20 @@ mod tests {
             query: "Contrastá el código de Mirlo con nota.md",
         }
         .resolve(root, cmd)
+    }
+    #[test]
+    fn contextual_date_requires_a_known_local_day() {
+        let mut c = Candidates {
+            files: vec![],
+            active: Some(([0; 16], Some(42))),
+        };
+        assert!(c.approved(Some(42)));
+        assert!(!c.approved(Some(41)));
+        c.active = Some(([0; 16], None));
+        assert!(c.approved(None));
+        assert!(!c.approved(Some(42)));
+        c.active = None;
+        assert!(!c.approved(None));
     }
     #[test]
     fn contrast_discovery_checks_topic_path_and_legacy_records() {

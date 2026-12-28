@@ -48,6 +48,38 @@ export async function checkContrast(ui,restarted) {
     assert(saved.includes("uso «RUBI-21»"));
     return;
   }
+  const today=await ask("RUBI-21","verified","Corrección verificada","¿Qué corregimos hoy?");
+  assert(today.includes("uso «RUBI-21»"));
+  const yesterday=await ask("RUBI-21","uncertain","Contraste pendiente","¿Qué corregimos ayer?");
+  assert(!/JADE|RUBI/.test(yesterday));
+  await ui.go("avatar");
+  const avatar=async(question,verdict)=>{
+    await evaluate('document.querySelector(".avatar-chat textarea").focus()');
+    await ui.send("Input.insertText",{text:question});
+    await click(".avatar-chat button[type=submit]");
+    await until(()=>evaluate('document.querySelector(".avatar-chat pre")?.textContent.endsWith('+JSON.stringify(question)+')'),"revisión del avatar");
+    assert.match(await evaluate('document.querySelector(".avatar-chat section button").textContent'),/recuerdos y NOD/);
+    await click(".avatar-chat section button");
+    const e=await until(async()=>{
+      const h=await evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
+      return h.exchangeCount===count+1 && h.exchanges.at(-1);
+    },"respuesta del avatar");
+    count++;
+    console.log("avatar",e.responseId,e.assistantText.slice(0,320));
+    assert(e.responseId.startsWith("workspace:"+verdict+":"));
+    await until(async()=>await evaluate('document.querySelector(".avatar-chat-response")?.textContent')===e.assistantText,"cita del avatar");
+    await evaluate('document.querySelector(".avatar-chat-response").scrollIntoView({block:"center",behavior:"instant"})');
+    await screenshot("avatar-"+verdict+".png");
+    return e.assistantText;
+  };
+  const answer=await avatar("Recordame lo que corregimos","verified");
+  assert(answer.includes("uso «RUBI-21»") && answer.includes("JADE-39") && answer.includes("Ficha [F1]") && answer.includes("ensayo.md, línea 2"));
+  const original=await fs.readFile(file,"utf8");
+  await fs.writeFile(file,original.replace("RUBI-21","RUBI-22"));
+  const revised=await avatar("¿Cuál es el código del pedido del Proyecto Mirlo?","conflict");
+  assert(!revised.includes("RUBI-21") && revised.includes("RUBI-22"));
+  await ui.go("chat");
+  await authorize(true);
   const natural="¿Cuál es el código del pedido del Proyecto Mirlo?";
   const verified=await ask("RUBI-21","verified","Corrección verificada",natural);
   assert(verified.includes("uso «RUBI-21»") && !verified.includes("Apruebo guardar"));
