@@ -48,6 +48,15 @@ export async function checkContrast(ui,restarted) {
     assert(saved.includes("uso «RUBI-21»"));
     return;
   }
+  const natural="¿Cuál es el código del pedido del Proyecto Mirlo?";
+  const verified=await ask("RUBI-21","verified","Corrección verificada",natural);
+  assert(verified.includes("uso «RUBI-21»") && !verified.includes("Apruebo guardar"));
+  const staleAnswer=await ask("RUBI-22","conflict","Contradicción","Recordame el código del pedido de Proyecto Mirlo");
+  assert(!staleAnswer.includes("RUBI-21") && staleAnswer.includes("ya no coincide"));
+  await fs.unlink(file);
+  const missing=await desktopExchange(ui,natural,count++);
+  console.log("missing",missing.responseId,missing.assistantText);
+  assert(missing.responseId.startsWith("workspace:uncertain:") && !/JADE|RUBI/.test(missing.assistantText));
   const applied=await ask("RUBI-21","applied","Corrección recordada");
   assert(applied.includes("uso «RUBI-21»"));
   const changed=await ask("RUBI-22","conflict","Contradicción");
@@ -57,12 +66,20 @@ export async function checkContrast(ui,restarted) {
   assert(saved.includes("uso «JADE-39»"));
   await ask("RUBI-21","uncertain","Contraste pendiente",replace);
   await authorize(false);
+  const hidden=await ask("RUBI-21","uncertain","Contraste pendiente",natural);
+  assert(!/JADE|RUBI/.test(hidden));
   const denied=await ask("RUBI-21","uncertain","Contraste pendiente",command(saved,"Retiro mi corrección"));
   assert(!/JADE|RUBI/.test(denied));
   await authorize(true);
+  const card=await ask("RUBI-21","verified","Corrección verificada","¿Cuál era el código del pedido de nuestro proyecto?");
+  assert(card.includes("uso «JADE-39»"));
+  const short=await ask("RUBI-21","verified","Corrección verificada","¿Cuál era el código de nuestro proyecto?");
+  assert(short.includes("uso «JADE-39» como código del pedido"));
   const remembered=await ask("RUBI-21","applied","Corrección recordada");
   assert(remembered.includes("uso «JADE-39»"));
   await ask("RUBI-21","withdrawn","Corrección retirada",command(remembered,"Retiro mi corrección"));
+  const withdrawn=await ask("RUBI-21","uncertain","Contraste pendiente",natural);
+  assert(!/JADE|RUBI/.test(withdrawn));
   await ask("RUBI-21","conflict","Contradicción");
   await ask("JADE-39","agreement","Coincidencia");
   await ask("JADE-39 o RUBI-21","uncertain","Contraste pendiente");

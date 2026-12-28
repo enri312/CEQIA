@@ -62,6 +62,7 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("memory-contrast:agreement:") ? "Las fichas coinciden en el campo consultado."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("memory-contrast:uncertain:") ? "Faltan dos fichas comparables y autorizadas."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:saved:") ? "Corrección guardada. Elegiste una versión del contraste entre fichas y NOD."
+    : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:verified:") ? "Corrección verificada en Conversación. NOD releyó el documento y Rust comprobó las fichas antes de responder."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:applied:") ? "Corrección recordada. Rust verificó las fichas y el documento de NOD antes de aplicar tu decisión."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:withdrawn:") ? "Corrección retirada. La contradicción entre fichas y NOD sigue abierta."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:conflict:") ? "Contradicción entre fuentes. Rust contrastó las fichas con NOD. Falta confirmar el dato vigente."

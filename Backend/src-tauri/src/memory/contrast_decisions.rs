@@ -14,12 +14,86 @@ const RETRY: &str = "La orden no coincide con las fuentes y la decisión actuale
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Record {
+    #[serde(default)]
+    topic: Option<[u8; 32]>,
     revision: [u8; 16],
     selection: Option<[u8; 32]>,
 }
 
 fn digest(value: impl Serialize) -> [u8; 32] {
     Sha256::digest(serde_json::to_vec(&value).expect("serializable contrast tuple")).into()
+}
+
+fn topic(subject: &str, key: &str) -> [u8; 32] {
+    digest(("nod-topic-v1", subject.to_lowercase(), key))
+}
+fn scope(subject: &str, key: &str, path: &str) -> [u8; 32] {
+    digest(("nod-v1", subject.to_lowercase(), key, path))
+}
+
+pub(crate) struct Candidates {
+    files: Vec<(String, bool)>,
+}
+impl Candidates {
+    pub fn is_empty(&self) -> bool {
+        self.files.is_empty()
+    }
+    pub fn matches(&self, subject: &str, key: &str, path: &str) -> Option<bool> {
+        let filename = format!("nod-decision-{}.json", hex(scope(subject, key, path)));
+        self.files
+            .iter()
+            .find(|(name, _)| name == &filename)
+            .map(|(_, active)| *active)
+    }
+}
+
+// Old records have only a path-bound digest. Resolve those against metadata
+// from NOD, never by opening every document or storing a plaintext path.
+pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candidates, String> {
+    let dir = root.join("memory");
+    let mut found = Candidates { files: Vec::new() };
+    match fs::symlink_metadata(&dir) {
+        Ok(meta) if meta.is_dir() => (),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(found),
+        _ => return Err(ERROR.into()),
+    }
+    let wanted = topic(subject, key);
+    let mut count = 0;
+    let mut active_topics = 0;
+    for entry in fs::read_dir(dir).map_err(|_| ERROR)? {
+        let entry = entry.map_err(|_| ERROR)?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with("nod-decision-") || !name.ends_with(".json") {
+            continue;
+        }
+        count += 1;
+        if count > 256 {
+            return Err("Hay demasiadas decisiones para resolver automáticamente. Indicá el documento en un contraste.".into());
+        }
+        let record = read_record(&entry.path())?.ok_or(ERROR)?;
+        if record.topic.is_none() || record.topic == Some(wanted) {
+            if record.selection.is_some() && record.topic.is_some() {
+                active_topics += 1;
+                if active_topics > 1 {
+                    return Err("Hay varias correcciones para este campo. Indicá el documento en un contraste.".into());
+                }
+            }
+            found.files.push((name, record.selection.is_some()))
+        }
+    }
+    Ok(found)
+}
+
+fn read_record(file: &Path) -> Result<Option<Record>, String> {
+    match fs::symlink_metadata(file) {
+        Ok(meta) if meta.is_file() && meta.len() < 1024 => {
+            let r: Record =
+                serde_json::from_slice(&fs::read(file).map_err(|_| ERROR)?).map_err(|_| ERROR)?;
+            Ok(Some(r))
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        _ => Err(ERROR.into()),
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -38,6 +112,7 @@ pub(crate) struct Review<'a> {
     pub hash: &'a str,
     pub sources: &'a [(usize, String, String, String)],
     pub values: Vec<&'a str>,
+    pub automatic: bool,
     pub query: &'a str,
 }
 
@@ -57,7 +132,7 @@ impl Review<'_> {
             };
         }
         let _guard = LOCK.lock().map_err(|_| ERROR)?;
-        let scope = digest(("nod-v1", self.subject.to_lowercase(), self.key, self.path));
+        let scope = scope(self.subject, self.key, self.path);
         let mut cards = self
             .sources
             .iter()
@@ -70,13 +145,7 @@ impl Review<'_> {
             return Err(ERROR.into());
         }
         let file = dir.join(format!("nod-decision-{}.json", hex(&scope)));
-        let previous: Option<Record> = match fs::symlink_metadata(&file) {
-            Ok(meta) if meta.is_file() && meta.len() < 1024 => Some(
-                serde_json::from_slice(&fs::read(&file).map_err(|_| ERROR)?).map_err(|_| ERROR)?,
-            ),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            _ => return Err(ERROR.into()),
-        };
+        let previous = read_record(&file)?;
         let revision = previous.as_ref().map(|r| r.revision);
         let current = previous.and_then(|r| r.selection);
         let choice = |v: &str| digest((basis, v));
@@ -90,6 +159,16 @@ impl Review<'_> {
         } else {
             Verdict::Conflict
         };
+        if self.automatic {
+            if command.is_some() {
+                return Err(RETRY.into());
+            }
+            let text = match selected {
+                Some(value) => format!("Para {} uso «{value}» como {} según tu corrección aprobada. Volví a verificar las fichas y el documento con NOD. Las fuentes siguen discrepando.",self.subject,self.key),
+                None => "La contradicción sigue abierta. La corrección ya no coincide con las fuentes actuales. Revisá las citas y repetí el contraste antes de elegir.".into()
+            };
+            return Ok((text, verdict));
+        }
         let options = |rev: Option<[u8; 16]>, active: Option<&str>| {
             let mut out = Vec::new();
             let token = |v: Option<&str>| hex(&digest((basis, rev, v))[..8]);
@@ -110,6 +189,7 @@ impl Review<'_> {
                 .find(|(_, text)| text == cmd)
                 .ok_or(RETRY)?;
             let record = Record {
+                topic: Some(topic(self.subject, self.key)),
                 revision: *Uuid::new_v4().as_bytes(),
                 selection: value.map(choice),
             };
@@ -172,10 +252,52 @@ mod tests {
             hash: "hash",
             sources: &[(index, id.into(), "Mirlo".into(), "Código: AA-11".into())],
             values: vec!["AA-11", "BB-22"],
+            automatic: false,
             query: "Contrastá el código de Mirlo con nota.md",
         }
         .resolve(root, cmd)
     }
+    #[test]
+    fn contrast_discovery_checks_topic_path_and_legacy_records() {
+        let root = fixture();
+        let save = |path: &str| {
+            let options = compare(&root, "id", 1, path, None).unwrap().0;
+            let cmd = options.lines().find_map(|l| l.split_once(" | ")).unwrap().0;
+            assert_eq!(
+                compare(&root, "id", 1, path, Some(cmd)).unwrap().1,
+                Verdict::Saved
+            );
+        };
+        save("nota.md");
+        assert!(candidates(&root, "Lirio", "código").unwrap().is_empty());
+        assert!(candidates(&root, "Mirlo", "estado").unwrap().is_empty());
+        let first = fs::read_dir(root.join("memory"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let mut record = read_record(&first).unwrap().unwrap();
+        save("otra.md");
+        assert!(candidates(&root, "Mirlo", "código").is_err());
+        let legacy = serde_json::json!({"revision":record.revision,"selection":record.selection});
+        fs::write(&first, legacy.to_string()).unwrap();
+        let files = candidates(&root, "Mirlo", "código").unwrap();
+        assert_eq!(files.matches("Mirlo", "código", "nota.md"), Some(true));
+        assert_eq!(files.matches("Mirlo", "código", "otra.md"), Some(true));
+        assert_eq!(files.matches("Lirio", "código", "nota.md"), None);
+        assert_eq!(files.matches("Mirlo", "código", "copia/nota.md"), None);
+        record.selection = None;
+        fs::write(&first, serde_json::to_string(&record).unwrap()).unwrap();
+        assert_eq!(
+            candidates(&root, "Mirlo", "código")
+                .unwrap()
+                .matches("Mirlo", "código", "nota.md"),
+            Some(false)
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn contrast_binds_value_and_sources_but_not_display_position() {
         let root = fixture();

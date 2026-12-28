@@ -632,7 +632,8 @@ pub(crate) async fn send_cloud_message(
     }
     validate_cloud_request(&request)?;
 
-    let document_query = request.provider == "llamacpp"
+    let recall = nod_evidence::contrast::recall::prepare(&request, || crate::util::ceqia_data_root_path(&app)).await;
+    let document_query = recall.is_some() || request.provider == "llamacpp"
         && request.voice_session_id.is_none() && request.vision.is_none()
         && nod_evidence::requested(&request.message);
     let exercise = if document_query { None } else { reasoning::answer(&request) };
@@ -735,7 +736,7 @@ pub(crate) async fn send_cloud_message(
     let started = Instant::now();
     let result = match exercise.or(links).or(timeline).or(calculation).or(identifier) {
         Some(response) => Ok(response),
-        None => send_cloud_message_inner(&app, &request).await,
+        None => send_cloud_message_inner(&app, &request, recall).await,
     };
     let result = if let Some(id) = &request.voice_session_id {
         voice_session.complete(id, result)
@@ -824,7 +825,7 @@ pub(crate) async fn send_cloud_message(
                 } else if document_query {
                     if response.response_id.starts_with("workspace:saved:") {
                         "NOD_MEMORY_SAVED"
-                    } else if response.response_id.starts_with("workspace:applied:") {
+                    } else if response.response_id.starts_with("workspace:applied:") || response.response_id.starts_with("workspace:verified:") {
                         "NOD_MEMORY_APPLIED"
                     } else if response.response_id.starts_with("workspace:withdrawn:") {
                         "NOD_MEMORY_WITHDRAWN"
@@ -998,20 +999,26 @@ async fn read_public_web_turn(app: &AppHandle, argument: &str) -> Result<CloudRe
 async fn send_cloud_message_inner(
     app: &AppHandle,
     request: &CloudRequest,
+    recall: nod_evidence::contrast::recall::Pending,
 ) -> Result<CloudResponse, String> {
     if request.provider == "llamacpp" {
         if request.voice_session_id.is_none() && request.vision.is_none()
-            && nod_evidence::requested(&request.message)
+            && (recall.is_some() || nod_evidence::requested(&request.message))
         {
             let root = crate::util::ceqia_data_root_path(app)?;
             let message = request.message.clone();
-            if nod_evidence::contrast::requested(&message) {
+            let automatic = recall.is_some();
+            if automatic || nod_evidence::contrast::requested(&message) {
                 let cards = verify::cards(&request.payload, request.memory_count).unwrap_or_default();
                 let result = tauri::async_runtime::spawn_blocking(move ||
-                    nod_evidence::contrast::run(&root, &message, &cards))
+                    match recall {
+                        Some(lookup) => nod_evidence::contrast::recall::run(&root, lookup),
+                        None => nod_evidence::contrast::run(&root, &message, &cards),
+                    })
                     .await.map_err(|_| "Se interrumpió el contraste documental".to_string())?;
                 let (text, namespace, label) = match result {
                     Ok((text, nod_evidence::contrast::Verdict::Saved)) => (text, "workspace:saved", "NOD · corrección guardada"),
+                    Ok((text, nod_evidence::contrast::Verdict::Applied)) if automatic => (text, "workspace:verified", "NOD · corrección verificada"),
                     Ok((text, nod_evidence::contrast::Verdict::Applied)) => (text, "workspace:applied", "NOD · corrección recordada"),
                     Ok((text, nod_evidence::contrast::Verdict::Withdrawn)) => (text, "workspace:withdrawn", "NOD · corrección retirada"),
                     Ok((text, nod_evidence::contrast::Verdict::Conflict)) => (text, "workspace:conflict", "NOD · contradicción"),

@@ -115,6 +115,8 @@ it("separa acuerdo, conflicto y evidencia insuficiente sin atribuir fichas no ve
     return projectVolumeLiveActivity(native,"ready",study,ids,observation).memory;
   };
   expect(show("limited","saved")).toContain("Corrección guardada");
+  expect(show("limited","verified")).toContain("Corrección verificada en Conversación");
+  expect(show("none","verified")).not.toContain("Corrección verificada");
   expect(show("limited","applied")).toContain("Corrección recordada");
   expect(show("limited","withdrawn")).toContain("Corrección retirada");
   expect(show("none","applied")).not.toContain("Corrección recordada");

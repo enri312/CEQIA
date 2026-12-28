@@ -4,6 +4,7 @@ use super::{
     checked, execute_read_only_tool, field, json, name_valid, python_path, select, CHANGED,
 };
 pub(in crate::cloud) use crate::memory::contrast_decisions::Verdict;
+pub(in crate::cloud) mod recall;
 use regex::Regex;
 use std::{path::Path, sync::LazyLock};
 
@@ -182,16 +183,67 @@ pub(in crate::cloud) fn run(
     if !name_valid(subject) || !requested.split('/').all(name_valid) || name.chars().count() > 100 {
         return Err(GUIDE.into());
     }
-    let (sources, claims) = evidence(root, subject, cards, &key)?;
+    compare(
+        root,
+        cards,
+        subject,
+        &key,
+        Mode::Explicit {
+            requested,
+            query,
+            command,
+        },
+    )
+}
+
+enum Mode<'a> {
+    Explicit {
+        requested: &'a str,
+        query: &'a str,
+        command: Option<&'a str>,
+    },
+    Recall(&'a crate::memory::contrast_decisions::Candidates),
+}
+
+fn compare(
+    root: &Path,
+    cards: &[(String, String)],
+    subject: &str,
+    key: &str,
+    mode: Mode<'_>,
+) -> Result<(String, Verdict), String> {
+    let (sources, claims) = evidence(root, subject, cards, key)?;
     let python = python_path()?;
-    let catalog = execute_read_only_tool(root, &python, "search_files", &json!({"pattern":name}))?;
-    let path = select(&catalog, requested)?;
+    let (path, query, command, automatic) = match mode {
+        Mode::Recall(candidates) => (
+            recall::locate(root, &python, subject, key, candidates)?,
+            "",
+            None,
+            true,
+        ),
+        Mode::Explicit {
+            requested,
+            query,
+            command,
+        } => {
+            let name = requested.rsplit('/').next().ok_or(GUIDE)?;
+            let catalog =
+                execute_read_only_tool(root, &python, "search_files", &json!({"pattern":name}))?;
+            (
+                select(&catalog, requested)?.to_owned(),
+                query,
+                command,
+                false,
+            )
+        }
+    };
+    let path = path.as_str();
     let read = || execute_read_only_tool(root, &python, "read_file", &json!({"subpath":path}));
     let first = read()?;
     let (text, hash) = checked(&first, path)?;
     let (line, quote, raw) = field(text, &format!("{key} de {subject}"))?;
-    let document = normalized(&key, raw).ok_or(UNCLEAR)?;
-    if claims.iter().any(|(v, _)| !comparable(&key, v, &document)) {
+    let document = normalized(key, raw).ok_or(UNCLEAR)?;
+    if claims.iter().any(|(v, _)| !comparable(key, v, &document)) {
         return Err(
             "Los estados describen aspectos distintos. Indicá una misma propiedad para comparar."
                 .into(),
@@ -206,12 +258,13 @@ pub(in crate::cloud) fn run(
     values.push(&document);
     let (verdict, status) = crate::memory::contrast_decisions::Review {
         subject,
-        key: &key,
+        key,
         path,
         hash: &hash,
         sources: &sources,
         values,
         query,
+        automatic,
     }
     .resolve(root, command)?;
     let lines = claims
