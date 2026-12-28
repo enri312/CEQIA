@@ -24,6 +24,8 @@ pub(super) struct Lesson {
     // Presentation only. The independent resolver parses the canonical question.
     #[serde(skip)]
     pub(super) guided_question: Option<String>,
+    #[serde(skip)]
+    pub(super) blind: bool,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

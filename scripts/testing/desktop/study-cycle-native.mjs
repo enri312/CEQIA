@@ -3,7 +3,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 // A separate, explicitly marked rehearsal accelerates the clock and substitutes idle duration.
-export async function checkStudyCycle({retry,click,rehearsal,evaluate,until,go,screenshot,data,artifacts}) {
+export async function checkStudyCycle({blind,retry,click,rehearsal,evaluate,until,go,screenshot,data,artifacts}) {
+  async function showScore() {
+    await evaluate('document.querySelector(".volume-live-result")?.scrollIntoView({block:"center",behavior:"instant"})');
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
   const file = path.join(data,"memory/self-study-v1.json");
   const read = async () => JSON.parse(await fs.readFile(file,"utf8"));
   assert.equal((await read()).lastStartedAt,null);
@@ -69,10 +73,31 @@ export async function checkStudyCycle({retry,click,rehearsal,evaluate,until,go,s
       console.log("Volumen",result);
       assert(result.includes(saved.records[0].title));
       if(saved.records[0].lastPassed) assert(result.includes("Acierto con pista"));
+      await showScore();
       await screenshot("repaso-volumen.png");
     }
+    if (blind) {
+      for (let i = 1; i <= 2; i++) {
+        await until(async () => {
+          const s = await read();
+          if (["error","deferred"].includes(s.phase)) throw Error(s.phase);
+          return s.records[0].attempts === i+3 && ["partial","completed"].includes(s.phase);
+        }, "prueba independiente " + i, 90000);
+        const record = (await read()).records[0];
+        assert.equal(record.repair.checks.length,i);
+        const hits = record.repair.checks.filter(c=>c.passed).length;
+        const score = "Sin pistas · " + hits + "/" + i;
+        await until(()=>evaluate('document.querySelector(".volume-live-result")?.innerText.includes('+JSON.stringify(score)+')'),score,12000);
+        console.log(score,record.repair.checks);
+        await showScore();
+        await screenshot("sin-pistas-"+i+".png");
+        await fs.writeFile(path.join(artifacts,"independent.json"),JSON.stringify(record.repair.checks));
+        assert.equal(record.active,record.repair.checks.at(-1).passed);
+        if (!record.active) break;
+      }
+    }
     const status=await evaluate('__TAURI_INTERNALS__.invoke("self_study_status")');
-    assert.deepEqual(status.records,saved.records);
+    assert.deepEqual(status.records,(await read()).records);
   } finally {
     await evaluate('__TAURI_INTERNALS__.invoke("stop_local_runtime")').catch(()=>{});
   }

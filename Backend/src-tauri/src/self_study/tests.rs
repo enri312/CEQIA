@@ -1191,7 +1191,7 @@ fn retry_focus_only_survives_its_live_ticket() {
 #[test]
 fn product_retry_binds_operands_without_supplying_either_answer() {
     let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "arithmetic-1").unwrap();
-    let repair = repair::Repair { attempt: 2, step: repair::Fault::Product, solution: None };
+    let repair = repair::Repair { checks: Vec::new(), attempt: 2, step: repair::Fault::Product, solution: None };
     for i in [1, 2, 5, 10] {
         let exercise = variants::generate(&lesson, i, false, Some(&repair));
         let (x,y,z) = (3+i%47, 2+i/3%7, 3+i%5);
@@ -1205,4 +1205,86 @@ fn product_retry_binds_operands_without_supplying_either_answer() {
             .filter_map(|s| s.parse::<usize>().ok()).collect();
         assert_eq!(numbers, [y,z,x]);
     }
+}
+
+fn guided_record(lesson: &Lesson, fault: repair::Fault) -> StudySnapshot {
+    let mut state = StudySnapshot::default();
+    apply_answer(&mut state, lesson, true, "2026-01-01T00:00:00Z").unwrap();
+    apply_answer(&mut state, lesson, false, "2026-01-02T00:00:00Z").unwrap();
+    state.records[0].repair = Some(repair::Repair {
+        checks: vec![], attempt: 2, step: fault, solution: None,
+    });
+    apply_answer(&mut state, lesson, true, "2026-01-03T00:00:00Z").unwrap();
+    state
+}
+
+#[test]
+fn cold_checks_are_new_unprompted_and_regraded_from_disk() {
+    use repair::Fault::*;
+    let lessons = curriculum().unwrap();
+    for (id, fault) in [("arithmetic-1",Product),("statistics-1",Total),("statistics-2",Order)] {
+        let lesson = lessons.iter().find(|l| l.id == id).unwrap();
+        let store = Store::new();
+        let mut state = guided_record(lesson, fault);
+        let mut seen = HashSet::new();
+        for passed in [true, false] {
+            assert_eq!(next_review(&lessons, &state).unwrap().id, id);
+            let mut task = variants::next(lesson, &state);
+            task.blind = true;
+            assert!(seen.insert(task.question.clone()));
+            let request = independent::request(&task);
+            assert_eq!(request["messages"][1]["content"], task.question);
+            for hidden in [&task.title, &task.content, &task.id, &task.explanation] {
+                assert!(!request.to_string().contains(hidden));
+            }
+            let expected = *task.steps.as_ref().unwrap().1.last().unwrap();
+            let number = if passed { expected } else { expected + 1 };
+            let response = serde_json::json!({"choices":[{"message":{"content":
+                serde_json::json!({"calculo":"operación","resultado":number}).to_string()}}]});
+            write_at(&store.0, &state).unwrap();
+            save_review(&task, &store.0, lesson, 0, Ok(response), None, None,
+                "2026-01-04T00:00:00Z", || true).unwrap();
+            state = read_at(&store.0).unwrap();
+            assert_eq!(state.records[0].active, passed);
+            let mut forged = state.clone();
+            let fix = forged.records[0].repair.as_mut().unwrap();
+            assert_eq!(fix.checks.len(), seen.len());
+            fix.checks[0].passed = false;
+            assert!(!fix.valid(&state.records[0], lesson));
+        }
+    }
+    assert!(independent::answer(&serde_json::json!({"choices":[]})).is_none());
+}
+
+#[test]
+#[ignore = "six isolated cold numeric problems with installed Gemma"]
+fn live_cold_numeric() {
+    use repair::Fault::*;
+    assert_eq!(std::env::var("CEQIA_SELF_STUDY_LIVE").as_deref(), Ok("1"));
+    let runtime = crate::local_inference::runtime();
+    assert!(!runtime.snapshot().unwrap().running);
+    let lessons = curriculum().unwrap();
+    let mut graded = 0;
+    for (id, fault) in [("arithmetic-1",Product),("statistics-1",Total),("statistics-2",Order)] {
+        for prior in [3,4] {
+            let lesson = lessons.iter().find(|l| l.id == id).unwrap();
+            let store = Store::new();
+            let mut state = guided_record(lesson, fault);
+            if prior == 4 { apply_answer(&mut state,lesson,true,"2026-01-04T00:00:00Z").unwrap(); }
+            write_at(&store.0, &state).unwrap();
+            let task = variants::next(lesson, &state);
+            let ticket = claim_review_at(&store.0, &COORDINATOR).unwrap().unwrap();
+            let result = tauri::async_runtime::block_on(run_cycle_at(
+                &store.0, crate::voice::session::VoiceSessionStore::default(), |_| {}, ticket, true,
+            ));
+            COORDINATOR.schedule.lock().unwrap().finish(ticket, true);
+            let saved = read_at(&store.0).unwrap();
+            let check = saved.records[0].repair.as_ref().unwrap().checks.last();
+            if result.is_ok() && check.is_some_and(|c| c.attempt == prior+1) { graded += 1; }
+            println!("cold {id} {} expected={:?} result={check:?} phase={:?}",task.question,
+                task.steps.unwrap().1.last(),result.map(|s| s.phase));
+        }
+    }
+    runtime.stop().unwrap();
+    assert_eq!(graded, 6, "Faltan comprobaciones independientes");
 }

@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Repair {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) checks: Vec<super::independent::Check>,
     pub(super) attempt: u32,
     pub(super) step: Fault,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -14,6 +16,7 @@ pub(super) struct Repair {
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(super) enum Fault {
+    ResultOnly,
     Product,
     Addition,
     Total,
@@ -44,7 +47,9 @@ fn fields(id: &str) -> &'static [Fault] {
 
 impl Repair {
     pub(super) fn valid(&self, r: &StudyRecord, lesson: &Lesson) -> bool {
-        fields(&r.lesson_id).contains(&self.step)
+        (fields(&r.lesson_id).contains(&self.step) || (self.step == ResultOnly
+            && self.checks.iter().any(|c| c.attempt == self.attempt && !c.passed)))
+            && super::independent::valid(&self.checks, lesson, r)
             && self.attempt >= 2
             && self.attempt <= r.attempts
             && r.last_passed == (self.attempt < r.attempts)
@@ -59,6 +64,7 @@ impl Repair {
 
     pub(super) fn hint(&self) -> &'static str {
         match self.step {
+            ResultOnly=>"El resultado final no coincidió. Verificá cada operación.",
             Product=>"Falló el producto. Escribí primero el resultado de multiplicar, no uno de los factores.",
             Addition=>"El producto estaba bien. Sumale el primer término una sola vez.",
             Total=>"Falló el total. Agrupá los datos de dos en dos y sumá ambos subtotales.",

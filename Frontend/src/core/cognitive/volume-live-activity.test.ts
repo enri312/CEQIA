@@ -24,7 +24,7 @@ describe("actividad visible respaldada por fuentes nativas", () => {
     };
     expect(view(2)).toContain("Corrección pendiente · ordenar sin perder datos");
     expect(view(3)).toContain("Acierto con pista");
-    expect(view(4)).toContain("Aciertos sin pista tras corregir · 1");
+    expect(view(4)).toContain("Práctica posterior sin prueba independiente registrada");
   });
   it("atribuye la solución a Rust y distingue el intento anterior del actual", () => {
     const view = (attempts: number) => {

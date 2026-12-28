@@ -32,19 +32,22 @@ pub(super) fn start(app: &AppHandle) -> bool {
             {
                 return;
             }
-            if std::env::var("CEQIA_RETRY_FIXTURE").as_deref() == Ok("product") {
+            let blind = std::env::var("CEQIA_RETRY_FIXTURE").as_deref() == Ok("blind");
+            if blind || std::env::var("CEQIA_RETRY_FIXTURE").as_deref() == Ok("product") {
                 // One prior pass and one diagnosed error, only in this isolated profile.
                 let mut state = super::StudySnapshot::default();
                 let lesson = super::curriculum().unwrap().into_iter().find(|l| l.id == "arithmetic-1").unwrap();
                 super::apply_answer(&mut state, &lesson, true, "2026-01-01T00:00:00Z").unwrap();
                 super::apply_answer(&mut state, &lesson, false, "2026-01-02T00:00:00Z").unwrap();
                 state.records[0].repair = Some(super::repair::Repair {
-                    attempt: 2, step: super::repair::Fault::Product, solution: None,
+                    checks: Vec::new(), attempt: 2, step: super::repair::Fault::Product,
+                    solution: super::resolver::solve(&super::variants::generate(&lesson, 0, true, None), None),
                 });
                 super::write_at(&root, &state).unwrap();
             }
             let mut window = idle_snn::ReviewWindow::new(0, BACKGROUND_REVIEW_INTERVAL);
-            for index in 1..=30 {
+            let mut launches = 0;
+            for index in 1..=if blind { 70 } else { 30 } {
                 tokio::time::sleep(Duration::from_secs(2)).await;
                 let runtime = crate::local_inference::runtime();
                 let busy = !super::COORDINATOR.current(0)
@@ -67,7 +70,12 @@ pub(super) fn start(app: &AppHandle) -> bool {
                 if ready {
                     if let Ok(Some(ticket)) = super::claim_review_at(&root, &super::COORDINATOR) {
                         super::launch_worker(app.clone(), ticket, true);
+                        launches += 1;
                     }
+                    if !blind || launches >= 3 { break; }
+                }
+                if blind && launches > 0 && super::read_at(&root).is_ok_and(|s|
+                    matches!(s.phase.as_str(), "partial" | "error" | "deferred")) {
                     break;
                 }
             }

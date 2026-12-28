@@ -28,6 +28,18 @@ describe("autoestudio separado y recuperable", () => {
       active: false, repair: { step: "product", attempt: 2 } };
     const parse = (repair: unknown) => parseSelfStudySnapshot({ ...snapshot, records: [{ ...pending, repair }] });
     const saved = parse(pending.repair);
+    const tested = { ...pending, attempts:4, passes:3, lastPassed:true, active:true,
+      repair:{...pending.repair,checks:[{attempt:4,answer:15,passed:true}]} };
+    const testedState = parseSelfStudySnapshot({...saved, records:[tested]});
+    expect(selfStudyForCognitiveVolume(testedState)[0].summary).toContain("Sin pistas · 1/1");
+    const failed = { ...tested, attempts:5, active:false, lastPassed:false,
+      repair:{step:"resultOnly",attempt:5,checks:[...tested.repair.checks,{attempt:5,answer:21,passed:false}]} };
+    const failedState = parseSelfStudySnapshot({...saved,records:[failed]});
+    expect(selfStudyForConversation(failedState)).toEqual([]);
+    expect(selfStudyForCognitiveVolume(failedState)[0].summary).toContain("Sin pistas · 1/2 · Fallo independiente");
+    for (const invalid of [[], [null], [{attempt:4,answer:15,passed:false}], [...tested.repair.checks,...tested.repair.checks]]) {
+      expect(() => parseSelfStudySnapshot({...saved,records:[{...tested,repair:{...tested.repair,checks:invalid}}]})).toThrow();
+    }
     const live = { ...saved, phase:"consulting", retryLessonId:pending.lessonId };
     expect(parseSelfStudySnapshot(live).retryLessonId).toBe(pending.lessonId);
     expect(() => parseSelfStudySnapshot({...live, phase:"completed"})).toThrow();
