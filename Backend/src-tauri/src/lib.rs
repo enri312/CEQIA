@@ -219,6 +219,7 @@ pub fn run() {
             diagnostic_snapshot,
             get_foreground_context,
             load_memory,
+            memory::contrast_decisions::correction_indexes,
             markdown_note_catalog,
             owner_profile_status,
             layered_memory_status,

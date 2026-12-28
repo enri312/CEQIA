@@ -42,7 +42,7 @@ export async function checkLearned(ui) {
   await click('.avatar-chat section button');
   const e = await until(async()=>{const h=await history(); return h.exchangeCount===3 && h.exchanges.at(-1);},'respuesta del avatar');
   verify(e,'Mediana: 6.',2);
-  await until(async()=>await evaluate('document.querySelector(".avatar-chat-response")?.textContent')===e.assistantText,'cita visible');
+  await until(async()=>await evaluate('document.querySelector(".avatar-chat-response")?.textContent')===e.assistantText.replace(/\r?\nSHA-256: [a-f0-9]{64}/gi,""),'cita visible');
   await evaluate('document.querySelector(".avatar-chat-response").scrollIntoView({block:"center",behavior:"instant"})');
   await screenshot('avatar.png');
   await go('chat');

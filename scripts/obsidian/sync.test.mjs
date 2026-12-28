@@ -508,3 +508,17 @@ test('background synchronization refreshes saved changes and stops completely on
   await new Promise(resolve => setTimeout(resolve, 2200));
   assert.deepEqual(await snapshot(f.managed), closed);
 });
+
+test("Obsidian folds technical evidence without rewriting the source", async t => {
+  const f = await fixture(t);
+  const sha = "a".repeat(64);
+  const source = [confirmed("digest", "Fuente: ensayo.md\nSHA-256: " + sha)];
+  await json(path.join(f.memoryRoot,"records.json"),source);
+  const before = await snapshot(f.memoryRoot);
+  await syncObsidianVault(f);
+  const [[,note]] = containing(await notes(f.managed),"Fuente: ensayo.md");
+  const [visible,technical] = note.split("> [!info]- Registro técnico");
+  assert(!visible.includes(sha));
+  assert(technical.includes(sha));
+  assert.deepEqual(await snapshot(f.memoryRoot),before);
+});

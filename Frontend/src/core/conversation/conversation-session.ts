@@ -1,3 +1,4 @@
+import { visibleAnswer } from "./conversation-history";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { recordCognitiveEvent as recordEvent } from "../cognitive/activity-session";
 import { emptyMemoryRetrieval, type MemoryContextMode, type MemoryRetrievalObservation } from "../memory/retrieval-observation";
@@ -177,6 +178,6 @@ export function recordConversationResponse(request: CloudRequest, response: Clou
   const idPrefix = response.responseId.startsWith(PUBLIC_WEB_RESPONSE_PREFIX) ? PUBLIC_WEB_RESPONSE_PREFIX : "";
   send({ type: "appendTurn", messages: [
     { id: idPrefix + crypto.randomUUID(), role: "user", text: request.message, createdAt: startedAt },
-    { id: idPrefix + crypto.randomUUID(), role: "assistant", text: response.text, createdAt: new Date().toISOString(), model: `${response.provider} · ${response.model}` },
+    { id: idPrefix + crypto.randomUUID(), role: "assistant", text: visibleAnswer(response.text), createdAt: new Date().toISOString(), model: `${response.provider} · ${response.model}` },
   ] });
 }

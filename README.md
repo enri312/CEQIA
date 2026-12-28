@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Memoria y uso de modelos](docs/architecture/P12_CONTRASTE_NOD.md#recuperación-entre-cientos-de-fichas)** · Conversación y el avatar localizaron la corrección aprobada entre 504 fichas de prueba. El Volumen Cognitivo muestra solicitudes por sesión a Gemma, LFM3 y Qwen. Las respuestas conservan las citas sin mostrar la línea SHA-256. Obsidian pliega el registro técnico de las notas generadas.
+
 **[Correcciones entre conversaciones y avatar](docs/architecture/P12_CONTRASTE_NOD.md#recordar-una-corrección-desde-el-avatar)** · Tras aprobar una versión en Conversación, probá «Recordame lo que corregimos» en el chat del avatar. Revisá las fichas y autorizá la lectura local. CEQIA comprueba la evidencia otra vez y cita las versiones. También admite «¿Qué corregimos hoy?» y «¿Qué corregimos ayer?».
 
 **[Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md)** · En Conversación local, probá «¿Se contradicen mis fichas sobre el estado de Proyecto Delta?» o «Contrastá el código del pedido de Proyecto Mirlo con ensayo.md». Rust cita las versiones y deja sin resolver la vigencia cuando falta evidencia. Si las fuentes discrepan, enviá la línea «Apruebo guardar…» de la versión que elijas. CEQIA conserva ambas fuentes y comprueba que sigan iguales antes de aplicar tu elección. Después podés preguntar «¿Cuál es el código del pedido del Proyecto Mirlo?» sin nombrar el archivo. Con las fichas habilitadas, CEQIA vuelve a comprobar las fuentes, cita ambas versiones y muestra la verificación en el Volumen Cognitivo.

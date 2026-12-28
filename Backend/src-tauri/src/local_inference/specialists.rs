@@ -148,6 +148,7 @@ async fn infer(
         return Err("El servidor del especialista no coincide con la instancia propia".into());
     }
     let body = request(model, input);
+    super::count_request(match model { Specialist::Lfm => 1, Specialist::Qwen => 2 });
     let response: Value = client
         .post(format!("{base}/v1/chat/completions"))
         .bearer_auth(key)

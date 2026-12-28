@@ -12,7 +12,7 @@ En Conversación local con llama.cpp, incluí los recuerdos en el mensaje y revi
 Código del pedido de Proyecto Mirlo: RUBI-21
 ```
 
-La respuesta incluye la referencia de ficha, el título, ambas citas, la ruta relativa, la línea y la huella SHA-256. La huella comprueba que el texto se mantuvo estable durante la lectura. No acredita autoría ni vigencia. Ninguna de las dos fuentes se corrige automáticamente.
+La respuesta incluye la referencia de ficha, el título, ambas citas, la ruta relativa, la línea y, en el registro técnico, la huella SHA-256. La huella comprueba que el texto se mantuvo estable durante la lectura. No acredita autoría ni vigencia. Ninguna de las dos fuentes se corrige automáticamente.
 
 ## Aprobar una corrección
 
@@ -25,12 +25,12 @@ La elección expresa tu criterio para ese contraste. No certifica la verdad o la
 
 ## Preguntar sin indicar el documento
 
-En Conversación local por texto, con los recuerdos habilitados, probá «¿Cuál es el código del pedido del Proyecto Mirlo?» o «Recordame el código del pedido de Proyecto Mirlo». En la prueba, la respuesta seleccionó **RUBI-21** por la corrección aprobada, citó la ficha F1 que decía JADE-39 y el documento ensayo.md, línea 2, que decía RUBI-21. La respuesta incluye la huella del documento. El Volumen indica **Corrección verificada en Conversación**.
+En Conversación local por texto, con los recuerdos habilitados, probá «¿Cuál es el código del pedido del Proyecto Mirlo?» o «Recordame el código del pedido de Proyecto Mirlo». En la prueba, la respuesta seleccionó **RUBI-21** por la corrección aprobada, citó la ficha F1 que decía JADE-39 y el documento ensayo.md, línea 2, que decía RUBI-21. La huella del documento se conserva internamente. El Volumen indica **Corrección verificada en Conversación**.
 
 La [consulta en Rust](../../Backend/src-tauri/src/cloud/nod_evidence/contrast/recall.rs) reconoce preguntas por los campos de la tabla y fórmulas como «decime», «recordame» o «cuál era». «Mi proyecto» y «nuestro proyecto» requieren un único proyecto y campo compatibles en las fichas revisadas de ese turno. Para «el código de nuestro proyecto» también se admite un código del pedido si es la única interpretación y se especifica ese campo en la respuesta. Si hay varios, hay que precisar el asunto. «Era» recupera la elección actual, sin reconstruir una fecha pasada. Las paráfrasis fuera de estos patrones siguen el flujo habitual. La lectura también funciona en el chat de texto del avatar. Quedan fuera la voz, la visión y los proveedores remotos.
 
 1. Rust busca decisiones por la huella del asunto y el campo. Los registros anteriores carecen de esa huella adicional y se cotejan por la huella de la ruta completa, sin migrar ni reescribir los originales.
-2. Comprueba las fichas autorizadas y pide a NOD el catálogo de metadatos. Solo abre el archivo de texto cuya ruta concuerda con la decisión activa. Si el catálogo está incompleto, falta el archivo, hay varias coincidencias o se supera el límite de 256 registros, pide un contraste explícito. Con registros antiguos que no se pueden vincular puede abstenerse también en otras consultas.
+2. Comprueba las fichas autorizadas y pide a NOD el catálogo de metadatos. Solo abre el archivo de texto cuya ruta concuerda con la decisión activa. Si el catálogo está incompleto, falta el archivo, hay varias coincidencias o se supera el límite de 10 000 registros, pide un contraste explícito. Con registros antiguos que no se pueden vincular puede abstenerse también en otras consultas.
 3. Relee el documento y revisa otra vez las fichas. Si la evidencia cambió y continúa el desacuerdo, cita las versiones actuales y deja de aplicar la selección anterior. Si las fuentes ahora coinciden, informa la coincidencia sin atribuirla a la corrección. Sin autorización o con una decisión retirada, no devuelve los valores por esta vía.
 4. La verificación acredita que las fuentes observadas siguen respaldando el uso de la elección. Una modificación externa que nadie documentó queda fuera de esta comprobación. No hay entrenamiento ni llamadas a un modelo adicional.
 
@@ -38,11 +38,27 @@ La [consulta en Rust](../../Backend/src-tauri/src/cloud/nod_evidence/contrast/re
 
 1. Aprobá la elección en Conversación y mantené los recuerdos habilitados. El visor solo consulta.
 2. En el chat del avatar escribí «Recordame lo que corregimos» o «Recordame el código que corregimos». Revisá las fichas y autorizá la consulta de recuerdos y NOD. La decisión persiste al cerrar y abrir CEQIA.
-3. Rust identifica una única elección activa entre las fichas revisadas y coteja otra vez las fuentes antes de responder. Si hay varias candidatas, indicá el proyecto y el campo. Con más de cuatro fichas estructuradas elegibles la consulta sin título se abstiene. Podés usar la pregunta explícita por proyecto.
+3. Rust identifica una única elección activa entre las fichas revisadas y coteja otra vez las fuentes antes de responder. Si hay varias candidatas, indicá el proyecto y el campo. Con más de cuatro fichas estructuradas elegibles Rust filtra primero las decisiones aprobadas. Si aún quedan más de cuatro candidatas, pedí un campo y un proyecto concretos. Podés usar la pregunta explícita por proyecto.
 
 Las referencias «hoy» y «ayer» usan el día local en que se aprobó la selección. Es la fecha de aprobación, independiente de la fecha del documento. Una aprobación sin fecha no responde a esos filtros. Para registros antiguos sin huella de asunto usá el asunto y campo explícitos. Solo se conserva la decisión actual por contraste. Esta función no reconstruye versiones retiradas ni busca libremente en todo el historial.
 
 La recuperación usa Rust y NOD sin inferencia. Gemma 4 E2B sigue como modelo principal. La revisión especializada de identificadores puede ejecutar LFM3 1.7B y Qwen 3.5 4B de forma secuencial si están disponibles y hay recursos. La instalación de los modelos no implica que estén cargados.
+
+## Recuperación entre cientos de fichas
+
+Para «Recordame lo que corregimos», el frontend excluye fichas inactivas, automáticas y de Autoestudio. Cuando hay más de cuatro candidatas envía al backend local los pares de título y campo. Rust recorre los registros de decisiones y forma un conjunto de huellas activas en memoria. Devuelve las posiciones compatibles con la fecha solicitada. Solo esas candidatas entran en la revisión. Después de autorizar, se vuelven a comprobar el registro, las fichas y el documento. El filtro acepta hasta 10 000 pares, pero la medición de escritorio cubre 504. No hay una base vectorial ni se entrena el modelo.
+
+En Windows se añadieron 500 enseñanzas de cantidad a las cuatro fichas del ensayo. Los 27 turnos de Conversación y visor, con reinicio, terminaron con cero solicitudes de generación en ambos procesos. La prueba adicional de Rust colocó la ficha correcta en la posición 368 entre 501 títulos para el mismo campo.
+
+### Medición de los modelos
+
+El Volumen Cognitivo muestra intentos de generación HTTP de la sesión de CEQIA, separados del intervalo de actividad de cinco minutos. Cuenta las solicitudes en primer plano y de Autoestudio a Gemma, y las de revisión a LFM3 y Qwen. Se reinicia al cerrar el proceso. No cuenta consultas de estado, tokens, tiempo de GPU ni ejecuciones ajenas al motor integrado. Un intento puede fallar.
+
+En una prueba independiente, desde Backend/src-tauri, ejecutar `cargo test --locked --no-default-features --lib live_three_model_budget -- --ignored --nocapture` con los tres modelos instalados y el motor libre. Se observaron dos solicitudes a Gemma, una a LFM3 y una a Qwen. Los especialistas coincidieron en GIRASOL-39 [F1]. El registro de la prueba indicó GPU para ambos y 7,51 s y 6,60 s respectivamente. La secuencia se solicita expresamente y no estima el reparto cotidiano.
+
+### Citas y Obsidian
+
+La presentación de Conversación, el historial y el chat del avatar omiten líneas técnicas SHA-256 completas. Rust conserva las huellas para verificar la fuente. En las notas administradas, la siguiente sincronización pliega el JSON técnico en la vista de lectura de Obsidian. Se conserva la URL de la lección. El modo fuente aún contiene los datos técnicos. Las pruebas se hicieron con una bóveda aislada, sin sincronizar datos personales ni modificar notas manuales.
 
 ### Persistencia y revisión
 
@@ -72,7 +88,7 @@ Se requiere un asunto idéntico salvo mayúsculas y minúsculas. La ficha debe e
 
 ## Comprobación en Windows
 
-Desde la raíz, ejecutar `npm run build` y `node scripts/testing/desktop/p13-native.mjs --contrast`. El ensayo crea un perfil temporal con cuatro fichas ficticias y un archivo de prueba. Se mantienen independientes las fichas personales y los controles de retención.
+Desde la raíz, ejecutar `npm run build` y `node scripts/testing/desktop/p13-native.mjs --contrast`. El ensayo crea un perfil temporal con 504 fichas ficticias y un archivo de prueba. Se mantienen independientes las fichas personales y los controles de retención.
 
 | Caso de escritorio | Resultado observado |
 | --- | --- |
@@ -85,4 +101,4 @@ Desde la raíz, ejecutar `npm run build` y `node scripts/testing/desktop/p13-nat
 
 De los 23 turnos originales, siete prueban las preguntas naturales con la elección del documento tras reiniciar, un archivo modificado, un archivo ausente, la memoria desactivada, la elección de la ficha, una pregunta abreviada y una decisión retirada. Los otros 16 incluyen el conflicto inicial, una aprobación con el documento modificado, la aprobación válida, la recuperación tras reiniciar, un cambio posterior del documento, el cambio a la versión de la ficha, el rechazo de una orden repetida, el rechazo de una retirada sin recuerdos, la recuperación de la decisión intacta, la retirada válida, la reapertura del conflicto y los otros cinco casos de la tabla.
 
-La prueba comprobó además que el documento permaneció intacto y que una instrucción ajena al campo no se incorporó a la respuesta. La prueba local ampliada agrega cuatro turnos tras reiniciar. La aprobación de hoy se recuperó, la consulta por ayer se abstuvo y el avatar citó ambas fuentes antes de reabrir la discrepancia al cambiar el archivo. No se simuló un día transcurrido. Windows denegó temporalmente un reemplazo del historial en una ejecución inicial. Se añadieron cuatro reintentos acotados y una prueba con un bloqueo real del archivo. En una copia del índice de Git sin los cambios previos de NOD pasaron 574 pruebas Rust y se omitieron 53. En el árbol local pasaron 1062 pruebas del frontend (2 omitidas), 15 evaluaciones (1 omitida), 23 de Obsidian, 22 de respaldos y 2 de privacidad. La compilación conservó la advertencia de paquetes grandes. El avance global se mantiene en 17 de 20 hitos, 85 %.
+La prueba comprobó además que el documento permaneció intacto y que una instrucción ajena al campo no se incorporó a la respuesta. La prueba local ampliada agrega cuatro turnos tras reiniciar. La aprobación de hoy se recuperó, la consulta por ayer se abstuvo y el avatar citó ambas fuentes antes de reabrir la discrepancia al cambiar el archivo. No se simuló un día transcurrido. Windows denegó temporalmente un reemplazo del historial en una ejecución inicial. Se añadieron cuatro reintentos acotados y una prueba con un bloqueo real del archivo. En una copia del índice de Git sin los cambios previos de NOD pasaron 574 pruebas Rust y se omitieron 53. En el árbol local pasaron 1063 pruebas del frontend (2 omitidas), 15 evaluaciones (1 omitida), 24 de Obsidian, 22 de respaldos y 2 de privacidad. La compilación conservó la advertencia de paquetes grandes. El avance global se mantiene en 17 de 20 hitos, 85 %.

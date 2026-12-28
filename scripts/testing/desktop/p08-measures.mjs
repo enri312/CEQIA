@@ -20,7 +20,7 @@ export async function desktopExchange({ evaluate, send, until, click }, question
   }, question);
   const answer = exchange.assistantText;
   assert.equal(exchange.userText, question);
-  await until(async () => await evaluate('Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent') === answer, 'respuesta visible');
+  await until(async () => await evaluate('Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent') === answer.replace(/\r?\nSHA-256: [a-f0-9]{64}/gi,""), 'respuesta visible');
   return exchange;
 }
 

@@ -135,7 +135,12 @@ export function messagesFromConversationHistory(snapshot: ConversationHistorySna
       : exchange.assistantText;
     return [
       { id: `${exchange.exchangeId}-user`, exchangeId: exchange.exchangeId, role: "user" as const, text: exchange.userText, createdAt: exchange.createdAt },
-      { id: `${exchange.exchangeId}-assistant`, exchangeId: exchange.exchangeId, role: "assistant" as const, text: assistantText, createdAt: exchange.createdAt, model: `${exchange.provider} · ${exchange.model}` },
+      { id: `${exchange.exchangeId}-assistant`, exchangeId: exchange.exchangeId, role: "assistant" as const, text: visibleAnswer(assistantText), createdAt: exchange.createdAt, model: `${exchange.provider} · ${exchange.model}` },
     ];
   });
+}
+
+// Preserve original evidence in storage. Only hide standalone technical lines.
+export function visibleAnswer(text: string): string {
+  return text.replace(/(?:^|\r?\n)SHA-256:\s*[a-f0-9]{64}[ \t]*(?=\r?\n|$)/gi, "").trimStart();
 }

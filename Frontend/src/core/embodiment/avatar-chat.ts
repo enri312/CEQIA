@@ -1,3 +1,4 @@
+import { visibleAnswer } from "../conversation/conversation-history";
 import { planAvatarAction, planAvatarPresentation, type AvatarAction, type AvatarPresentation } from "./avatar-brain";
 import { avatarVoice } from "./avatar-voice";
 import { isTauri } from "@tauri-apps/api/core";
@@ -111,7 +112,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
     response.textContent = "";
     const answer = await page.authorizeText();
     if (answer && !disposed) {
-      response.textContent = answer.text;
+      response.textContent = visibleAnswer(answer.text);
 
       const exchange=answer.conversationHistory?.exchanges.find(item=>item.responseId===answer.responseId && item.assistantText===answer.text);
       if(exchange)voice.reset(exchange.exchangeId);

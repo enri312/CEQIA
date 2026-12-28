@@ -28,6 +28,7 @@ export type CoreActivitySnapshot = {
   auditHealthy: boolean;
   visibleEventCount: number;
   windowEventCount: number;
+  modelRequests?: number[];
   nodCalculations?: number;
   nodRecalled?: number;
   nodPlans?: number;
@@ -105,11 +106,13 @@ function parseLink(value: unknown): CoreActivityLink {
 }
 
 export function parseCoreActivitySnapshot(value: unknown): CoreActivitySnapshot {
+  const keys = isObject(value) && "modelRequests" in value ? [...snapshotKeys,"modelRequests"] : snapshotKeys;
   if (!isObject(value)
-    || !(exactKeys(value, snapshotKeys) || (count(value.nodCalculations) && count(value.nodRecalled)
+    || ("modelRequests" in value && (!Array.isArray(value.modelRequests) || value.modelRequests.length !== 3 || !value.modelRequests.every(count)))
+    || !(exactKeys(value, keys) || (count(value.nodCalculations) && count(value.nodRecalled)
       && value.nodRecalled <= value.nodCalculations
-      && (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled"])
-        || (exactKeys(value, [...snapshotKeys, "nodCalculations", "nodRecalled", "nodPlans", "nodFlaggedPlans"])
+      && (exactKeys(value, [...keys, "nodCalculations", "nodRecalled"])
+        || (exactKeys(value, [...keys, "nodCalculations", "nodRecalled", "nodPlans", "nodFlaggedPlans"])
           && count(value.nodPlans) && count(value.nodFlaggedPlans) && value.nodFlaggedPlans <= value.nodPlans))))
     || value.schemaVersion !== 2
     || !count(value.generatedAtMs) || value.generatedAtMs === 0

@@ -46,6 +46,9 @@ if (contrast) {
   for (const [id,value] of [["uno","activo"],["dos","inactivo"]]) {
     records.push({...records[0],id,intention:"Proyecto Delta",summary:"El estado es "+value+"."});
   }
+  for(let i=0;i<500;i++){
+    records.splice(0,0,{...records[0],id:"extra-"+i,intention:"Archivo auxiliar "+i,summary:"La cantidad es "+i+"."});
+  }
   await fs.mkdir(path.join(data,"workspace"),{recursive:true});
 }
 if (choice) {

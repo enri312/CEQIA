@@ -275,7 +275,7 @@ async function prepare(dataRoot, options) {
     add(relative, `# Leccion de autoestudio\n\nCopia de consulta. Editar esta nota no cambia el aprendizaje de CEQIA.\n\n`
       + `Estado para conversacion: ${eligible ? "activa; ultimo ejercicio aprobado" : "fuera del contexto; retirada o ultimo ejercicio no aprobado"}.\n`
       + "Aprobar un ejercicio no demuestra dominio general ni verifica todos los hechos de la fuente.\n\n"
-      + `## Tema\n\n${fence(record.title)}\n## Contenido\n\n${fence(record.content)}\n## Fuente\n\n${fence(`${record.sourceTitle}\n${record.sourceUrl}\n${record.lessonSha256}`)}\n`
+      + `## Tema\n\n${fence(record.title)}\n## Contenido\n\n${fence(record.content)}\n## Fuente\n\n${fence(`${record.sourceTitle}\n${record.sourceUrl}`)}\n`
       + `## Registro completo\n\n${fence(JSON.stringify(record, null, 2))}`);
     index.push(`- ${wiki(relative, record.title)} (${eligible ? "disponible" : "fuera del contexto"})`);
   }
@@ -309,6 +309,16 @@ async function prepare(dataRoot, options) {
     try { rendered = await renderNotesWithPython(pythonNotes.map(note => note.job), options); }
     catch (error) { fail(error.message); }
     for (const [index, note] of pythonNotes.entries()) files.set(note.relative, rendered[index]);
+  }
+  // Never rewrite user notes. Keep full generated JSON available in a
+  // collapsed Obsidian callout, outside the readable body of the note.
+  for (const [relative, text] of files) {
+    if (!/^(Recuerdos registrados|Recuerdos automaticos|Perfil|Autoestudio)\/[0-9a-f]{64}\.md$/i.test(relative)) continue;
+    const at = Math.max(text.lastIndexOf("\n## Registro tecnico\n"), text.lastIndexOf("\n## Registro completo\n"));
+    if (at < 0) continue;
+    const readable = text.slice(0, at).replace(/^SHA-256: [a-f0-9]{64}\r?\n/gim, "");
+    const technical = text.slice(at + 1).split("\n").map(line => "> " + line).join("\n");
+    files.set(relative, readable + "\n\n> [!info]- Registro técnico\n" + technical);
   }
   return { files, memoryPath: memory, confirmedCount: confirmed.length, automaticCount: automatic.length, profileCount: profile.length, studyCount: study.length, legacyNoteCount: legacy.length };
 }

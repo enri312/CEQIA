@@ -5,6 +5,11 @@ import { desktopExchange } from "./p08-measures.mjs";
 
 export async function checkContrast(ui,restarted) {
   const {evaluate,click,data,screenshot,until} = ui;
+  const usage=async()=>{
+    const result=await evaluate('__TAURI_INTERNALS__.invoke("core_activity_snapshot")');
+    console.log("modelRequests", result.modelRequests);
+    assert.deepEqual(result.modelRequests,[0,0,0]);
+  };
   const toggle = ".cloud-control label:nth-of-type(2) input";
   const file = path.join(data,"workspace/ensayo.md");
   let count=(await evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")')).exchangeCount;
@@ -46,6 +51,7 @@ export async function checkContrast(ui,restarted) {
     assert(!/JADE|RUBI/.test(stale));
     const saved=await ask("RUBI-21","saved","Corrección guardada",accept);
     assert(saved.includes("uso «RUBI-21»"));
+    await usage();
     return;
   }
   const today=await ask("RUBI-21","verified","Corrección verificada","¿Qué corregimos hoy?");
@@ -67,7 +73,7 @@ export async function checkContrast(ui,restarted) {
     count++;
     console.log("avatar",e.responseId,e.assistantText.slice(0,320));
     assert(e.responseId.startsWith("workspace:"+verdict+":"));
-    await until(async()=>await evaluate('document.querySelector(".avatar-chat-response")?.textContent')===e.assistantText,"cita del avatar");
+    await until(async()=>await evaluate('document.querySelector(".avatar-chat-response")?.textContent')===e.assistantText.replace(/\r?\nSHA-256: [a-f0-9]{64}/gi,""),"cita del avatar");
     await evaluate('document.querySelector(".avatar-chat-response").scrollIntoView({block:"center",behavior:"instant"})');
     await screenshot("avatar-"+verdict+".png");
     return e.assistantText;
@@ -130,4 +136,5 @@ export async function checkContrast(ui,restarted) {
   await authorize(false);
   const withheld = await ask("RUBI-21","uncertain","Contraste pendiente");
   assert(!/JADE|RUBI/.test(withheld));
+  await usage();
 }

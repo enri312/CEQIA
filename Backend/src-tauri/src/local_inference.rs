@@ -4,6 +4,16 @@ mod priority;
 mod resources;
 mod specialists;
 
+// Session counters: HTTP generation attempts, excluding health and model probes.
+static REQUESTS: [std::sync::atomic::AtomicUsize; 3] =
+    [const { std::sync::atomic::AtomicUsize::new(0) }; 3];
+pub(crate) fn model_requests() -> [usize; 3] {
+    std::array::from_fn(|i| REQUESTS[i].load(Ordering::Relaxed))
+}
+fn count_request(index: usize) {
+    REQUESTS[index].fetch_add(1, Ordering::Relaxed);
+}
+
 use priority::{ForegroundIntent, RequestPriority};
 use serde::Serialize;
 use std::future::Future;
@@ -138,6 +148,7 @@ pub(crate) async fn gemma_chat(body: serde_json::Value) -> Result<serde_json::Va
                 if requires_projector(&body) {
                     runtime().require_multimodal()?;
                 }
+                count_request(0);
                 let response = http
                     .post("http://127.0.0.1:18089/v1/chat/completions")
                     .timeout(Duration::from_secs(180))
@@ -206,6 +217,7 @@ pub(crate) async fn gemma_background_chat(
             prepare_primary_request(&http, &mut budget).await?;
             budget.run(async move {
                 on_consult();
+                count_request(0);
                 let response = http
                     .post("http://127.0.0.1:18089/v1/chat/completions")
                     .timeout(STUDY_HTTP_TIMEOUT)
@@ -1511,6 +1523,7 @@ mod tests {
     #[test]
     #[ignore = "real installed Gemma/llama.cpp, Ollama idle; no canonical memory writes"]
     fn live_three_model_budget() {
+        let initial = super::model_requests();
         let runtime = super::runtime();
         struct Cleanup(Arc<LocalInferenceRuntime>);
         impl Drop for Cleanup {
@@ -1541,6 +1554,9 @@ mod tests {
             })).await.expect("Gemma remains available");
             assert!(final_turn.pointer("/choices/0/message/content").and_then(|v| v.as_str()).unwrap().contains("LISTO"));
         });
+        let calls: [usize; 3] = std::array::from_fn(|i| super::model_requests()[i] - initial[i]);
+        println!("Gemma, LFM3, Qwen: {calls:?}");
+        assert_eq!(calls, [2, 1, 1]);
         assert_eq!(runtime.snapshot().unwrap(), before);
         runtime.stop().unwrap();
         assert!(!port_occupied());

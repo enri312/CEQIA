@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { messagesFromConversationHistory, parseConversationHistorySnapshot } from "./conversation-history";
+import { visibleAnswer, messagesFromConversationHistory, parseConversationHistorySnapshot } from "./conversation-history";
 
 const exchange = {
   exchangeId: "123e4567-e89b-42d3-a456-426614174000",
@@ -59,4 +59,10 @@ describe("historial durable de conversación", () => {
     expect(() => parseConversationHistorySnapshot({ ...base, exchanges: [{ ...exchange, source: "modelMemory" }] })).toThrow(/source/);
     expect(() => parseConversationHistorySnapshot({ ...base, exchanges: [exchange, { ...exchange, exchangeId: "123e4567-e89b-42d3-a456-426614174002" }], exchangeCount: 2, messageCount: 4 })).toThrow(/responseId/);
   });
+});
+
+it("oculta solo la huella técnica completa y conserva la referencia", () => {
+  const line = "SHA-256: " + "a".repeat(64);
+  expect(visibleAnswer("Ficha [F1]\n" + line + "\nFuente: datos.md\n" + line)).toBe("Ficha [F1]\nFuente: datos.md");
+  expect(visibleAnswer("Explicá SHA-256: abc")).toBe("Explicá SHA-256: abc");
 });

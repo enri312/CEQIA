@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
 import { isPublicWebCommand, PUBLIC_WEB_RESPONSE_PREFIX } from "./conversation-contracts";
@@ -100,6 +101,41 @@ export function createConversationPage(
   onChange: () => void,
   { avatarText = false, causeFollowup = {}, localMemory = {} }: { avatarText?: boolean; causeFollowup?: CauseFollowupState; localMemory?: LocalMemoryChoice } = {},
 ) {
+  const correctionQuestion = /^¿?(?:qu[eé] corregimos|(?:recordame|recu[eé]rdame|decime|dime|cu[aá]l (?:es|era|fue)) (?:lo|el|la)(?: (?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad))? que corregimos)(?: (?:hoy|ayer))?[?.]?$/iu;
+  const field = /^(?:el |la )?(c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad)(?:: | es )/iu;
+  const shortlist = new Set<string>();
+  function correctionCards(input: ConversationPageInputs) {
+    const requested = input.draft.match(/ (c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad) que corregimos/iu)?.[1].toLowerCase().replace("codigo","código");
+    return input.memories.filter(m => {
+      const key = m.summary?.match(field)?.[1].toLowerCase().replace("codigo","código");
+      return key && (!requested || key === requested) && memoryCanEnterContext(m)
+        && m.kind === "Enseñanza" && !m.studyLearning && !m.automaticLearning;
+    });
+  }
+  async function findCorrections(input: ConversationPageInputs, cards: ReturnType<typeof correctionCards>) {
+    const draft = input.draft;
+    const revision = hybridRevision;
+    const keys = cards.map(memoryContentKey);
+    const topics = cards.map(m => [m.intention, m.summary!.match(field)![1].toLowerCase().replace("codigo","código")]);
+    const when = draft.trim().match(/ (hoy|ayer)[?.]?$/iu)?.[1].toLowerCase() ?? "";
+    hybridPending = true;
+    review = null;
+    shortlist.clear();
+    try {
+      const indices = await invoke<number[]>("correction_indexes", { topics, when });
+      const current = read();
+      if (disposed || !includeMemory || revision !== hybridRevision || current.provider !== "llamacpp"
+        || current.draft !== draft || JSON.stringify(correctionCards(current).map(memoryContentKey)) !== JSON.stringify(keys)) return;
+      for (const index of indices) shortlist.add(keys[index]);
+      review = prepare(current);
+      current.onMemoryRetrieval(review.retrieval);
+    } catch (cause) {
+      error = String(cause);
+    } finally {
+      hybridPending = false;
+      if (!disposed) changed();
+    }
+  }
   let previousInputs = getInputs();
   let includeHistory = isLocal(previousInputs.provider);
   let includeMemory = includeHistory && (localMemory.included ?? true);
@@ -247,12 +283,10 @@ export function createConversationPage(
       : undefined;
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
-    // Review structured candidates together when a follow-up lacks a title.
-    if (includeMemory && input.provider === "llamacpp" && !followup &&
-      /^¿?(?:qu[eé] corregimos|(?:recordame|recu[eé]rdame|decime|dime|cu[aá]l (?:es|era|fue)) (?:lo|el|la)(?: (?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad))? que corregimos)(?: (?:hoy|ayer))?[?.]?$/iu.test(scope.trim())) {
-      const eligible = input.memories.filter(m => memoryCanEnterContext(m) && m.kind === "Enseñanza"
-        && !m.studyLearning && !m.automaticLearning && /^(?:el |la )?(?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad)(?:: | es )/iu.test(m.summary ?? ""));
-      const matches = eligible.length > 4 ? [] : eligible.map(memory => ({
+    if (includeMemory && input.provider === "llamacpp" && !followup && correctionQuestion.test(scope.trim())) {
+      const eligible = correctionCards(input);
+      const chosen = eligible.length <= 4 ? eligible : eligible.filter(m => shortlist.has(memoryContentKey(m)));
+      const matches = chosen.length > 4 ? [] : chosen.map(memory => ({
         memory, score: 1, matchedTerms: [] as string[], reason: "Posible referencia de una corrección aprobada",
       }));
       return { history, query, matches, hybridActive: false };
@@ -538,6 +572,13 @@ export function createConversationPage(
         }
         if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active && !workspace) {
           error = "";
+          if (includeMemory && input.provider === "llamacpp" && correctionQuestion.test(input.draft.trim())) {
+            const cards = correctionCards(input);
+            if (cards.length > 4) {
+              void findCorrections(input, cards);
+              break;
+            }
+          }
           review = prepare(input);
           input.onMemoryRetrieval(review.retrieval);
         }

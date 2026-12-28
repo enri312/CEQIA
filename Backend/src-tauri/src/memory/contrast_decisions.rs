@@ -84,7 +84,7 @@ pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candid
             continue;
         }
         count += 1;
-        if count > 256 {
+        if count > 10000 {
             return Err("Hay demasiadas decisiones para resolver automáticamente. Indicá el documento en un contraste.".into());
         }
         let record = read_record(&entry.path())?.ok_or(ERROR)?;
@@ -101,6 +101,58 @@ pub(crate) fn candidates(root: &Path, subject: &str, key: &str) -> Result<Candid
     }
     found.files.sort();
     Ok(found)
+}
+
+/// Review shortlist only. The actual response still rechecks owner records,
+/// active revisions and both document reads. No summaries leave the UI here.
+#[tauri::command]
+pub(crate) async fn correction_indexes(
+    app: tauri::AppHandle,
+    topics: Vec<(String, String)>,
+    when: String,
+) -> Result<Vec<usize>, String> {
+    let root = crate::util::ceqia_data_root_path(&app)?;
+    tauri::async_runtime::spawn_blocking(move || shortlist(&root, &topics, &when))
+        .await
+        .map_err(|_| ERROR.to_string())?
+}
+
+fn shortlist(root: &Path, topics: &[(String, String)], when: &str) -> Result<Vec<usize>, String> {
+    if topics.len() > 10000 || topics.iter().any(|(t, k)| t.len() > 1024 || k.len() > 48) {
+        return Err(ERROR.into());
+    }
+    let day = match when {
+        "" => None,
+        "hoy" | "ayer" => Some(local_day().ok_or(ERROR)? - i32::from(when == "ayer")),
+        _ => return Err(ERROR.into()),
+    };
+    let dir = root.join("memory");
+    if !fs::symlink_metadata(&dir).map_err(|_| ERROR)?.is_dir() {
+        return Err(ERROR.into());
+    }
+    let mut active = std::collections::HashSet::new();
+    for entry in fs::read_dir(dir).map_err(|_| ERROR)? {
+        let entry = entry.map_err(|_| ERROR)?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with("nod-decision-") || !name.ends_with(".json") {
+            continue;
+        }
+        let r = read_record(&entry.path())?.ok_or(ERROR)?;
+        if r.selection.is_some() && (day.is_none() || day == r.approved_day) {
+            if let Some(t) = r.topic {
+                active.insert(t);
+            }
+        }
+    }
+    let indices: Vec<_> = topics
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (title, key))| active.contains(&topic(title, key)).then_some(i))
+        .collect();
+    if indices.len() > 4 {
+        return Err("Hay varias correcciones. Indicá el proyecto y el campo.".into());
+    }
+    Ok(indices)
 }
 
 fn read_record(file: &Path) -> Result<Option<Record>, String> {
@@ -303,6 +355,12 @@ mod tests {
             );
         };
         save("nota.md");
+        let mut topics: Vec<_> = (0..500)
+            .map(|i| (format!("Otro {i}"), "código".to_string()))
+            .collect();
+        topics.insert(367, ("Mirlo".into(), "código".into()));
+        assert_eq!(shortlist(&root, &topics, "").unwrap(), vec![367]);
+        assert!(shortlist(&root, &topics, "ayer").unwrap().is_empty());
         assert!(candidates(&root, "Lirio", "código").unwrap().is_empty());
         assert!(candidates(&root, "Mirlo", "estado").unwrap().is_empty());
         let first = fs::read_dir(root.join("memory"))
