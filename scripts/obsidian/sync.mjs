@@ -398,7 +398,7 @@ async function prepare(dataRoot, options) {
     const gap = missingBridge(suggestions,seen);
     if (gap) proposalLines.push("**Pregunta pendiente** · " + gap.question, "", "Ficha común · " + alias(gap.via.intention), "");
     for (const { a,b,terms } of suggestions) {
-      proposalLines.push("- " + alias(a.intention) + " ↔ " + alias(b.intention) + " · " + terms.map(alias).join(", ") + " · ¿Es el mismo asunto?");
+      proposalLines.push("- " + alias(a.intention) + " ↔ " + alias(b.intention) + " · " + terms.map(t => t.split(" / ").map(alias).join(" / ")).join(", ") + " · ¿Es el mismo asunto?");
     }
   } else proposalLines.push("Historial pendiente de validación. Actualizá las relaciones desde CEQIA.");
   const indexFile = "Recuerdos sincronizados.md";
@@ -460,6 +460,23 @@ function dataRootFor(options) {
   return path.resolve(options?.dataRoot ?? (process.env.CEQIA_DATA_DIR || process.env.NYXIA_DATA_DIR || process.env.ALICE_DATA_DIR || path.join(projectRoot, "data")));
 }
 
+// Bound I/O on small Windows machines. Drain outstanding operations before
+// releasing the per-vault lock, even if one of the workers fails.
+async function forEachNote(entries, work) {
+  const iterator = entries[Symbol.iterator]();
+  let failure;
+  async function worker() {
+    while (!failure) {
+      const item = iterator.next();
+      if (item.done) return;
+      try { await work(item.value); }
+      catch (error) { failure ??= error; }
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  if (failure) throw failure;
+}
+
 async function synchronize(options, dataRoot) {
   if (!object(options) || !text(options.projectRoot) || (options.dataRoot !== undefined && !text(options.dataRoot))) fail("Se requiere una ruta de proyecto valida.");
   const projectRoot = path.resolve(options.projectRoot);
@@ -491,23 +508,23 @@ async function synchronize(options, dataRoot) {
     fail("El destino contiene notas sin marcador de propiedad; se conservaron sin cambios.");
   }
   const current = new Map();
-  for (const relative of new Set([...Object.keys(previous), ...prepared.files.keys()])) {
+  await forEachNote(new Set([...Object.keys(previous), ...prepared.files.keys()]), async relative => {
     const file = path.join(existing, ...relative.split("/"));
     const bytes = await readBounded(file, 16 * 1024 * 1024, "nota administrada");
     if (bytes !== null && previous[relative] === undefined) fail("Una nota manual ocupa una ruta administrada; se conservo sin cambios.");
     if (bytes !== null && hash(bytes) !== previous[relative]) fail("Hay una nota administrada editada manualmente; moverla fuera de la proyección antes de reintentar.");
     current.set(relative, bytes === null ? null : hash(bytes));
-  }
+  });
   const next = Object.fromEntries([...prepared.files].map(([relative, content]) => [relative, hash(content)]));
   let changed = Boolean(legacyStat) || marker === null || JSON.stringify(previous) !== JSON.stringify(next);
   if (legacyStat) await fs.rename(legacy, managed);
   await fs.mkdir(managed, { recursive: true });
-  for (const [relative, content] of prepared.files) {
+  await forEachNote(prepared.files, async ([relative,content]) => {
     if (current.get(relative) !== next[relative]) {
       await atomicWrite(path.join(managed, ...relative.split("/")), content);
       changed = true;
     }
-  }
+  });
   for (const relative of Object.keys(previous)) {
     if (!prepared.files.has(relative) && current.get(relative) !== null) {
       await noLinks(path.join(managed, ...relative.split("/")));

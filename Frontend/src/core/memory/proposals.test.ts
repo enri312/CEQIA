@@ -24,3 +24,19 @@ it("formula una duda sobre el puente y respeta un retiro previo", () => {
   expect(missingBridge(pairs,new Set())?.via.id).toBe("b");
   expect(missingBridge(pairs,new Set([pairKey("a","c")]))).toBeNull();
 });
+
+it("dos conceptos distintos bastan, dos sinónimos del mismo concepto no", () => {
+  const records = [make("a","Backup de fotos"),make("b","Respaldo de imágenes")];
+  expect(discover(records,new Set())[0].terms).toEqual(["backup / respaldo","fotos / imágenes"]);
+  expect(discover(records,new Set([pairKey("b","a")]))).toEqual([]);
+  expect(discover([make("a","Backup y respaldo"),make("b","Respaldo y backup")],new Set())).toEqual([]);
+  expect(discover([make("a","Banco del parque"),make("b","Banco de inversión")],new Set())).toEqual([]);
+  expect(discover([records[0],{...records[1],suppressionStatus:"suppressed"}],new Set())).toEqual([]);
+});
+
+it("no construye una duda sobre dos variantes de un mismo concepto", () => {
+  const records=[make("a","Laptop Alfa"),make("b","Notebook Alfa Beta"),make("c","Portátil Beta")];
+  const pairs=discover([...records,...Array.from({length:297},(_,i)=>make(String(i),"Distractor"))],new Set());
+  expect(pairs).toHaveLength(2);
+  expect(missingBridge(pairs,new Set())).toBeNull();
+});

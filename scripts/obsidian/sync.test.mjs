@@ -595,3 +595,24 @@ test("propone sin crear enlaces entre las fichas", async t => {
   assert(index.includes("Taller Zafiro ↔ Motor Zafiro") || index.includes("Motor Zafiro ↔ Taller Zafiro"));
   assert(![...all].find(([p])=>p.endsWith(hash("0")+".md"))[1].includes(hash("1")));
 });
+
+test("muestra los términos equivalentes y valida todo antes de sustituir notas",async t=>{
+  const f=await fixture(t);
+  const records=Array.from({length:18},(_,i)=>({...confirmed(String(i)),kind:"Conversación",memoryType:"episodic",intention:"Distractor "+i}));
+  records[0].intention="Conectar el ordenador";
+  records[1].intention="Enlazar la computadora";
+  const file=path.join(f.memoryRoot,"records.json");
+  await json(file,records);
+  await syncObsidianVault(f);
+  const before=await notes(f.managed);
+  const index=[...before].find(([p])=>p.endsWith("Recuerdos sincronizados.md"))[1];
+  assert(index.includes("conectar / enlazar"));
+  const note=i=>path.join(f.managed,"Recuerdos registrados",hash(String(i))+".md");
+  const original=await fs.readFile(note(0),"utf8");
+  await fs.appendFile(note(17),"edición personal");
+  records[0].intention="Texto corregido";
+  await json(file,records);
+  await assert.rejects(syncObsidianVault(f),/editada manualmente/);
+  assert.equal(await fs.readFile(note(0),"utf8"),original);
+  assert((await fs.readFile(note(17),"utf8")).endsWith("edición personal"));
+});

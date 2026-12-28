@@ -45,10 +45,12 @@ if(thousand && !contrast){
   records[0].intention+=" Aurora";
   if(indirect){
     records[0].intention="Equipo portátil Aurora";
+    records.push({...records[1],id:"d",intention:"Guardar archivos en carpeta"},
+      {...records[1],id:"e",intention:"Almacenar ficheros en directorio"});
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(indirect?4997:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -256,7 +258,8 @@ async function session(stage) {
       }
       if(indirect){
         await go("flow");
-        await until(()=>evaluate('document.querySelector(".episode-proposals summary")?.textContent.includes("(2)")'),"dos propuestas");
+        await until(()=>evaluate('document.querySelector(".episode-proposals summary")?.textContent.includes("(3)")'),"tres propuestas");
+        assert(await evaluate('document.querySelector(".episode-proposals").textContent.includes("guardar / almacenar")'));
         const link=id=>"[[Memoria sincronizada/Recuerdos registrados/"+createHash("sha256").update(id).digest("hex")+"|Nota]]";
         await evaluate('document.querySelector(".episode-proposals").open=true');
         await evaluate('document.querySelector(".episode-proposals input").value='+JSON.stringify(link("a")+" → "+link("b")));
