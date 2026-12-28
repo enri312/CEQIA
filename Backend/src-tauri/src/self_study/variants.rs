@@ -126,6 +126,12 @@ pub(super) fn generate(
     task.correct_option = 0;
     task.content = if passed {
         "Resolvé este caso nuevo y justificá tu elección.".into()
+    } else if lesson.id == "arithmetic-1" && repair.is_some() {
+        // Bind the failed step to this variant. Avoid unrelated numbers and
+        // keep both values for the model to calculate and Rust to check.
+        let focus = repair.map_or("", |r| r.hint());
+        task.guided_question = Some(format!("Primero, ¿cuánto es {y} × {z}? Después, ¿cuánto da sumar {x} al producto anterior?"));
+        format!("{focus} Resolvé las dos preguntas en orden. En calculo escribí las dos igualdades resueltas. En pasos escribí solo los dos resultados numéricos en el mismo orden.")
     } else if matches!(repair.map(|r| r.step), Some(super::repair::Fault::Order))
         && lesson.id == "statistics-2"
     {

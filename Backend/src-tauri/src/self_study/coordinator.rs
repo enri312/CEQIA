@@ -8,6 +8,7 @@ use std::sync::{
 pub(super) struct Schedule {
     pub active: Option<u64>,
     pending: Option<u64>,
+    pub retry_lesson_id: Option<String>,
 }
 impl Schedule {
     pub fn request(&mut self, ticket: u64, restart: bool) -> Option<u64> {
@@ -28,6 +29,7 @@ impl Schedule {
         if self.active != Some(ticket) {
             return None;
         }
+        self.retry_lesson_id = None;
         self.active = if enabled {
             self.pending.take()
         } else {
@@ -48,6 +50,7 @@ impl Coordinator {
             schedule: Mutex::new(Schedule {
                 active: None,
                 pending: None,
+                retry_lesson_id: None,
             }),
             epoch: AtomicU64::new(0),
             enabled: AtomicBool::new(true),

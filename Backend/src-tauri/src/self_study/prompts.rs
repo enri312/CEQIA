@@ -27,7 +27,7 @@ pub(super) fn quiz_body(lesson: &Lesson, offset: usize) -> serde_json::Value {
             "model":crate::local_inference::GEMMA_MODEL,"temperature":0,"max_tokens":192,
             "messages":[
                 {"role":"system","content":format!("{instruction} Respondé en JSON e incluí lessonId.")},
-                {"role":"user","content":format!("LECCION {}\n{}\n{}\nEJERCICIO\n{}{choices}",lesson.id,lesson.title,lesson.content,lesson.question)}
+                {"role":"user","content":format!("LECCION {}\n{}\n{}\nEJERCICIO\n{}{choices}",lesson.id,lesson.title,lesson.content,lesson.guided_question.as_ref().unwrap_or(&lesson.question))}
             ],
             "response_format":{"type":"json_schema","json_schema":{"name":"verified_steps","strict":true,"schema":{
                 "type":"object","properties":{"calculo":{"type":"string","minLength":1,"maxLength":240},"pasos":schema,"lessonId":{"type":"string","enum":[lesson.id]}},

@@ -238,6 +238,13 @@ async fn run_cycle_at(
     let mut visible = state.clone();
     if visible.phase == "studying" {
         visible.phase = stage_label(StudyStage::Preparing as u8).into();
+        if review && state.records.iter().any(|r| r.lesson_id == selected[0].id && !r.last_passed) {
+            let mut schedule = COORDINATOR.schedule.lock().map_err(|_| "Coordinador ocupado")?;
+            if schedule.active == Some(ticket) && COORDINATOR.current(ticket) {
+                schedule.retry_lesson_id = Some(selected[0].id.clone());
+                visible.retry_lesson_id = schedule.retry_lesson_id.clone();
+            }
+        }
     }
     emit(&visible);
     if !state.enabled || !COORDINATOR.current(ticket) {
@@ -430,6 +437,9 @@ fn observed_status_at(root: &Path, coordinator: &Coordinator) -> Result<StudySna
     if snapshot.phase == "studying" {
         // A saved phase can survive an interrupted shutdown; stages are live only.
         snapshot.phase = if schedule.active.is_some_and(|ticket| coordinator.current(ticket)) {
+            snapshot.retry_lesson_id = schedule.retry_lesson_id.as_ref()
+                .filter(|id| snapshot.records.iter().any(|r| &r.lesson_id == *id && !r.last_passed))
+                .cloned();
             stage_label(STUDY_STAGE.load(Ordering::Acquire)).into()
         } else {
             "deferred".into()
@@ -588,6 +598,24 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
 }
 
 fn next_review(lessons: &[model::Lesson], state: &StudySnapshot) -> Option<model::Lesson> {
+    // Look across all levels. The batch planner can hide a failed lesson
+    // behind an unseen one in the same track.
+    let failed = state.records.iter()
+        .filter(|r| !r.last_passed)
+        .min_by_key(|r| (&r.studied_at, r.repair.is_none() && r.practice.is_empty(), &r.id));
+    if let Some(record) = failed {
+        // After repeated failures, give another topic one turn. Never block
+        // the last remaining exercise if there is nothing new to study.
+        let latest = state.records.iter().max_by_key(|r| &r.studied_at);
+        if latest.is_some_and(|r| !r.last_passed && r.attempts.saturating_sub(r.passes) >= 2) {
+            if let Some(new) = plan(lessons, state).into_iter()
+                .find(|l| !state.records.iter().any(|r| r.lesson_id == l.id))
+            {
+                return Some(new);
+            }
+        }
+        return lessons.iter().find(|l| l.id == record.lesson_id).cloned();
+    }
     plan(lessons, state).into_iter().find(|lesson| {
         !state.records.iter().any(|record| record.lesson_id == lesson.id && record.active && record.last_passed)
     })

@@ -1,6 +1,7 @@
 // Local, transient targets in viewer coordinates. Angles are relative to the animated pose.
 export function createAttention() {
   let x = 0, y = 0, age = Infinity, quiet = 0, side = 1, yaw = 0, pitch = 0;
+  let retry = false;
   let review = 0, study = 0;
   function reset() {
     review = study = 0;
@@ -18,6 +19,7 @@ export function createAttention() {
       if (value.enabled !== true || !["preparing","waiting","consulting","checking","studying"].includes(String(value.phase))) {
         review = study = 0;
       } else if (age >= 2 && (value.phase === "consulting" || value.phase === "checking")) {
+        retry = "retryLessonId" in value && typeof value.retryLessonId === "string" && !!value.retryLessonId;
         study = 3;
       }
     },
@@ -46,9 +48,10 @@ export function createAttention() {
           ty = .08;
           review = Math.max(0, review - delta);
         } else {
-          state = "study";
-          ty = .058;
-          tx = .07 * Math.sin(2 * Math.PI * study / 3);
+          // Re-read the line twice on a focused retry, within the same angular limits.
+          state = retry ? "retry" : "study";
+          ty = retry ? .072 : .058;
+          tx = (retry ? .045 : .07) * Math.sin((retry ? 4 : 2) * Math.PI * study / 3);
           study = Math.max(0, study - delta);
         }
       } else if (available) {

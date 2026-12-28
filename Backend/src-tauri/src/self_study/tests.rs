@@ -1150,3 +1150,59 @@ fn live_procedure_revision() {
 }
 
 mod generalized;
+
+#[test]
+fn autonomous_retry_rotates_after_repeated_errors_then_returns() {
+    let lessons = curriculum().unwrap();
+    let mut state = StudySnapshot::default();
+    let target = lessons.iter().find(|l| l.id == "statistics-2").unwrap();
+    apply_answer(&mut state, target, false, "2026-01-01T00:00:00Z").unwrap();
+    assert_eq!(next_review(&lessons, &state).unwrap().id, target.id);
+    apply_answer(&mut state, target, false, "2026-01-02T00:00:00Z").unwrap();
+    let other = next_review(&lessons, &state).unwrap();
+    assert_ne!(other.id, target.id);
+    apply_answer(&mut state, &other, true, "2026-01-03T00:00:00Z").unwrap();
+    assert_eq!(next_review(&lessons, &state).unwrap().id, target.id);
+    apply_answer(&mut state, target, true, "2026-01-04T00:00:00Z").unwrap();
+    assert_ne!(next_review(&lessons, &state).unwrap().id, target.id);
+}
+
+#[test]
+fn retry_focus_only_survives_its_live_ticket() {
+    let store = Store::new();
+    let coordinator = Coordinator::new();
+    let mut state = StudySnapshot::default();
+    let lessons = curriculum().unwrap();
+    for (i, date) in [(0,"2026-01-02T00:00:00Z"),(1,"2026-01-01T00:00:00Z")] {
+        apply_answer(&mut state, &lessons[i], false, date).unwrap();
+    }
+    let id = next_review(&lessons, &state).unwrap().id;
+    assert_eq!(id, lessons[1].id);
+    state.phase = "studying".into();
+    write_at(&store.0, &state).unwrap();
+    let ticket = claim_review_at(&store.0, &coordinator).unwrap().unwrap();
+    coordinator.schedule.lock().unwrap().retry_lesson_id = Some(id.clone());
+    assert_eq!(observed_status_at(&store.0, &coordinator).unwrap().retry_lesson_id, Some(id));
+    coordinator.schedule.lock().unwrap().finish(ticket, true);
+    assert!(observed_status_at(&store.0, &coordinator).unwrap().retry_lesson_id.is_none());
+    assert!(!serde_json::to_string(&read_at(&store.0).unwrap()).unwrap().contains("retryLessonId"));
+}
+
+#[test]
+fn product_retry_binds_operands_without_supplying_either_answer() {
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "arithmetic-1").unwrap();
+    let repair = repair::Repair { attempt: 2, step: repair::Fault::Product, solution: None };
+    for i in [1, 2, 5, 10] {
+        let exercise = variants::generate(&lesson, i, false, Some(&repair));
+        let (x,y,z) = (3+i%47, 2+i/3%7, 3+i%5);
+        let guided = exercise.guided_question.as_ref().unwrap();
+        assert!(guided.contains(&format!("{y} × {z}")));
+        assert!(guided.contains(&format!("sumar {x}")));
+        assert!(quiz_body(&exercise, 0)["messages"][1]["content"].as_str().unwrap().contains(guided));
+        assert!(resolver::solve(&exercise, None).is_some());
+        assert_eq!(exercise.steps.unwrap().1, vec![y*z, x+y*z]);
+        let numbers: Vec<_> = guided.split(|c: char| !c.is_ascii_digit())
+            .filter_map(|s| s.parse::<usize>().ok()).collect();
+        assert_eq!(numbers, [y,z,x]);
+    }
+}

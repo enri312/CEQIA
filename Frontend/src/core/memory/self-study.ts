@@ -33,6 +33,7 @@ export type SelfStudySnapshot = {
   lastStartedAt: string | null;
   lastCompletedAt: string | null;
   lastError: string | null;
+  retryLessonId?: string;
   records: SelfStudyRecord[];
 };
 
@@ -94,7 +95,7 @@ export function practiceDetail(record: SelfStudyRecord) {
 
 /** Validate the native contract before projecting externally sourced knowledge. */
 export function parseSelfStudySnapshot(value: unknown): SelfStudySnapshot {
-  if (!object(value) || !exactKeys(value, snapshotKeys) || value.schemaVersion !== 1 || typeof value.enabled !== "boolean"
+  if (!object(value) || !exactKeys(value, Object.hasOwn(value, "retryLessonId") ? [...snapshotKeys, "retryLessonId"] : snapshotKeys) || value.schemaVersion !== 1 || typeof value.enabled !== "boolean"
     || value.biblicalTradition !== "catholic" || !phases.includes(value.phase as SelfStudyPhase)
     || ![value.lastStartedAt, value.lastCompletedAt].every(date => date === null || validDate(date))
     || !(value.lastError === null || validText(value.lastError, 2000)) || !Array.isArray(value.records) || value.records.length > selfStudyTracks.length * 3) {
@@ -112,6 +113,11 @@ export function parseSelfStudySnapshot(value: unknown): SelfStudySnapshot {
       throw Error("El autoestudio contiene una lección inválida o una materia fuera del alcance.");
     }
     ids.add(record.id as string);
+  }
+  if (Object.hasOwn(value, "retryLessonId") && (!value.enabled || typeof value.retryLessonId !== "string"
+    || !["preparing","waiting","consulting","checking"].includes(String(value.phase))
+    || !value.records.some(r => r.lessonId === value.retryLessonId && !r.lastPassed))) {
+    throw Error("El repaso no corresponde a un error pendiente.");
   }
   return value as SelfStudySnapshot;
 }

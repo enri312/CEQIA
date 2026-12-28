@@ -85,3 +85,10 @@ it("distingue la espera, el cálculo local, el contexto parcial y una consulta f
   expect(message({...receipt,contextMode:"limited"})).toContain("parcial");
   expect(message({...receipt,phase:"failed"})).toContain("falló");
 });
+
+it("identifica el motivo del repaso solo con evidencia nativa vigente", () => {
+  const data = {...study, retryLessonId:"probability"};
+  const show = (native:boolean) => projectVolumeLiveActivity(native,"ready",data,new Set(),receipt);
+  expect(show(true).detail).toContain("Repaso por error previo · Regla de probabilidad");
+  expect(show(false).detail).not.toContain("Regla de probabilidad");
+});

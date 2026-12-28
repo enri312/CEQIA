@@ -28,6 +28,10 @@ describe("autoestudio separado y recuperable", () => {
       active: false, repair: { step: "product", attempt: 2 } };
     const parse = (repair: unknown) => parseSelfStudySnapshot({ ...snapshot, records: [{ ...pending, repair }] });
     const saved = parse(pending.repair);
+    const live = { ...saved, phase:"consulting", retryLessonId:pending.lessonId };
+    expect(parseSelfStudySnapshot(live).retryLessonId).toBe(pending.lessonId);
+    expect(() => parseSelfStudySnapshot({...live, phase:"completed"})).toThrow();
+    expect(() => parseSelfStudySnapshot({...live, retryLessonId:"missing"})).toThrow();
     const solution = { method: "precedence", work: "2 × 3 = 6, 3 + 6 = 9" };
     const repaired = parse({ ...pending.repair, solution });
     expect(selfStudyForConversation(repaired)).toEqual([]);

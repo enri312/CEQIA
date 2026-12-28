@@ -28,6 +28,9 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     : source === "error" || source === "unavailable" ? ["Estado no disponible", "No se pudo verificar qué está haciendo CEQIA.", "attention"]
     : source !== "ready" || !study ? ["Leyendo el estado", "Todavía no llegó una lectura del autoestudio local.", "quiet"]
     : statuses[study.enabled ? study.phase : "disabled"];
+  const retry = native && source === "ready" && study?.enabled && study.retryLessonId
+    ? study.records.find(r => r.lessonId === study.retryLessonId && !r.lastPassed) : null;
+  const focus = retry ? "Repaso por error previo · " + retry.title + " · " + (practiceDetail(retry) || "último intento fallido") : null;
   const end = study?.lastCompletedAt ? Date.parse(study.lastCompletedAt) : NaN;
   // Records are the latest evaluated attempt per lesson. Don't attach a newer
   // (possibly interrupted) attempt to the last completed cycle, or invent a
@@ -55,5 +58,5 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     : recall.phase === "sending" && recall.count > 0 ? "Hay recuerdos seleccionados. Falta confirmar si llegaron a la respuesta."
       : recall.phase === "prepared" && recall.count > 0 ? "Hay coincidencias en la búsqueda. Todavía no se incluyeron en ninguna respuesta."
         : null;
-  return { label, detail, tone, lastCompleted: native && Number.isFinite(end) ? clock.format(end) : null, latestExercise: native ? latestExercise : null, memory: native ? memory : null };
+  return { label, detail: focus ?? detail, tone, lastCompleted: native && Number.isFinite(end) ? clock.format(end) : null, latestExercise: native ? latestExercise : null, memory: native ? memory : null };
 }

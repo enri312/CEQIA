@@ -16,7 +16,8 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const preview = new URL('http://localhost:5173/');
 const artifactRoot = path.join(root, 'runtime/artifacts/dioxus/native');
 await fs.mkdir(artifactRoot, { recursive: true });
-const rehearsal = process.argv.includes('--study-rehearsal');
+const retry = process.argv.includes("--study-retry");
+const rehearsal = retry || process.argv.includes('--study-rehearsal');
 const studyCycle = rehearsal || process.argv.includes('--study-cycle');
 if (studyCycle && process.argv.slice(2).length !== 1) throw Error('Ejecutá el ciclo por separado');
 const sensors = process.argv.includes("--snn-live");
@@ -91,6 +92,7 @@ async function session(stage) {
     if (rehearsal) {
       await fs.writeFile(path.join(artifacts,"study-rehearsal.marker"),"isolated");
       env.CEQIA_SNN_PROBE = 'rehearsal';
+      env.CEQIA_RETRY_FIXTURE = retry ? 'product' : '';
     }
     env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS += ' --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows';
   }
@@ -156,7 +158,7 @@ async function session(stage) {
     };
     if (studyCycle) {
       const { checkStudyCycle } = await import('./study-cycle-native.mjs');
-      return await checkStudyCycle({rehearsal,evaluate,until,go,screenshot,data,artifacts});
+      return await checkStudyCycle({retry,click,rehearsal,evaluate,until,go,screenshot,data,artifacts});
     }
     if (autonomy) {
       const { checkAutonomy } = await import('./autonomy-native.mjs');

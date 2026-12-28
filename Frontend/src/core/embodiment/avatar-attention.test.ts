@@ -60,3 +60,14 @@ it("el puntero, una pausa y el bloqueo cancelan las señales sin diferirlas", ()
   expect(a.step(.05,false).state).toBe("blocked");
   expect(a.step(.05,true).state).toBe("rest");
 });
+
+it("relee un fallo solo durante la consulta y cede ante el puntero", () => {
+  const a = createAttention();
+  a.lesson({enabled:true,phase:"consulting",retryLessonId:"arithmetic-1"});
+  expect(a.step(.05,true).state).toBe("retry");
+  a.notice(1,0);
+  expect(a.step(.05,true).state).not.toBe("retry");
+  a.reset();
+  a.lesson({enabled:true,phase:"checking"});
+  expect(a.step(.05,true).state).toBe("study");
+});

@@ -21,6 +21,9 @@ pub(super) struct Lesson {
     pub(super) steps: Option<(&'static str, Vec<usize>)>,
     #[serde(skip)]
     pub(super) exact_text: bool,
+    // Presentation only. The independent resolver parses the canonical question.
+    #[serde(skip)]
+    pub(super) guided_question: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -62,6 +65,9 @@ pub(crate) struct StudySnapshot {
     pub(super) last_started_at: Option<String>,
     pub(super) last_completed_at: Option<String>,
     pub(super) last_error: Option<String>,
+    // Live projection only. Never set on the stored snapshot.
+    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub(super) retry_lesson_id: Option<String>,
     pub(super) records: Vec<StudyRecord>,
 }
 impl Default for StudySnapshot {
@@ -74,6 +80,7 @@ impl Default for StudySnapshot {
             last_started_at: None,
             last_completed_at: None,
             last_error: None,
+            retry_lesson_id: None,
             records: Vec::new(),
         }
     }
