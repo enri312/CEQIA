@@ -11,6 +11,7 @@ import { buildVolumeLearningSnapshot, createVolumeLearningCheckpoint } from "./v
 import { projectLearningActivity, projectVolumeInspector, volumeActivityFrame, type VolumeLearningActivityState } from "./volume-projection";
 import { canDrawVolumeFiber } from "./bilobed-volume";
 import { buildVolumeSignalSnapshot } from "./volume-signals";
+import { entitySummary } from "../memory/proposals";
 import { confirmedVolumeRecall, projectVolumeLiveActivity } from "./volume-live-activity";
 
 export type VolumeInputs = {
@@ -36,6 +37,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   let associationStatus: KnowledgeGraphVolumeState = "unavailable";
   let associations: readonly ConfirmedMemoryAssociation[] = [];
   let invalidatedCount = 0;
+  let entityInfo = "";
   let activity: CoreActivitySnapshot | null = null;
   let activityStatus: "loading" | "ready" | "unavailable" = "unavailable";
   let graph = buildCognitiveVolumeGraph([], null);
@@ -105,6 +107,8 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     const dominant = snapshot.affectChannels.filter(channel => channel.availability === "ready" && channel.value > .001)
       .reduce<(typeof snapshot.affectChannels)[number] | undefined>((highest, channel) => !highest || channel.value > highest.value ? channel : highest, undefined);
     const study = selfStudy?.records;
+    const liveActivity = projectVolumeLiveActivity(desktopApp, learningActivity?.selfStudySource.status ?? "loading", selfStudy ?? null, recallFibers, snapshot.retrievedMemory);
+    if (desktopApp && entityInfo) liveActivity.memory = [liveActivity.memory,entityInfo].filter(Boolean).join(" · ");
     const checkpoint = learningReady ? createVolumeLearningCheckpoint(snapshot.memoryNodes) : null;
     const nowMs = Date.now();
     reply?.({
@@ -122,7 +126,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
           attempts: study.reduce((sum, record) => sum + record.attempts, 0),
         } : null,
         learningActivity: learningActivity ? projectLearningActivity(learningActivity) : null,
-        liveActivity: projectVolumeLiveActivity(desktopApp, learningActivity?.selfStudySource.status ?? "loading", selfStudy ?? null, recallFibers, snapshot.retrievedMemory),
+        liveActivity,
         selected: projectSelected(), learningReady,
         checkpoint: checkpoint ? Object.entries(checkpoint).map(([id, token]) => ({ id, token, label: nodes.get(`memory:${id}`)?.label ?? id })) : null,
         dominant: dominant ? { color: dominant.color, label: `${dominant.label.toUpperCase()} · ESTIMACIÓN ${(dominant.value * 100).toFixed(0)}%` } : null,
@@ -142,6 +146,14 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       associations = [];
       invalidatedCount = 0;
       associationStatus = "loading";
+      entityInfo = "";
+      void invoke<{rejected:unknown[]}>("association_preferences").then(prefs=>{
+        if (disposed || revision!==sourceRevision || key!==sourceIdentity() || !Array.isArray(prefs?.rejected)) return;
+        const visible=readInput().snapshot.memoryNodes.filter(n=>n.origin==="record" && n.layer==="episodic"
+          && n.status==="confirmed" && !n.archived && !n.suppressed && !n.deletionScheduled && n.accessibility!=="dormant");
+        entityInfo=entitySummary(visible.map(n=>n.label),prefs.rejected.length);
+        publishGraph();
+      }).catch(()=>{ /* Association data remains available without preferences. */ });
       void Promise.all([invoke<unknown>("knowledge_graph_snapshot"), invoke<unknown>("knowledge_graph_associations")])
         .then(([snapshot, status]) => {
           if (disposed || revision !== sourceRevision || key !== sourceIdentity()) return;

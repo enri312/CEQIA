@@ -39,18 +39,21 @@ await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
-const indirect=process.argv.includes("--indirect");
+const entitiesOnly=process.argv.includes("--entities");
+const indirect=entitiesOnly || process.argv.includes("--indirect");
 const thousand = indirect || process.argv.includes("--thousand");
 if(thousand && !contrast){
   records[0].intention+=" Aurora";
   if(indirect){
+    if(entitiesOnly) records.push({...records[1],id:"f",intention:"Visitar Rosario"},
+      {...records[1],id:"g",intention:"Llamar a Rosario"});
     records[0].intention="Equipo portátil Aurora";
     records.push({...records[1],id:"d",intention:"Guardar archivos en carpeta"},
       {...records[1],id:"e",intention:"Almacenar ficheros en directorio"});
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -260,6 +263,26 @@ async function session(stage) {
         await go("flow");
         await until(()=>evaluate('document.querySelector(".episode-proposals summary")?.textContent.includes("(3)")'),"tres propuestas");
         assert(await evaluate('document.querySelector(".episode-proposals").textContent.includes("guardar / almacenar")'));
+        await evaluate('document.querySelector(".episode-proposals").open=true');
+        await clickText("Rechazar sugerencia");
+        await clickText("Confirmar rechazo");
+        await until(()=>evaluate('document.querySelector(".rejected-pairs")?.textContent.includes("Guardar archivos")'),"rechazo guardado");
+        await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+        await until(()=>evaluate('document.querySelector(".volume-live-recall")?.textContent.includes("Pares rechazados 1")'),"rechazo en volumen");
+        await evaluate('document.querySelector(".volume-live-recall").scrollIntoView({block:"center"})');
+        if(entitiesOnly) assert(await evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 1 · lugar 1 · objeto 4")'));
+        await screenshot("volumen-entidades.png");
+        await click('.screen-tabs button[data-tooltip="Flujo cognitivo"]');
+        await until(()=>evaluate('document.querySelector(".rejected-pairs")?.textContent.includes("Guardar archivos")'),"rechazo al volver");
+        if(entitiesOnly) {
+          await evaluate('document.querySelector(".episode-proposals").open=true');
+          await evaluate('document.querySelector(".rejected-pairs").open=true');
+          await clickText("Volver a permitir");
+          await clickText("Confirmar restitución");
+          await until(()=>evaluate('document.querySelector(".episode-proposals summary")?.textContent.includes("(3)")'),"restitución");
+          assert.equal((await status()).revision,0);
+          return;
+        }
         const link=id=>"[[Memoria sincronizada/Recuerdos registrados/"+createHash("sha256").update(id).digest("hex")+"|Nota]]";
         await evaluate('document.querySelector(".episode-proposals").open=true');
         await evaluate('document.querySelector(".episode-proposals input").value='+JSON.stringify(link("a")+" → "+link("b")));
@@ -303,6 +326,10 @@ async function session(stage) {
       assert.equal((await status()).revision,1);
       await screenshot('approved.png');
       return;
+    }
+    if(indirect) {
+      const prefs=await evaluate('__TAURI_INTERNALS__.invoke("association_preferences")');
+      assert.deepEqual(prefs.rejected,[["d","e"]]);
     }
     const state=await status();
     assert.equal(state.revision,indirect?(stage==='restart'?2:4):stage==='restart'?1:3);
@@ -406,16 +433,21 @@ try {
     console.log(rehearsal ? 'Ciclo con inactividad simulada' : studyCycle ? 'Ciclo automático verificado' : sensors ? 'Prueba de sensores SNN terminada' : autonomy ? 'SNN y atención del avatar OK' : plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
-    await session('restart');
-    assert.equal(await hash(),initial);
-    records[1].intention='Experiencia nativa B revisada: aprender Rust';
-    await fs.writeFile(sourcePath,JSON.stringify(records));
-    const modified=await hash();
-    await session('changed');
-    assert.equal(await hash(),modified);
-    assert.equal(processes.size,3);
-    assert.equal(results.length,10);
-    await fs.writeFile(path.join(artifacts,'result.json'),JSON.stringify(results,null,2));
-    console.log('P13 OK',artifacts);
+    if(entitiesOnly) {
+      assert.equal(await hash(),initial);
+      console.log("Entidades y restitución OK",artifacts);
+    } else {
+      await session('restart');
+      assert.equal(await hash(),initial);
+      records[1].intention='Experiencia nativa B revisada: aprender Rust';
+      await fs.writeFile(sourcePath,JSON.stringify(records));
+      const modified=await hash();
+      await session('changed');
+      assert.equal(await hash(),modified);
+      assert.equal(processes.size,3);
+      assert.equal(results.length,10);
+      await fs.writeFile(path.join(artifacts,'result.json'),JSON.stringify(results,null,2));
+      console.log('P13 OK',artifacts);
+    }
   }
 } finally {await server.close()}

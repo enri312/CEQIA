@@ -191,6 +191,8 @@ pub fn run() {
             preview_knowledge_graph_association,
             confirm_knowledge_graph_association,
             knowledge_graph_associations,
+            knowledge_graph::preferences::association_preferences,
+            knowledge_graph::preferences::set_association_preference,
             set_knowledge_graph_association_withdrawn,
             preview_document,
             face_readiness_status,

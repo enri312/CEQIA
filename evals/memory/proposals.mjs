@@ -105,3 +105,50 @@ function measure(name,related,unrelated) {
 }
 measure("desarrollo",related,unrelated);
 measure("transferencia",transfer,controls);
+measure("identidades", [
+  ["Llamar a Rosa","Hablar con Rosa"],
+  ["Viajar a Lima","Visitar Lima"],
+  ["Portátil de Inés","Notebook de Inés"],
+  ["Reparar cámara Delta","Cámara Delta en garantía"],
+  ["Revisar el monitor Coral","Pantalla Coral"],
+  ["Vivo en Córdoba","Llegar a Córdoba"],
+  ["Visitar París","Paseo en París"],
+  ["Hablé con Tomás","Llamé a Tomás"],
+], [
+  ["Visitar Rosario","Llamar a Rosario"],
+  ["Viaje a Mercedes","Hablar con Mercedes"],
+  ["Cámara Lima","Visitar Lima"],
+  ["Llamar a Aurora","Equipo Aurora"],
+  ["Computadora de Irene","Ordenador de Diego"],
+  ["Celular de Inés","Teléfono de Paco"],
+  ["Hablar con Mario Díaz","Hablar con Mario López"],
+  ["Hotel en San José","Apartamento en San Pedro"],
+]);
+
+measure("nombres adicionales",[
+  ["Llamar a Eva Ríos","Hablar con Eva Ríos"],
+  ["Llegar a Santa Fe","Visitar Santa Fe"],
+  ["Cámara de Julio Pérez","Reparar cámara de Julio Pérez"],
+  ["Saludar a Andrés","Hablar con Andrés"],
+],[
+  ["Escribir a Alba Paz","Llamar a Alba Gil"],
+  ["Visitar Santa Cruz","Viajar a Santa Clara"],
+  ["Laptop de Sofía Ruiz","Notebook de Sofía Vera"],
+  ["Llamar a Flor","Visitar Flor"],
+  ["Hablar con Pablo del Río","Llamar a Pablo de León"],
+  ["Equipo Victoria","Visitar Victoria"],
+]);
+
+measure("comprobación final",[
+  ["Llamar a Diana del Mar","Hablar con Diana del Mar"],
+  ["Viajar a Mar del Plata","Visitar Mar del Plata"],
+  ["Cámara de Luis García","Reparar cámara de Luis García"],
+  ["Vivo en Valencia","Visitar Valencia"],
+],[
+  ["Hablar con Rosa de la Fuente","Llamar a Rosa del Valle"],
+  ["Visitar San Juan","Llegar a San Martín"],
+  ["Ordenador de Emilia","Computadora de Gabriel"],
+  ["Hablar con Victoria","Visitar Victoria"],
+  ["Objeto Estrella","Llamar a Estrella"],
+  ["Contacto Luis Fernández","Contacto Luis Campos"],
+]);

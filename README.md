@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Personas, lugares y objetos](docs/architecture/P13_ENTIDADES.md)** · Podés rechazar una sugerencia o volver a permitirla en Flujo cognitivo. El Volumen Cognitivo y el índice de Obsidian resumen las fichas y las decisiones.
+
 **[Revisar sugerencias de memoria](docs/architecture/P13_PROPUESTAS.md)** · En Flujo cognitivo, abrí Relaciones entre recuerdos. CEQIA puede relacionar «guardar archivos» con «almacenar ficheros». Podés contrastar dos citas sugeridas o pegar dos enlaces de Obsidian y decidir si corresponden al mismo asunto.
 
 **[Conexiones indirectas y Obsidian](docs/architecture/P13_VINCULOS_USO.md#conexiones-indirectas)** · Probá «¿Qué recuerdos están relacionados con notebook?». CEQIA busca también «portátil», explica el episodio intermedio y cita cada vínculo aprobado. En Obsidian, las rutas se consultan desde la nota de origen sin crear una arista ficticia entre los extremos.

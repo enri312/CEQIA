@@ -1,5 +1,57 @@
 import searchTerms from "./association-terms.json" with { type: "json" };
 
+// Context cues describe mentions, not verified identities or ownership.
+const objectWords = /\b(?:notebook|portátil|portatil|laptop|celular|teléfono|móvil|computadora|ordenador|equipo|impresora|bicicleta|teclado|monitor|ventilador|cámara|pantalla|auriculares|router|tablet|dispositivo|auto|coche|libro|mochila|reloj|disco|batería|archivo|archivos|ficheros)\b/iu;
+const names = /\b(?:de|a|con|en|hacia|desde|visitar|persona|señor|señora|doctor|doctora|objeto)\s+(\p{L}+(?:[-']\p{L}+)*)/giu;
+export function entities(text:string) {
+  const phrase = text.slice(0,400).normalize("NFC");
+  const object = objectWords.test(phrase) || /\bobjeto\b/i.test(phrase);
+  const objectNames = new Set<string>();
+  for (const m of phrase.matchAll(/(\p{L}+)\s+(\p{Lu}[\p{L}\d-]+)/gu)) {
+    if (objectWords.test(m[1]) || m[1].toLowerCase()==="objeto") objectNames.add(m[2].toLowerCase());
+  }
+  const people = new Set<string>(), places = new Set<string>(), owners = new Set<string>();
+  const fullNames=new Map<string,string>();
+  for (const match of phrase.matchAll(names)) {
+    if (!/^\p{Lu}/u.test(match[1])) continue;
+    const name = match[1].toLowerCase();
+    const suffix=phrase.slice(match.index!+match[0].length).match(/^(?:\s+(?:(?:de(?: la| los| las)?|del)\s+)?\p{Lu}[\p{L}'-]+){1,2}/u)?.[0];
+    if(suffix) fullNames.set(name,name+suffix.toLowerCase().replace(/\s+/g," "));
+    const cue = phrase.slice(0,match.index! + match[0].length - match[1].length).toLowerCase().trimEnd();
+    if (/(?:^|\s)(?:en|desde|hacia|visitar|viajar a|viaje a|llegar a|ciudad de|país de|provincia de|municipio de|barrio de|capital de|ubicado en|vivo en)$/.test(cue)) places.add(name);
+    else if (/(?:^|\s)(?:llamar a|llamé a|hablar con|hablé con|contactar a|escribir a|saludar a|persona|señor|señora|doctor|doctora|dueño de|dueña de)$/.test(cue)) people.add(name);
+    else if (object && /(?:^|\s)de$/.test(cue) && !places.size && !people.size && !objectWords.test(match[1])) {
+      people.add(name);
+      owners.add(name);
+    }
+  }
+  const labels = [people.size && "persona",places.size && "lugar",object && "objeto"].filter(Boolean) as string[];
+  return {people,places,owners,object,objectNames,labels,fullNames};
+}
+type Mentions = ReturnType<typeof entities>;
+const overlaps = (a:Set<string>,b:Set<string>) => [...a].some(name=>b.has(name));
+export function incompatible(a:Mentions,b:Mentions) {
+  for (const [first,full] of a.fullNames) {
+    if (b.fullNames.has(first) && b.fullNames.get(first)!==full
+        && ((a.people.has(first) && b.people.has(first)) || (a.places.has(first) && b.places.has(first)))) return true;
+  }
+  return overlaps(a.objectNames,b.places) || overlaps(a.objectNames,b.people)
+    || overlaps(b.objectNames,a.places) || overlaps(b.objectNames,a.people)
+    || overlaps(a.people,b.places) || overlaps(a.places,b.people)
+    || (a.owners.size>0 && b.owners.size>0 && !overlaps(a.owners,b.owners));
+}
+
+export function entitySummary(texts: Iterable<string>, rejected:number) {
+  let people=0,places=0,objects=0;
+  for (const text of texts) {
+    const info=entities(text);
+    if(info.people.size) people++;
+    if(info.places.size) places++;
+    if(info.object) objects++;
+  }
+  return "Fichas con indicios de persona " + people + " · lugar " + places + " · objeto " + objects + " · Pares rechazados " + rejected;
+}
+
 export type Episode = { id: string; intention: string; kind: string; memoryType: string; memoryStatus: string;
   accessibilityStatus?: string; suppressionStatus?: string; archiveStatus?: string; deletionStatus?: string };
 export const eligible = (r: Episode) => r.kind === "Conversación" && r.memoryType === "episodic"
@@ -69,7 +121,8 @@ export function discover(records: Episode[], excluded: Set<string>) {
       pairs.set(key, pair);
     }
   }
-  return [...pairs.values()].filter(p => p.named || p.terms.length >= 2)
+  return [...pairs.values()].filter(p => (p.named || p.terms.length >= 2)
+      && !incompatible(entities(p.a.intention),entities(p.b.intention)))
     .sort((a,b) => b.score - a.score).slice(0, 6);
 }
 
@@ -80,7 +133,7 @@ export function missingBridge(pairs: ReturnType<typeof discover>, excluded: Set<
     if (!via || left.keys.some(t => right.keys.includes(t))) continue;
     const a = via.id === left.a.id ? left.b : left.a;
     const b = via.id === right.a.id ? right.b : right.a;
-    if (excluded.has(pairKey(a.id,b.id)) || pairs.some(p => pairKey(p.a.id,p.b.id) === pairKey(a.id,b.id))) continue;
+    if (incompatible(entities(a.intention),entities(b.intention)) || excluded.has(pairKey(a.id,b.id)) || pairs.some(p => pairKey(p.a.id,p.b.id) === pairKey(a.id,b.id))) continue;
     return { a, via, b, question: "¿Qué evidencia conecta «" + left.terms[0] + "» con «" + right.terms[0] + "» fuera de la ficha común?" };
   }
   return null;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { discover, missingBridge, pairKey, parseProposal } from "./proposals";
+import { entities, entitySummary, discover, missingBridge, pairKey, parseProposal } from "./proposals";
 
 const make = (id: string, intention: string) => ({ id, intention, kind: "Conversación", memoryType: "episodic", memoryStatus: "confirmed" });
 it("descubre vocabulario nuevo y omite ruido, conflictos e historial en 5000 fichas", () => {
@@ -39,4 +39,19 @@ it("no construye una duda sobre dos variantes de un mismo concepto", () => {
   const pairs=discover([...records,...Array.from({length:297},(_,i)=>make(String(i),"Distractor"))],new Set());
   expect(pairs).toHaveLength(2);
   expect(missingBridge(pairs,new Set())).toBeNull();
+});
+
+it("separa tipos y propietarios sin eliminar coincidencias compatibles",()=>{
+  const evaluate=(a:string,b:string)=>discover([make("a",a),make("b",b)],new Set());
+  expect(evaluate("Visitar Rosario","Llamar a Rosario")).toHaveLength(0);
+  expect(evaluate("Objeto Aurora","Visitar Aurora")).toHaveLength(0);
+  expect(evaluate("Portátil de Luis","Notebook de Eva")).toHaveLength(0);
+  expect(evaluate("Portátil de Luis","Notebook de Luis")).toHaveLength(1);
+  expect(entities("Cámara de Luis").labels).toEqual(["persona","objeto"]);
+  expect(entitySummary(["Llamar a Inés","Visitar Rosario","Portátil de Luis"],2))
+    .toContain("persona 2 · lugar 1 · objeto 1 · Pares rechazados 2");
+});
+
+it("evita unir dos personas por un nombre cuando los apellidos difieren",()=>{
+  expect(discover([make("a","Hablar con Mario Díaz"),make("b","Hablar con Mario López")],new Set())).toHaveLength(0);
 });

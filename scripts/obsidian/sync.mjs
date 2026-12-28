@@ -1,4 +1,4 @@
-import { discover, missingBridge, pairKey } from "../../Frontend/src/core/memory/proposals.ts";
+import { discover, eligible, entities, entitySummary, missingBridge, pairKey } from "../../Frontend/src/core/memory/proposals.ts";
 import terms from "../../Frontend/src/core/memory/association-terms.json" with { type: "json" };
 import { validRepair } from "../../Frontend/src/core/memory/study-repair.ts";
 /** Private, one-way projection. JSON remains the application's source of truth. */
@@ -389,8 +389,34 @@ async function prepare(dataRoot, options) {
     files.set(relative, readable + "\n\n> [!info]- Registro técnico\n" + technical);
   }
   const seen = await projectAssociations(memory,confirmed,files);
+  const prefs = await readJson(path.join(memory,"association-preferences-v1.json"),"rechazos",2*1024*1024);
+  if (prefs!==null && (!Number.isSafeInteger(prefs?.revision) || prefs.revision<0 || !Array.isArray(prefs.rejected)
+      || prefs.rejected.length>1000 || prefs.rejected.some(pair=>!Array.isArray(pair) || pair.length!==2 || pair[0]===pair[1]
+      || !pair.every(id=>typeof id==="string" && id.length && Buffer.byteLength(id)<=256)))) fail("Rechazos inválidos.");
+  const rejected=prefs?.rejected ?? [];
+  for (const [a,b] of rejected) seen?.add(pairKey(a,b));
+  const visible=confirmed.filter(eligible);
+  const visibleIds=new Set(visible.map(r=>r.id));
+  const excludedCounts=new Map();
+  for (const [a,b] of rejected) {
+    if (!visibleIds.has(a) || !visibleIds.has(b)) continue;
+    for (const id of [a,b]) excludedCounts.set(id,(excludedCounts.get(id)??0)+1);
+  }
+  for (const r of visible) {
+    const labels=entities(r.intention).labels;
+    const count=excludedCounts.get(r.id);
+    if (!labels.length && !count) continue;
+    const key="Recuerdos registrados/"+hash(r.id)+".md";
+    const body=files.get(key).trimEnd();
+    const lines=["## Contexto estimado"];
+    if (labels.length) lines.push("Posibles menciones de "+labels.join(" y ")+".");
+    if (count) lines.push("Pares rechazados con otras fichas visibles · "+count);
+    files.set(key,body+"\n\n"+lines.join("\n\n")+"\n");
+  }
   const proposalLines = [
     "## Propuestas para revisar", "",
+    entitySummary(visible.map(r=>r.intention),rejected.length), "",
+    "Los indicios son estimaciones. Consultá o revertí los rechazos en Flujo cognitivo. No crean enlaces en el grafo.", "",
     "En una nota personal fuera de esta carpeta, copiá dos enlaces de Recuerdos registrados del índice en modo fuente. Separalos con → en una línea y pegala en CEQIA, en Relaciones entre recuerdos → Proponer desde Obsidian. Revisá las citas antes de confirmar.", "",
   ];
   if (seen) {
@@ -566,7 +592,7 @@ export function startObsidianSync(options) {
     const root = path.join(dataRootFor(options), "memory");
     await noLinks(root);
     const fields = [];
-    for (const name of ["records.json","automatic-v1.json","owner-profile.json","self-study-v1.json","obsidian-links-v1.json","associations-v1","notes"]) {
+    for (const name of ["records.json","automatic-v1.json","owner-profile.json","self-study-v1.json","obsidian-links-v1.json","association-preferences-v1.json","associations-v1","notes"]) {
       const stat = await statOrMissing(path.join(root,name));
       fields.push(stat && [stat.size,stat.mtimeMs,stat.ctimeMs,stat.ino]);
     }

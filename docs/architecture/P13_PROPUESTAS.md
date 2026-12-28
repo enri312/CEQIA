@@ -38,6 +38,8 @@ Estas medidas no permiten deducir edad humana ni inteligencia general. Para eval
 
 ## Asociaciones con palabras distintas
 
+Medición histórica de 6dc638f. Para la siguiente evaluación ver [entidades y rechazos](P13_ENTIDADES.md).
+
 El panel y el índice de Obsidian utilizan la misma función. Reconoce grupos de vocabulario local y expresiones como «copia de seguridad». Cuenta una sola pista por concepto, incluso cuando una ficha usa varios sinónimos. Se requieren al menos dos conceptos distintos o un término idéntico con inicial mayúscula en ambas fichas que aparezca dentro de una frase en una de ellas y no pertenezca al diccionario. Esta excepción conserva nombres de proyecto como Aurora, aunque puede confundir homónimos.
 
 «Guardar archivos en carpeta» y «Almacenar ficheros en directorio» aportan tres pistas. Las citas siguen siendo literales. Los grupos más amplios se usan solo para sugerir. Las respuestas de Conversación y el avatar siguen dependiendo de los vínculos aprobados. Los términos que aparecen en más de diez episodios se omiten en la prueba de 5.000 recuerdos. Esto reduce ruido y también puede perder coincidencias útiles.

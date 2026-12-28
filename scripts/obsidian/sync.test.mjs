@@ -616,3 +616,23 @@ test("muestra los términos equivalentes y valida todo antes de sustituir notas"
   assert.equal(await fs.readFile(note(0),"utf8"),original);
   assert((await fs.readFile(note(17),"utf8")).endsWith("edición personal"));
 });
+
+test("respeta el rechazo en ambos sentidos, sin enlazar, y vuelve a sugerir al deshacer",async t=>{
+  const f=await fixture(t);
+  const records=["Notebook de Luis","Portátil de Luis","Visitar Rosario"].map((intention,i)=>({
+    ...confirmed(String(i)),kind:"Conversación",memoryType:"episodic",intention}));
+  await json(path.join(f.memoryRoot,"records.json"),records);
+  const prefs=path.join(f.memoryRoot,"association-preferences-v1.json");
+  await json(prefs,{revision:1,rejected:[["1","0"]]});
+  await syncObsidianVault(f);
+  const index=()=>fs.readFile(path.join(f.managed,"Recuerdos sincronizados.md"),"utf8");
+  assert((await index()).includes("persona 2 · lugar 1 · objeto 2 · Pares rechazados 1"));
+  assert(!(await index()).includes("↔"));
+  const note=await fs.readFile(path.join(f.managed,"Recuerdos registrados",hash("0")+".md"),"utf8");
+  assert(note.includes("persona y objeto") && note.includes("Pares rechazados") && !note.includes(hash("1")));
+  await json(prefs,{revision:2,rejected:[]});
+  await syncObsidianVault(f);
+  assert((await index()).includes("↔"));
+  await json(prefs,{revision:3,rejected:[["0"]]});
+  await assert.rejects(syncObsidianVault(f),/Rechazos inválidos/);
+});

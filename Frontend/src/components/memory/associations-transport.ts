@@ -66,7 +66,10 @@ export function startAssociationsTransport(invoke: Invoke, complete: (response: 
         inFlight = false;
         if (active) complete({ type: "success", id: request.id, value: value ?? null });
         if (active && request.type === "refresh" && typeof document !== "undefined") {
-          requestAnimationFrame(() => { if (active) showProposals(value); });
+          const current = () => active && request.id === lastId;
+          void invoke("association_preferences").catch(() => null).then(prefs => {
+            requestAnimationFrame(() => { if (current()) showProposals(value, prefs, invoke); });
+          });
         }
       }, error => {
         inFlight = false;
