@@ -9,6 +9,8 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 28 de diciembre de 2026
 
+[P13 · Propuestas de memoria y preguntas pendientes](docs/architecture/P13_PROPUESTAS.md) · Revisión de pares desde Obsidian y medidas de práctica en Volumen Cognitivo. Falta medir precisión en ejemplos ambiguos y paráfrasis sin vocabulario compartido.
+
 [P12 · Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md) · Comparación local de campos explícitos y correcciones aprobadas o retiradas en Conversación. Conversación y el visor de texto recuperan la elección tras reiniciar y admiten referencias a las correcciones de hoy y ayer. Rust comprueba las fichas y NOD relee el archivo antes de citar ambas versiones. El Volumen Cognitivo distingue la verificación automática y cuenta solicitudes por modelo. Se probaron 5.000 episodios con rutas de dos vínculos, [vínculos de Obsidian y contadores persistentes](docs/architecture/P13_VINCULOS_USO.md) con tres modelos reales. Falta medir el uso cotidiano durante varias sesiones. Queda evaluar equivalencias de nombres y vigencia con fuentes fechadas.
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.

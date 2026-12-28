@@ -1,3 +1,5 @@
+import { showProposals } from "./proposals-panel";
+
 type Evidence = { recordId: string; recordVersion: number; recordSha256: string; quote: string };
 type Request =
   | { type: "refresh"; id: number }
@@ -63,6 +65,9 @@ export function startAssociationsTransport(invoke: Invoke, complete: (response: 
       void Promise.resolve().then(() => active ? execute(request) : undefined).then(value => {
         inFlight = false;
         if (active) complete({ type: "success", id: request.id, value: value ?? null });
+        if (active && request.type === "refresh" && typeof document !== "undefined") {
+          requestAnimationFrame(() => { if (active) showProposals(value); });
+        }
       }, error => {
         inFlight = false;
         if (active) complete({ type: "failure", id: request.id, error: String(error) });

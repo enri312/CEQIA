@@ -39,3 +39,12 @@
 .memory-associations fieldset > button { grid-column: 1 / -1; justify-self: start; }
 .memory-associations pre { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .memory-associations fieldset { grid-template-columns: minmax(0, 1fr); } }
+
+.episode-proposals { padding: 12px 16px; border-block: 1px solid #315366; overflow-wrap: anywhere; }
+.episode-proposals summary { cursor: pointer; color: #92edff; }
+.episode-proposals input, .episode-proposals button {
+  max-width: 100%; padding: 8px 12px; background: #102338; color: inherit; border: 1px solid #497793; border-radius: 6px;
+}
+.episode-proposals button { cursor: pointer; }
+.episode-proposals button:hover { background: #19516a; }
+.episode-proposals blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid #497793; }

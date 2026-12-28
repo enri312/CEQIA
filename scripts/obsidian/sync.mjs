@@ -1,3 +1,4 @@
+import { discover, missingBridge, pairKey } from "../../Frontend/src/core/memory/proposals.ts";
 import terms from "../../Frontend/src/core/memory/association-terms.json" with { type: "json" };
 import { validRepair } from "../../Frontend/src/core/memory/study-repair.ts";
 /** Private, one-way projection. JSON remains the application's source of truth. */
@@ -220,7 +221,8 @@ async function walkNotes(directory, relative = "", result = [], depth = 0) {
 // interpret manually written wiki links as approval.
 async function projectAssociations(memory, records, files) {
   const view = await readJson(path.join(memory,"obsidian-links-v1.json"),"relaciones aprobadas");
-  if (!view) return;
+  const seen = new Set();
+  if (!view) return await statOrMissing(path.join(memory,"associations-v1")) ? undefined : seen;
   if (view.schemaVersion !== 1 || !Number.isSafeInteger(view.revision) || view.revision < 1
       || view.revision > 1000 || !Array.isArray(view.pairs) || view.pairs.length > view.revision)
     fail("Proyección de relaciones inválida.");
@@ -241,6 +243,7 @@ async function projectAssociations(memory, records, files) {
     if (row.schemaVersion!==1 || row.revision!==i+1 || row.previousSha256!==previous
         || typeof row.withdrawn!=="boolean" || row.evidence?.length!==2) return;
     previous="sha256:"+hash(bytes);
+    seen.add(pairKey(row.evidence[0].recordId,row.evidence[1].recordId));
     if (row.withdrawn) active.delete(row.associationId);
     else active.set(row.associationId,row.evidence.map(e=>hash(e.recordId)).join("/"));
   }
@@ -277,6 +280,7 @@ async function projectAssociations(memory, records, files) {
     if (routes.length) section+="\n\n## Conexiones indirectas\n\nCada ruta pasa por dos vínculos aprobados. No implica causalidad.\n\n"+routes.join("\n");
     files.set(note(id),files.get(note(id)).trimEnd()+section+"\n");
   }
+  return seen;
 }
 
 async function prepare(dataRoot, options) {
@@ -384,7 +388,21 @@ async function prepare(dataRoot, options) {
     const technical = text.slice(at + 1).split("\n").map(line => "> " + line).join("\n");
     files.set(relative, readable + "\n\n> [!info]- Registro técnico\n" + technical);
   }
-  await projectAssociations(memory,confirmed,files);
+  const seen = await projectAssociations(memory,confirmed,files);
+  const proposalLines = [
+    "## Propuestas para revisar", "",
+    "En una nota personal fuera de esta carpeta, copiá dos enlaces de Recuerdos registrados del índice en modo fuente. Separalos con → en una línea y pegala en CEQIA, en Relaciones entre recuerdos → Proponer desde Obsidian. Revisá las citas antes de confirmar.", "",
+  ];
+  if (seen) {
+    const suggestions = discover(confirmed,seen);
+    const gap = missingBridge(suggestions,seen);
+    if (gap) proposalLines.push("**Pregunta pendiente** · " + gap.question, "", "Ficha común · " + alias(gap.via.intention), "");
+    for (const { a,b,terms } of suggestions) {
+      proposalLines.push("- " + alias(a.intention) + " ↔ " + alias(b.intention) + " · " + terms.map(alias).join(", ") + " · ¿Es el mismo asunto?");
+    }
+  } else proposalLines.push("Historial pendiente de validación. Actualizá las relaciones desde CEQIA.");
+  const indexFile = "Recuerdos sincronizados.md";
+  files.set(indexFile, files.get(indexFile).trimEnd() + "\n\n" + proposalLines.join("\n") + "\n");
   return { files, memoryPath: memory, confirmedCount: confirmed.length, automaticCount: automatic.length, profileCount: profile.length, studyCount: study.length, legacyNoteCount: legacy.length };
 }
 

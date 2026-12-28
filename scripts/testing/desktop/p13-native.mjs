@@ -157,7 +157,7 @@ async function session(stage) {
       if (message.error) request.reject(Error(message.error.message)); else request.resolve(message.result);
     });
     send = (method, params = {}) => new Promise((resolve, reject) => {
-      const id = ++nextId, timer = setTimeout(() => { pending.delete(id); reject(Error(`Tiempo agotado: ${method}`)); }, studyCycle ? 60000 : 15000);
+      const id = ++nextId, timer = setTimeout(() => { pending.delete(id); reject(Error(`Tiempo agotado: ${method}`)); }, indirect ? 90000 : studyCycle ? 60000 : 15000);
       pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }));
     });
     const evaluate = async expression => {
@@ -255,8 +255,25 @@ async function session(stage) {
         return await checkMeasures({ evaluate, send, until, click, screenshot, data, artifacts });
       }
       if(indirect){
+        await go("flow");
+        await until(()=>evaluate('document.querySelector(".episode-proposals summary")?.textContent.includes("(2)")'),"dos propuestas");
+        const link=id=>"[[Memoria sincronizada/Recuerdos registrados/"+createHash("sha256").update(id).digest("hex")+"|Nota]]";
+        await evaluate('document.querySelector(".episode-proposals").open=true');
+        await evaluate('document.querySelector(".episode-proposals input").value='+JSON.stringify(link("a")+" → "+link("b")));
+        await clickText("Buscar fichas");
+        await until(()=>evaluate('document.querySelector(".episode-proposals div button")!==null'),"propuesta desde Obsidian");
+        await evaluate('document.querySelector(".episode-proposals").scrollIntoView()');
+        await until(()=>evaluate('document.querySelector(".episode-proposals")?.textContent.includes("Pregunta pendiente")'),"duda sobre el puente");
+        await screenshot("propuestas.png");
+        await clickText("Preparar revisión");
+        await until(()=>evaluate('document.querySelectorAll(".memory-associations textarea")[1]?.value.includes("Cedro")'),"citas cargadas");
+        await clickText("Revisar relación");
+        await until(()=>evaluate('document.querySelector(".memory-associations")?.textContent.includes("Confirmar y guardar relación")'),"revisión");
+        assert.equal((await status()).revision,0);
+        await clickText("Confirmar y guardar relación");
+        await until(async()=> (await status()).revision===1,"confirmación explícita");
         const graph=await evaluate('window.__TAURI_INTERNALS__.invoke("knowledge_graph_snapshot").then(g=>g.nodes.filter(n=>["a","b","c"].includes(n.lifecycle.recordId)))');
-        for(const [expectedRevision,a,b,quote] of [[0,"a","b","Aurora"],[1,"b","c","Cedro"]]){
+        for(const [expectedRevision,a,b,quote] of [[1,"b","c","Cedro"]]){
           const evidence=[a,b].map(recordId=>{
             const node=graph.find(n=>n.lifecycle.recordId===recordId);
             return {recordId,recordVersion:node.recordVersion,recordSha256:node.lifecycle.recordSha256,quote};

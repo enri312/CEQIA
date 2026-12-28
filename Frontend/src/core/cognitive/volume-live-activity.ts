@@ -25,7 +25,13 @@ export function confirmedVolumeRecall(recall: BrainSnapshot["retrievedMemory"]):
 
 function retentionOverview(study: SelfStudySnapshot) {
   const series = study.records.flatMap(r => r.repair?.series?.start ? [r.repair] : []);
-  if (!series.length) return null;
+  const practice = study.records.flatMap(r => r.practice ?? []);
+  const errors = practice.filter(p => p.firstError);
+  const solo = practice.filter(p => p.firstMode === "independent");
+  const metrics = [];
+  if (errors.length) metrics.push("Errores corregidos " + errors.filter(p => p.passed).length + "/" + errors.length);
+  if (solo.length) metrics.push("Sin ayuda al primer intento " + solo.filter(p => !p.firstError).length + "/" + solo.length);
+  if (!series.length) return metrics.join(" · ") || null;
   const score = (which: "day" | "week") => {
     const visits = series.flatMap(fix => {
       const visit = fix.series?.[which];
@@ -33,7 +39,7 @@ function retentionOverview(study: SelfStudySnapshot) {
     });
     return visits.length ? visits.filter(c=>c.passed).length + "/" + visits.length + " aciertos" : "sin medición";
   };
-  return "Retención · " + series.length + (series.length === 1 ? " lección" : " lecciones")
+  return (metrics.length ? metrics.join(" · ") + " · " : "") + "Retención · " + series.length + (series.length === 1 ? " lección" : " lecciones")
     + " · 24 h " + score("day") + " · 7 días " + score("week");
 }
 

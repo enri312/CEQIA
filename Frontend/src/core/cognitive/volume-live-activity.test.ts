@@ -126,3 +126,14 @@ it("separa acuerdo, conflicto y evidencia insuficiente sin atribuir fichas no ve
   expect(show("limited","conflict",false)).toBeNull();
   expect(show("none","agreement")).not.toContain("Coincidencia");
 });
+
+it("separa recuperación de errores y primer intento sin ayuda", () => {
+  const data: SelfStudySnapshot = { ...study, phase: "idle", records: [{ ...study.records[0], practice: [
+    { firstMode: "independent", firstError: "mean", passed: true },
+    { firstMode: "independent", firstError: null, passed: true },
+    { firstMode: "practice", firstError: "mean", passed: false },
+  ] }] };
+  const detail = projectVolumeLiveActivity(true,"ready",data,new Set(),receipt).detail;
+  expect(detail).toContain("Errores corregidos 1/2 · Sin ayuda al primer intento 1/2");
+  expect(detail).not.toContain("Retención");
+});

@@ -584,3 +584,14 @@ test("las rutas explican el puente sin fabricar un enlace entre los extremos", a
   assert(!read("1").includes("Conexiones indirectas"));
   assert(read("2").includes(titles[0]) && !read("2").includes(hash("0")));
 });
+
+test("propone sin crear enlaces entre las fichas", async t => {
+  const f=await fixture(t);
+  const records=["Taller Zafiro","Motor Zafiro"].map((intention,i)=>({...confirmed(String(i)),kind:"Conversación",memoryType:"episodic",intention}));
+  await json(path.join(f.memoryRoot,"records.json"),records);
+  await syncObsidianVault(f);
+  const all=await notes(f.managed);
+  const index=[...all].find(([p])=>p.endsWith("Recuerdos sincronizados.md"))[1];
+  assert(index.includes("Taller Zafiro ↔ Motor Zafiro") || index.includes("Motor Zafiro ↔ Taller Zafiro"));
+  assert(![...all].find(([p])=>p.endsWith(hash("0")+".md"))[1].includes(hash("1")));
+});
