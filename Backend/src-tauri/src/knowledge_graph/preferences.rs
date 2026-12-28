@@ -5,11 +5,29 @@ const FILE: &str = "memory/association-preferences-v1.json";
 const LIMIT: usize = 1000;
 static WRITE: Mutex<()> = Mutex::new(());
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Reason {
+    People,
+    Places,
+    Objects,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rule {
+    pair: [String; 2],
+    reason: Reason,
+    quotes: [String; 2],
+}
+
 #[derive(Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Preferences {
     revision: u64,
     rejected: Vec<[String; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    reasons: Vec<Rule>,
 }
 
 fn read(root: &Path) -> Result<Preferences, String> {
@@ -20,7 +38,18 @@ fn read(root: &Path) -> Result<Preferences, String> {
     };
     let state: Preferences =
         serde_json::from_reader(file.take(2 * 1024 * 1024)).map_err(|_| "Rechazos ilegibles")?;
+    let mut seen = std::collections::HashSet::new();
     if state.rejected.len() > LIMIT
+        || state.reasons.len() > state.rejected.len()
+        || state.reasons.iter().any(|r| {
+            !seen.insert(&r.pair)
+                || !state.rejected.contains(&r.pair)
+                || r.quotes.iter().any(|q| {
+                    q.len() != 71
+                        || !q.starts_with("sha256:")
+                        || !q[7..].bytes().all(|b| b.is_ascii_hexdigit())
+                })
+        })
         || state
             .rejected
             .iter()
@@ -38,6 +67,7 @@ pub(crate) struct Decision {
     expected_revision: u64,
     confirmed: bool,
     reject: bool,
+    reason: Option<Reason>,
     evidence: Vec<EpisodeEvidence>,
 }
 
@@ -74,8 +104,17 @@ fn save(root: &Path, mut decision: Decision) -> Result<Preferences, String> {
         if !review.evidence.iter().all(|e| pair.contains(&e.record_id)) {
             return Err("Las fichas no coinciden".into());
         }
+        // validate_association returns the evidence in canonical ID order.
+        if let Some(reason) = decision.reason {
+            state.reasons.push(Rule {
+                pair: pair.clone(),
+                reason,
+                quotes: std::array::from_fn(|i| review.evidence[i].quote_sha256.clone()),
+            });
+        }
         state.rejected.push(pair);
     } else {
+        state.reasons.retain(|r| r.pair != pair);
         state.rejected.retain(|p| p != &pair);
     }
     state.revision = state.revision.checked_add(1).ok_or("Revisión inválida")?;
@@ -114,6 +153,7 @@ fn rejection_roundtrip() {
     let decision = |confirmed, reject, expected_revision| Decision {
         confirmed,
         reject,
+        reason: reject.then_some(Reason::People),
         expected_revision,
         pair: ["b".into(), "a".into()],
         evidence: nodes
@@ -128,17 +168,21 @@ fn rejection_roundtrip() {
             })
             .collect(),
     };
+    std::fs::write(root.join(FILE), r#"{"revision":0,"rejected":[]}"#).unwrap();
+    assert!(read(&root).unwrap().reasons.is_empty());
     assert!(save(&root, decision(false, true, 0)).is_err());
     let mut stale = decision(true, true, 0);
     stale.evidence[0].quote = "otro".into();
     assert!(save(&root, stale).is_err());
     assert!(save(&root, decision(true, true, 0)).is_ok());
+    assert_eq!(read(&root).unwrap().reasons.len(), 1);
     assert_eq!(read(&root).unwrap().rejected[0], ["a", "b"]);
     assert!(save(&root, decision(true, false, 0)).is_err());
     assert!(save(&root, decision(true, false, 1))
         .unwrap()
         .rejected
         .is_empty());
+    assert!(read(&root).unwrap().reasons.is_empty());
     assert_eq!(
         std::fs::read_to_string(root.join(SOURCE_FILE)).unwrap(),
         source

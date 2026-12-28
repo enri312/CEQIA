@@ -11,7 +11,7 @@ import { buildVolumeLearningSnapshot, createVolumeLearningCheckpoint } from "./v
 import { projectLearningActivity, projectVolumeInspector, volumeActivityFrame, type VolumeLearningActivityState } from "./volume-projection";
 import { canDrawVolumeFiber } from "./bilobed-volume";
 import { buildVolumeSignalSnapshot } from "./volume-signals";
-import { entitySummary } from "../memory/proposals";
+import { entitySummary, contextualPlan, pairKey, type Preferences } from "../memory/proposals";
 import { confirmedVolumeRecall, projectVolumeLiveActivity } from "./volume-live-activity";
 
 export type VolumeInputs = {
@@ -38,6 +38,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
   let associations: readonly ConfirmedMemoryAssociation[] = [];
   let invalidatedCount = 0;
   let entityInfo = "";
+  let contextEdges: typeof graph.edges = [];
   let activity: CoreActivitySnapshot | null = null;
   let activityStatus: "loading" | "ready" | "unavailable" = "unavailable";
   let graph = buildCognitiveVolumeGraph([], null);
@@ -56,7 +57,7 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     const memoryNodes = readInput().snapshot.memoryNodes;
     if (memoryNodes !== sourceNodes) {
       sourceNodes = memoryNodes;
-      identity = JSON.stringify(memoryNodes.map(node => [node.id, node.version, node.label, node.content ?? null])
+      identity = JSON.stringify(memoryNodes.map(node => [node.id, node.version, node.label, node.content ?? null,node.status,node.layer,node.origin,node.accessibility,node.archived,node.suppressed,node.deletionScheduled])
         .sort((left, right) => String(left[0]).localeCompare(String(right[0]))));
     }
     return identity;
@@ -98,6 +99,9 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       memory.retrieved === recallFibers.has(memory.id) ? memory : { ...memory, retrieved: recallFibers.has(memory.id) });
     graph = buildCognitiveVolumeGraph(volumeMemories, activity, validAssociations, activityStatus === "ready", desktopApp ? spikes : null);
     nodes = new Map(graph.nodes.map(node => [node.id, node]));
+    for(const edge of contextEdges) {
+      if(nodes.has(edge.from) && nodes.has(edge.to)) graph.edges.push(edge);
+    }
     if (view.selected && !nodes.has(view.selected)) {
       view = { ...view, selected: null };
       canvas?.setView(view);
@@ -147,13 +151,8 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
       invalidatedCount = 0;
       associationStatus = "loading";
       entityInfo = "";
-      void invoke<{rejected:unknown[]}>("association_preferences").then(prefs=>{
-        if (disposed || revision!==sourceRevision || key!==sourceIdentity() || !Array.isArray(prefs?.rejected)) return;
-        const visible=readInput().snapshot.memoryNodes.filter(n=>n.origin==="record" && n.layer==="episodic"
-          && n.status==="confirmed" && !n.archived && !n.suppressed && !n.deletionScheduled && n.accessibility!=="dormant");
-        entityInfo=entitySummary(visible.map(n=>n.label),prefs.rejected.length);
-        publishGraph();
-      }).catch(()=>{ /* Association data remains available without preferences. */ });
+      contextEdges=[];
+      const preferences=invoke<Preferences>("association_preferences").catch(()=>null);
       void Promise.all([invoke<unknown>("knowledge_graph_snapshot"), invoke<unknown>("knowledge_graph_associations")])
         .then(([snapshot, status]) => {
           if (disposed || revision !== sourceRevision || key !== sourceIdentity()) return;
@@ -162,6 +161,23 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
           invalidatedCount = data.invalidatedAssociationCount;
           associationStatus = data.state;
           publishGraph();
+          void preferences.then(async prefs=>{
+            if(disposed || revision!==sourceRevision || !prefs || !Array.isArray(prefs.rejected)) return;
+            const visible=readInput().snapshot.memoryNodes.filter(n=>n.origin==="record" && n.layer==="episodic"
+              && n.status==="confirmed" && !n.archived && !n.suppressed && !n.deletionScheduled && n.accessibility!=="dormant");
+            const episodes=visible.map(n=>({id:n.id,kind:"Conversación",memoryType:n.layer,memoryStatus:n.status,intention:n.label}));
+            const past=(status as {associations:{evidence:{recordId:string}[]}[]}).associations;
+            const keys=new Set(past.map(({evidence:[a,b]})=>pairKey(a.recordId,b.recordId)));
+            const plan=await contextualPlan(episodes,keys,prefs);
+            if(disposed || revision!==sourceRevision || key!==sourceIdentity()) return;
+            contextEdges=plan.links.map(({a,b})=>({
+              id:"context:"+pairKey(a.id,b.id),kind:"context",from:"memory:"+a.id,to:"memory:"+b.id,evidenceCount:2,signal:0,
+            }));
+            entityInfo=entitySummary(visible.map(n=>n.label),prefs.rejected.length,plan.hints)
+              + (plan.active.size?" · Motivos activos "+plan.active.size+" · Pares omitidos "+plan.prevented.size:"")
+              + (contextEdges.length?" · Líneas ámbar discontinuas · "+contextEdges.length+" coincidencias sin confirmar":"");
+            publishGraph();
+          }).catch(()=>{ /* Never substitute guesses when context cannot be computed. */ });
         }).catch(() => {
           if (disposed || revision !== sourceRevision || key !== sourceIdentity()) return;
           associationStatus = "error";

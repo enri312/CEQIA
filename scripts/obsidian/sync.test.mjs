@@ -636,3 +636,21 @@ test("respeta el rechazo en ambos sentidos, sin enlazar, y vuelve a sugerir al d
   await json(prefs,{revision:3,rejected:[["0"]]});
   await assert.rejects(syncObsidianVault(f),/Rechazos inválidos/);
 });
+
+test("proyecta el motivo y las coincidencias sin crear enlaces aprobados",async t=>{
+  const f=await fixture(t);
+  const titles=["Contacto Luis Fernández","Contacto Luis Campos","Nota Luis Fernández","Nota Luis Campos"];
+  const rows=titles.map((intention,i)=>({...confirmed(String(i)),kind:"Conversación",memoryType:"episodic",intention}));
+  await json(path.join(f.memoryRoot,"records.json"),rows);
+  const file=path.join(f.memoryRoot,"association-preferences-v1.json");
+  const rule={pair:["0","1"],reason:"people",quotes:titles.slice(0,2).map(title=>"sha256:"+hash(title))};
+  await json(file,{revision:1,rejected:[rule.pair],reasons:[rule]});
+  await syncObsidianVault(f);
+  const index=()=>fs.readFile(path.join(f.managed,"Recuerdos sincronizados.md"),"utf8");
+  assert((await index()).includes("Personas distintas · 1"));
+  const note=await fs.readFile(path.join(f.managed,"Recuerdos registrados",hash("2")+".md"),"utf8");
+  assert(note.includes("Sin confirmar") && !note.includes(hash("0")));
+  await json(file,{revision:1,rejected:[rule.pair],reasons:[{...rule,reason:"otro"}]});
+  await assert.rejects(syncObsidianVault(f),/Motivos de rechazo inválidos/);
+  assert((await index()).includes("Personas distintas · 1"));
+});

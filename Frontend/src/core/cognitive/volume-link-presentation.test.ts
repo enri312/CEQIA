@@ -31,3 +31,10 @@ describe("jerarquía visual de enlaces del volumen", () => {
     expect(volumeLinkIsLive(edge, true, recent)).toBe(false);
   });
 });
+
+it("la hipótesis contextual permanece visible sin simular actividad",()=>{
+  const edge=makeEdge("context",0);
+  expect(volumeLinkEmphasis(edge,null,false,recent)).toBe("quiet");
+  expect(volumeLinkIsLive(edge,true,recent)).toBe(false);
+  expect(volumeLinkEmphasis(edge,"other",true,recent)).toBe("hidden");
+});

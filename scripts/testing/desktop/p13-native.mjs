@@ -40,11 +40,15 @@ const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `E
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
 const entitiesOnly=process.argv.includes("--entities");
-const indirect=entitiesOnly || process.argv.includes("--indirect");
+const motives=process.argv.includes("--motives");
+const indirect=motives || entitiesOnly || process.argv.includes("--indirect");
 const thousand = indirect || process.argv.includes("--thousand");
 if(thousand && !contrast){
   records[0].intention+=" Aurora";
-  if(indirect){
+  if(motives) {
+    records[0].intention="Contacto Luis Fernández";
+    records[1].intention="Contacto Luis Campos";
+  } else if(indirect){
     if(entitiesOnly) records.push({...records[1],id:"f",intention:"Visitar Rosario"},
       {...records[1],id:"g",intention:"Llamar a Rosario"});
     records[0].intention="Equipo portátil Aurora";
@@ -53,7 +57,7 @@ if(thousand && !contrast){
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -195,6 +199,31 @@ async function session(stage) {
       console.log("usage",stage,snap.modelRequests,snap.modelTotals);
       assert.deepEqual(snap.modelRequests,[0,0,0]);
       assert.deepEqual(snap.modelTotals,process.env.CEQIA_TEST_USAGE_FILE?[2,1,1]:[0,0,0]);
+    }
+    if(motives) {
+      await go("flow");
+      await until(()=>evaluate('Boolean(document.querySelector(".episode-proposals summary"))'),"panel contextual");
+      await evaluate('document.querySelector(".episode-proposals").open=true');
+      if(stage==="approve") {
+        await clickText("Rechazar sugerencia");
+        await evaluate('document.querySelector(".episode-proposals select").value="people"');
+        await clickText("Confirmar rechazo");
+        await until(()=>evaluate('document.querySelector(".rejected-pairs")?.textContent.includes("Regla activa")'),"motivo persistido");
+      } else {
+        await evaluate('document.querySelector(".rejected-pairs").open=true');
+        const panel=await evaluate('document.querySelector(".episode-proposals").textContent');
+        assert(panel.includes("Pares omitidos 3") && panel.includes("Sugerencias locales (2)"),panel);
+        await evaluate('document.querySelector(".episode-proposals").scrollIntoView()');
+        await screenshot("regla.png");
+        await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
+        await until(()=>evaluate('document.querySelector(".volume-live-recall")?.textContent.includes("2 coincidencias sin confirmar")'),"dos líneas de contexto");
+        await evaluate('document.querySelector(".volume-live-recall").scrollIntoView({block:"start"})');
+        await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+        assert(await evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 4")'));
+        await screenshot("contexto.png");
+      }
+      assert.equal((await status()).revision,0);
+      return;
     }
     if (studyCycle) {
       const { checkStudyCycle } = await import('./study-cycle-native.mjs');
@@ -433,7 +462,17 @@ try {
     console.log(rehearsal ? 'Ciclo con inactividad simulada' : studyCycle ? 'Ciclo automático verificado' : sensors ? 'Prueba de sensores SNN terminada' : autonomy ? 'SNN y atención del avatar OK' : plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
-    if(entitiesOnly) {
+    if(motives) {
+      assert.equal(await hash(),initial);
+      records[2].intention="Entrega de Luis Fernández";
+      records[3].intention="Entrega de Luis Campos";
+      await fs.writeFile(sourcePath,JSON.stringify(records));
+      const updated=await hash();
+      await session("restart");
+      assert.equal(await hash(),updated);
+      assert.equal(processes.size,2);
+      console.log("Transferencia contextual OK",artifacts);
+    } else if(entitiesOnly) {
       assert.equal(await hash(),initial);
       console.log("Entidades y restitución OK",artifacts);
     } else {

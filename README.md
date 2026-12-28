@@ -24,7 +24,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**[Personas, lugares y objetos](docs/architecture/P13_ENTIDADES.md)** · Podés rechazar una sugerencia o volver a permitirla en Flujo cognitivo. El Volumen Cognitivo y el índice de Obsidian resumen las fichas y las decisiones.
+**[Personas, lugares y objetos](docs/architecture/P13_ENTIDADES.md)** · Al rechazar una sugerencia en Flujo cognitivo, podés indicar si se trata de personas, lugares u objetos distintos. CEQIA puede aplicar ese motivo a nuevas fichas. Las líneas ámbar discontinuas del Volumen Cognitivo indican coincidencias pendientes de revisión.
 
 **[Revisar sugerencias de memoria](docs/architecture/P13_PROPUESTAS.md)** · En Flujo cognitivo, abrí Relaciones entre recuerdos. CEQIA puede relacionar «guardar archivos» con «almacenar ficheros». Podés contrastar dos citas sugeridas o pegar dos enlaces de Obsidian y decidir si corresponden al mismo asunto.
 

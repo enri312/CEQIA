@@ -41,13 +41,14 @@ export function incompatible(a:Mentions,b:Mentions) {
     || (a.owners.size>0 && b.owners.size>0 && !overlaps(a.owners,b.owners));
 }
 
-export function entitySummary(texts: Iterable<string>, rejected:number) {
+export function entitySummary(texts: Iterable<string>, rejected:number, hints?:Map<string,string>) {
   let people=0,places=0,objects=0;
   for (const text of texts) {
     const info=entities(text);
-    if(info.people.size) people++;
-    if(info.places.size) places++;
-    if(info.object) objects++;
+    const hint=hints?.get(text);
+    if(info.people.size || hint==="persona") people++;
+    if(info.places.size || hint==="lugar") places++;
+    if(info.object || hint==="objeto") objects++;
   }
   return "Fichas con indicios de persona " + people + " · lugar " + places + " · objeto " + objects + " · Pares rechazados " + rejected;
 }
@@ -96,7 +97,7 @@ function clues(record: Episode) {
 }
 
 // Bound both the posting lists and vocabulary per episode. Never generate a graph edge.
-export function discover(records: Episode[], excluded: Set<string>) {
+export function discover(records: Episode[], excluded: Set<string>, allow: (a:Episode,b:Episode)=>boolean = ()=>true) {
   const postings = new Map<string, Hit[]>();
   const limit = Math.min(10, Math.max(2, Math.floor(records.length / 100)));
   for (const r of records.filter(eligible)) {
@@ -122,7 +123,7 @@ export function discover(records: Episode[], excluded: Set<string>) {
     }
   }
   return [...pairs.values()].filter(p => (p.named || p.terms.length >= 2)
-      && !incompatible(entities(p.a.intention),entities(p.b.intention)))
+      && !incompatible(entities(p.a.intention),entities(p.b.intention)) && allow(p.a,p.b))
     .sort((a,b) => b.score - a.score).slice(0, 6);
 }
 
@@ -143,4 +144,115 @@ export function parseProposal(line: string) {
   const link = String.raw`\[\[Memoria sincronizada/Recuerdos registrados/([a-f0-9]{64})(?:\|[^\[\]\r\n]{1,160})?\]\]`;
   const match = new RegExp("^" + link + " *(?:→|->) *" + link + "$").exec(line.trim());
   return match && match[1] !== match[2] ? match.slice(1) : null;
+}
+
+export const reasonLabels = { people:"Personas distintas", places:"Lugares distintos", objects:"Objetos distintos" };
+type Reason = keyof typeof reasonLabels;
+type Rule = { pair:[string,string]; reason:Reason; quotes:[string,string] };
+export type Preferences = { revision:number; rejected:[string,string][]; reasons?:Rule[] };
+type Mention = { name:string; type:Reason|null };
+
+// Only one specific identity per episode. Never learn a ban on a first name or a common noun.
+function mention(text:string):Mention|null {
+  const phrase=text.slice(0,400).normalize("NFC");
+  const marker=/\b(?:visitar|contacto|persona|lugar|objeto|equipo|proyecto|mensaje|entrega|nota|tarea|informe|reunión|ciudad|reserva)\s+/giu;
+  const matches=phrase.replace(marker," ").match(/\p{Lu}[\p{Ll}'-]+(?:\s+(?:(?:de(?: la| los| las)?|del)\s+)?\p{Lu}[\p{Ll}'-]+){1,2}/gu);
+  if(matches?.length!==1) return null;
+  const name=matches[0].toLowerCase().replace(/\s+/g," ");
+  const first=name.split(" ")[0];
+  const info=entities(phrase);
+  const types:Reason[]=[];
+  if(info.people.has(first)||/\bcontacto\s/iu.test(phrase)) types.push("people");
+  if(info.places.has(first)||/\blugar\s/iu.test(phrase)) types.push("places");
+  if(info.objectNames.has(first)||/\bobjeto\s/iu.test(phrase)) types.push("objects");
+  return types.length>1 ? null : {name,type:types[0]??null};
+}
+
+async function quoteDigest(r:Episode) {
+  const quote=r.intention.slice(0,400).trim();
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(quote));
+  return "sha256:"+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+export async function contextualPlan(input:Episode[], history:Set<string>, prefs:Preferences) {
+  const records=input.filter(eligible);
+  const byId=new Map(records.map(r=>[r.id,r]));
+  const mentions=new Map<string,Mention>();
+  const types=new Map<string,Set<Reason>>();
+  for (const r of records) {
+    const m=mention(r.intention);
+    if (!m) continue;
+    mentions.set(r.id,m);
+    if (!m.type) continue;
+    const set=types.get(m.name)??new Set<Reason>();
+    set.add(m.type);
+    types.set(m.name,set);
+  }
+  const excluded=new Set(history);
+  const rejected=new Set(prefs.rejected.map(([a,b])=>pairKey(a,b)));
+  for(const key of rejected) excluded.add(key);
+  const hints=new Map<string,string>();
+  const categories={people:"persona",places:"lugar",objects:"objeto"};
+  for(const [id,m] of mentions) {
+    const known=types.get(m.name);
+    if(known?.size===1) hints.set(byId.get(id)!.intention,categories[[...known][0]]);
+  }
+  const active=new Map<string,Reason>();
+  const rules=new Map<string,string>();
+  const hashes=new Map<string,Promise<string>>();
+  for (const rule of prefs.reasons??[]) {
+    const [x,y]=rule.pair;
+    const key=pairKey(x,y);
+    const a=mentions.get(x),b=mentions.get(y);
+    if (!rejected.has(key)||!a||!b||a.name===b.name||!Object.hasOwn(reasonLabels,rule.reason)) continue;
+    const identities=[a,b];
+    if (identities.some(m=> (m.type && m.type!==rule.reason) ||
+        [...types.get(m.name)??[]].some(t=>t!==rule.reason))) continue;
+    const digests=await Promise.all(rule.pair.map(id=>{
+      if(!hashes.has(id)) hashes.set(id,quoteDigest(byId.get(id)!));
+      return hashes.get(id)!;
+    }));
+    if(digests.some((hash,i)=>hash!==rule.quotes[i])) continue;
+    active.set(key,rule.reason);
+    rules.set(pairKey(a.name,b.name),key);
+  }
+  const prevented=new Map<string,string>();
+  function allow(a:Episode,b:Episode) {
+    const x=mentions.get(a.id), y=mentions.get(b.id);
+    if(!x||!y) return true;
+    const source=rules.get(pairKey(x.name,y.name));
+    if(source) {
+      const key=pairKey(a.id,b.id);
+      prevented.set(key,source);
+      excluded.add(key);
+      return false;
+    }
+    return true;
+  }
+  const suggestions=discover(records,excluded,allow);
+  const links:Pair[]=[];
+  const groups=new Map<string,Episode[]>();
+  for(const [id,m] of mentions) {
+    if(types.get(m.name)?.size!==1) continue;
+    const group=groups.get(m.name)??[];
+    if(group.length<11) group.push(byId.get(id)!);
+    groups.set(m.name,group);
+  }
+  // A typed conversation can contextualize a matching mention, never confirm it.
+  for (const [name,group] of groups) {
+    if(group.length>10) continue;
+    for(const [i,a] of group.entries()) for(const b of group.slice(i+1)) {
+      const m=mentions.get(a.id)!, n=mentions.get(b.id)!;
+      if(links.length>=6 || (!m.type&&!n.type) || a.intention===b.intention ||
+         excluded.has(pairKey(a.id,b.id)) || incompatible(entities(a.intention),entities(b.intention))) continue;
+      const kind=m.type??n.type;
+      const label=kind==="people"?"persona":kind==="places"?"lugar":"objeto";
+      links.push({a,b,terms:["Posible "+label+" en común · "+name],keys:[name],score:0,named:true});
+    }
+  }
+  const pairs=new Set(links.map(p=>pairKey(p.a.id,p.b.id)));
+  const ranked=[...links,...suggestions.filter(p=>!pairs.has(pairKey(p.a.id,p.b.id)))].slice(0,6);
+  const gap=missingBridge(ranked,excluded);
+  return {suggestions:ranked,links,active,prevented,excluded,hints,
+    gap:gap && allow(gap.a,gap.b) ? gap : null};
 }

@@ -1,4 +1,4 @@
-import { discover, entities, missingBridge, eligible, pairKey, parseProposal, type Episode } from "../../core/memory/proposals";
+import { contextualPlan, reasonLabels, type Preferences, entities, eligible, pairKey, parseProposal, type Episode } from "../../core/memory/proposals";
 
 type Snapshot = {
   memory: { sessions: Episode[] };
@@ -18,16 +18,15 @@ async function resolveLinks(records: Episode[], hashes: string[]) {
   return hashes.map(hash => result.get(hash));
 }
 
-type Preferences = { revision:number; rejected:[string,string][] };
 type Invoke = (command:string,args?:Record<string,unknown>)=>Promise<unknown>;
-export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=false) {
+export async function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=false) {
   const { memory, relations, graph } = value as Snapshot;
   const host = document.querySelector(".memory-associations");
   if (!host || !Array.isArray(memory?.sessions) || !graph?.nodes || !relations?.associations) return;
   host.querySelector(".episode-proposals")?.remove();
   const ids = new Set(graph.nodes.map(n => n.lifecycle.recordId));
   const records = memory.sessions.filter(r => eligible(r) && ids.has(r.id));
-  const excluded = new Set(relations.associations.map(({ evidence: [a,b] }) => pairKey(a.recordId,b.recordId)));
+  const historyKeys = new Set(relations.associations.map(({ evidence: [a,b] }) => pairKey(a.recordId,b.recordId)));
   const prefs = raw as Preferences;
   if (!Array.isArray(prefs?.rejected)) {
     const error=document.createElement("p");
@@ -36,8 +35,9 @@ export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=f
     host.querySelector("header")?.after(error);
     return;
   }
-  for(const [a,b] of prefs.rejected) excluded.add(pairKey(a,b));
-  const suggestions = discover(records, excluded);
+  const panelPlan=await contextualPlan(records,historyKeys,prefs);
+  if(!host.isConnected || host.querySelector(".episode-proposals")) return;
+  const {suggestions,excluded,gap,prevented,active}=panelPlan;
   const panel = document.createElement("details");
   panel.open=open;
   panel.className = "episode-proposals";
@@ -64,15 +64,25 @@ export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=f
     button.type="button";
     const message=add(parent,"span","");
     message.setAttribute("role","status");
+    let select:HTMLSelectElement|undefined;
     button.onclick=async()=>{
       if(!button.dataset.confirm) {
         button.dataset.confirm="yes";
         button.textContent=reject?"Confirmar rechazo":"Confirmar restitución";
+        if(reject) {
+          select=document.createElement("select");
+          select.setAttribute("aria-label","Motivo del rechazo");
+          select.add(new Option("Solo este par",""));
+          for(const [id,label] of Object.entries(reasonLabels)) select.add(new Option(label,id));
+          message.textContent="Motivo opcional · Se reutiliza solo para los mismos nombres identificables. ";
+          message.append(select);
+        }
         const cancel=add(parent,"button","Cancelar");
         cancel.type="button";
         cancel.onclick=()=>{
           delete button.dataset.confirm;
           button.textContent=reject?"Rechazar sugerencia":"Volver a permitir";
+          message.replaceChildren(); select=undefined;
           cancel.remove();
         };
         return;
@@ -84,24 +94,26 @@ export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=f
           return {recordId:r.id,recordSha256:node.lifecycle.recordSha256,recordVersion:node.recordVersion,quote:r.intention.slice(0,400).trim()};
         });
         const updated=await invoke("set_association_preference",{decision:{
-          pair,expectedRevision:prefs.revision,confirmed:true,reject,evidence
+          reason:select?.value||null,pair,expectedRevision:prefs.revision,confirmed:true,reject,evidence
         }});
-        if(panel.isConnected) showProposals(value,updated,invoke,true);
+        if(panel.isConnected) await showProposals(value,updated,invoke,true);
       } catch { message.textContent="No se pudo guardar. Actualizá las relaciones y revisá las fichas."; }
     };
   }
   function offer(parent: HTMLElement, a: Episode, b: Episode, reason: string) {
     add(parent, "p", reason + " · Falta comprobar si hablan del mismo asunto.");
     const quotes = [a,b].map(r => r.intention.slice(0,400).trim());
-    for (const quote of quotes) {
+    for (const [i,quote] of quotes.entries()) {
       const labels=entities(quote).labels;
+      const hint=panelPlan.hints.get([a,b][i].intention);
+      if(hint && !labels.includes(hint)) labels.push(hint);
       add(parent,"blockquote", (labels.length?"Posible "+labels.join(" y ")+" · ":"")+quote);
     }
     decision(parent,[a.id,b.id],true,[a,b]);
     const button = add(parent, "button", "Preparar revisión");
     button.type = "button";
     button.onclick = () => {
-      const selects = host?.querySelectorAll("select");
+      const selects = host?.querySelectorAll<HTMLSelectElement>("fieldset select");
       const fields = host?.querySelectorAll("textarea");
       if (selects?.length !== 2 || fields?.length !== 2 || selects[0].matches(":disabled")) return;
       [a,b].forEach((r,i) => {
@@ -132,7 +144,7 @@ export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=f
     } catch { result.textContent = "No se pudieron comprobar los enlaces."; }
     finally { lookup.disabled = false; }
   };
-  const gap = missingBridge(suggestions, excluded);
+  if(prevented.size) add(panel,"p","Pares omitidos por motivos anteriores · "+prevented.size+". Revisá Pares rechazados para revertirlos.");
   if (gap) {
     add(panel,"p","Pregunta pendiente · " + gap.question);
     add(panel,"blockquote","Ficha común · " + gap.via.intention.slice(0,400));
@@ -145,6 +157,11 @@ export function showProposals(value: unknown, raw:unknown, invoke:Invoke, open=f
     const titles=new Map(records.map(r=>[r.id,r.intention.slice(0,100)]));
     for(const pair of prefs.rejected) {
       add(history,"p",pair.map(id=>titles.get(id)??"Ficha no disponible").join(" ↔ "));
+      const key=pairKey(...pair);
+      const rule=prefs.reasons?.find(r=>pairKey(...r.pair)===key);
+      const count=[...prevented.values()].filter(id=>id===key).length;
+      const state=active.has(key)?" · Regla activa · Pares omitidos "+count:" · Solo este par, sin identificación vigente";
+      add(history,"p",rule?reasonLabels[rule.reason]+state:"Solo este par");
       decision(history,pair,false);
     }
   }

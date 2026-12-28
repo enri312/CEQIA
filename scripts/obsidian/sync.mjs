@@ -1,4 +1,4 @@
-import { discover, eligible, entities, entitySummary, missingBridge, pairKey } from "../../Frontend/src/core/memory/proposals.ts";
+import { contextualPlan, eligible, entities, entitySummary, reasonLabels, pairKey } from "../../Frontend/src/core/memory/proposals.ts";
 import terms from "../../Frontend/src/core/memory/association-terms.json" with { type: "json" };
 import { validRepair } from "../../Frontend/src/core/memory/study-repair.ts";
 /** Private, one-way projection. JSON remains the application's source of truth. */
@@ -395,7 +395,18 @@ async function prepare(dataRoot, options) {
       || !pair.every(id=>typeof id==="string" && id.length && Buffer.byteLength(id)<=256)))) fail("Rechazos inválidos.");
   const rejected=prefs?.rejected ?? [];
   for (const [a,b] of rejected) seen?.add(pairKey(a,b));
+  const rules=prefs?.reasons??[];
+  const rejectKeys=new Set(rejected.map(([a,b])=>pairKey(a,b)));
+  if (!Array.isArray(rules) || rules.length>rejected.length || rules.some(rule=>
+      !Array.isArray(rule?.pair) || rule.pair.length!==2 || !rejectKeys.has(pairKey(...rule.pair))
+      || !Object.hasOwn(reasonLabels,rule.reason) || !Array.isArray(rule.quotes) || rule.quotes.length!==2
+      || !rule.quotes.every(q=>typeof q==="string" && /^sha256:[a-f0-9]{64}$/.test(q)))) fail("Motivos de rechazo inválidos.");
   const visible=confirmed.filter(eligible);
+  const plan=seen ? await contextualPlan(visible,seen,prefs??{revision:0,rejected:[]}) : null;
+  const contexts=new Map();
+  for (const {a,b,terms} of plan?.links??[]) {
+    for(const r of [a,b]) contexts.set(r.id,terms[0]);
+  }
   const visibleIds=new Set(visible.map(r=>r.id));
   const excludedCounts=new Map();
   for (const [a,b] of rejected) {
@@ -404,24 +415,34 @@ async function prepare(dataRoot, options) {
   }
   for (const r of visible) {
     const labels=entities(r.intention).labels;
+    const hint=plan?.hints.get(r.intention);
+    if(hint && !labels.includes(hint)) labels.push(hint);
     const count=excludedCounts.get(r.id);
-    if (!labels.length && !count) continue;
+    if (!labels.length && !count && !contexts.has(r.id)) continue;
     const key="Recuerdos registrados/"+hash(r.id)+".md";
     const body=files.get(key).trimEnd();
     const lines=["## Contexto estimado"];
     if (labels.length) lines.push("Posibles menciones de "+labels.join(" y ")+".");
+    if (contexts.has(r.id)) lines.push(alias(contexts.get(r.id))+" · Sin confirmar.");
     if (count) lines.push("Pares rechazados con otras fichas visibles · "+count);
     files.set(key,body+"\n\n"+lines.join("\n\n")+"\n");
   }
   const proposalLines = [
     "## Propuestas para revisar", "",
-    entitySummary(visible.map(r=>r.intention),rejected.length), "",
+    entitySummary(visible.map(r=>r.intention),rejected.length,plan?.hints), "",
     "Los indicios son estimaciones. Consultá o revertí los rechazos en Flujo cognitivo. No crean enlaces en el grafo.", "",
     "En una nota personal fuera de esta carpeta, copiá dos enlaces de Recuerdos registrados del índice en modo fuente. Separalos con → en una línea y pegala en CEQIA, en Relaciones entre recuerdos → Proponer desde Obsidian. Revisá las citas antes de confirmar.", "",
   ];
-  if (seen) {
-    const suggestions = discover(confirmed,seen);
-    const gap = missingBridge(suggestions,seen);
+  if (plan) {
+    const {suggestions,gap}=plan;
+    if(rules.length) {
+      proposalLines.push("Motivos activos · "+plan.active.size+" · Pares omitidos por correcciones anteriores · "+plan.prevented.size,"");
+      for (const reason of Object.keys(reasonLabels)) {
+        const count=[...plan.active.values()].filter(r=>r===reason).length;
+        if(count) proposalLines.push("- "+reasonLabels[reason]+" · "+count);
+      }
+      proposalLines.push("");
+    }
     if (gap) proposalLines.push("**Pregunta pendiente** · " + gap.question, "", "Ficha común · " + alias(gap.via.intention), "");
     for (const { a,b,terms } of suggestions) {
       proposalLines.push("- " + alias(a.intention) + " ↔ " + alias(b.intention) + " · " + terms.map(t => t.split(" / ").map(alias).join(" / ")).join(", ") + " · ¿Es el mismo asunto?");

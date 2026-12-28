@@ -19,7 +19,7 @@ export type CognitiveVolumeEdge = {
   id: string;
   from: string;
   to: string;
-  kind: "association" | "audit" | "retrieval" | "coLearning";
+  kind: "association" | "audit" | "retrieval" | "coLearning" | "context";
   evidenceCount: number;
   signal: number;
 };

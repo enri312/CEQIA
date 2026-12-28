@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { entities, entitySummary, discover, missingBridge, pairKey, parseProposal } from "./proposals";
+import { contextualPlan, type Preferences, entities, entitySummary, discover, missingBridge, pairKey, parseProposal } from "./proposals";
 
 const make = (id: string, intention: string) => ({ id, intention, kind: "Conversación", memoryType: "episodic", memoryStatus: "confirmed" });
 it("descubre vocabulario nuevo y omite ruido, conflictos e historial en 5000 fichas", () => {
@@ -54,4 +54,39 @@ it("separa tipos y propietarios sin eliminar coincidencias compatibles",()=>{
 
 it("evita unir dos personas por un nombre cuando los apellidos difieren",()=>{
   expect(discover([make("a","Hablar con Mario Díaz"),make("b","Hablar con Mario López")],new Set())).toHaveLength(0);
+});
+
+it("transfiere solo el motivo vigente al mismo par de identidades",async()=>{
+  const data=["Contacto Luis Fernández","Contacto Luis Campos","Entrega de Luis Fernández","Entrega de Luis Campos",
+    "Entrega de Luis Navarro"].map((text,i)=>make(String(i),text));
+  data.push(...Array.from({length:500},(_,i)=>make("r"+i,"Ruido "+i)));
+  const prefs:Preferences={revision:1,rejected:[["0","1"]]};
+  const run=()=>contextualPlan(data,new Set(),prefs);
+  expect((await run()).prevented.size).toBe(0);
+  const digest=async(text:string)=>"sha256:"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,"0")).join("");
+  prefs.reasons=[{pair:["0","1"],reason:"people",quotes:[await digest(data[0].intention),await digest(data[1].intention)]}];
+  const plan=await run();
+  expect(plan.prevented.size).toBe(3);
+  expect(plan.prevented.has(pairKey("2","3"))).toBe(true);
+  expect(plan.excluded.has(pairKey("2","4"))).toBe(false);
+  expect(plan.links.map(p=>[p.a.id,p.b.id])).toEqual([["0","2"],["1","3"]]);
+  expect(plan.hints.get(data[2].intention)).toBe("persona");
+  expect((await contextualPlan(data,new Set([pairKey("0","2")]),prefs)).links).toHaveLength(1);
+  data[0].intention+=" corregido";
+  expect((await run()).active.size).toBe(0);
+  data[0].intention="Contacto Luis Fernández";
+  data[0].memoryStatus="archived";
+  expect((await run()).active.size).toBe(0);
+  data[0].memoryStatus="confirmed";
+  data.push(make("conflict","Lugar Luis Fernández"));
+  expect((await run()).active.size).toBe(0);
+  expect((await run()).hints.has(data[2].intention)).toBe(false);
+});
+
+it("no infiere una identidad por un nombre de pila ni dibuja un par rechazado",async()=>{
+  const rows=["Contacto Eva","Tarea Eva","Lugar Santa Rosa","Viaje a Santa Rosa"].map((t,i)=>make(String(i),t));
+  const prefs:Preferences={revision:0,rejected:[]};
+  expect((await contextualPlan(rows,new Set(),prefs)).links).toHaveLength(1);
+  prefs.rejected.push(["3","2"]);
+  expect((await contextualPlan(rows,new Set(),prefs)).links).toHaveLength(0);
 });
