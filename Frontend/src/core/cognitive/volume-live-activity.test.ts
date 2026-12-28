@@ -105,3 +105,18 @@ it("muestra solo visitas realizadas y nunca cuenta un control pendiente como fal
   expect(show(true).detail).toContain("24 h 1/1 aciertos · 7 días sin medición");
   expect(show(false).detail).not.toContain("Retención");
 });
+
+it("separa acuerdo, conflicto y evidencia insuficiente sin atribuir fichas no verificadas",()=>{
+  const show = (mode:"none"|"limited",result:string,native=true)=>{
+    const observation:typeof receipt = {...receipt,phase: mode==="none"?"bypassed":"responded",
+      contextMode:mode,responseId:"workspace:"+result+":abc"};
+    const ids=confirmedVolumeRecall(observation);
+    expect(ids.size).toBe(0);
+    return projectVolumeLiveActivity(native,"ready",study,ids,observation).memory;
+  };
+  expect(show("limited","conflict")).toContain("Contradicción");
+  expect(show("limited","agreement")).toContain("Coincidencia");
+  expect(show("none","uncertain")).toContain("pendiente");
+  expect(show("limited","conflict",false)).toBeNull();
+  expect(show("none","agreement")).not.toContain("Coincidencia");
+});

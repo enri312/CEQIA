@@ -185,8 +185,10 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                 | "LOCAL_CALCULATION_CLARIFICATION_REQUESTED" | "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 | "LOCAL_CALCULATION_ACCEPTED" | "LOCAL_CALCULATION_VERIFIED"
                 | "LOCAL_MEMORY_CODE_REQUESTED" | "LOCAL_MEMORY_CODE_RETURNED"
+                | "LOCAL_MEMORY_CONTRAST_REQUESTED" | "LOCAL_MEMORY_CONTRAST_RETURNED"
                 | "LOCAL_MEMORY_LINKS_ACCEPTED" | "LOCAL_MEMORY_LINKS_RETURNED"
                 | "LOCAL_MEMORY_TIMELINE_ACCEPTED" | "LOCAL_MEMORY_TIMELINE_RETURNED"
+                | "NOD_MEMORY_CONFLICT" | "NOD_MEMORY_AGREEMENT" | "NOD_MEMORY_UNCERTAIN"
                 | "NOD_PLAN_VERIFIED" | "NOD_PLAN_ALERT"
                 | "NOD_RECALLED_VERIFIED" | "NOD_STUDY_VERIFIED"
                 | "NOD_DOCUMENT_REQUESTED" | "NOD_DOCUMENT_VERIFIED" | "NOD_DOCUMENT_WITHHELD") => {
@@ -202,7 +204,8 @@ fn derive_at(events: &[AuditEvent], audit_healthy: bool, now_ms: u64) -> CoreAct
                     let study = recalled || event.reason_code == "NOD_STUDY_VERIFIED";
                     if study { nod_calculations += 1; }
                     if recalled { nod_recalled += 1; }
-                    if study || planned || event.reason_code.starts_with("LOCAL_MEMORY_") {
+                    let contrasted = matches!(event.reason_code.as_str(), "NOD_MEMORY_CONFLICT" | "NOD_MEMORY_AGREEMENT");
+                    if contrasted || study || planned || event.reason_code.starts_with("LOCAL_MEMORY_") {
                         add_region(&mut regions, "memory", event, weight);
                         add_link(&mut links, "memory-workspace", weight);
                     }
@@ -525,6 +528,18 @@ mod tests {
         assert_eq!((s.nod_plans,s.nod_flagged_plans,s.nod_calculations),(2,1,0));
         assert_eq!(region(&s,"output").event_count,3);
         assert_eq!(region(&s,"language").event_count,0);
+    }
+
+    #[test]
+    fn contrast_link_requires_actual_compared_sources() {
+        let events = ["NOD_MEMORY_CONFLICT","NOD_MEMORY_AGREEMENT","NOD_MEMORY_UNCERTAIN"].map(|reason| {
+            let mut e=event(AuditSource::Capability,None,AuditStage::Execution,AuditOutcome::Success,10);
+            e.reason_code=reason.into();
+            e
+        });
+        let s=derive_at(&events,true,NOW);
+        assert_eq!(link(&s,"memory-workspace").evidence_count,2);
+        assert_eq!((s.nod_calculations,s.nod_plans),(0,0));
     }
 
     #[test]

@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 mod analysis;
+pub(super) mod contrast;
 mod discovery;
 mod multi;
 mod verifier;
@@ -33,6 +34,8 @@ pub(super) fn requested(message: &str) -> bool {
 fn natural_intent(lower: &str) -> bool {
     let text = lower.trim_start_matches('¿');
     [
+        "contrasta ",
+        "contrastá ",
         "analiza ",
         "analizá ",
         "revisa ",

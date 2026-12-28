@@ -303,6 +303,45 @@ fn bridge_reads_only_relevant_confirmed_current_facts_without_writing() {
     fs::remove_file(&file).unwrap();
 }
 
+/// The reviewed prompt is an upper bound. Do not expose additional matching records.
+pub(crate) fn contrast_sources(
+    root: &Path, subject: &str, cards: &[(String, String)],
+) -> Result<Vec<(usize, String, String, String)>, String> {
+    use std::io::Read;
+    const WAIT: &str = "Necesito fichas actuales, confirmadas y autorizadas en este turno para ese asunto.";
+    if cards.is_empty() || cards.len() > 4 { return Err(WAIT.into()); }
+    let path = root.join("memory/records.json");
+    let meta = fs::symlink_metadata(&path).map_err(|_| WAIT)?;
+    if !meta.is_file() || meta.file_type().is_symlink() { return Err(WAIT.into()); }
+    let mut text = String::new();
+    fs::File::open(path).map_err(|_| WAIT)?.take(8*1024*1024+1)
+        .read_to_string(&mut text).map_err(|_| WAIT)?;
+    if text.len() > 8*1024*1024 { return Err(WAIT.into()); }
+    let refs = graph_references_from_source(&text).map_err(|_| WAIT)?;
+    let records: Vec<MemorySession> = serde_json::from_str(&text).map_err(|_| WAIT)?;
+    let mut result = Vec::new();
+    for row in records {
+        if row.intention.to_lowercase() != subject.to_lowercase() || row.kind != "Enseñanza"
+            || row.memory_type.as_deref() != Some("semantic")
+            || row.memory_status.as_deref() != Some("confirmed") { continue; }
+        let reference = refs.iter().find(|e| e.lifecycle.record_id == row.id).ok_or(WAIT)?;
+        let life = &reference.lifecycle;
+        if reference.evidence_use != MemoryGraphEvidenceUse::OwnerConfirmedContent
+            || life.accessibility == super::model::MemoryAccessibilityState::Dormant
+            || life.retention == super::model::MemoryRetentionState::DeletionScheduled
+            || life.suppressed || life.archived { continue; }
+        let fact = row.summary.ok_or(WAIT)?;
+        let index = cards.iter().position(|(t,v)| t == &row.intention && v == &fact).ok_or(WAIT)?;
+        result.push((index+1,row.id,row.intention,fact));
+    }
+    result.sort();
+    let expected = cards.iter().filter(|(t,_)| t.to_lowercase() == subject.to_lowercase()).count();
+    if result.is_empty() || result.len() != expected || result.windows(2).any(|p| p[0].0 == p[1].0) {
+        return Err(WAIT.into());
+    }
+    Ok(result)
+}
+
 /// A rule may be used only when its exact eligible source was reviewed this turn.
 /// Other eligible matches can veto a decision but are never quoted.
 pub(crate) fn reviewed_criterion(root: &Path, titles: &[(String, Option<String>)], topic: &str) -> Result<String, String> {

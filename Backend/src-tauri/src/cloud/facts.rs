@@ -51,7 +51,7 @@ pattern!(
     r#"^- \[F([1-4])\] ("(?:[^"\\]|\\.)*") \[CONFLICTO DEL DATO PEDIDO\] \[TEMA SIN CONFIRMACIÓN"#
 );
 
-fn day(raw: &str) -> Option<String> {
+pub(super) fn day(raw: &str) -> Option<String> {
     let lower = raw.to_lowercase();
     let parts: Vec<_> = lower.split_whitespace().collect();
     let iso = if let [d, "de", month, "de" | "del", year] = parts.as_slice() {

@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md)** · En Conversación local, probá «¿Se contradicen mis fichas sobre el estado de Proyecto Delta?» o «Contrastá el código del pedido de Proyecto Mirlo con ensayo.md». Rust cita las versiones y deja sin resolver la vigencia cuando falta evidencia. El Volumen Cognitivo muestra el resultado.
+
 **[Mirada y Autoestudio adaptativo](docs/architecture/P19_MIRADA_AUTOESTUDIO.md)** · El avatar orienta los ojos, la cabeza y el cuello. Una señal de la SNN provoca una mirada breve. La consulta y la verificación de una lección tienen un gesto propio. Si hay un error pendiente, el avatar relee el ejercicio y el Volumen Cognitivo muestra el motivo del repaso. Tras una corrección guiada de aritmética, media o mediana, el [Volumen muestra las pruebas sin pistas](docs/architecture/P12_PRUEBAS_SIN_PISTAS.md) con sus aciertos e intentos. El [seguimiento de retención](docs/architecture/P12_RETENCION.md) compara la prueba inicial, la evaluación inmediata y los controles a las 24 horas y a los siete días. El modo de reposo sigue siendo opcional.
 
 **[Medianas verificadas y atención del avatar](docs/architecture/P12_P19_ATENCION.md)** · La política alcanzó 100/100 al repetir los casos conocidos. Los cuatro cálculos se comprobaron en Conversación con archivos de prueba. En Tauri se observó una señal de repaso de la SNN con datos reales de Windows y el movimiento de cabeza por reposo y puntero.

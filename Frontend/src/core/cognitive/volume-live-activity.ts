@@ -58,6 +58,12 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso")) + transfer
     : null;
   const memory = recall.phase === "failed" ? "La consulta falló. No se confirmó el uso de recuerdos."
+    : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("memory-contrast:conflict:") ? "Las fichas se contradicen. Falta confirmar cuál está vigente."
+    : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("memory-contrast:agreement:") ? "Las fichas coinciden en el campo consultado."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("memory-contrast:uncertain:") ? "Faltan dos fichas comparables y autorizadas."
+    : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:conflict:") ? "Contradicción entre fuentes. Rust contrastó las fichas con NOD. Falta confirmar el dato vigente."
+    : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("workspace:agreement:") ? "Coincidencia entre fichas y NOD. Rust comprobó el mismo campo y asunto. La vigencia sigue sin verificar."
+    : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:uncertain:") ? "Contraste pendiente. No hay evidencia suficiente para comparar las fichas con NOD."
     : recall.phase === "responded" && recall.contextMode === "limited" ? "Contexto parcial. No se pueden identificar todas las fichas incluidas."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("reasoning:") ? "Última respuesta calculada en Rust, sin recuerdos."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("workspace:alert:") ? "NOD comparó documentos. Rust señaló diferencias para revisar. La causa sigue sin confirmar."

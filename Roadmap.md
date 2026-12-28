@@ -1,13 +1,15 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-26**.  
+Última actualización: **2026-12-28**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 26 de diciembre de 2026
+## Prioridad actual · 28 de diciembre de 2026
+
+[P12 · Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md) · Comparación local de campos explícitos, referencias de cada versión y resultado en el Volumen Cognitivo. Queda evaluar equivalencias de nombres y vigencia con fuentes fechadas.
 
 [P12 · Control de acceso en CPU y aprendizaje gradual](docs/architecture/P12_PILOTO_01.md#comprobar-acceso-en-cpu) · Verificar metadatos de los pesos y plantilla en Studio antes de asignar una GPU. Mantener los materiales privados separados de los datos sintéticos.
 

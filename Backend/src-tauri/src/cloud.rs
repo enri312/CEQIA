@@ -105,6 +105,9 @@ fn direct_confirmed_links(request: &CloudRequest, root: impl FnOnce() -> Result<
     static QUESTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
     });
+    if !QUESTION.is_match(request.message.trim()) {
+        return nod_evidence::contrast::memory_only(request,root);
+    }
     let topic = QUESTION.captures(request.message.trim())?[1].to_lowercase();
     let titles = crate::conversation::attribution::reviewed_episode_titles(&request.payload);
     let mut mode = MemoryContextMode::None;
@@ -633,6 +636,7 @@ pub(crate) async fn send_cloud_message(
     let timeline = if document_query || reasoned { None } else { direct_memory_timeline(&request) };
     let timeline_rendered = timeline.is_some();
     let links = if document_query || reasoned { None } else { direct_confirmed_links(&request, || crate::util::ceqia_data_root_path(&app)) };
+    let compared = links.as_ref().is_some_and(|reply| reply.response_id.starts_with("memory-contrast:"));
     let linked = links.is_some();
     let calculation = if document_query || reasoned || timeline_rendered || linked { None } else { direct_calculation_response(&request) };
     let calculated = calculation.is_some();
@@ -713,6 +717,8 @@ pub(crate) async fn send_cloud_message(
             "LOCAL_CALCULATION_CLARIFICATION_REQUESTED"
         } else if calculated {
             "LOCAL_CALCULATION_ACCEPTED"
+        } else if compared {
+            "LOCAL_MEMORY_CONTRAST_REQUESTED"
         } else if linked {
             "LOCAL_MEMORY_LINKS_ACCEPTED"
         } else if timeline_rendered {
@@ -812,7 +818,13 @@ pub(crate) async fn send_cloud_message(
                 } else if attribution_withheld {
                     "LOCAL_MEMORY_ATTRIBUTION_WITHHELD"
                 } else if document_query {
-                    if response.response_id.starts_with("workspace:alert:") {
+                    if response.response_id.starts_with("workspace:conflict:") {
+                        "NOD_MEMORY_CONFLICT"
+                    } else if response.response_id.starts_with("workspace:agreement:") {
+                        "NOD_MEMORY_AGREEMENT"
+                    } else if response.response_id.starts_with("workspace:uncertain:") {
+                        "NOD_MEMORY_UNCERTAIN"
+                    } else if response.response_id.starts_with("workspace:alert:") {
                         "NOD_PLAN_ALERT"
                     } else if response.response_id.starts_with("workspace:plan:") {
                         "NOD_PLAN_VERIFIED"
@@ -833,6 +845,10 @@ pub(crate) async fn send_cloud_message(
                     "LOCAL_CALCULATION_CLARIFICATION_RETURNED"
                 } else if calculated {
                     "LOCAL_CALCULATION_VERIFIED"
+                } else if compared {
+                    if response.response_id.starts_with("memory-contrast:uncertain:") {
+                        "LOCAL_MEMORY_CONTRAST_INSUFFICIENT"
+                    } else { "LOCAL_MEMORY_CONTRAST_RETURNED" }
                 } else if linked {
                     "LOCAL_MEMORY_LINKS_RETURNED"
                 } else if timeline_rendered {
@@ -979,6 +995,20 @@ async fn send_cloud_message_inner(
         {
             let root = crate::util::ceqia_data_root_path(app)?;
             let message = request.message.clone();
+            if nod_evidence::contrast::requested(&message) {
+                let cards = verify::cards(&request.payload, request.memory_count).unwrap_or_default();
+                let result = tauri::async_runtime::spawn_blocking(move ||
+                    nod_evidence::contrast::run(&root, &message, &cards))
+                    .await.map_err(|_| "Se interrumpió el contraste documental".to_string())?;
+                let (text, namespace, label) = match result {
+                    Ok((text, true)) => (text, "workspace:conflict", "NOD · contradicción"),
+                    Ok((text, false)) => (text, "workspace:agreement", "NOD · coincidencia"),
+                    Err(error) => (format!("Sin confirmar. {error}"), "workspace:uncertain", "NOD · evidencia insuficiente"),
+                };
+                let mut reply = local_conversation_response(text, "Espacio de trabajo local", label, namespace);
+                if namespace != "workspace:uncertain" { reply.memory_context_mode = MemoryContextMode::Limited; }
+                return Ok(reply);
+            }
             let mut titles = crate::conversation::attribution::reviewed_criteria(&request.payload);
             if titles.len() > request.memory_count { titles.clear(); }
             let outcome = tauri::async_runtime::spawn_blocking(move || nod_evidence::query(&root, &message, &titles))

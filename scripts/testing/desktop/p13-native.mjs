@@ -24,7 +24,8 @@ if (studyCycle && process.argv.slice(2).length !== 1) throw Error('Ejecutá el c
 const sensors = process.argv.includes("--snn-live");
 const autonomy = sensors || process.argv.includes('--autonomy');
 const choice = process.argv.includes('--choice');
-const transfer = choice || process.argv.includes('--p12');
+const contrast = process.argv.includes('--contrast');
+const transfer = contrast || choice || process.argv.includes('--p12');
 const reasoning = process.argv.includes('--reasoning');
 const solver = process.argv.includes('--solver');
 const repair = solver || process.argv.includes('--repair');
@@ -38,6 +39,15 @@ await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
+if (contrast) {
+  records.splice(0, records.length, {...records[0],kind:"Enseñanza",memoryType:"semantic",
+    intention:"Proyecto Mirlo",summary:"El código del pedido es JADE-39."});
+  records.push({...records[0],id:"lirio",intention:"Proyecto Lirio",summary:"La fecha de entrega es el 4 de enero de 2027."});
+  for (const [id,value] of [["uno","activo"],["dos","inactivo"]]) {
+    records.push({...records[0],id,intention:"Proyecto Delta",summary:"El estado es "+value+"."});
+  }
+  await fs.mkdir(path.join(data,"workspace"),{recursive:true});
+}
 if (choice) {
   const { prepareChoice } = await import('./p12-choice.mjs');
   await prepareChoice(data, records);
@@ -174,6 +184,10 @@ async function session(stage) {
       await until(()=>evaluate(gemma+'.classList.contains("selected")'),'selección de Gemma');
       if(stage==='measures'){
         await go('chat');
+        if (contrast) {
+          const { checkContrast } = await import('./contrast-native.mjs');
+          return await checkContrast({evaluate,send,until,click,screenshot,data,artifacts});
+        }
         if (discovery) {
           const { checkDiscovery } = await import('./discovery-native.mjs');
           return await checkDiscovery({ evaluate, send, until, click, screenshot, data, artifacts, go });
