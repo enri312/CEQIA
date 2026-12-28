@@ -92,3 +92,16 @@ it("identifica el motivo del repaso solo con evidencia nativa vigente", () => {
   expect(show(true).detail).toContain("Repaso por error previo · Regla de probabilidad");
   expect(show(false).detail).not.toContain("Regla de probabilidad");
 });
+
+it("muestra solo visitas realizadas y nunca cuenta un control pendiente como fallo", () => {
+  const t = 1800000000;
+  const data:SelfStudySnapshot = {...study,phase:"completed",records:[{
+    ...record("arithmetic",stamp("04"),true,"Producto"),attempts:6,passes:5,
+    repair:{step:"product",attempt:2,checks:[4,5,6].map(attempt=>({attempt,answer:12,passed:true})),
+      series:{before:{at:t-10,attempt:2},answer:0,passed:false,start:{at:t,attempt:5},
+        day:{at:t+86400,attempt:6},week:null}}
+  }]};
+  const show = (native:boolean) => projectVolumeLiveActivity(native,"ready",data,new Set(),receipt);
+  expect(show(true).detail).toContain("24 h 1/1 aciertos · 7 días sin medición");
+  expect(show(false).detail).not.toContain("Retención");
+});

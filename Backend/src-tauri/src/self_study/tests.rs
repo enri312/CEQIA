@@ -1191,7 +1191,7 @@ fn retry_focus_only_survives_its_live_ticket() {
 #[test]
 fn product_retry_binds_operands_without_supplying_either_answer() {
     let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "arithmetic-1").unwrap();
-    let repair = repair::Repair { checks: Vec::new(), attempt: 2, step: repair::Fault::Product, solution: None };
+    let repair = repair::Repair { series: None, checks: Vec::new(), attempt: 2, step: repair::Fault::Product, solution: None };
     for i in [1, 2, 5, 10] {
         let exercise = variants::generate(&lesson, i, false, Some(&repair));
         let (x,y,z) = (3+i%47, 2+i/3%7, 3+i%5);
@@ -1211,7 +1211,7 @@ fn guided_record(lesson: &Lesson, fault: repair::Fault) -> StudySnapshot {
     let mut state = StudySnapshot::default();
     apply_answer(&mut state, lesson, true, "2026-01-01T00:00:00Z").unwrap();
     apply_answer(&mut state, lesson, false, "2026-01-02T00:00:00Z").unwrap();
-    state.records[0].repair = Some(repair::Repair {
+    state.records[0].repair = Some(repair::Repair { series: None,
         checks: vec![], attempt: 2, step: fault, solution: None,
     });
     apply_answer(&mut state, lesson, true, "2026-01-03T00:00:00Z").unwrap();
@@ -1287,4 +1287,120 @@ fn live_cold_numeric() {
     }
     runtime.stop().unwrap();
     assert_eq!(graded, 6, "Faltan comprobaciones independientes");
+}
+
+#[test]
+fn retention_boundaries_and_missed_day_survive_restart() {
+    use retention::{DAY, WEEK};
+    let lessons = curriculum().unwrap();
+    let lesson = lessons.iter().find(|l| l.id == "arithmetic-1").unwrap();
+    let origin = 1_700_000_000;
+    let mut state = guided_record(lesson, repair::Fault::Product);
+    let store = Store::new();
+    let pre = retention::before_task(lesson);
+    let answer = *pre.steps.as_ref().unwrap().1.last().unwrap() as i32;
+    state.records[0].repair.as_mut().unwrap().series = Some(retention::Series {
+        before: retention::Visit { at:origin-60, attempt:2 }, answer, passed:true,
+        start:None,day:None,week:None,
+    });
+    let mut competing = state.clone();
+    let other = lessons.iter().find(|l| l.id == "probability-1").unwrap();
+    apply_answer(&mut competing,other,false,"2026-01-04T00:00:00Z").unwrap();
+    assert_eq!(next_review(&lessons,&competing).unwrap().id, lesson.id);
+    let add = |state:&mut StudySnapshot, at:i64| {
+        let task = variants::next(lesson,state);
+        assert_ne!(task.question, pre.question);
+        let answer = *task.steps.as_ref().unwrap().1.last().unwrap() as i32;
+        apply_answer(state, lesson, true, "2026-12-01T00:00:00Z").unwrap();
+        let r = &mut state.records[0];
+        r.repair.as_mut().unwrap().checks.push(independent::Check {attempt:r.attempts,answer,passed:true});
+        retention::register(r,at);
+        write_at(&store.0,state).unwrap();
+        *state = read_at(&store.0).unwrap();
+    };
+    add(&mut state,origin-5);
+    add(&mut state,origin);
+    assert!(!retention::due(&state.records[0],origin-1));
+    assert!(!retention::due(&state.records[0],origin+DAY-1));
+    assert!(retention::due(&state.records[0],origin+DAY));
+    let mut late = state.clone();
+    add(&mut late,origin+WEEK+300);
+    let series = late.records[0].repair.as_ref().unwrap().series.as_ref().unwrap();
+    assert!(series.day.is_none() && series.week.is_some());
+    add(&mut state,origin+DAY);
+    assert!(!retention::due(&state.records[0],origin+WEEK-1));
+    assert!(retention::due(&state.records[0],origin+WEEK));
+    add(&mut state,origin+WEEK);
+    assert!(!retention::due(&state.records[0],origin+WEEK*2));
+    let series = state.records[0].repair.as_mut().unwrap().series.as_mut().unwrap();
+    series.week.as_mut().unwrap().at -= 1;
+    assert!(write_at(&store.0,&state).is_err());
+}
+
+#[cfg(windows)]
+#[test]
+#[ignore = "local persistent lab only, no simulated retention time"]
+fn live_retention_visit() {
+    assert_eq!(std::env::var("CEQIA_SELF_STUDY_LIVE").as_deref(), Ok("1"));
+    let root = PathBuf::from(std::env::var_os("CEQIA_RETENTION_LAB").unwrap()).canonicalize().unwrap();
+    assert_eq!(root.file_name().unwrap(), "retention-lab");
+    assert_eq!(fs::read_to_string(root.join("lab.marker")).unwrap().trim(), "CEQIA isolated numeric study");
+    let runtime = crate::local_inference::runtime();
+    assert!(!runtime.snapshot().unwrap().running);
+    let lessons = curriculum().unwrap();
+    let mut graded = 0;
+    for (id,fault) in [("arithmetic-1",repair::Fault::Product),("statistics-1",repair::Fault::Total),("statistics-2",repair::Fault::Order)] {
+        let path = root.join(id);
+        let lesson = lessons.iter().find(|l| l.id == id).unwrap();
+        if !path.exists() {
+            assert_eq!(std::env::var("CEQIA_LAB_INIT").as_deref(), Ok("1"));
+            let mut state = StudySnapshot::default();
+            apply_answer(&mut state,lesson,true,"2026-01-01T00:00:00Z").unwrap();
+            apply_answer(&mut state,lesson,false,"2026-01-02T00:00:00Z").unwrap();
+            state.records[0].repair = Some(repair::Repair {
+                series:None,checks:vec![],attempt:2,step:fault,
+                solution:resolver::solve(&variants::generate(lesson,0,true,None),None),
+            });
+            write_at(&path,&state).unwrap();
+        }
+        for _ in 0..7 {
+            let state = read_at(&path).unwrap();
+            let r = state.records.iter().find(|r| r.lesson_id == id).unwrap();
+            if r.repair.as_ref().and_then(|f| f.series.as_ref()).is_some_and(|s| s.start.is_some()) {
+                if !retention::due(r,retention::now()) { break; }
+            } else if std::env::var("CEQIA_LAB_INIT").as_deref() != Ok("1") { break; }
+            if !idle_snn::sample().is_some_and(|s| s.plugged_in && s.available_mib >= 6144) {
+                println!("Aplazado por recursos"); break;
+            }
+            let Some(next) = next_review(&lessons,&state) else { break };
+            if next.id != id && std::env::var("CEQIA_LAB_INIT").as_deref() != Ok("1") { break; }
+            let ticket = claim_review_at(&path,&COORDINATOR).unwrap().unwrap();
+            let result = tauri::async_runtime::block_on(run_cycle_at(
+                &path,crate::voice::session::VoiceSessionStore::default(), |_| {},ticket,true,
+            ));
+            COORDINATOR.schedule.lock().unwrap().finish(ticket,true);
+            let saved = result.unwrap();
+            let current = saved.records.iter().find(|r| r.lesson_id == next.id).unwrap();
+            println!("{id} {} {} attempts={} active={}",next.id,saved.phase,current.attempts,current.active);
+            if !matches!(saved.phase.as_str(),"completed"|"partial") { break; }
+            graded += 1;
+        }
+        let state = read_at(&path).unwrap();
+        println!("{id} {}",serde_json::to_string(&state.records.iter().find(|r| r.lesson_id == id).unwrap().repair).unwrap());
+    }
+    runtime.stop().unwrap();
+    println!("Evaluaciones realizadas {graded}");
+}
+
+#[test]
+fn guided_mean_rejects_correct_result_with_wrong_work() {
+    let lesson = curriculum().unwrap().into_iter().find(|l| l.id == "statistics-1").unwrap();
+    let fix = repair::Repair {series:None,attempt:2,step:repair::Fault::Total,checks:vec![],solution:None};
+    let task = variants::generate(&lesson,1,false,Some(&fix));
+    let answer = |sum| serde_json::json!({"choices":[{"message":{"content":serde_json::json!({
+        "lessonId":lesson.id,"calculo":"32 / 4 = 8","pasos":{"suma":sum,"cantidad":4,"media":8}
+    }).to_string()}}]});
+    assert_eq!(checked_answer(&answer(32),&task,0),Ok(true));
+    assert_eq!(checked_answer(&answer(31),&task,0),Ok(false));
+    assert_eq!(repair::diagnose(&task,&answer(31)),Some(repair::Fault::Total));
 }

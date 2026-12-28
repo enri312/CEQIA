@@ -132,6 +132,18 @@ pub(super) fn generate(
         let focus = repair.map_or("", |r| r.hint());
         task.guided_question = Some(format!("Primero, ¿cuánto es {y} × {z}? Después, ¿cuánto da sumar {x} al producto anterior?"));
         format!("{focus} Resolvé las dos preguntas en orden. En calculo escribí las dos igualdades resueltas. En pasos escribí solo los dos resultados numéricos en el mismo orden.")
+    } else if lesson.id == "statistics-1" && repair.is_some() {
+        let focus = repair.map_or("", |r| r.hint());
+        let left = (x + 8*d + 1) + (x-2);
+        let right = (x+1) + x;
+        task.guided_question = Some(format!("La lista tiene cuatro datos. Rust los agrupó en dos pares con subtotales {left} y {right}. ¿Cuánto vale {left} + {right}? Dividí ese total por cuatro para obtener la media."));
+        format!("{focus} Usá los subtotales verificados. En pasos completá suma, cantidad de datos originales y media.")
+    } else if matches!(repair.map(|r| r.step), Some(super::repair::Fault::Center))
+        && lesson.id == "statistics-2" {
+        median_sample.sort_unstable();
+        task.steps = Some(("mediana", vec![x + 4 * d]));
+        task.guided_question = Some(format!("¿Cuánto vale ({} + {}) ÷ 2?", median_sample[1], median_sample[2]));
+        format!("{} En pasos escribí únicamente el resultado final.", repair.unwrap().hint())
     } else if matches!(repair.map(|r| r.step), Some(super::repair::Fault::Order))
         && lesson.id == "statistics-2"
     {

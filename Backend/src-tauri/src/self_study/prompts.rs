@@ -13,7 +13,12 @@ pub(super) fn quiz_body(lesson: &Lesson, offset: usize) -> serde_json::Value {
         .map(|index| format!("{index}: {}", lesson.options[(index + offset) % 3]))
         .collect();
     if lesson.steps.is_some() || lesson.exact_text {
-        let (instruction, schema) = if let Some((fields, expected)) = &lesson.steps {
+        let (instruction, schema) = if lesson.id == "statistics-1" && lesson.guided_question.is_some() {
+            ("Mostrá las operaciones en calculo y registrá cada entero en su campo de pasos.".to_owned(),
+                serde_json::json!({"type":"object","properties":{
+                    "suma":{"type":"integer"},"cantidad":{"type":"integer"},"media":{"type":"integer"}},
+                    "required":["suma","cantidad","media"],"additionalProperties":false}))
+        } else if let Some((fields, expected)) = &lesson.steps {
             (format!("Primero escribí en calculo una operación matemática breve con su resultado para este ejercicio. Luego transcribí en pasos exactamente {} enteros en este orden: {fields}.", expected.len()),
                 serde_json::json!({"type":"array","items":{"type":"integer"},"minItems":expected.len(),"maxItems":expected.len()}))
         } else {
@@ -54,6 +59,17 @@ struct QuizAnswer {
     lesson_id: String,
     choice: usize,
 }
+pub(super) fn numeric_steps(task: &Lesson, steps: serde_json::Value) -> Option<Vec<usize>> {
+    if task.id == "statistics-1" && task.guided_question.is_some() && steps.is_object() {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Mean { suma: usize, cantidad: usize, media: usize }
+        let values: Mean = serde_json::from_value(steps).ok()?;
+        return Some(vec![values.suma, values.cantidad, values.media]);
+    }
+    serde_json::from_value(steps).ok()
+}
+
 pub(super) fn checked_answer(
     value: &serde_json::Value,
     lesson: &Lesson,
@@ -84,8 +100,8 @@ pub(super) fn checked_answer(
             return Err("Falta la operación del ejercicio".into());
         }
         if let Some((_, expected)) = &lesson.steps {
-            let actual: Vec<usize> = serde_json::from_value(answer.pasos)
-                .map_err(|_| "El ejercicio requiere pasos enteros")?;
+            let actual = numeric_steps(lesson, answer.pasos)
+                .ok_or("El ejercicio requiere pasos enteros")?;
             if actual.len() != expected.len() { return Err("Faltan pasos del ejercicio".into()); }
             return Ok(&actual == expected);
         }

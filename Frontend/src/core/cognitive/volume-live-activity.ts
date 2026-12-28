@@ -23,6 +23,20 @@ export function confirmedVolumeRecall(recall: BrainSnapshot["retrievedMemory"]):
   return new Set(recall.phase === "responded" && recall.contextMode === "full" && recall.responseId ? recall.ids : []);
 }
 
+function retentionOverview(study: SelfStudySnapshot) {
+  const series = study.records.flatMap(r => r.repair?.series?.start ? [r.repair] : []);
+  if (!series.length) return null;
+  const score = (which: "day" | "week") => {
+    const visits = series.flatMap(fix => {
+      const visit = fix.series?.[which];
+      return visit ? (fix.checks ?? []).filter(c => c.attempt === visit.attempt) : [];
+    });
+    return visits.length ? visits.filter(c=>c.passed).length + "/" + visits.length + " aciertos" : "sin medición";
+  };
+  return "Retención · " + series.length + (series.length === 1 ? " lección" : " lecciones")
+    + " · 24 h " + score("day") + " · 7 días " + score("week");
+}
+
 export function projectVolumeLiveActivity(native: boolean, source: SourceStatus, study: SelfStudySnapshot | null, receipt: ReadonlySet<string>, recall: BrainSnapshot["retrievedMemory"]) {
   const [label, detail, tone] = !native ? ["Solo vista previa", "El estado real está disponible en la aplicación de escritorio.", "quiet"]
     : source === "error" || source === "unavailable" ? ["Estado no disponible", "No se pudo verificar qué está haciendo CEQIA.", "attention"]
@@ -58,5 +72,7 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     : recall.phase === "sending" && recall.count > 0 ? "Hay recuerdos seleccionados. Falta confirmar si llegaron a la respuesta."
       : recall.phase === "prepared" && recall.count > 0 ? "Hay coincidencias en la búsqueda. Todavía no se incluyeron en ninguna respuesta."
         : null;
-  return { label, detail: focus ?? detail, tone, lastCompleted: native && Number.isFinite(end) ? clock.format(end) : null, latestExercise: native ? latestExercise : null, memory: native ? memory : null };
+  const overview = native && source === "ready" && study?.enabled
+    && ["completed","partial","idle"].includes(study.phase) ? retentionOverview(study) : null;
+  return { label, detail: focus ?? overview ?? detail, tone, lastCompleted: native && Number.isFinite(end) ? clock.format(end) : null, latestExercise: native ? latestExercise : null, memory: native ? memory : null };
 }

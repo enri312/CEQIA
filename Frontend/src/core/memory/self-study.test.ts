@@ -40,6 +40,17 @@ describe("autoestudio separado y recuperable", () => {
     for (const invalid of [[], [null], [{attempt:4,answer:15,passed:false}], [...tested.repair.checks,...tested.repair.checks]]) {
       expect(() => parseSelfStudySnapshot({...saved,records:[{...tested,repair:{...tested.repair,checks:invalid}}]})).toThrow();
     }
+    const t = 1800000000;
+    const series = {before:{at:t-120,attempt:2},answer:0,passed:false,start:{at:t,attempt:5},
+      day:{at:t+86400,attempt:6},week:{at:t+604800,attempt:7}};
+    const follow = {...tested, attempts:7,passes:6,repair:{...tested.repair,series,
+      checks:[4,5,6,7].map(attempt=>({attempt,answer:12,passed:true}))}};
+    const followView = (s:unknown) => selfStudyForCognitiveVolume(parseSelfStudySnapshot({...saved,
+      records:[{...follow,repair:{...follow.repair,series:s}}]}))[0].summary;
+    expect(followView(series)).toContain("Antes fallo · Después 2/2 · 24 h acierto a las 24 h 0 min · 7 días acierto a las 168 h 0 min");
+    expect(()=>followView({...series,week:{at:t+604799,attempt:7}})).toThrow();
+    expect(()=>followView({...series,day:series.week})).toThrow();
+    expect(()=>followView({...series,day:null})).toThrow();
     const live = { ...saved, phase:"consulting", retryLessonId:pending.lessonId };
     expect(parseSelfStudySnapshot(live).retryLessonId).toBe(pending.lessonId);
     expect(() => parseSelfStudySnapshot({...live, phase:"completed"})).toThrow();

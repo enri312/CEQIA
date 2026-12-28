@@ -47,6 +47,10 @@ export async function checkStudyCycle({blind,retry,click,rehearsal,evaluate,unti
           if (live) await screenshot("repaso-en-curso.png");
         }
       }
+      if (retry && ["partial","completed"].includes(stage) && (await read()).records[0]?.attempts === 2) {
+        await new Promise(resolve=>setTimeout(resolve,400));
+        return false;
+      }
       if (["error","deferred","partial","completed"].includes(stage)) return true;
       await new Promise(resolve=>setTimeout(resolve,stage==="idle" ? 1200 : 150));
     },"repaso programado",rehearsal ? 180000 : 900000);
@@ -66,9 +70,11 @@ export async function checkStudyCycle({blind,retry,click,rehearsal,evaluate,unti
       assert(trace.focus.includes("arithmetic-1"));
       assert(trace.gestures.some(([g])=>g==="retry"));
       assert.equal(saved.records[0].lessonId,"arithmetic-1");
+      assert.equal(saved.records[0].repair.series.before.attempt,2);
       assert.equal(saved.records[0].passes,1+Number(saved.records[0].lastPassed));
       assert(!("retryLessonId" in saved));
-      await until(()=>evaluate('document.querySelector(".volume-live-result")?.innerText.includes("Ejercicio registrado")'),"resultado en volumen",12000);
+      await until(()=>evaluate('document.querySelector(".volume-live-result")?.innerText.includes("'+
+        (saved.records[0].lastPassed ? 'Acierto con pista' : 'Ejercicio registrado')+'")'),"resultado en volumen",12000);
       const result = await evaluate('document.querySelector(".volume-live-result").innerText');
       console.log("Volumen",result);
       assert(result.includes(saved.records[0].title));
@@ -89,6 +95,13 @@ export async function checkStudyCycle({blind,retry,click,rehearsal,evaluate,unti
         const score = "Sin pistas · " + hits + "/" + i;
         await until(()=>evaluate('document.querySelector(".volume-live-result")?.innerText.includes('+JSON.stringify(score)+')'),score,12000);
         console.log(score,record.repair.checks);
+        if (i === 2 || !record.active) {
+          assert(record.repair.series.start.at > 0);
+          assert.equal(record.repair.series.day,null);
+          assert.equal(record.repair.series.week,null);
+          const visible = await evaluate('document.querySelector(".volume-live-result").innerText');
+          assert(visible.includes("24 h") && visible.includes("7 días") && visible.includes("Antes"));
+        }
         await showScore();
         await screenshot("sin-pistas-"+i+".png");
         await fs.writeFile(path.join(artifacts,"independent.json"),JSON.stringify(record.repair.checks));

@@ -39,7 +39,7 @@ pub(super) fn start(app: &AppHandle) -> bool {
                 let lesson = super::curriculum().unwrap().into_iter().find(|l| l.id == "arithmetic-1").unwrap();
                 super::apply_answer(&mut state, &lesson, true, "2026-01-01T00:00:00Z").unwrap();
                 super::apply_answer(&mut state, &lesson, false, "2026-01-02T00:00:00Z").unwrap();
-                state.records[0].repair = Some(super::repair::Repair {
+                state.records[0].repair = Some(super::repair::Repair { series: None,
                     checks: Vec::new(), attempt: 2, step: super::repair::Fault::Product,
                     solution: super::resolver::solve(&super::variants::generate(&lesson, 0, true, None), None),
                 });
@@ -47,8 +47,10 @@ pub(super) fn start(app: &AppHandle) -> bool {
             }
             let mut window = idle_snn::ReviewWindow::new(0, BACKGROUND_REVIEW_INTERVAL);
             let mut launches = 0;
-            for index in 1..=if blind { 70 } else { 30 } {
-                tokio::time::sleep(Duration::from_secs(2)).await;
+            let guided = blind || std::env::var("CEQIA_RETRY_FIXTURE").as_deref() == Ok("product");
+            for index in 1..=if guided { 90 } else { 30 } {
+                let delay = if launches > 0 { 650 } else { 2000 };
+                tokio::time::sleep(Duration::from_millis(delay)).await;
                 let runtime = crate::local_inference::runtime();
                 let busy = !super::COORDINATOR.current(0)
                     || runtime.foreground_pending()
@@ -72,9 +74,9 @@ pub(super) fn start(app: &AppHandle) -> bool {
                         super::launch_worker(app.clone(), ticket, true);
                         launches += 1;
                     }
-                    if !blind || launches >= 3 { break; }
+                    if launches >= (if blind { 4 } else if guided { 2 } else { 1 }) { break; }
                 }
-                if blind && launches > 0 && super::read_at(&root).is_ok_and(|s|
+                if guided && launches > 1 && super::read_at(&root).is_ok_and(|s|
                     matches!(s.phase.as_str(), "partial" | "error" | "deferred")) {
                     break;
                 }

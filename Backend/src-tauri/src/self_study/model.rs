@@ -26,6 +26,8 @@ pub(super) struct Lesson {
     pub(super) guided_question: Option<String>,
     #[serde(skip)]
     pub(super) blind: bool,
+    #[serde(skip)]
+    pub(super) baseline: bool,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

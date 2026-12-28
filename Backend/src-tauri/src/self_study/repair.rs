@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Repair {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) series: Option<super::retention::Series>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) checks: Vec<super::independent::Check>,
     pub(super) attempt: u32,
@@ -49,6 +51,7 @@ impl Repair {
     pub(super) fn valid(&self, r: &StudyRecord, lesson: &Lesson) -> bool {
         (fields(&r.lesson_id).contains(&self.step) || (self.step == ResultOnly
             && self.checks.iter().any(|c| c.attempt == self.attempt && !c.passed)))
+            && self.series.as_ref().is_none_or(|s| s.valid(lesson, r, &self.checks))
             && super::independent::valid(&self.checks, lesson, r)
             && self.attempt >= 2
             && self.attempt <= r.attempts
@@ -90,7 +93,7 @@ pub(super) fn diagnose(task: &Lesson, value: &serde_json::Value) -> Option<Fault
     let (_, expected) = task.steps.as_ref()?;
     let answer: serde_json::Value =
         serde_json::from_str(value.pointer("/choices/0/message/content")?.as_str()?).ok()?;
-    let actual: Vec<usize> = serde_json::from_value(answer.get("pasos")?.clone()).ok()?;
+    let actual = super::prompts::numeric_steps(task, answer.get("pasos")?.clone())?;
     if task.id == "statistics-2" && expected.len() == 1 {
         return (actual != *expected).then_some(Center);
     }

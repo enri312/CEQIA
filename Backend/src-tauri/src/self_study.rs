@@ -9,6 +9,7 @@ mod storage;
 pub(crate) mod transfer;
 mod variants;
 mod independent;
+mod retention;
 mod repair;
 mod resolver;
 
@@ -169,11 +170,26 @@ fn save_review(
     if !state.enabled || !may_save() {
         return Ok(AttemptOutcome::Cancelled);
     }
+    let at = retention::now();
+    if exercise.baseline {
+        let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id && retention::baseline(r))
+            .ok_or("Falta el diagnóstico para la prueba inicial")?;
+        let answer = response.as_ref().ok().and_then(independent::answer)
+            .ok_or("Prueba inicial incompleta")?;
+        let passed = independent::grade(exercise, answer, None).ok_or("Prueba inicial inválida")?;
+        record.repair.as_mut().unwrap().series = Some(retention::Series {
+            before: retention::Visit { at, attempt: record.attempts }, answer, passed,
+            start: None, day: None, week: None,
+        });
+        // The pretest never activates the failed lesson or consumes its guided variant.
+        write_at(root, &state)?;
+        return Ok(AttemptOutcome::Evaluated { state, passed });
+    }
     let assessment = match response {
         Ok(_) if exercise.blind => {
-            let source = state.records.iter().find(|r| r.lesson_id == lesson.id && independent::due(r))
+            let source = state.records.iter().find(|r| r.lesson_id == lesson.id && (independent::due(r) || retention::due(r, at)))
                 .ok_or("Falta el ejercicio corregido")?;
-            if variants::next(lesson, &state).question != exercise.question {
+            if variants::generate(lesson, source.attempts as usize - 1, true, None).question != exercise.question {
                 return Ok(AttemptOutcome::Cancelled);
             }
             let method = source.repair.as_ref().and_then(|f| f.solution.as_ref()).map(|s| s.method);
@@ -195,13 +211,15 @@ fn save_review(
                     let prior = record.repair.as_ref().and_then(|r| r.solution.as_ref());
                     let solution = resolver::solve(exercise, prior.map(|s| s.method));
                     let checks = record.repair.as_mut().map(|fix| std::mem::take(&mut fix.checks)).unwrap_or_default();
-                    repair::Repair { checks, attempt: record.attempts, step, solution }
+                    let series = record.repair.as_mut().and_then(|f| f.series.take());
+                    repair::Repair { series, checks, attempt: record.attempts, step, solution }
                 });
             }
             if let Some(answer) = blind_answer {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
                 let fix = record.repair.as_mut().ok_or("Falta la corrección de origen")?;
                 fix.checks.push(independent::Check { attempt: record.attempts, answer, passed });
+                retention::register(record, at);
             }
             if lesson.id == "statistics-3" {
                 let record = state.records.iter_mut().find(|r| r.lesson_id == lesson.id).unwrap();
@@ -269,7 +287,11 @@ async fn run_cycle_at(
     if !state.enabled || !COORDINATOR.current(ticket) {
         return Ok(state);
     }
-    let selected = if review { selected } else { plan(&lessons, &state) };
+    let selected = if review { selected } else {
+        let at = retention::now();
+        plan(&lessons, &state).into_iter().filter(|l| !state.records.iter().any(|r|
+            r.lesson_id == l.id && retention::pending(r).is_some() && !retention::due(r, at))).collect()
+    };
     let audit = CycleAudit::start(root);
     let result = study_selected_lessons(root, voice, emit, ticket, &selected, &state).await;
     if let Some(audit) = audit {
@@ -343,8 +365,19 @@ async fn study_selected_lessons(
             usize::from(uuid::Uuid::new_v4().as_bytes()[0]) % 3
         };
         let mut exercise = variants::next(lesson, progress);
-        exercise.blind = exercise.question != lesson.question && progress.records.iter()
-            .any(|r| r.lesson_id == lesson.id && independent::due(r));
+        if let Some(r) = progress.records.iter().find(|r| r.lesson_id == lesson.id) {
+            if retention::baseline(r) {
+                exercise = retention::before_task(lesson);
+            } else if retention::due(r, retention::now()) {
+                // Even a failed day-one visit must not inject guidance into the week test.
+                exercise = variants::generate(lesson, r.attempts as usize - 1, true, None);
+                exercise.blind = true;
+            } else if retention::pending(r).is_some() {
+                continue;
+            } else {
+                exercise.blind = exercise.question != lesson.question && independent::due(r);
+            }
+        }
         let mut retries_remaining = 1;
         let mut hint = None;
         let mut first_error = None;
@@ -369,7 +402,7 @@ async fn study_selected_lessons(
             let emit_status = emit.clone();
             let status_root = root.to_owned();
             match crate::local_inference::gemma_background_chat(
-                if exercise.blind { independent::request(&exercise) }
+                if exercise.blind || exercise.baseline { independent::request(&exercise) }
                 else { prompts::adaptive_request(&exercise, offset, hint, history) },
                 generation,
                 move || !COORDINATOR.current(ticket) || current_voice.is_active(),
@@ -620,10 +653,20 @@ pub(crate) fn spawn_self_study(app: AppHandle) {
 }
 
 fn next_review(lessons: &[model::Lesson], state: &StudySnapshot) -> Option<model::Lesson> {
+    let at = retention::now();
+    if let Some(r) = state.records.iter().filter(|r| retention::due(r, at)).min_by_key(|r| &r.studied_at) {
+        return lessons.iter().find(|l| l.id == r.lesson_id).cloned();
+    }
+    // Finish the immediate post-test before unrelated failures can starve it.
+    if let Some(r) = state.records.iter().filter(|r| independent::due(r)
+        && r.repair.as_ref().and_then(|f| f.series.as_ref()).is_some_and(|s| s.start.is_none()))
+        .min_by_key(|r| &r.studied_at) {
+        return lessons.iter().find(|l| l.id == r.lesson_id).cloned();
+    }
     // Look across all levels. The batch planner can hide a failed lesson
     // behind an unseen one in the same track.
     let failed = state.records.iter()
-        .filter(|r| !r.last_passed)
+        .filter(|r| !r.last_passed && retention::pending(r).is_none())
         .min_by_key(|r| (&r.studied_at, r.repair.is_none() && r.practice.is_empty(), &r.id));
     if let Some(record) = failed {
         // After repeated failures, give another topic one turn. Never block
@@ -638,11 +681,11 @@ fn next_review(lessons: &[model::Lesson], state: &StudySnapshot) -> Option<model
         }
         return lessons.iter().find(|l| l.id == record.lesson_id).cloned();
     }
-    if let Some(record) = state.records.iter().filter(|r| independent::due(r)).min_by_key(|r| &r.studied_at) {
+    if let Some(record) = state.records.iter().filter(|r| independent::due(r) && retention::pending(r).is_none()).min_by_key(|r| &r.studied_at) {
         return lessons.iter().find(|l| l.id == record.lesson_id).cloned();
     }
     plan(lessons, state).into_iter().find(|lesson| {
-        !state.records.iter().any(|record| record.lesson_id == lesson.id && record.active && record.last_passed)
+        !state.records.iter().any(|record| record.lesson_id == lesson.id && (retention::pending(record).is_some() || (record.active && record.last_passed)))
     })
 }
 
