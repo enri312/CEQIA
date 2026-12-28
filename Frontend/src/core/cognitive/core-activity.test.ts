@@ -67,6 +67,8 @@ describe("parseCoreActivitySnapshot", () => {
     expect(() => parseCoreActivitySnapshot({ ...procedureOnly, nodCalculations: 1, nodRecalled: 1 })).toThrow();
   });
   it("acepta el contrato cerrado y conserva la etiqueta heurística", () => {
+    expect(parseCoreActivitySnapshot({...raw,modelRequests:[0,0,0],modelTotals:[2,1,1]}).modelTotals).toEqual([2,1,1]);
+    expect(()=>parseCoreActivitySnapshot({...raw,modelTotals:[1,2]})).toThrow();
     expect(parseCoreActivitySnapshot({...raw,modelRequests:[2,1,1]}).modelRequests).toEqual([2,1,1]);
     expect(()=>parseCoreActivitySnapshot({...raw,modelRequests:[1,-1,2]})).toThrow();
     const parsed = parseCoreActivitySnapshot(raw);

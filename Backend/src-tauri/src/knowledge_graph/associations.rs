@@ -170,6 +170,21 @@ fn check_saved(content: &str, evidence: &[ValidatedEvidence]) -> Result<(), Stri
     Ok(())
 }
 
+// Regenerable Obsidian projection, never a source of authority.
+pub(crate) fn refresh_links(root:&Path) {
+    if let Err(error)=project_links(root){eprintln!("Obsidian: {error}");}
+}
+fn project_links(root:&Path)->Result<(),String>{
+    let (journal,head)=read_journal(root)?;
+    if journal.is_empty(){return Ok(())}
+    let content=source(root)?;
+    let pairs:Vec<_>=latest(&journal).into_values().filter(|r|!r.withdrawn && check_saved(&content,&r.evidence).is_ok())
+        .map(|r|[&r.evidence[0],&r.evidence[1]].map(|e| encode_hex_lower(Sha256::digest(e.record_id.as_bytes())))).collect();
+    let projection=serde_json::json!({"schemaVersion":1,"source":digest(content.as_bytes()),"head":head,"revision":journal.len(),"pairs":pairs});
+    crate::memory::atomic_replace_text_file(&root.join("memory/obsidian-links-v1.json"),&projection.to_string(),
+        &format!("{}.tmp",uuid::Uuid::new_v4()),"vínculos de Obsidian")
+}
+
 fn status_at(root: &Path) -> Result<AssociationStatus, String> {
     let (journal, _) = read_journal(root)?;
     let content = source(root).ok();
@@ -388,6 +403,7 @@ fn change_at(
     .map_err(|_| {
         "La relación se guardó, pero falló la auditoría final; actualice antes de repetir"
     })?;
+    refresh_links(root);
     drop(guard);
     status_at(root)
 }

@@ -215,6 +215,53 @@ async function walkNotes(directory, relative = "", result = [], depth = 0) {
   return result;
 }
 
+// Rust decides eligibility. Never infer edges from similar titles, nor
+// interpret manually written wiki links as approval.
+async function projectAssociations(memory, records, files) {
+  const view = await readJson(path.join(memory,"obsidian-links-v1.json"),"relaciones aprobadas");
+  if (!view) return;
+  if (view.schemaVersion !== 1 || !Number.isSafeInteger(view.revision) || view.revision < 1
+      || view.revision > 1000 || !Array.isArray(view.pairs) || view.pairs.length > view.revision)
+    fail("Proyección de relaciones inválida.");
+  const source = await readBounded(path.join(memory,"records.json"),SOURCE_LIMIT,"recuerdos");
+  if (!source || view.source !== "sha256:" + hash(source)) return;
+  const journal = path.join(memory,"associations-v1");
+  await noLinks(journal);
+  if (!await statOrMissing(journal)) return;
+  const entries = (await fs.readdir(journal)).filter(name=>name!=="writer.lock" && !name.endsWith(".tmp")).sort();
+  if (entries.length !== view.revision) return;
+  const active = new Map();
+  let previous = null;
+  for (const [i,name] of entries.entries()) {
+    if (name !== String(i+1).padStart(6,"0")+".json") return;
+    const bytes = await readBounded(path.join(journal,name),65536,"revisión de vínculos");
+    if (!bytes) return;
+    const row=JSON.parse(bytes.toString("utf8"));
+    if (row.schemaVersion!==1 || row.revision!==i+1 || row.previousSha256!==previous
+        || typeof row.withdrawn!=="boolean" || row.evidence?.length!==2) return;
+    previous="sha256:"+hash(bytes);
+    if (row.withdrawn) active.delete(row.associationId);
+    else active.set(row.associationId,row.evidence.map(e=>hash(e.recordId)).join("/"));
+  }
+  if (previous!==view.head) return;
+  const approved=new Set(active.values());
+  const titles=new Map(records.filter(r=>r.kind==="Conversación").map(r=>[hash(r.id),r.intention]));
+  const neighbors=new Map();
+  for (const pair of view.pairs) {
+    if (!Array.isArray(pair) || pair.length!==2 || !approved.has(pair.join("/"))
+        || pair[0]===pair[1] || !pair.every(id=>titles.has(id))) continue;
+    for (const [a,b] of [pair,[pair[1],pair[0]]]) {
+      if (!neighbors.has(a)) neighbors.set(a,new Set());
+      neighbors.get(a).add(b);
+    }
+  }
+  const note=id=>"Recuerdos registrados/"+id+".md";
+  for (const [id,others] of neighbors) {
+    const links=[...others].sort().map(target=>"- "+wiki(note(target),titles.get(target)));
+    files.set(note(id),files.get(note(id)).trimEnd()+"\n\n## Vínculos aprobados en CEQIA\n\n"+links.join("\n")+"\n");
+  }
+}
+
 async function prepare(dataRoot, options) {
   const memory = path.join(dataRoot, "memory");
   const [confirmedSource, automaticSource, profileSource, studySource] = await Promise.all([
@@ -320,6 +367,7 @@ async function prepare(dataRoot, options) {
     const technical = text.slice(at + 1).split("\n").map(line => "> " + line).join("\n");
     files.set(relative, readable + "\n\n> [!info]- Registro técnico\n" + technical);
   }
+  await projectAssociations(memory,confirmed,files);
   return { files, memoryPath: memory, confirmedCount: confirmed.length, automaticCount: automatic.length, profileCount: profile.length, studyCount: study.length, legacyNoteCount: legacy.length };
 }
 

@@ -12,6 +12,7 @@ mod reconsolidation;
 mod records;
 mod retention;
 mod storage;
+pub(crate) use storage::atomic_replace_text_file;
 pub(crate) mod contrast_decisions;
 mod validation;
 
@@ -560,6 +561,9 @@ pub(crate) fn save_memory(
         "MEMORY_SAVED",
         || records::save_prepared_at(&path, &content, sessions.len()),
     )?;
+    if let Ok(root) = crate::util::ceqia_data_root_path(&app) {
+        crate::knowledge_graph::refresh_links(&root);
+    }
     Ok(path.display().to_string())
 }
 

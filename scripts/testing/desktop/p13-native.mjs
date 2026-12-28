@@ -39,6 +39,15 @@ await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
+const thousand = process.argv.includes("--thousand");
+if(thousand && !contrast){
+  records[0].intention+=" Aurora";
+  for(let i=0;i<998;i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+}
+if(thousand){
+  const counters=process.env.CEQIA_TEST_USAGE_FILE;
+  if(counters) await fs.copyFile(counters,path.join(data,"model-requests-v1.json"));
+}
 if (contrast) {
   records.splice(0, records.length, {...records[0],kind:"Enseñanza",memoryType:"semantic",
     intention:"Proyecto Mirlo",summary:"El código del pedido es JADE-39."});
@@ -46,7 +55,7 @@ if (contrast) {
   for (const [id,value] of [["uno","activo"],["dos","inactivo"]]) {
     records.push({...records[0],id,intention:"Proyecto Delta",summary:"El estado es "+value+"."});
   }
-  for(let i=0;i<500;i++){
+  for(let i=0;i<(thousand?996:500);i++){
     records.splice(0,0,{...records[0],id:"extra-"+i,intention:"Archivo auxiliar "+i,summary:"La cantidad es "+i+"."});
   }
   await fs.mkdir(path.join(data,"workspace"),{recursive:true});
@@ -170,6 +179,12 @@ async function session(stage) {
         await click(task==='flow'?'button[aria-label="Flujo cognitivo"]':'button[aria-label="Conversación con CEQIA"]');
       }
     };
+    if(thousand){
+      const snap=await evaluate('__TAURI_INTERNALS__.invoke("core_activity_snapshot")');
+      console.log("usage",stage,snap.modelRequests,snap.modelTotals);
+      assert.deepEqual(snap.modelRequests,[0,0,0]);
+      assert.deepEqual(snap.modelTotals,process.env.CEQIA_TEST_USAGE_FILE?[2,1,1]:[0,0,0]);
+    }
     if (studyCycle) {
       const { checkStudyCycle } = await import('./study-cycle-native.mjs');
       return await checkStudyCycle({blind,retry,click,rehearsal,evaluate,until,go,screenshot,data,artifacts});
@@ -267,12 +282,13 @@ async function session(stage) {
       const before=await history();
       assert.equal(before.exchangeCount,results.length);
       await evaluate('document.querySelector('+JSON.stringify(input)+').focus()');
-      await send('Input.insertText',{text:'¿Qué vínculos confirmados tengo sobre Rust?'});
+      await send('Input.insertText',{text:thousand && ['on','restored'].includes(expected)?'¿Qué recuerdos están relacionados con Aurora?':'¿Qué vínculos confirmados tengo sobre Rust?'});
       if(avatar) await click('.avatar-chat button[type=submit]');
       else await until(()=>evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'),'revisión de chat');
       const detail=avatar?'.avatar-chat pre':'.payload-detail pre';
       const payload=await until(()=>evaluate('document.querySelector('+JSON.stringify(detail)+')?.textContent'),"vista previa");
-      for(const record of records) assert.equal(payload.includes(record.intention),expected!=='off',payload);
+      if(thousand) assert(!payload.includes("Distractor"));
+      for(const record of records.slice(0,2)) assert.equal(payload.includes(record.intention),expected!=='off',payload);
       assert.equal(payload.includes('RECUERDOS LOCALES RECUPERADOS'),expected!=='off');
       await click(avatar?'.avatar-chat section button':'.review-actions .primary');
       // The chat window only keeps the last twelve messages on screen.
@@ -288,7 +304,7 @@ async function session(stage) {
       console.log(surface,expected,answer);
       if(expected==='on'||expected==='restored'){
         assert.match(answer,/Vínculo aprobado entre/);
-        for(const record of records) assert.ok(answer.includes(record.intention));
+        for(const record of records.slice(0,2)) assert.ok(answer.includes(record.intention));
         assert.equal(answer.match(/cita «Rust»/g)?.length,2);
       }else{
         assert.match(answer,expected==='off'?/necesito dos episodios/:/No consta un vínculo aprobado/);

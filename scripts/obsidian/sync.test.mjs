@@ -522,3 +522,39 @@ test("Obsidian folds technical evidence without rewriting the source", async t =
   assert(technical.includes(sha));
   assert.deepEqual(await snapshot(f.memoryRoot),before);
 });
+
+test("vínculos recíprocos solo para una proyección vigente y aprobada",async t=>{
+  const f=await fixture(t);
+  const records=["a","b"].map(id=>({...confirmed(id),kind:"Conversación",memoryType:"episodic",intention:"Episodio "+id}));
+  const source=path.join(f.memoryRoot,"records.json");
+  await json(source,records);
+  const directory=path.join(f.memoryRoot,"associations-v1");
+  const view={schemaVersion:1,revision:1,source:"sha256:"+hash(await fs.readFile(source)),pairs:[[hash("a"),hash("b")]]};
+  const file=path.join(f.memoryRoot,"obsidian-links-v1.json");
+  const row={schemaVersion:1,revision:1,associationId:"test",previousSha256:null,withdrawn:false,evidence:records.map(r=>({recordId:r.id}))};
+  const writeRevision=async()=>{
+    const entry=path.join(directory,String(row.revision).padStart(6,"0")+".json");
+    await json(entry,row);
+    view.head="sha256:"+hash(await fs.readFile(entry));
+    view.revision=row.revision;
+    await json(file,view);
+  };
+  const check=async count=>{
+    await syncObsidianVault(f);
+    const found=containing(await notes(f.managed),"## Vínculos aprobados");
+    assert.equal(found.length,count);
+    for(const [name,content] of found){
+      const other=name.includes(hash("a"))?"b":"a";
+      assert(content.includes(hash(other)+"|Episodio "+other+"]]"));
+    }
+  };
+  await writeRevision();
+  await check(2);
+  await json(source,[records[0],{...records[1],intention:"Cambio"}]);
+  await check(0);
+  await json(source,records);
+  await check(2);
+  Object.assign(row,{revision:2,previousSha256:view.head,withdrawn:true});
+  await writeRevision();
+  await check(0);
+});

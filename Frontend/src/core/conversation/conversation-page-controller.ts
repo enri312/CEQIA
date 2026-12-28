@@ -103,6 +103,24 @@ export function createConversationPage(
 ) {
   const correctionQuestion = /^¿?(?:qu[eé] corregimos|(?:recordame|recu[eé]rdame|decime|dime|cu[aá]l (?:es|era|fue)) (?:lo|el|la)(?: (?:c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad))? que corregimos)(?: (?:hoy|ayer))?[?.]?$/iu;
   const field = /^(?:el |la )?(c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad)(?:: | es )/iu;
+  const associationQuestion = /^¿?(?:qu[eé] )?(?:(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre|recuerdos (?:est[aá]n )?relacionados con) ([\p{L}\p{N}]{2,60})[?.]?$/iu;
+  const episodes = (input: ConversationPageInputs) => input.memories.filter(m => m.id && m.kind === "Conversación" && memoryCanEnterContext(m));
+  async function related(cards: ReturnType<typeof episodes>, topic: string) {
+    type Edge = {withdrawn:boolean; sourcesCurrent:boolean; evidence:{recordId:string}[]};
+    const graph = await invoke<{associations: Edge[]}>("knowledge_graph_associations");
+    const byId = new Map(cards.map((m,i) => [m.id,i]));
+    const found = new Set<number>();
+    for (const edge of graph.associations) {
+      if (edge.withdrawn || !edge.sourcesCurrent || edge.evidence.length !== 2) continue;
+      const [a,b] = edge.evidence.map(e => byId.get(e.recordId));
+      if (a === undefined || b === undefined) continue;
+      if (![a,b].some(i => cards[i].intention.toLowerCase().split(/[^\p{L}\p{N}]+/u).includes(topic))) continue;
+      found.add(a);
+      found.add(b);
+    }
+    if (found.size > 4) throw new Error("Hay varias relaciones. Indicá un tema más preciso.");
+    return [...found];
+  }
   const shortlist = new Set<string>();
   function correctionCards(input: ConversationPageInputs) {
     const requested = input.draft.match(/ (c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad) que corregimos/iu)?.[1].toLowerCase().replace("codigo","código");
@@ -112,20 +130,20 @@ export function createConversationPage(
         && m.kind === "Enseñanza" && !m.studyLearning && !m.automaticLearning;
     });
   }
-  async function findCorrections(input: ConversationPageInputs, cards: ReturnType<typeof correctionCards>) {
+  async function findCandidates(input: ConversationPageInputs, cards: ReturnType<typeof correctionCards>, topic?: string) {
     const draft = input.draft;
     const revision = hybridRevision;
     const keys = cards.map(memoryContentKey);
-    const topics = cards.map(m => [m.intention, m.summary!.match(field)![1].toLowerCase().replace("codigo","código")]);
+    const topics = topic ? [] : cards.map(m => [m.intention, m.summary!.match(field)![1].toLowerCase().replace("codigo","código")]);
     const when = draft.trim().match(/ (hoy|ayer)[?.]?$/iu)?.[1].toLowerCase() ?? "";
     hybridPending = true;
     review = null;
     shortlist.clear();
     try {
-      const indices = await invoke<number[]>("correction_indexes", { topics, when });
+      const indices = topic ? await related(cards,topic) : await invoke<number[]>("correction_indexes", { topics, when });
       const current = read();
       if (disposed || !includeMemory || revision !== hybridRevision || current.provider !== "llamacpp"
-        || current.draft !== draft || JSON.stringify(correctionCards(current).map(memoryContentKey)) !== JSON.stringify(keys)) return;
+        || current.draft !== draft || JSON.stringify((topic ? episodes(current) : correctionCards(current)).map(memoryContentKey)) !== JSON.stringify(keys)) return;
       for (const index of indices) shortlist.add(keys[index]);
       review = prepare(current);
       current.onMemoryRetrieval(review.retrieval);
@@ -283,6 +301,12 @@ export function createConversationPage(
       : undefined;
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
+    if (includeMemory && input.provider === "llamacpp" && shortlist.size && associationQuestion.test(scope.trim())) {
+      const matches = episodes(input).filter(m => shortlist.has(memoryContentKey(m))).map(memory => ({
+        memory, score: 1, matchedTerms: [] as string[], reason: "Relación aprobada y vigente",
+      }));
+      return { history, query, matches, hybridActive: false };
+    }
     if (includeMemory && input.provider === "llamacpp" && !followup && correctionQuestion.test(scope.trim())) {
       const eligible = correctionCards(input);
       const chosen = eligible.length <= 4 ? eligible : eligible.filter(m => shortlist.has(memoryContentKey(m)));
@@ -572,10 +596,15 @@ export function createConversationPage(
         }
         if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active && !workspace) {
           error = "";
+          const topic = associationQuestion.exec(input.draft.trim())?.[1];
+          if (includeMemory && input.provider === "llamacpp" && topic) {
+            void findCandidates(input, episodes(input), topic.toLowerCase());
+            break;
+          }
           if (includeMemory && input.provider === "llamacpp" && correctionQuestion.test(input.draft.trim())) {
             const cards = correctionCards(input);
             if (cards.length > 4) {
-              void findCorrections(input, cards);
+              void findCandidates(input, cards);
               break;
             }
           }

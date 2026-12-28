@@ -135,6 +135,10 @@ pub fn run() {
         .setup(move |app| {
             #[cfg(target_os = "linux")]
             linux_lifecycle::install(app.handle().clone())?;
+            if let Ok(root) = util::ceqia_data_root_path(app.handle()) {
+                local_inference::usage::initialize(root.clone());
+                std::thread::spawn(move || knowledge_graph::refresh_links(&root));
+            }
             avatar::configure_asset_scope(app.handle())?;
             local_knowledge_bridge::install(app.handle().clone());
             let window_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png"))?;

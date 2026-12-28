@@ -102,7 +102,7 @@ pub(super) fn nul_terminated_path(path: &Path) -> Vec<u16> {
     path.as_os_str().encode_wide().chain(Some(0)).collect()
 }
 
-pub(super) fn atomic_replace_text_file(
+pub(crate) fn atomic_replace_text_file(
     destination: &Path,
     content: &str,
     temporary_extension: &str,

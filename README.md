@@ -24,7 +24,9 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**[Memoria y uso de modelos](docs/architecture/P12_CONTRASTE_NOD.md#recuperación-entre-cientos-de-fichas)** · Conversación y el avatar localizaron la corrección aprobada entre 504 fichas de prueba. El Volumen Cognitivo muestra solicitudes por sesión a Gemma, LFM3 y Qwen. Las respuestas conservan las citas sin mostrar la línea SHA-256. Obsidian pliega el registro técnico de las notas generadas.
+**[Memoria asociativa y Obsidian](docs/architecture/P13_VINCULOS_USO.md)** · «¿Qué recuerdos están relacionados con Aurora?» recupera ambos episodios de una relación aprobada aunque solo uno mencione el tema. La sincronización crea enlaces recíprocos en Obsidian. El Volumen Cognitivo distingue las solicitudes de la sesión y el total guardado de Gemma, LFM3 y Qwen.
+
+**[Memoria y uso de modelos](docs/architecture/P12_CONTRASTE_NOD.md#recuperación-entre-cientos-de-fichas)** · Conversación y el avatar localizaron la corrección aprobada entre 1.000 fichas de prueba. El Volumen Cognitivo muestra solicitudes por sesión y acumuladas de Gemma, LFM3 y Qwen. Las respuestas conservan las citas sin mostrar la línea SHA-256. Obsidian pliega el registro técnico de las notas generadas.
 
 **[Correcciones entre conversaciones y avatar](docs/architecture/P12_CONTRASTE_NOD.md#recordar-una-corrección-desde-el-avatar)** · Tras aprobar una versión en Conversación, probá «Recordame lo que corregimos» en el chat del avatar. Revisá las fichas y autorizá la lectura local. CEQIA comprueba la evidencia otra vez y cita las versiones. También admite «¿Qué corregimos hoy?» y «¿Qué corregimos ayer?».
 

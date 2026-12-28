@@ -49,7 +49,10 @@ export function volumeActivityFrame(activity: CoreActivitySnapshot | null, statu
   const outputs = activity?.regions.find(region => region.id === "output")?.eventCount ?? 0;
   const eventCount = activity?.windowEventCount ?? 0;
   const calls = activity?.modelRequests;
-  const session = calls ? " · SOLICITUDES SESIÓN · GEMMA " + calls[0] + " · LFM3 " + calls[1] + " · QWEN " + calls[2] : "";
+  const totals = activity?.modelTotals;
+  const session = calls ? " · SOLICITUDES " + (totals ? "SESIÓN/TOTAL" : "SESIÓN")
+    + ["GEMMA","LFM3","QWEN"].map((name,i) => " · " + name + " " + calls[i] + (totals ? "/" + totals[i] : "")).join("")
+    + (totals === null ? " · TOTAL NO DISPONIBLE" : "") : "";
   const procedures = activity?.nodCalculations
     ? " · NOD → RUST " + activity.nodCalculations + " · CORRECCIONES REUTILIZADAS " + activity.nodRecalled : "";
   const plans = activity?.nodPlans

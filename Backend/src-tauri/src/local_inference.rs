@@ -3,6 +3,7 @@
 mod priority;
 mod resources;
 mod specialists;
+pub(crate) mod usage;
 
 // Session counters: HTTP generation attempts, excluding health and model probes.
 static REQUESTS: [std::sync::atomic::AtomicUsize; 3] =
@@ -12,6 +13,7 @@ pub(crate) fn model_requests() -> [usize; 3] {
 }
 fn count_request(index: usize) {
     REQUESTS[index].fetch_add(1, Ordering::Relaxed);
+    usage::record(index);
 }
 
 use priority::{ForegroundIntent, RequestPriority};
@@ -1524,6 +1526,8 @@ mod tests {
     #[ignore = "real installed Gemma/llama.cpp, Ollama idle; no canonical memory writes"]
     fn live_three_model_budget() {
         let initial = super::model_requests();
+        let profile = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        super::usage::initialize(profile.clone());
         let runtime = super::runtime();
         struct Cleanup(Arc<LocalInferenceRuntime>);
         impl Drop for Cleanup {
@@ -1557,6 +1561,8 @@ mod tests {
         let calls: [usize; 3] = std::array::from_fn(|i| super::model_requests()[i] - initial[i]);
         println!("Gemma, LFM3, Qwen: {calls:?}");
         assert_eq!(calls, [2, 1, 1]);
+        assert_eq!(super::usage::totals(),Some([2,1,1]));
+        println!("Usage profile {}",profile.display());
         assert_eq!(runtime.snapshot().unwrap(), before);
         runtime.stop().unwrap();
         assert!(!port_occupied());

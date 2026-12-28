@@ -103,7 +103,7 @@ fn direct_confirmed_links(request: &CloudRequest, root: impl FnOnce() -> Result<
         return None;
     }
     static QUESTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
+        regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre|recuerdos (?:est[aá]n )?relacionados con) ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
     });
     if !QUESTION.is_match(request.message.trim()) {
         return nod_evidence::contrast::memory_only(request,root);
