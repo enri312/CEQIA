@@ -239,20 +239,99 @@ pub(crate) fn reviewed_links(root: &Path, titles: &[String], topic: &str) -> Res
             }
         }
     }
-    let mut replies = Vec::new();
+    let mut approved = BTreeMap::new();
     for edge in active_edges(root, &content)? {
-        let [first, second] = edge.evidence.as_slice() else { continue };
-        let (Some(a), Some(b)) = (visible.get(first.record_id.as_str()), visible.get(second.record_id.as_str())) else { continue };
-        let has_topic = |title: &str| title.to_lowercase().split(|c: char| !c.is_alphanumeric())
-            .any(|word| word == topic);
-        if !has_topic(a) && !has_topic(b) { continue; }
+        let [first, second] = edge.evidence.as_slice() else {
+            continue;
+        };
+        let (Some(a), Some(b)) = (
+            visible.get(first.record_id.as_str()),
+            visible.get(second.record_id.as_str()),
+        ) else {
+            continue;
+        };
         let quote = |title: &str, e: &ValidatedEvidence| {
             let span = &title[e.start_byte..e.end_byte];
-            format!("ficha «{}» (cita «{}»)", title.replace(['\r','\n'], " "), span.replace(['\r','\n'], " "))
+            format!(
+                "ficha «{}» (cita «{}»)",
+                title.replace(['\r', '\n'], " "),
+                span.replace(['\r', '\n'], " ")
+            )
         };
-        replies.push(format!("Vínculo aprobado entre la {} y la {}.", quote(a, first), quote(b, second)));
+        let key = (
+            std::cmp::min(a.as_str(), b.as_str()),
+            std::cmp::max(a.as_str(), b.as_str()),
+        );
+        let (a, b) = if a < b {
+            (quote(a, first), quote(b, second))
+        } else {
+            (quote(b, second), quote(a, first))
+        };
+        approved.insert(key, format!("Vínculo aprobado entre la {a} y la {b}."));
     }
-    Ok(replies)
+    Ok(explain(&approved, topic))
+}
+
+fn explain(edges: &BTreeMap<(&str, &str), String>, topic: &str) -> Vec<String> {
+    static TERMS: std::sync::LazyLock<Vec<Vec<String>>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!(
+            "../../../../Frontend/src/core/memory/association-terms.json"
+        ))
+        .expect("association terms")
+    });
+    let group = TERMS.iter().find(|g| g.iter().any(|term| term == topic));
+    let mut paths = std::collections::BTreeSet::new();
+    let mut citations = std::collections::BTreeSet::new();
+    for (&(a, b), line) in edges {
+        for (start, via) in [(a, b), (b, a)] {
+            let Some(word) = start
+                .to_lowercase()
+                .split(|c: char| !c.is_alphanumeric())
+                .find(|w| *w == topic || group.is_some_and(|g| g.iter().any(|t| t == w)))
+                .map(str::to_owned)
+            else {
+                continue;
+            };
+            citations.insert(line.clone());
+            if word != topic {
+                paths.insert(format!("Busqué «{topic}» también como «{word}»."));
+            }
+            for (&(x, y), next) in edges {
+                let end = if x == via {
+                    y
+                } else if y == via {
+                    x
+                } else {
+                    continue;
+                };
+                if end == start || edges.contains_key(&(start.min(end), start.max(end))) {
+                    continue;
+                }
+                citations.insert(next.clone());
+                paths.insert(format!("Relación indirecta de «{}» con «{}» a través de «{}». No consta un vínculo directo entre los extremos.",start.replace(['\r','\n']," "),end.replace(['\r','\n']," "),via.replace(['\r','\n']," ")));
+            }
+        }
+    }
+    paths.into_iter().chain(citations).collect()
+}
+
+#[test]
+fn indirect_requires_both_edges_and_stops_after_two_hops() {
+    let mut edges = BTreeMap::from([
+        (("Equipo portátil", "Puente"), "uno".into()),
+        (("Destino", "Puente"), "dos".into()),
+        (("Destino", "Final"), "tres".into()),
+    ]);
+    let text = explain(&edges, "notebook").join(" ");
+    assert!(
+        text.contains("indirecta")
+            && text.contains("uno")
+            && text.contains("dos")
+            && !text.contains("tres")
+    );
+    edges.remove(&("Destino", "Puente"));
+    assert!(!explain(&edges, "notebook").join(" ").contains("Destino"));
+    assert!(explain(&edges, "libreta").is_empty());
 }
 
 struct WriterLock {

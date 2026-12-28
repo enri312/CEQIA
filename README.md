@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Conexiones indirectas y Obsidian](docs/architecture/P13_VINCULOS_USO.md#conexiones-indirectas)** · Probá «¿Qué recuerdos están relacionados con notebook?». CEQIA busca también «portátil», explica el episodio intermedio y cita cada vínculo aprobado. En Obsidian, las rutas se consultan desde la nota de origen sin crear una arista ficticia entre los extremos.
+
 **[Memoria asociativa y Obsidian](docs/architecture/P13_VINCULOS_USO.md)** · «¿Qué recuerdos están relacionados con Aurora?» recupera ambos episodios de una relación aprobada aunque solo uno mencione el tema. La sincronización crea enlaces recíprocos en Obsidian. El Volumen Cognitivo distingue las solicitudes de la sesión y el total guardado de Gemma, LFM3 y Qwen.
 
 **[Memoria y uso de modelos](docs/architecture/P12_CONTRASTE_NOD.md#recuperación-entre-cientos-de-fichas)** · Conversación y el avatar localizaron la corrección aprobada entre 1.000 fichas de prueba. El Volumen Cognitivo muestra solicitudes por sesión y acumuladas de Gemma, LFM3 y Qwen. Las respuestas conservan las citas sin mostrar la línea SHA-256. Obsidian pliega el registro técnico de las notas generadas.

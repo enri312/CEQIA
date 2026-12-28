@@ -39,10 +39,16 @@ await fs.mkdir(path.join(data, 'memory'), { recursive: true });
 const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `Experiencia nativa ${id.toUpperCase()}: aprender Rust`,
   startedAt: '2026-11-15T12:00:00Z', finishedAt: '2026-11-15T12:05:00Z',
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
-const thousand = process.argv.includes("--thousand");
+const indirect=process.argv.includes("--indirect");
+const thousand = indirect || process.argv.includes("--thousand");
 if(thousand && !contrast){
   records[0].intention+=" Aurora";
-  for(let i=0;i<998;i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  if(indirect){
+    records[0].intention="Equipo portátil Aurora";
+    records[1].intention="Aurora y el registro Cedro";
+    records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
+  }
+  for(let i=0;i<(indirect?4997:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -126,7 +132,7 @@ async function session(stage) {
 
   let launchError; child.on('error', error => { launchError = error; });
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function until(read, label, timeout = 20000) {
+  async function until(read, label, timeout = indirect ? 90000 : 20000) {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
       if (launchError) throw launchError;
@@ -248,6 +254,19 @@ async function session(stage) {
         const { checkMeasures } = await import('./p08-measures.mjs');
         return await checkMeasures({ evaluate, send, until, click, screenshot, data, artifacts });
       }
+      if(indirect){
+        const graph=await evaluate('window.__TAURI_INTERNALS__.invoke("knowledge_graph_snapshot").then(g=>g.nodes.filter(n=>["a","b","c"].includes(n.lifecycle.recordId)))');
+        for(const [expectedRevision,a,b,quote] of [[0,"a","b","Aurora"],[1,"b","c","Cedro"]]){
+          const evidence=[a,b].map(recordId=>{
+            const node=graph.find(n=>n.lifecycle.recordId===recordId);
+            return {recordId,recordVersion:node.recordVersion,recordSha256:node.lifecycle.recordSha256,quote};
+          });
+          await evaluate('__TAURI_INTERNALS__.invoke("confirm_knowledge_graph_association",'+JSON.stringify({expectedRevision,confirmed:true,evidence})+')');
+        }
+        assert.equal((await status()).revision,2);
+        await fs.cp(path.join(data,"memory"),path.join(artifacts,"approved","memory"),{recursive:true});
+        return;
+      }
       await go('flow');
       await until(() => evaluate('document.querySelectorAll(".memory-associations select").length===2'), 'fuentes nativas');
       for (const [index, id] of ['a', 'b'].entries()) {
@@ -266,7 +285,7 @@ async function session(stage) {
       return;
     }
     const state=await status();
-    assert.equal(state.revision,stage==='restart'?1:3);
+    assert.equal(state.revision,indirect?(stage==='restart'?2:4):stage==='restart'?1:3);
     assert.equal(state.associations[0].sourcesCurrent,stage!=='changed');
     const ask=async (surface,expected)=>{
       const avatar=surface==='avatar';
@@ -282,14 +301,14 @@ async function session(stage) {
       const before=await history();
       assert.equal(before.exchangeCount,results.length);
       await evaluate('document.querySelector('+JSON.stringify(input)+').focus()');
-      await send('Input.insertText',{text:thousand && ['on','restored'].includes(expected)?'¿Qué recuerdos están relacionados con Aurora?':'¿Qué vínculos confirmados tengo sobre Rust?'});
+      await send('Input.insertText',{text:indirect?"¿Qué recuerdos están relacionados con notebook?":thousand && ['on','restored'].includes(expected)?'¿Qué recuerdos están relacionados con Aurora?':'¿Qué vínculos confirmados tengo sobre Rust?'});
       if(avatar) await click('.avatar-chat button[type=submit]');
       else await until(()=>evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'),'revisión de chat');
       const detail=avatar?'.avatar-chat pre':'.payload-detail pre';
       const payload=await until(()=>evaluate('document.querySelector('+JSON.stringify(detail)+')?.textContent'),"vista previa");
       if(thousand) assert(!payload.includes("Distractor"));
-      for(const record of records.slice(0,2)) assert.equal(payload.includes(record.intention),expected!=='off',payload);
-      assert.equal(payload.includes('RECUERDOS LOCALES RECUPERADOS'),expected!=='off');
+      if(!indirect) for(const record of records.slice(0,2)) assert.equal(payload.includes(record.intention),expected!=='off',payload);
+      if(!indirect) assert.equal(payload.includes('RECUERDOS LOCALES RECUPERADOS'),expected!=='off');
       await click(avatar?'.avatar-chat section button':'.review-actions .primary');
       // The chat window only keeps the last twelve messages on screen.
       const current=await until(async()=>{
@@ -302,7 +321,15 @@ async function session(stage) {
         'Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent';
       await until(async()=>await evaluate(rendered)===answer,'respuesta visible '+surface);
       console.log(surface,expected,answer);
-      if(expected==='on'||expected==='restored'){
+      if(indirect){
+        if(["on","restored"].includes(expected)){
+          assert(answer.includes("Relación indirecta") && answer.includes("portátil") && answer.includes("ventilador"),answer);
+          assert.equal(answer.match(/Vínculo aprobado entre/g)?.length,2);
+        }else{
+          assert(!answer.includes("ventilador") && !answer.includes("Relación indirecta"),answer);
+          if(expected==="withdrawn")assert(answer.includes("Vínculo aprobado entre"));
+        }
+      }else if(expected==='on'||expected==='restored'){
         assert.match(answer,/Vínculo aprobado entre/);
         for(const record of records.slice(0,2)) assert.ok(answer.includes(record.intention));
         assert.equal(answer.match(/cita «Rust»/g)?.length,2);
@@ -315,6 +342,13 @@ async function session(stage) {
     };
     const both=async expected=>{await ask('chat',expected);await ask('avatar',expected)};
     const change=async (action,revision)=>{
+      if(indirect){
+        const edge=(await status()).associations.find(a=>a.evidence.some(e=>e.recordId==="c"));
+        const request={id:edge.id,withdrawn:revision===2,expectedRevision:revision,confirmed:true};
+        await evaluate('__TAURI_INTERNALS__.invoke("set_knowledge_graph_association_withdrawn",'+JSON.stringify(request)+')');
+        assert.equal((await status()).revision,revision+1);
+        return;
+      }
       await go('flow');
       await until(()=>evaluate('document.querySelector(".memory-associations article button")?.textContent==='+JSON.stringify(action)),action);
       await clickText(action);

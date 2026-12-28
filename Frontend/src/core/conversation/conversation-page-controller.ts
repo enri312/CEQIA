@@ -1,3 +1,4 @@
+import associationTerms from "../memory/association-terms.json";
 import { invoke } from "@tauri-apps/api/core";
 import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
 import type { CloudRequest, CloudResponse, CloudStatus, ConversationMessage, HybridRetrievalPreview, HybridRetrievalRequest, SendAuthorization } from "./conversation-contracts";
@@ -110,13 +111,22 @@ export function createConversationPage(
     const graph = await invoke<{associations: Edge[]}>("knowledge_graph_associations");
     const byId = new Map(cards.map((m,i) => [m.id,i]));
     const found = new Set<number>();
+    const terms = associationTerms.find(group => group.includes(topic)) ?? [topic];
+    const edges: [number, number][] = [];
     for (const edge of graph.associations) {
       if (edge.withdrawn || !edge.sourcesCurrent || edge.evidence.length !== 2) continue;
       const [a,b] = edge.evidence.map(e => byId.get(e.recordId));
       if (a === undefined || b === undefined) continue;
-      if (![a,b].some(i => cards[i].intention.toLowerCase().split(/[^\p{L}\p{N}]+/u).includes(topic))) continue;
+      edges.push([a,b]);
+      if (![a,b].some(i => cards[i].intention.toLowerCase().split(/[^\p{L}\p{N}]+/u).some(word=>terms.includes(word)))) continue;
       found.add(a);
       found.add(b);
+    }
+    // Freeze the first hop. Journal ordering must not extend the traversal.
+    const direct = new Set(found);
+    for (const [a,b] of edges) {
+      if (direct.has(a)) found.add(b);
+      if (direct.has(b)) found.add(a);
     }
     if (found.size > 4) throw new Error("Hay varias relaciones. Indicá un tema más preciso.");
     return [...found];

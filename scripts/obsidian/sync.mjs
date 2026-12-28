@@ -1,3 +1,4 @@
+import terms from "../../Frontend/src/core/memory/association-terms.json" with { type: "json" };
 import { validRepair } from "../../Frontend/src/core/memory/study-repair.ts";
 /** Private, one-way projection. JSON remains the application's source of truth. */
 import { createHash, randomUUID } from "node:crypto";
@@ -257,8 +258,24 @@ async function projectAssociations(memory, records, files) {
   }
   const note=id=>"Recuerdos registrados/"+id+".md";
   for (const [id,others] of neighbors) {
-    const links=[...others].sort().map(target=>"- "+wiki(note(target),titles.get(target)));
-    files.set(note(id),files.get(note(id)).trimEnd()+"\n\n## Vínculos aprobados en CEQIA\n\n"+links.join("\n")+"\n");
+    const direct=[...others].sort();
+    const links=direct.map(target=>"- "+wiki(note(target),titles.get(target)));
+    const words=titles.get(id).toLowerCase().split(/[^\p{L}\p{N}]+/u);
+    const aliases=terms.filter(g=>g.some(term=>words.includes(term))).flat().filter(term=>!words.includes(term));
+    const routes=[];
+    // Use a wiki link only to the approved neighbor. Linking the endpoint
+    // here would invent a direct edge in Obsidian's graph.
+    outer: for (const via of direct) {
+      for (const end of neighbors.get(via)) {
+        if (id===end || others.has(end)) continue;
+        if (routes.length===12) {routes.push("- Hay más rutas. Consultá los vínculos directos."); break outer;}
+        routes.push("- A través de "+wiki(note(via),titles.get(via))+" → "+alias(titles.get(end)));
+      }
+    }
+    let section="\n\n## Vínculos aprobados en CEQIA\n\n"+links.join("\n");
+    if (aliases.length) section+="\n\nTérminos de búsqueda relacionados · "+aliases.join(", ");
+    if (routes.length) section+="\n\n## Conexiones indirectas\n\nCada ruta pasa por dos vínculos aprobados. No implica causalidad.\n\n"+routes.join("\n");
+    files.set(note(id),files.get(note(id)).trimEnd()+section+"\n");
   }
 }
 
@@ -508,10 +525,29 @@ export function startObsidianSync(options) {
   let closed = false;
   let pending;
   let lastError;
+  let lastStamp;
+  let lastFull = 0;
+  async function sourceStamp() {
+    const root = path.join(dataRootFor(options), "memory");
+    await noLinks(root);
+    const fields = [];
+    for (const name of ["records.json","automatic-v1.json","owner-profile.json","self-study-v1.json","obsidian-links-v1.json","associations-v1","notes"]) {
+      const stat = await statOrMissing(path.join(root,name));
+      fields.push(stat && [stat.size,stat.mtimeMs,stat.ctimeMs,stat.ino]);
+    }
+    return JSON.stringify(fields);
+  }
   const tick = () => {
     if (closed || pending) return;
     pending = (async () => {
-      try { await syncObsidianVault(options); lastError = undefined; }
+      try {
+        const stamp = await sourceStamp();
+        if (!lastError && stamp === lastStamp && Date.now()-lastFull < 60_000) return;
+        await syncObsidianVault(options);
+        lastFull = Date.now();
+        lastStamp = stamp;
+        lastError = undefined;
+      }
       catch (error) {
         if (lastError !== error.message) console.error(`[Obsidian] ${error.message}`);
         lastError = error.message;

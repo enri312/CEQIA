@@ -558,3 +558,29 @@ test("vínculos recíprocos solo para una proyección vigente y aprobada",async 
   await writeRevision();
   await check(0);
 });
+
+test("las rutas explican el puente sin fabricar un enlace entre los extremos", async t => {
+  const f=await fixture(t);
+  const titles=["Equipo portátil","Registro Aurora","Revisión del ventilador"];
+  const records=titles.map((intention,i)=>({...confirmed(String(i)),kind:"Conversación",memoryType:"episodic",intention}));
+  const source=path.join(f.memoryRoot,"records.json");
+  await json(source,records);
+  const pairs=[];
+  let previousSha256=null;
+  for (const [i,ids] of [["0","1"],["1","2"]].entries()){
+    const file=path.join(f.memoryRoot,"associations-v1","00000"+(i+1)+".json");
+    await json(file,{schemaVersion:1,revision:i+1,previousSha256,associationId:String(i),withdrawn:false,evidence:ids.map(recordId=>({recordId}))});
+    previousSha256="sha256:"+hash(await fs.readFile(file));
+    pairs.push(ids.map(hash));
+  }
+  await json(path.join(f.memoryRoot,"obsidian-links-v1.json"),{schemaVersion:1,source:"sha256:"+hash(await fs.readFile(source)),revision:2,head:previousSha256,pairs});
+  await syncObsidianVault(f);
+  const all=await notes(f.managed);
+  const read=i=>[...all].find(([p])=>p.endsWith(hash(i)+".md"))[1];
+  assert.match(read("0"),/notebook/);
+  assert.match(read("0"),/Conexiones indirectas/);
+  assert(read("0").includes(titles[2]));
+  assert(read("0").includes(hash("1")) && !read("0").includes(hash("2")));
+  assert(!read("1").includes("Conexiones indirectas"));
+  assert(read("2").includes(titles[0]) && !read("2").includes(hash("0")));
+});
