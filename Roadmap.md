@@ -1,7 +1,7 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-28**.  
+Última actualización: **2026-12-29**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
 
@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 28 de diciembre de 2026
 
-[P13 · Propuestas de memoria y preguntas pendientes](docs/architecture/P13_PROPUESTAS.md) · Revisión de pares desde Obsidian y medidas de práctica en Volumen Cognitivo. [Medición en 80 pares y sincronización de 5.000 notas](docs/architecture/P13_PROPUESTAS.md#asociaciones-con-palabras-distintas). [Clasificación contextual y rechazos persistentes](docs/architecture/P13_ENTIDADES.md). [Motivos reutilizables y conexiones en el grafo](docs/architecture/P13_ENTIDADES.md#motivos-y-contexto-entre-conversaciones). [Apodos y referente compartido](docs/architecture/P13_APODOS.md) · Quedan homónimos completos, apodos compuestos, voz y referencias indirectas más amplias.
+[P13 · Propuestas de memoria y preguntas pendientes](docs/architecture/P13_PROPUESTAS.md) · Revisión de pares desde Obsidian y medidas de práctica en Volumen Cognitivo. [Medición en 80 pares y sincronización de 5.000 notas](docs/architecture/P13_PROPUESTAS.md#asociaciones-con-palabras-distintas). [Clasificación contextual y rechazos persistentes](docs/architecture/P13_ENTIDADES.md). [Motivos reutilizables y conexiones en el grafo](docs/architecture/P13_ENTIDADES.md#motivos-y-contexto-entre-conversaciones). [Apodos y referente compartido](docs/architecture/P13_APODOS.md) · [Relaciones personales y voz](docs/architecture/P13_APODOS.md#relaciones-personales-y-voz) · Consulta de familiares y amigos con citas, cambio de tema y síntesis en el avatar. Quedan la prueba con el micrófono físico, los homónimos completos, los apodos compuestos y las referencias indirectas más amplias.
 
 [P12 · Contraste de fichas y NOD](docs/architecture/P12_CONTRASTE_NOD.md) · Comparación local de campos explícitos y correcciones aprobadas o retiradas en Conversación. Conversación y el visor de texto recuperan la elección tras reiniciar y admiten referencias a las correcciones de hoy y ayer. Rust comprueba las fichas y NOD relee el archivo antes de citar ambas versiones. El Volumen Cognitivo distingue la verificación automática y cuenta solicitudes por modelo. Se probaron 5.000 episodios con rutas de dos vínculos, [vínculos de Obsidian y contadores persistentes](docs/architecture/P13_VINCULOS_USO.md) con tres modelos reales. Falta medir el uso cotidiano durante varias sesiones. Queda evaluar equivalencias de nombres y vigencia con fuentes fechadas.
 

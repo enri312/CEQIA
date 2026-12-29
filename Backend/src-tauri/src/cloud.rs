@@ -99,15 +99,18 @@ fn direct_calculation_response(request: &CloudRequest) -> Option<CloudResponse> 
 }
 
 fn direct_confirmed_links(request: &CloudRequest, root: impl FnOnce() -> Result<std::path::PathBuf, String>) -> Option<CloudResponse> {
-    if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
+    if request.provider != "llamacpp" || request.vision.is_some() {
         return None;
     }
     if crate::memory::aliases::is_question(&request.message) {
         let reviewed=crate::conversation::attribution::reviewed_aliases(&request.payload);
         let answer=crate::memory::aliases::answer(&request.message,&request.payload,request.history_count,request.memory_count,reviewed,root);
-        let mut response=local_conversation_response(answer.text,"Memoria local","Apodos y conversación",answer.kind);
+        let mut response=local_conversation_response(answer.text,"Memoria local","Apodos y relaciones",answer.kind);
         if answer.used { response.memory_context_mode=MemoryContextMode::Full; }
         return Some(response);
+    }
+    if request.voice_session_id.is_some() {
+        return None;
     }
     static QUESTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre|recuerdos (?:est[aá]n )?relacionados con) ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
@@ -1685,6 +1688,17 @@ mod tests {
             history_count: 0,
             memory_count: 0,
         }
+    }
+
+    #[test]
+    fn voice_identity_never_guesses_without_evidence() {
+        let mut request=valid_cloud_request("llamacpp");
+        request.voice_session_id=Some("voice".into());
+        request.message="¿Quién es mi amigo?".into();
+        let reply=direct_confirmed_links(&request,||panic!("unauthorized")).unwrap();
+        assert!(reply.response_id.starts_with("alias-uncertain:"));
+        request.message="¿Qué vínculos confirmados tengo sobre Rust?".into();
+        assert!(direct_confirmed_links(&request,||panic!()).is_none());
     }
 
     #[test]

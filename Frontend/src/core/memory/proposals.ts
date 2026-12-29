@@ -1,7 +1,11 @@
 import aliasForms from "./alias-forms.json" with { type: "json" };
 import searchTerms from "./association-terms.json" with { type: "json" };
 
-const aliasFormsRx = [aliasForms.label,aliasForms.explicit].map(pattern=>new RegExp(pattern,"iu"));
+const aliasFormsRx = [aliasForms.label,aliasForms.explicit,aliasForms.relation,aliasForms.relative]
+  .map(pattern=>({
+    rx:new RegExp(pattern.replace("@role@",aliasForms.role),"iu"),
+    nameIndex:pattern===aliasForms.relative ? 2 : 1,
+  }));
 const personName = new RegExp(aliasForms.name,"u");
 
 // Context cues describe mentions, not verified identities or ownership.
@@ -16,8 +20,8 @@ export function entities(text:string) {
   }
   const people = new Set<string>(), places = new Set<string>(), owners = new Set<string>();
   const fullNames=new Map<string,string>();
-  for (const pattern of aliasFormsRx) {
-    const declared=pattern.exec(phrase.trim())?.[1];
+  for (const {rx,nameIndex} of aliasFormsRx) {
+    const declared=rx.exec(phrase.trim())?.[nameIndex];
     if(declared && personName.test(declared)) {
       const first=declared.split(" ")[0].toLowerCase();
       people.add(first);

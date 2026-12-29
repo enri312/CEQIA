@@ -205,6 +205,16 @@ fn text_digest(text: &str) -> String {
     )
 }
 
+fn identity_speech<'a>(response_id: &str, text: &'a str) -> std::borrow::Cow<'a, str> {
+    if response_id.starts_with("alias-") || response_id.starts_with("relation-") {
+        static CITATIONS: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r" \[F[1-4]\]").unwrap());
+        CITATIONS.replace_all(text, "")
+    } else {
+        text.into()
+    }
+}
+
 fn spoken_response(text: &str) -> String {
     text.trim()
         .strip_prefix("Conocimiento interno no verificado:")
@@ -282,7 +292,8 @@ pub(crate) fn preview_voice_output(
 ) -> Result<VoiceOutputPreview, String> {
     let data_root = ceqia_data_root_path(&app)?;
     let exchange = verified_conversation_exchange_at(&data_root, &input.exchange_id)?;
-    let text = directed_speech(&exchange.assistant_text, input.delivery);
+    let spoken = identity_speech(&exchange.response_id, &exchange.assistant_text);
+    let text = directed_speech(&spoken, input.delivery);
     let character_count = text.chars().count();
     if character_count == 0 {
         return Err("La respuesta seleccionada no contiene texto para convertir a voz".into());
@@ -634,6 +645,13 @@ pub(crate) async fn confirm_voice_output(
 mod tests {
     use super::*;
     use crate::voice::profile::valid_reference_id as valid_voice_profile;
+
+    #[test]
+    fn identity_citations_stay_visible_only() {
+        let text = "Ana [F1]. Luz [F2]. ¿Cuál?";
+        assert_eq!(identity_speech("relation-choice:1", text), "Ana. Luz. ¿Cuál?");
+        assert_eq!(identity_speech("other:1", text), text);
+    }
 
     #[test]
     fn fish_s3_pro_free_keeps_voice_profile_and_omits_latency_override() {

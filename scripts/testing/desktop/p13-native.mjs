@@ -50,6 +50,9 @@ if(thousand && !contrast){
     records[0].intention="A Luis Fernández le dicen Lucho";
     records[1].intention="Luis Campos, alias Lucho";
     records.push({...records[1],id:"c",kind:"Enseñanza",memoryType:"semantic",intention:"María López",summary:"Apodo: Majo"});
+    for(const [id,intention] of [["s","Mi hermana se llama Ana López"],["f","Mateo Cano es mi amigo"],["g","Mi amigo es Pedro Vega"]]) {
+      records.push({...records[1],id,intention});
+    }
   } else if(motives) {
     records[0].intention="Contacto Luis Fernández";
     records[1].intention="Contacto Luis Campos";
@@ -62,7 +65,7 @@ if(thousand && !contrast){
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(aliases?4997:motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(aliases?4994:motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;

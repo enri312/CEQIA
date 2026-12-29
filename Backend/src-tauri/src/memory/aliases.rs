@@ -1,4 +1,4 @@
-//! Local alias resolution for text chat and avatar. Never treats the model's words as evidence.
+//! Local alias and relationship resolution for text, avatar and voice. Never treats the model's words as evidence.
 use super::model::{
     MemoryAccessibilityState, MemoryGraphEvidenceUse, MemoryRetentionState, MemorySession,
 };
@@ -15,27 +15,50 @@ static QUERY: LazyLock<Regex> = LazyLock::new(|| {
         "../../../../Frontend/src/core/conversation/alias-query.json"
     ))
     .unwrap();
-    Regex::new(&format!("(?i){source}")).unwrap()
+    Regex::new(&format!("(?i){}", source.replace("@role@", &FORMS.role))).unwrap()
 });
 struct Forms {
     name: Regex,
     label: Regex,
     explicit: Regex,
+    role: String,
+    relation: Regex,
+    relative: Regex,
+    taught_relation: Regex,
 }
 static FORMS: LazyLock<Forms> = LazyLock::new(|| {
     let forms: HashMap<String, String> = serde_json::from_str(include_str!(
         "../../../../Frontend/src/core/memory/alias-forms.json"
     ))
     .unwrap();
-    let pattern = |key: &str| Regex::new(&format!("(?i){}", &forms[key])).unwrap();
+    let pattern = |key: &str| {
+        Regex::new(&format!(
+            "(?i){}",
+            forms[key].replace("@role@", &forms["role"])
+        ))
+        .unwrap()
+    };
     Forms {
         name: Regex::new(&forms["name"]).unwrap(),
         label: pattern("label"),
         explicit: pattern("explicit"),
+        role: forms["role"].clone(),
+        relation: pattern("relation"),
+        relative: pattern("relative"),
+        taught_relation: Regex::new(&format!(r"(?i)^relaci[oó]n: ({})[.!]?$", forms["role"]))
+            .unwrap(),
     }
 });
 static RECENT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?i:(?:ayer |hoy )?(?:habl[eé] con|vi a|llam[eé] a|estuve con|me reun[ií] con)) (\p{Lu}[\p{L}'-]{1,39}(?: (?:de |del |de la )?\p{Lu}[\p{L}'-]{1,39}){0,3})[.!]?$").unwrap()
+    let prefix = format!(
+        r"^(?i:(?:ayer |hoy )?(?:habl[eé] con|vi a|llam[eé] a|estuve con|me reun[ií] con)) ((?i:{})|",
+        FORMS.role
+    );
+    Regex::new(
+        &(prefix
+            + r"\p{Lu}[\p{L}'-]{1,39}(?: (?:de |del |de la )?\p{Lu}[\p{L}'-]{1,39}){0,3})[.!]?$"),
+    )
+    .unwrap()
 });
 static TAUGHT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?i)^(?:apodo|alias)(?:: | es )[«"“]?([\p{L}][\p{L}'-]{1,39})[»"”]?[.!]?$"#)
@@ -44,16 +67,21 @@ static TAUGHT: LazyLock<Regex> = LazyLock::new(|| {
 pub(crate) fn is_question(text: &str) -> bool {
     QUERY.is_match(text.trim())
 }
+static TOPIC_BREAK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^(?:otro tema|cambiando de tema)[,:]? ").unwrap());
 fn subject(message: &str, history: &[String]) -> Option<String> {
     for text in std::iter::once(message).chain(history.iter().rev().map(String::as_str)) {
         let Some(query) = QUERY.captures(text.trim()) else {
             return RECENT.captures(text.trim()).map(|c| c[1].to_lowercase());
         };
-        if let Some(name) = query.get(1).or_else(|| query.get(2)) {
+        if let Some(name) = query.iter().skip(1).flatten().next() {
             let name = name.as_str().to_lowercase();
             if !matches!(name.as_str(), "él" | "el" | "ella" | "esa persona") {
                 return Some(name);
             }
+        }
+        if TOPIC_BREAK.is_match(text.trim()) {
+            return None;
         }
     }
     None
@@ -64,20 +92,32 @@ struct Card {
     title: String,
     summary: Option<String>,
     person: String,
-    alias: String,
+    label: String,
 }
 fn declaration(title: &str, value: Option<&str>) -> Option<(String, String)> {
     let (person, alias) = if let Some(value) = value {
         (
             title.to_string(),
-            TAUGHT.captures(value.trim())?[1].to_string(),
+            FORMS
+                .taught_relation
+                .captures(value.trim())
+                .or_else(|| TAUGHT.captures(value.trim()))?[1]
+                .to_string(),
         )
+    } else if let Some(c) = FORMS.relative.captures(title.trim()) {
+        (c[2].to_string(), c[1].to_lowercase())
     } else {
         let c = FORMS
-            .label
+            .relation
             .captures(title.trim())
+            .or_else(|| FORMS.label.captures(title.trim()))
             .or_else(|| FORMS.explicit.captures(title.trim()))?;
         (c[1].to_string(), c[2].to_string())
+    };
+    let alias = if alias.contains(' ') {
+        alias.to_lowercase()
+    } else {
+        alias
     };
     FORMS.name.is_match(&person).then_some((person, alias))
 }
@@ -101,7 +141,8 @@ fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
         .iter()
         .map(|r| (r.lifecycle.record_id.as_str(), r))
         .collect();
-    let mut result = vec![];
+    let mut known = vec![];
+    let mut people = BTreeSet::new();
     for row in records {
         if row.memory_status.as_deref() != Some("confirmed") {
             continue;
@@ -131,19 +172,29 @@ fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
         let full = person.to_lowercase();
         if full == key || alias.to_lowercase() == key || full.split_whitespace().next() == Some(key)
         {
-            result.push(Card {
-                id: row.id,
-                title: row.intention,
-                summary,
-                person,
-                alias,
-            });
-            if result.len() > 4 {
-                break;
-            }
+            people.insert(full);
         }
+        known.push(Card {
+            id: row.id,
+            title: row.intention,
+            summary,
+            person,
+            label: alias,
+        });
     }
-    Ok(result)
+    // Expand only an unambiguous person by exact full name, never by first name.
+    Ok(known
+        .into_iter()
+        .filter(|c| {
+            let full = c.person.to_lowercase();
+            people.contains(&full)
+                && (people.len() == 1
+                    || c.label.to_lowercase() == key
+                    || full == key
+                    || full.split_whitespace().next() == Some(key))
+        })
+        .take(5)
+        .collect())
 }
 #[tauri::command]
 pub(crate) fn alias_preview(
@@ -207,7 +258,8 @@ pub(crate) fn answer(
     let Some(cards) = root().ok().and_then(|p| candidates(&p, &key).ok()) else {
         return ask("No pude verificar las fichas actuales. ¿Podés revisar los recuerdos?");
     };
-    if cards.len() != reviewed.len()
+    if cards.len() > 4
+        || cards.len() != reviewed.len()
         || !cards
             .iter()
             .zip(&reviewed)
@@ -216,15 +268,35 @@ pub(crate) fn answer(
         return ask("Las fichas disponibles no coinciden con la revisión. Volvé a revisar el mensaje antes de identificar a la persona.");
     }
     let people: BTreeSet<_> = cards.iter().map(|c| c.person.as_str()).collect();
-    let aliases: BTreeSet<_> = cards.iter().map(|c| c.alias.to_lowercase()).collect();
+    let relations: BTreeSet<_> = cards
+        .iter()
+        .filter(|c| c.label.starts_with("mi "))
+        .map(|c| c.label.as_str())
+        .collect();
+    let aliases: BTreeSet<_> = cards
+        .iter()
+        .filter(|c| !c.label.starts_with("mi "))
+        .map(|c| c.label.to_lowercase())
+        .collect();
     let lines = cards
         .iter()
         .enumerate()
-        .map(|(i, c)| format!("{} figura como «{}» [F{}].", c.person, c.alias, i + 1))
+        .map(|(i, c)| {
+            if let Some(role) = c.label.strip_prefix("mi ") {
+                format!("{} figura como tu {} [F{}].", c.person, role, i + 1)
+            } else {
+                format!("{} figura como «{}» [F{}].", c.person, c.label, i + 1)
+            }
+        })
         .collect::<Vec<_>>()
         .join(" ");
     let (text, kind) = if people.len() > 1 {
         (format!("Hay varias coincidencias. {lines} ¿A quién te referís? Respondé «Me refiero a» y su nombre completo."),"alias-choice")
+    } else if relations.len() > 1 {
+        (
+            format!("{lines} Hay varios vínculos registrados. ¿Cuál corresponde acá?"),
+            "alias-choice",
+        )
     } else if aliases.len() > 1 {
         (
             format!("{lines} No sé qué apodo preferís usar. ¿Cuál corresponde acá?"),
@@ -238,7 +310,11 @@ pub(crate) fn answer(
     };
     Answer {
         text,
-        kind,
+        kind: match (relations.is_empty(), kind) {
+            (false, "alias-choice") => "relation-choice",
+            (false, _) => "relation-resolved",
+            _ => kind,
+        },
         used: true,
     }
 }
@@ -246,6 +322,56 @@ pub(crate) fn answer(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn role_queries_and_topic_boundaries() {
+        for question in [
+            "¿Quién es mi hermana?",
+            "como se llama mi hermana",
+            "¿Y mi hermana?",
+            "Hablame de mi hermana",
+            "Cambiando de tema, ¿quién es mi hermana?",
+        ] {
+            assert_eq!(subject(question, &[]).as_deref(), Some("mi hermana"));
+        }
+        assert_eq!(
+            subject("¿Y ella?", &["Hablé con mi hermana".into()]).as_deref(),
+            Some("mi hermana")
+        );
+        let h = ["¿Quién es mi amigo?".into()];
+        assert_eq!(subject("Otro tema, ¿y ella?", &h), None);
+        assert_eq!(
+            subject("¿Y ella?", &[h[0].clone(), "¿Cuánto es 7 + 5?".into()]),
+            None
+        );
+        assert_eq!(
+            subject("¿Qué relación tengo con Luz Díaz?", &h).as_deref(),
+            Some("luz díaz")
+        );
+        assert!(!is_question("¿Quién es mi amigo imaginario?"));
+        for title in [
+            "Mi hermana es Luz Díaz",
+            "Luz Díaz es mi hermana.",
+            "Mi hermana se llama Luz Díaz",
+        ] {
+            assert_eq!(
+                declaration(title, None),
+                Some(("Luz Díaz".into(), "mi hermana".into()))
+            );
+        }
+        assert_eq!(
+            declaration("Luz Díaz", Some("Relación: mi hermana")),
+            declaration("Luz Díaz es mi hermana", None)
+        );
+        for title in [
+            "Luz Díaz no es mi hermana",
+            "Mi hermana es Luz",
+            "¿Luz Díaz es mi hermana?",
+            "Mi hermana es Luz Díaz o Ana",
+        ] {
+            assert_eq!(declaration(title, None), None);
+        }
+    }
+
     #[test]
     fn history_is_scoped_to_the_current_person() {
         assert_eq!(
@@ -278,6 +404,43 @@ mod tests {
             Some("majo")
         );
         assert!(!is_question("¿Quién es el responsable del pedido?"));
+    }
+
+    #[test]
+    fn role_joins_only_exact_names_and_requires_every_reviewed_source() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        fs::create_dir_all(root.join("memory")).unwrap();
+        let labels = [
+            "Mi hermana es Ana López",
+            "Ana López, alias Anita",
+            "Ana Díaz, alias Anita",
+        ];
+        let records:Vec<_>=labels.iter().enumerate().map(|(i,title)|serde_json::json!({
+            "id":format!("id{i}"),"kind":"Conversación","memoryType":"episodic",
+            "memoryStatus":"confirmed","intention":title,"startedAt":"2026-11-01T00:00:00Z","source":"owner"
+        })).collect();
+        fs::write(
+            root.join("memory/records.json"),
+            serde_json::to_vec(&records).unwrap(),
+        )
+        .unwrap();
+        let ask = |question: &str, labels: &[&str]| {
+            answer(
+                question,
+                "",
+                0,
+                labels.len(),
+                labels.iter().map(|t| (t.to_string(), None)).collect(),
+                || Ok(root.clone()),
+            )
+        };
+        let related = ask("Mi hermana", &labels[..2]);
+        assert_eq!(related.kind, "relation-resolved");
+        assert!(related.text.contains("tu hermana [F1]") && related.text.contains("Anita» [F2]"));
+        assert!(!related.text.contains("Díaz"));
+        assert!(!ask("¿Quién es mi hermana?", &labels[..1]).used);
+        assert_eq!(ask("¿Quién es Anita?", &labels[1..]).kind, "alias-choice");
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

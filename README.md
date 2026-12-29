@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Relaciones y voz del avatar](docs/architecture/P13_APODOS.md#relaciones-personales-y-voz)** · Con una ficha confirmada como «Mi hermana se llama Ana López», preguntá «¿Quién es mi hermana?». Si hay dos amigos, CEQIA te pide elegir. «Otro tema» corta la referencia anterior. Revisá la frase antes de autorizar Fish Audio en el visor.
+
 **[Apodos en Conversación y el avatar](docs/architecture/P13_APODOS.md)** · Con recuerdos autorizados, probá «¿Quién es Lucho?». Si hay dos personas, elegí una con «Me refiero a Luis Campos». Con historial reciente habilitado, podés seguir en el visor con «¿De quién hablábamos?».
 
 **[Personas, lugares y objetos](docs/architecture/P13_ENTIDADES.md)** · Al rechazar una sugerencia en Flujo cognitivo, podés indicar si se trata de personas, lugares u objetos distintos. CEQIA puede aplicar ese motivo a nuevas fichas. Las líneas ámbar discontinuas del Volumen Cognitivo indican coincidencias pendientes de revisión.

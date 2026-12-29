@@ -143,6 +143,8 @@ it("distingue apodos ambiguos, resueltos y sin autorización",()=>{
     const view={...receipt,responseId,phase,contextMode};
     return projectVolumeLiveActivity(true,"ready",study,confirmedVolumeRecall(view),view).memory;
   };
+  expect(show("relation-choice:1","responded","full")).toContain("Relación ambigua");
+  expect(show("relation-resolved:1","responded","full")).toContain("Relación personal");
   expect(show("alias-choice:1","responded","full")).toContain("Apodo ambiguo");
   expect(show("alias-resolved:2","responded","full")).toContain("Fichas citadas 1");
   expect(show("alias-uncertain:3","bypassed","none")).toContain("Sin fichas verificadas");

@@ -5,6 +5,10 @@ import { beginMemoryRetrieval, completeMemoryRetrieval, memoryContentKey, projec
 import causeFixture from "../../../../evals/fixtures/memory-cause-clarifications.json";
 import { clarificationDetail, clarificationMatchesCause } from "./timeline-causes";
 
+import { invoke } from "@tauri-apps/api/core";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+
 const unavailable = async (): Promise<never> => { throw new Error("Operación fuera de esta prueba"); };
 const external = { voice: null, vision: null, document: null, identification: null };
 
@@ -37,6 +41,31 @@ function conversation(causeFollowup?: CauseFollowupState) {
   };
   return { inputs, rank, page: createConversationPage(() => inputs, () => {}, { causeFollowup }) };
 }
+
+describe("referentes en la conversación de voz", () => {
+  it.each([true,false])("respeta el permiso de recuerdos %s y excluye respuestas del modelo", async included => {
+    const { inputs, page }=conversation();
+    inputs.memories=[{id:"s",kind:"Conversación",intention:"Mi hermana es Ana López",memoryStatus:"confirmed"}];
+    inputs.messages[0].text="Hablé con mi hermana";
+    inputs.messages.push({...inputs.messages[0], id:"other",role:"assistant",text:"Nombre inventado"});
+    const send=vi.fn<ConversationPageInputs["onSend"]>(unavailable);
+    inputs.onSend=send;
+    page.dispatch({type:"memory",included});
+    vi.mocked(invoke).mockReset().mockResolvedValue(["s"]);
+    await expect(page.processSpokenTurn("¿Y ella?", "voice-1")).rejects.toThrow("fuera de esta prueba");
+    const [request, reinforced]=send.mock.calls[0];
+    expect(request.voiceSessionId).toBe("voice-1");
+    expect(request.historyCount).toBe(1);
+    expect(request.payload).not.toContain("inventado");
+    expect(reinforced).toEqual([]);
+    expect(invoke).toHaveBeenCalledTimes(Number(included));
+    expect(request.memoryCount).toBe(Number(included));
+    if(included){
+      expect(invoke).toHaveBeenCalledWith("alias_preview",{message:"¿Y ella?",history:["Hablé con mi hermana"]});
+      expect(request.payload).toContain('[F1] "Mi hermana es Ana López"');
+    } else expect(request.payload).not.toContain("Ana López");
+  });
+});
 
 describe("autorización de la recuperación en Conversación", () => {
   it.each([false, true])("revisa una corrección sin título y excluye fichas dormidas, avatar %s", avatarText => {

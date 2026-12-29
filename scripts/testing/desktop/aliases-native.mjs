@@ -31,25 +31,34 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
       return snapshot.exchangeCount===before.exchangeCount+1 && snapshot.exchanges.at(-1);
     },"respuesta persistida");
     console.log("respuesta",current.responseId,current.assistantText);
-    assert(current.responseId.startsWith("alias-"+kind+":"));
+    assert(current.responseId.startsWith((options.relation?"relation-":"alias-")+kind+":"));
     for(const item of expected) assert(current.assistantText.includes(item),item);
     if(kind==="uncertain") assert(!current.assistantText.includes("[F"));
     if(kind==="resolved") assert(!current.assistantText.includes("[F2]"));
     const rendered=avatar?'document.querySelector(".avatar-chat-response")?.textContent':
       'Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent';
     await until(async()=>await evaluate(rendered)===current.assistantText,"respuesta visible");
+    if(options.speech){
+      await click(".avatar-chat section:last-of-type button");
+      const spoken=await until(()=>evaluate('document.querySelector(".avatar-chat section:last-of-type p").textContent'),"vista previa de voz");
+      assert(spoken.startsWith("[confident, conversational] Según las fichas que revisaste, Ana López figura como tu hermana."));
+      assert(!spoken.includes("[F"));
+      console.log("Vista previa de Fish verificada");
+      await click(".avatar-chat section:last-of-type button:nth-of-type(2)");
+    }
     if(options.shot) await screenshot(options.shot+".png");
     if(options.volume){
       if(avatar) await go("chat");
       await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
       await until(()=>evaluate('document.querySelector(".volume-live-recall")?.textContent.includes('+JSON.stringify(options.volume)+')'),"Volumen "+options.volume);
       await evaluate('document.querySelector(".volume-live-recall").scrollIntoView({block:"start"})');
-      await until(()=>evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 2")'),"dos personas en episodios");
+      await until(()=>evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 5")'),"cinco menciones en episodios");
       await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
-      await screenshot("volumen-"+kind+".png");
+      await screenshot("volumen-"+(options.relation?"relacion-":"")+kind+".png");
     }
   };
   if(stage==="approve"){
+    await ask(false,"¿Quién es mi hermana?","resolved",["Ana López","tu hermana","[F1]"],{relation:true});
     await ask(false,"¿Quién es Majo?","resolved",["María López","Majo","[F1]"]);
     return;
   }
@@ -57,6 +66,11 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
   await ask(false,"¿Quién es Lucho?","choice",["Luis Fernández","Luis Campos","[F1]","[F2]","¿A quién"],{volume:"Apodo ambiguo"});
   await ask(true,"Me refiero a Luis Campos","resolved",["Luis Campos","[F1]"]);
   await ask(false,"¿Y él?","resolved",["Luis Campos","[F1]"],{volume:"Identidad según apodo"});
+  await ask(false,"¿Cómo se llama mi amigo?","choice",["Mateo Cano","Pedro Vega","[F1]","[F2]"],{relation:true,volume:"Relación ambigua"});
+  await ask(true,"Me refiero a Pedro Vega","resolved",["Pedro Vega","tu amigo","[F1]"],{relation:true});
+  await ask(false,"Cambiando de tema, ¿quién es mi hermana?","resolved",["Ana López","[F1]"],{relation:true,volume:"Relación personal"});
+  await ask(true,"¿Y ella?","resolved",["Ana López","[F1]"],{relation:true,speech:true,shot:"visor-hermana"});
+  await ask(false,"Otro tema, ¿y ella?","uncertain",["historial"]);
   await ask(false,"¿De quién hablábamos?","uncertain",["historial"],{history:false});
   await ask(false,"¿Quién es Majo?","uncertain",["autorizadas"],{memory:false});
 }

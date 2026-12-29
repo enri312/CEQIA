@@ -1,5 +1,6 @@
 import aliasPattern from "./alias-query.json";
-const aliasQuestion = new RegExp(aliasPattern,"iu");
+import aliasForms from "../memory/alias-forms.json";
+const aliasQuestion = new RegExp(aliasPattern.replace("@role@",aliasForms.role),"iu");
 import associationTerms from "../memory/association-terms.json";
 import { invoke } from "@tauri-apps/api/core";
 import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
@@ -138,6 +139,14 @@ export function createConversationPage(
   function ownerHistory(input:ConversationPageInputs) {
     return includeHistory ? input.messages.filter(m=>!m.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX))
       .slice(-10).filter(m=>m.role==="user").map(m=>m.text) : [];
+  }
+  function identityMatches(input:ConversationPageInputs, ids:string[]) {
+    const matches=ids.flatMap(id=>{
+      const memory=input.memories.find(m=>m.id===id && !m.studyLearning && !m.automaticLearning
+        && m.memoryStatus==="confirmed" && memoryCanEnterContext(m));
+      return memory ? [{memory,score:1,matchedTerms:[] as string[],reason:"Apodo o relación · verificar identidad"}] : [];
+    });
+    return matches.length===ids.length ? matches : [];
   }
   async function previewAliases(input:ConversationPageInputs) {
     const draft=input.draft;
@@ -337,12 +346,8 @@ export function createConversationPage(
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
     if (input.provider==="llamacpp" && aliasQuestion.test(input.draft.trim())) {
-      const matches=includeMemory ? aliasIds.flatMap(id=>{
-        const memory=input.memories.find(m=>m.id===id && !m.studyLearning && !m.automaticLearning
-          && m.memoryStatus==="confirmed" && memoryCanEnterContext(m));
-        return memory ? [{memory,score:1,matchedTerms:[] as string[],reason:"Posible apodo · verificar identidad"}] : [];
-      }) : [];
-      return {history,query,matches:matches.length===aliasIds.length?matches:[],hybridActive:false};
+      const matches=includeMemory ? identityMatches(input,aliasIds) : [];
+      return {history,query,matches,hybridActive:false};
     }
     if (includeMemory && input.provider === "llamacpp" && shortlist.size && associationQuestion.test(scope.trim())) {
       const matches = episodes(input).filter(m => shortlist.has(memoryContentKey(m))).map(memory => ({
@@ -579,9 +584,16 @@ export function createConversationPage(
     if (disposed || isSending(input.cloudPending)) throw new Error("Ya hay un turno en curso.");
     const history = input.messages.filter(item => !item.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX)
       && (includeHistory || !voiceHistoryBaseline.has(item.id))).slice(-10);
-    const matches = includeMemory ? retrieveMemories(protectedRetrievalQuery(text, history), input.memories, 3, text) : [];
+    const identity=aliasQuestion.test(text.trim());
+    const owners=history.filter(item=>item.role==="user").map(item=>item.text);
+    const revision=hybridRevision;
+    const matches = !includeMemory ? [] : identity
+      ? identityMatches(input,await invoke<string[]>("alias_preview",{message:text.trim(),history:owners}))
+      : retrieveMemories(protectedRetrievalQuery(text, history), input.memories, 3, text);
+    if (disposed || revision!==hybridRevision || isSending(read().cloudPending))
+      throw new Error("El contexto cambió. Repetí la consulta de voz.");
     const payload = buildCloudPayloadReview({
-      draft: text, includeHistory: history.length > 0, includeAssistantDialogue: true, recentHistory: history,
+      draft: text, includeHistory: history.length > 0, includeAssistantDialogue: !identity, citeMemories: identity, recentHistory: history,
       includeMemory, memories: matches.map(match => match.memory), includeWindow: false, observationEnabled: false, foregroundContext: null,
     });
     const completeMatches = matches.filter((_, index) => !payload.trimmedMemoryIndexes.includes(index));
