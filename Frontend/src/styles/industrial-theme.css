@@ -134,6 +134,9 @@ input,textarea,select { border-color:var(--ceqia-border-strong); border-radius:2
 .avatar-chat textarea { resize:vertical; font:inherit; }
 .avatar-chat pre { max-height:11rem; margin:.45rem 0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
 .avatar-chat button { justify-self:start; padding:.45rem .75rem; border:1px solid #528393; border-radius:.35rem; background:#13363f; color:inherit; font:inherit; cursor:pointer; }
+.avatar-message-actions { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
+.avatar-message-actions [role=status] { color:#a5dbe8; font-size:.8rem; overflow-wrap:anywhere; }
+.avatar-chat .avatar-cancel-dictation { border-color:#966d68; background:#392428; }
 .avatar-chat button:disabled { opacity:.55; cursor:default; }
 .avatar-chat p { margin:.25rem 0; }
 .avatar-chat p:empty { display:none; }

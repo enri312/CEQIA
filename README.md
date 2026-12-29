@@ -24,7 +24,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**[Relaciones y voz del avatar](docs/architecture/P13_APODOS.md#relaciones-personales-y-voz)** · Con una ficha confirmada como «Mi hermana se llama Ana López», preguntá «¿Quién es mi hermana?». Si hay dos amigos, CEQIA te pide elegir. «Otro tema» corta la referencia anterior. Revisá la frase antes de autorizar Fish Audio en el visor.
+**[Familia, acontecimientos y dictado](docs/architecture/P13_APODOS.md#familia-acontecimientos-y-dictado)** · En el visor, abrí «Conversar por texto o voz» y pulsá «Dictar». Preguntá «¿Cómo se llama el esposo de mi hermana?» y seguí con «¿Cuándo se graduó él?». CEQIA consulta las fichas confirmadas y pide aclaraciones si discrepan. Podés corregir el borrador antes de enviarlo y revisar la respuesta antes de autorizar Fish Audio.
 
 **[Apodos en Conversación y el avatar](docs/architecture/P13_APODOS.md)** · Con recuerdos autorizados, probá «¿Quién es Lucho?». Si hay dos personas, elegí una con «Me refiero a Luis Campos». Con historial reciente habilitado, podés seguir en el visor con «¿De quién hablábamos?».
 

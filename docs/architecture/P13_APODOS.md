@@ -1,6 +1,49 @@
 # P13 · Apodos y continuidad de la conversación
 
-28 de diciembre de 2026 · CEQIA 0.2 Alfa · 85 % del plan para 1.0, 17 de 20 hitos. Ampliación del hito de memoria asociativa.
+29 de diciembre de 2026 · CEQIA 0.2 Alfa · 85 % del plan para 1.0, 17 de 20 hitos. Ampliación del hito de memoria asociativa.
+
+## Familia, acontecimientos y dictado
+
+### Uso en el visor
+
+1. En Avatar, abrí **Conversar por texto o voz**. Pulsá **Dictar**, permití el micrófono y hablá. La captura respeta el dispositivo y los ajustes de voz de Configuración. **Terminar dictado** transcribe en el equipo. La toma se descarta al llegar a 60 segundos sin terminar. Cancelar, cerrar el panel o salir del visor detiene la captura y descarta cualquier transcripción tardía.
+2. Corregí el borrador. Si ya había texto, el dictado se añade al final. El dictado no envía mensajes ni ejecuta órdenes. **Revisar** permite comprobar el contexto. **Autorizar y enviar** procesa la consulta. Las órdenes de movimiento locales conservan su comportamiento al pulsar **Revisar**.
+3. Para escuchar la respuesta, pulsá **Revisar voz de Fish Audio** y verificá el texto. Los nombres y fechas de la frase pueden salir del equipo. Cancelá si no querés compartirlos. En el visor, cada síntesis externa requiere pulsar **Autorizar envío a Fish Audio** y puede consumir saldo. El audio del micrófono se procesa localmente. En las respuestas de identidad y acontecimientos las citas quedan en pantalla y se omiten de la locución.
+
+### Ejemplo con fichas ficticias
+
+| Ficha confirmada | Aporte |
+|---|---|
+| Mi hermana se llama Ana López | Identifica a la hermana. |
+| Pablo Ruiz es el esposo de Ana López | Documenta el segundo vínculo. |
+| Pablo Ruiz se graduó el 8 de mayo de 2023 | Documenta un acontecimiento de Pablo. |
+
+Preguntá «¿Cómo se llama el esposo de mi hermana?». CEQIA debe citar las dos primeras fichas y explicar que Pablo sería tu cuñado. Con el historial habilitado, seguí con «¿Cuándo se graduó él?». La tercera cita corresponde a la graduación. Las marcas se numeran de nuevo en cada respuesta. El Volumen Cognitivo distingue un acontecimiento respaldado de otro pendiente.
+
+El ejemplo usa el texto original de episodios confirmados. En una enseñanza confirmada se puede usar el nombre completo como título y «es el esposo de Ana López» o «se graduó el 8 de mayo de 2023» como resumen. Las deducciones no generan fichas ni entrenan el modelo.
+
+### Límites y discrepancias
+
+- Se reconocen esposo, marido, esposa, hijo e hija de un hermano o hermana, con nombres completos. «Mi cuñado» solo recorre el vínculo por hermanos. Si hay varios hermanos posibles se pide precisar. Una negación directa como «Pablo Ruiz ya no es el esposo de Ana López» detiene la deducción y muestra las fuentes. No se reconstruyen todos los cambios familiares en el tiempo.
+- Se admiten «nació», «se graduó», «se casó» y «cumple años», con fechas de calendario como «el 8 de mayo de 2023». El cumpleaños también admite día y mes. Con dos fechas distintas para el mismo tipo de acontecimiento, CEQIA pregunta si son eventos diferentes o si hay que corregir una ficha. «¿Qué pasó con Ana López?» consulta los acontecimientos admitidos.
+- Sigue vigente el límite de cuatro fichas por respuesta. Un nombre completo idéntico en dos personas sigue siendo ambiguo. La cobertura depende de las fórmulas admitidas y de la vigencia de las fichas locales.
+
+### Prueba reproducible
+
+Ejecutá desde la raíz en Windows con FFmpeg y el reconocimiento local instalados. La variable opcional apunta a un WAV sintético breve con la frase «¿Cómo se llama el esposo de mi hermana?». Sin ella la prueba escribe la pregunta. El ensayo no usa el micrófono ambiental ni gasta saldo de Fish Audio.
+
+~~~powershell
+npm run build
+$env:CEQIA_TEST_DICTATION_WAV = "D:\CEQIA-Lab\Familia29\pregunta.wav"
+node scripts/testing/desktop/p13-native.mjs --family
+Remove-Item Env:CEQIA_TEST_DICTATION_WAV
+~~~
+
+Se probaron cinco turnos en dos procesos de Tauri con 5.000 fichas sintéticas, incluidas 4.988 de distracción. Se verificaron el sobrino, el esposo de la hermana, la graduación desde el chat tras preguntar en el visor, dos fechas de cumpleaños incompatibles y los recuerdos desactivados. Se comprobó la huella del archivo al terminar. La pista virtual pasó por MediaRecorder, FFmpeg y Whisper small en CPU. Se verificaron la cancelación, el cierre del panel, la liberación de pistas y la ausencia de envío automático. No se grabó el entorno ni se comprobó la acústica del micrófono físico.
+
+En una ejecución aparte, con el mismo WAV y otras 5.000 fichas sintéticas, la aplicación reconoció la pregunta del esposo de la hermana y mostró la respuesta con dos citas. Se verificó la frase exacta sin las marcas antes de autorizar una única síntesis externa con nombres ficticios. La auditoría registró su finalización y el reproductor del visor llegó al final de los 8,49 segundos. Se conservó la huella de las fichas. No se evaluaron el sonido percibido ni la sincronización labial.
+
+Pasaron 585 pruebas de Rust con 53 omitidas, 1.079 de interfaz con dos omitidas y 30 de Obsidian. El frontend compiló con una advertencia de tamaño de paquetes. El hito P13 ya estaba contabilizado.
 
 ## Relaciones personales y voz
 
@@ -16,7 +59,7 @@
 
 El controlador comparte identificadores y filtros entre texto y transcripciones. Rust reconoce «mi» seguido de amigo, amiga, hermano, hermana, madre, padre, hijo, hija, primo, prima o pareja. Consulta fichas locales, reúne vínculos y apodos por nombre completo cuando hay un solo candidato y comprueba cada cita. Si una búsqueda por apodo coincide con dos personas, evita ampliar a otras fichas de ambas. Las relaciones múltiples piden aclaración. Los límites de cuatro fichas y diez mensajes también se aplican aquí. Una corrección implícita en prosa libre no invalida automáticamente una ficha anterior. Hay que actualizar o archivar los datos obsoletos.
 
-El visor usa texto como entrada y permite escuchar la respuesta. La entrada de voz pertenece a Conversación. No se agregó otro micrófono al visor ni se modificaron el VRM, los modelos o sus pesos.
+El visor comparte el reconocimiento local de Conversación mediante dictado por turnos. La escucha continua permanece en Conversación. El VRM y los pesos de los modelos se conservan.
 
 ### Verificación del 29 de diciembre
 
@@ -24,7 +67,7 @@ Tauri y WebView2 completaron 13 turnos en dos arranques con 5.000 fichas sintét
 
 Pasaron 583 pruebas de Rust con 53 omitidas, 1.079 de interfaz con dos omitidas y 30 de Obsidian. La compilación del frontend pasó con una advertencia de tamaño de paquetes.
 
-### Prueba de voz en Windows
+### Prueba anterior de voz en Windows
 
 El controlador se probó con una transcripción simulada y recuerdos activados y desactivados. En otra ejecución aislada de Tauri se inició una sesión real de voz, se envió una consulta ya transcrita y se comprobó la respuesta persistida con cita. En el visor se autorizó una sola síntesis de Fish Audio con nombre ficticio. La auditoría registró la finalización, el reproductor avanzó y alcanzó el final a los 4,21 segundos. Las 5.000 fichas sintéticas conservaron su huella. No se evaluaron la captura física, la precisión de la transcripción, la sincronización labial ni la calidad percibida del sonido.
 

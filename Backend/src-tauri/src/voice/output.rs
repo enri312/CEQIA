@@ -206,7 +206,7 @@ fn text_digest(text: &str) -> String {
 }
 
 fn identity_speech<'a>(response_id: &str, text: &'a str) -> std::borrow::Cow<'a, str> {
-    if response_id.starts_with("alias-") || response_id.starts_with("relation-") {
+    if response_id.starts_with("alias-") || response_id.starts_with("relation-") || response_id.starts_with("event-") {
         static CITATIONS: std::sync::LazyLock<regex::Regex> =
             std::sync::LazyLock::new(|| regex::Regex::new(r" \[F[1-4]\]").unwrap());
         CITATIONS.replace_all(text, "")

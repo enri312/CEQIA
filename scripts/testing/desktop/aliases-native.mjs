@@ -1,6 +1,7 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
-export async function checkAliases({stage,go,evaluate,until,click,send,screenshot}){
+export async function checkAliases({stage,go,evaluate,until,click,send,screenshot,family}){
   const history=()=>evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
   const ask=async(avatar,text,kind,expected,options={})=>{
     await go(avatar?"avatar":"chat");
@@ -16,7 +17,10 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
     const before=await history();
     console.log("consulta",avatar?"visor":"chat",text,before.exchangeCount);
     await evaluate('document.querySelector('+JSON.stringify(field)+').focus()');
-    await send("Input.insertText",{text});
+    if(options.dictate && process.env.CEQIA_TEST_DICTATION_WAV) {
+      await dictate({evaluate,click,until,send,screenshot});
+      assert.equal((await history()).exchangeCount,before.exchangeCount);
+    } else await send("Input.insertText",{text});
     if(avatar) await click(".avatar-chat button[type=submit]");
     else await until(()=>evaluate('(()=>{const b=Array.from(document.querySelectorAll("button:enabled")).find(b=>b.textContent.includes("Revisar mensaje")); if(b)b.click();return !!b})()'),"revisión");
     const detail=avatar?".avatar-chat pre":".payload-detail pre";
@@ -31,10 +35,10 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
       return snapshot.exchangeCount===before.exchangeCount+1 && snapshot.exchanges.at(-1);
     },"respuesta persistida");
     console.log("respuesta",current.responseId,current.assistantText);
-    assert(current.responseId.startsWith((options.relation?"relation-":"alias-")+kind+":"));
+    assert(current.responseId.startsWith((options.event?"event-":options.relation?"relation-":"alias-")+kind+":"));
     for(const item of expected) assert(current.assistantText.includes(item),item);
     if(kind==="uncertain") assert(!current.assistantText.includes("[F"));
-    if(kind==="resolved") assert(!current.assistantText.includes("[F2]"));
+    if(kind==="resolved" && !family) assert(!current.assistantText.includes("[F2]"));
     const rendered=avatar?'document.querySelector(".avatar-chat-response")?.textContent':
       'Array.from(document.querySelectorAll(".chat-message.assistant")).at(-1)?.querySelector("p")?.textContent';
     await until(async()=>await evaluate(rendered)===current.assistantText,"respuesta visible");
@@ -52,11 +56,22 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
       await click('.screen-tabs button[data-tooltip="Volumen cognitivo"]');
       await until(()=>evaluate('document.querySelector(".volume-live-recall")?.textContent.includes('+JSON.stringify(options.volume)+')'),"Volumen "+options.volume);
       await evaluate('document.querySelector(".volume-live-recall").scrollIntoView({block:"start"})');
-      await until(()=>evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 5")'),"cinco menciones en episodios");
+      if(!family) await until(()=>evaluate('document.querySelector(".volume-live-recall").textContent.includes("persona 5")'),"cinco menciones en episodios");
       await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
       await screenshot("volumen-"+(options.relation?"relacion-":"")+kind+".png");
     }
   };
+  if(family) {
+    if(stage==="approve"){
+      await ask(false,"¿Quién es mi sobrino?","resolved",["Ana López","Juan Pérez","tu sobrino","[F1]","[F2]"],{relation:true});
+      return;
+    }
+    await ask(true,"¿Cómo se llama el esposo de mi hermana?","resolved",["Ana López","Pablo Ruiz","tu cuñado","[F1]","[F2]"],{relation:true,dictate:true,shot:"visor-familia"});
+    await ask(false,"¿Cuándo se graduó él?","resolved",["Pablo Ruiz","8 de mayo de 2023","[F1]","[F2]","[F3]"],{event:true,volume:"Acontecimiento personal"});
+    await ask(true,"¿Cuándo cumple años mi hermana?","choice",["4 de junio","6 de junio","[F2]","[F3]","fechas distintas"],{event:true,shot:"fechas-distintas"});
+    await ask(false,"¿Quién es mi cuñado?","uncertain",["autorizadas"],{memory:false});
+    return;
+  }
   if(stage==="approve"){
     await ask(false,"¿Quién es mi hermana?","resolved",["Ana López","tu hermana","[F1]"],{relation:true});
     await ask(false,"¿Quién es Majo?","resolved",["María López","Majo","[F1]"]);
@@ -73,4 +88,47 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
   await ask(false,"Otro tema, ¿y ella?","uncertain",["historial"]);
   await ask(false,"¿De quién hablábamos?","uncertain",["historial"],{history:false});
   await ask(false,"¿Quién es Majo?","uncertain",["autorizadas"],{memory:false});
+}
+
+// Use an isolated virtual stream. Never request the notebook microphone.
+async function dictate({evaluate,click,until,send,screenshot}){
+  const wav=await readFile(process.env.CEQIA_TEST_DICTATION_WAV);
+  assert.equal(wav.subarray(0,4).toString(),"RIFF");
+  assert(wav.length<2_000_000);
+  const setup=await send("Runtime.evaluate",{userGesture:true,awaitPromise:true,returnByValue:true,expression:
+    '(async()=>{const context=new AudioContext();await context.resume();const buffer=await context.decodeAudioData(Uint8Array.from(atob('+
+    JSON.stringify(wav.toString("base64"))+'),c=>c.charCodeAt(0)).buffer);'+
+    'const mic=()=>{const dst=context.createMediaStreamDestination();const source=context.createBufferSource();source.buffer=buffer;source.connect(dst);'+
+    'window.fixture={stream:dst.stream,play:()=>new Promise(resolve=>{source.onended=()=>resolve(true);source.start()})};return Promise.resolve(dst.stream)};'+
+    'Object.defineProperty(navigator.mediaDevices,"getUserMedia",{value:mic});return navigator.mediaDevices.getUserMedia===mic})()'});
+  assert.equal(setup.result?.value,true);
+  const record=async()=>{
+    await click(".avatar-dictate");
+    await until(async()=>{
+      const status=await evaluate('document.querySelector(".avatar-message-actions span").textContent');
+      if(status && !/^(Abriendo|Escuchando)/.test(status)) throw Error(status);
+      return status.startsWith("Escuchando");
+    },"inicio de captura");
+  };
+  const stopped=()=>evaluate('fixture.stream.getTracks().every(t=>t.readyState==="ended")');
+  await record();
+  await click(".avatar-cancel-dictation");
+  assert(await stopped());
+  await record();
+  await evaluate('document.querySelector(".avatar-chat").open=false');
+  await until(stopped,"cierre de pistas");
+  await evaluate('document.querySelector(".avatar-chat").open=true');
+  await record();
+  await evaluate('fixture.play()');
+  await click(".avatar-dictate");
+  const draft=await until(async()=>{
+    const result=await evaluate('document.querySelector(".avatar-message-actions span").textContent');
+    if(!/^(Transcribiendo|Escuchando|Revisá el texto)/.test(result))throw Error(result);
+    return evaluate('document.querySelector(".avatar-chat textarea").value');
+  },"transcripción");
+  assert(await stopped());
+  console.log("Dictado local",draft);
+  assert.match(draft,/^¿?c[oó]mo se llama el esposo de mi hermana[?.]?$/iu);
+  assert(await evaluate('document.querySelector(".avatar-chat section").hidden'));
+  await screenshot("dictado.png");
 }

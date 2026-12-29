@@ -1,5 +1,6 @@
 import { visibleAnswer } from "../conversation/conversation-history";
 import { planAvatarAction, planAvatarPresentation, type AvatarAction, type AvatarPresentation } from "./avatar-brain";
+import { avatarDictation } from "./avatar-dictation";
 import { avatarVoice } from "./avatar-voice";
 import { isTauri } from "@tauri-apps/api/core";
 import { conversationInputs, createAppConversation } from "../conversation/conversation-app";
@@ -15,7 +16,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
   const panel = document.createElement("details");
   panel.className = "avatar-chat";
   const summary = document.createElement("summary");
-  summary.textContent = "Conversar por texto";
+  summary.textContent = "Conversar por texto o voz";
   const form = document.createElement("form");
   const label = document.createElement("label");
   label.textContent = "Mensaje";
@@ -40,7 +41,10 @@ export function mountAvatarChat(host: HTMLElement, options: {
   response.className = "avatar-chat-response";
   response.setAttribute("aria-live", "polite");
   context.append(heading, preview, authorize);
-  form.append(label, reviewButton, context, status, response);
+  const controls = document.createElement("div");
+  controls.className = "avatar-message-actions";
+  controls.append(reviewButton);
+  form.append(label, controls, context, status, response);
   const voice=avatarVoice(form);
   panel.append(summary, form);
 
@@ -55,12 +59,26 @@ export function mountAvatarChat(host: HTMLElement, options: {
     foregroundContext: null, observationEnabled: false,
   }), update, { avatarText: true });
 
+  const dictation = avatarDictation(panel, controls, {
+    beforeCapture() {
+      voice.reset();
+      page.invalidateReview();
+    },
+    append(text) {
+      input.value = [input.value.trimEnd(), text].filter(Boolean).join(" ");
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    },
+    changed: update,
+  });
+
   function update() {
     if (disposed) return;
     const state = page.textReview();
-    input.disabled = state.busy || actionPending;
-    reviewButton.disabled = state.busy || actionPending;
-    authorize.disabled = state.busy || actionPending || !state.available;
+    dictation.disable(state.busy || actionPending);
+    input.disabled = state.busy || actionPending || dictation.active;
+    reviewButton.disabled = input.disabled;
+    authorize.disabled = input.disabled || !state.available;
     context.hidden = state.payload === undefined || !state.available;
     if (!context.hidden) {
       heading.textContent = state.engine + " · " + state.memoryCount + (state.memoryCount === 1 ? " ficha en la revisión" : " fichas en la revisión");
@@ -82,7 +100,8 @@ export function mountAvatarChat(host: HTMLElement, options: {
   input.addEventListener("input", () => page.dispatch({ type: "draft", value: input.value }));
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (actionPending || page.textReview().busy || !input.value.trim()) return;
+    if (dictation.active || actionPending || page.textReview().busy || !input.value.trim()) return;
+    dictation.dismissNotice();
     const message = input.value.trim();
     actionPending = true;
     update();
@@ -129,6 +148,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
   return {
     voice,
     dispose() {
+      dictation.dispose();
       voice.dispose();
       disposed = true;
       unsubscribe();

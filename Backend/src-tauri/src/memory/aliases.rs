@@ -86,7 +86,7 @@ fn subject(message: &str, history: &[String]) -> Option<String> {
     }
     None
 }
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Card {
     id: String,
     title: String,
@@ -121,7 +121,24 @@ fn declaration(title: &str, value: Option<&str>) -> Option<(String, String)> {
     };
     FORMS.name.is_match(&person).then_some((person, alias))
 }
-fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
+mod personal;
+struct Source {
+    id: String,
+    title: String,
+    summary: Option<String>,
+}
+impl Source {
+    fn card(&self, person: String, label: String) -> Card {
+        Card {
+            id: self.id.clone(),
+            title: self.title.clone(),
+            summary: self.summary.clone(),
+            person,
+            label,
+        }
+    }
+}
+fn sources(root: &Path) -> Result<Vec<Source>, ()> {
     let path = root.join("memory/records.json");
     if !fs::symlink_metadata(&path).map_err(|_| ())?.is_file() {
         return Err(());
@@ -141,8 +158,7 @@ fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
         .iter()
         .map(|r| (r.lifecycle.record_id.as_str(), r))
         .collect();
-    let mut known = vec![];
-    let mut people = BTreeSet::new();
+    let mut sources = Vec::new();
     for row in records {
         if row.memory_status.as_deref() != Some("confirmed") {
             continue;
@@ -166,7 +182,20 @@ fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
             }
             _ => continue,
         };
-        let Some((person, alias)) = declaration(&row.intention, summary.as_deref()) else {
+        sources.push(Source {
+            id: row.id,
+            title: row.intention,
+            summary,
+        });
+    }
+    Ok(sources)
+}
+fn selection(root: &Path, key: &str, message: &str) -> Result<(Vec<Card>, Option<Answer>), ()> {
+    let sources = sources(root)?;
+    let mut known = vec![];
+    let mut people = BTreeSet::new();
+    for row in &sources {
+        let Some((person, alias)) = declaration(&row.title, row.summary.as_deref()) else {
             continue;
         };
         let full = person.to_lowercase();
@@ -174,27 +203,27 @@ fn candidates(root: &Path, key: &str) -> Result<Vec<Card>, ()> {
         {
             people.insert(full);
         }
-        known.push(Card {
-            id: row.id,
-            title: row.intention,
-            summary,
-            person,
-            label: alias,
-        });
+        known.push(row.card(person, alias));
+    }
+    if let Some(result) = personal::select(&sources, &known, key, message) {
+        return Ok(result);
     }
     // Expand only an unambiguous person by exact full name, never by first name.
-    Ok(known
-        .into_iter()
-        .filter(|c| {
-            let full = c.person.to_lowercase();
-            people.contains(&full)
-                && (people.len() == 1
-                    || c.label.to_lowercase() == key
-                    || full == key
-                    || full.split_whitespace().next() == Some(key))
-        })
-        .take(5)
-        .collect())
+    Ok((
+        known
+            .into_iter()
+            .filter(|c| {
+                let full = c.person.to_lowercase();
+                people.contains(&full)
+                    && (people.len() == 1
+                        || c.label.to_lowercase() == key
+                        || full == key
+                        || full.split_whitespace().next() == Some(key))
+            })
+            .take(5)
+            .collect(),
+        None,
+    ))
 }
 #[tauri::command]
 pub(crate) fn alias_preview(
@@ -208,7 +237,8 @@ pub(crate) fn alias_preview(
     let Some(key) = subject(&message, &history) else {
         return Ok(vec![]);
     };
-    let cards = candidates(&crate::util::ceqia_data_root_path(&app)?, &key).unwrap_or_default();
+    let (cards, _) =
+        selection(&crate::util::ceqia_data_root_path(&app)?, &key, &message).unwrap_or_default();
     if cards.len() > 4 {
         return Ok(vec![]);
     }
@@ -255,7 +285,7 @@ pub(crate) fn answer(
     if reviewed.is_empty() || reviewed.len() != memory_count {
         return ask("No tengo una coincidencia suficientemente precisa en las fichas autorizadas. ¿Podés indicar el nombre completo y revisar los recuerdos incluidos?");
     }
-    let Some(cards) = root().ok().and_then(|p| candidates(&p, &key).ok()) else {
+    let Some((cards, derived)) = root().ok().and_then(|p| selection(&p, &key, message).ok()) else {
         return ask("No pude verificar las fichas actuales. ¿Podés revisar los recuerdos?");
     };
     if cards.len() > 4
@@ -266,6 +296,9 @@ pub(crate) fn answer(
             .all(|(c, (t, s))| c.title == *t && c.summary == *s)
     {
         return ask("Las fichas disponibles no coinciden con la revisión. Volvé a revisar el mensaje antes de identificar a la persona.");
+    }
+    if let Some(answer) = derived {
+        return answer;
     }
     let people: BTreeSet<_> = cards.iter().map(|c| c.person.as_str()).collect();
     let relations: BTreeSet<_> = cards
@@ -322,6 +355,88 @@ pub(crate) fn answer(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn family_denial_blocks_the_deduction_and_event_lookup() {
+        let rows = [
+            "Ana López es mi hermana",
+            "Pablo Ruiz es el esposo de Ana López",
+            "Pablo Ruiz ya no es el esposo de Ana López",
+            "Pablo Ruiz nació el 2 de mayo de 2001",
+        ]
+        .map(|title| Source {
+            id: title.to_string(),
+            title: title.to_string(),
+            summary: None,
+        });
+        let known = [rows[0].card("Ana López".into(), "mi hermana".into())];
+        let (cards, reply) =
+            personal::select(&rows, &known, "mi cuñado", "¿Cuándo nació mi cuñado?").unwrap();
+        assert_eq!(cards.len(), 3);
+        let reply = reply.unwrap();
+        assert_eq!(reply.kind, "relation-choice");
+        assert!(reply.text.contains("niega") && !reply.text.contains("2001"));
+    }
+
+    #[test]
+    fn family_events_require_authorized_path_and_real_calendar_dates() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        fs::create_dir_all(root.join("memory")).unwrap();
+        let titles = [
+            "Mi hermana es Ana López",
+            "El esposo de Ana López es Pablo Ruiz",
+            "Pablo Ruiz se graduó el 8 de mayo de 2023",
+            "Pablo Ruiz se graduó el 29 de febrero de 2023",
+            "Pablo Ruiz se graduó el 9 de mayo de 2023",
+            "Raúl Vega es el esposo de Ana López",
+            "Mi hermana es Elisa Díaz",
+        ];
+        let save = |n: usize| {
+            let records:Vec<_>=titles.iter().take(n).enumerate().map(|(i,title)|serde_json::json!({
+                "id":format!("id{i}"),"kind":"Conversación","memoryType":"episodic",
+                "memoryStatus":"confirmed","intention":title,"startedAt":"2026-11-01T00:00:00Z","source":"owner"
+            })).collect();
+            fs::write(
+                root.join("memory/records.json"),
+                serde_json::to_vec(&records).unwrap(),
+            )
+            .unwrap();
+        };
+        let ask = |message: &str, ids: &[usize]| {
+            assert!(is_question(message));
+            answer(
+                message,
+                "",
+                0,
+                ids.len(),
+                ids.iter().map(|&i| (titles[i].into(), None)).collect(),
+                || Ok(root.clone()),
+            )
+        };
+        let question = "¿Cómo se llama el esposo de mi hermana?";
+        save(1);
+        assert!(ask(question, &[0]).text.contains("Falta una ficha"));
+        save(4);
+        assert!(!ask(question, &[1]).used);
+        let answer = ask(question, &[0, 1]);
+        assert!(answer.text.contains("tu cuñado") && answer.text.contains("[F2]"));
+        let event = "¿Cuándo se graduó mi cuñado?";
+        let reply = ask(event, &[0, 1, 2]);
+        assert_eq!(reply.kind, "event-resolved");
+        assert!(reply.text.contains("8 de mayo de 2023 [F3]"));
+        assert_eq!(
+            subject("¿Cuándo se graduó él?", &[question.into()]).as_deref(),
+            Some("el esposo de mi hermana")
+        );
+        save(5);
+        assert!(!ask(event, &[0, 1, 2]).used);
+        assert_eq!(ask(event, &[0, 1, 2, 4]).kind, "event-choice");
+        save(6);
+        assert_eq!(ask(question, &[0, 1, 5]).kind, "relation-choice");
+        save(7);
+        assert_eq!(ask(question, &[0, 6]).kind, "relation-choice");
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn role_queries_and_topic_boundaries() {
         for question in [
@@ -462,7 +577,7 @@ mod tests {
         };
         assert_eq!(ask(cards.clone()).kind, "alias-choice");
         assert_eq!(ask(cards[..1].to_vec()).kind, "alias-uncertain");
-        assert!(candidates(&root, "inventado").unwrap().is_empty());
+        assert!(selection(&root, "inventado", "").unwrap().0.is_empty());
         let mut changed = records;
         changed[0]["memoryStatus"] = serde_json::json!("archived");
         std::fs::write(&path, serde_json::to_vec(&changed).unwrap()).unwrap();
