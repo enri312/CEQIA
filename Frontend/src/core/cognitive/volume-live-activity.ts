@@ -64,6 +64,9 @@ export function projectVolumeLiveActivity(native: boolean, source: SourceStatus,
     ? selfStudyTrackLabels[record.track] + " · " + record.title + " · " + (practiceDetail(record) || (record.lastPassed && record.active ? "aprobado" : "requiere repaso")) + transfer
     : null;
   const memory = recall.phase === "failed" ? "La consulta falló. No se confirmó el uso de recuerdos."
+    : recall.phase==="responded" && receipt.size && recall.responseId?.startsWith("alias-choice:") ? "Apodo ambiguo · "+receipt.size+" fichas consultadas · Trazos rosa · Falta elegir a la persona"
+    : recall.phase==="responded" && receipt.size && recall.responseId?.startsWith("alias-resolved:") ? "Identidad según apodo · Fichas citadas "+receipt.size+" · Trazos rosa"
+    : recall.phase==="bypassed" && recall.responseId?.startsWith("alias-uncertain:") ? "Identidad pendiente · Sin fichas verificadas en esta respuesta."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("memory-contrast:conflict:") ? "Las fichas se contradicen. Falta confirmar cuál está vigente."
     : recall.phase === "responded" && recall.contextMode === "limited" && recall.responseId?.startsWith("memory-contrast:agreement:") ? "Las fichas coinciden en el campo consultado."
     : recall.phase === "bypassed" && recall.responseId?.startsWith("memory-contrast:uncertain:") ? "Faltan dos fichas comparables y autorizadas."

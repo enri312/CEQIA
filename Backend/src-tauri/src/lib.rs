@@ -266,6 +266,7 @@ pub fn run() {
             working_memory_status,
             clear_working_memory,
             send_cloud_message,
+            memory::aliases::alias_preview,
             preview_conversation_learning,
             confirm_conversation_learning,
             transcribe_voice_turn,

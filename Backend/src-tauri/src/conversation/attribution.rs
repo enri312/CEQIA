@@ -34,6 +34,26 @@ fn citation_index(token: &str) -> Option<usize> {
     (index < CITATION_LIMIT).then_some(index)
 }
 
+/// Keep the original F numbers and ignore assistant summaries in episodes.
+pub(crate) fn reviewed_aliases(payload:&str)->Vec<(String,Option<String>)> {
+    let mut rows=Vec::new();
+    for line in memory_section(payload).unwrap_or_default().lines() {
+        let Some(c)=CITATION_ENTRY.captures(line) else {continue};
+        if line.contains("(referencia recortada)") || c[1].parse::<usize>().ok()!=Some(rows.len()+1) {return vec![]}
+        let Ok(title)=serde_json::from_str::<String>(&c[2]) else {return vec![]};
+        let rest=&line[c.get(0).unwrap().end()..];
+        if let Some(body)=rest.strip_prefix("[EPISODIO DE CONVERSACIÓN · NO ES UN HECHO VERIFICADO] Carlos dijo o preguntó: ") {
+            if !body.starts_with(&c[2]) {return vec![]}
+            rows.push((title,None));
+        } else if let Some(body)=rest.strip_prefix("[HECHO ENSEÑADO Y CONFIRMADO] ").and_then(|s|s.strip_prefix(&c[2])).and_then(|s|s.strip_prefix(": ")) {
+            let Some(value)=JSON_STRING.find(body).filter(|v|v.start()==0) else {return vec![]};
+            let Ok(summary)=serde_json::from_str(value.as_str()) else {return vec![]};
+            rows.push((title,Some(summary)));
+        } else {return vec![]}
+    }
+    rows
+}
+
 pub(crate) fn reviewed_episode_titles(payload: &str) -> Vec<String> {
     let mut titles = Vec::new();
     for line in memory_section(payload).unwrap_or_default().lines() {

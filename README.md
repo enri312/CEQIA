@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[Apodos en Conversación y el avatar](docs/architecture/P13_APODOS.md)** · Con recuerdos autorizados, probá «¿Quién es Lucho?». Si hay dos personas, elegí una con «Me refiero a Luis Campos». Con historial reciente habilitado, podés seguir en el visor con «¿De quién hablábamos?».
+
 **[Personas, lugares y objetos](docs/architecture/P13_ENTIDADES.md)** · Al rechazar una sugerencia en Flujo cognitivo, podés indicar si se trata de personas, lugares u objetos distintos. CEQIA puede aplicar ese motivo a nuevas fichas. Las líneas ámbar discontinuas del Volumen Cognitivo indican coincidencias pendientes de revisión.
 
 **[Revisar sugerencias de memoria](docs/architecture/P13_PROPUESTAS.md)** · En Flujo cognitivo, abrí Relaciones entre recuerdos. CEQIA puede relacionar «guardar archivos» con «almacenar ficheros». Podés contrastar dos citas sugeridas o pegar dos enlaces de Obsidian y decidir si corresponden al mismo asunto.

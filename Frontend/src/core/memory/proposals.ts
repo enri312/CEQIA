@@ -1,4 +1,8 @@
+import aliasForms from "./alias-forms.json" with { type: "json" };
 import searchTerms from "./association-terms.json" with { type: "json" };
+
+const aliasFormsRx = [aliasForms.label,aliasForms.explicit].map(pattern=>new RegExp(pattern,"iu"));
+const personName = new RegExp(aliasForms.name,"u");
 
 // Context cues describe mentions, not verified identities or ownership.
 const objectWords = /\b(?:notebook|portátil|portatil|laptop|celular|teléfono|móvil|computadora|ordenador|equipo|impresora|bicicleta|teclado|monitor|ventilador|cámara|pantalla|auriculares|router|tablet|dispositivo|auto|coche|libro|mochila|reloj|disco|batería|archivo|archivos|ficheros)\b/iu;
@@ -12,6 +16,14 @@ export function entities(text:string) {
   }
   const people = new Set<string>(), places = new Set<string>(), owners = new Set<string>();
   const fullNames=new Map<string,string>();
+  for (const pattern of aliasFormsRx) {
+    const declared=pattern.exec(phrase.trim())?.[1];
+    if(declared && personName.test(declared)) {
+      const first=declared.split(" ")[0].toLowerCase();
+      people.add(first);
+      fullNames.set(first,declared.toLowerCase());
+    }
+  }
   for (const match of phrase.matchAll(names)) {
     if (!/^\p{Lu}/u.test(match[1])) continue;
     const name = match[1].toLowerCase();

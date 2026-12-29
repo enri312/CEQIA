@@ -1,5 +1,6 @@
 //! Stable native commands and auditing; memory rules and storage live in submodules.
 use paths::{memory_directory, memory_file};
+pub(crate) mod aliases;
 mod assessment;
 mod consolidation;
 mod layers;

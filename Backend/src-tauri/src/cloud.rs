@@ -102,6 +102,13 @@ fn direct_confirmed_links(request: &CloudRequest, root: impl FnOnce() -> Result<
     if request.provider != "llamacpp" || request.vision.is_some() || request.voice_session_id.is_some() {
         return None;
     }
+    if crate::memory::aliases::is_question(&request.message) {
+        let reviewed=crate::conversation::attribution::reviewed_aliases(&request.payload);
+        let answer=crate::memory::aliases::answer(&request.message,&request.payload,request.history_count,request.memory_count,reviewed,root);
+        let mut response=local_conversation_response(answer.text,"Memoria local","Apodos y conversación",answer.kind);
+        if answer.used { response.memory_context_mode=MemoryContextMode::Full; }
+        return Some(response);
+    }
     static QUESTION: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"(?i)^¿?(?:qu[eé] )?(?:(?:v[ií]nculos confirmados|asociaciones confirmadas)(?: tengo| hay)? sobre|recuerdos (?:est[aá]n )?relacionados con) ([\p{L}\p{N}]{2,60})[?.]?$").unwrap()
     });

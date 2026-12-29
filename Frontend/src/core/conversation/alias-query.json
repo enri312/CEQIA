@@ -1,0 +1,1 @@
+"^¿?(?:(?:qu[eé] (?:recuerdas|record[aá]s) de|qu[eé] apodo tiene|c[oó]mo le dicen a|me refiero a|hablo de|hablamos de) [«\"“]?([\\p{L}][\\p{L}'-]{1,39}(?: [\\p{L}][\\p{L}'-]{0,39}){0,4})[»\"”]?|qui[eé]n (?:es|era) [«\"“]?([\\p{L}][\\p{L}'-]{1,39})[»\"”]?|de qui[eé]n (?:habl[aá]bamos|hablamos|est[aá]bamos hablando)|y (?:[eé]l|ella))[?.!]?$"

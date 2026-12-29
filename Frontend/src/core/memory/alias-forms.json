@@ -1,0 +1,5 @@
+{
+  "name": "^\\p{Lu}[\\p{L}'-]{1,39}(?: (?:de |del |de la )?\\p{Lu}[\\p{L}'-]{1,39}){1,3}$",
+  "label": "^(?:a )?(.+?)(?:,? alias |,? apodo: |,? le dicen |,? (?:le|lo|la) llaman |,? se le conoce como |,? tambi[eé]n conocid[oa] como )[«\"“]?([\\p{L}][\\p{L}'-]{1,39})[»\"”]?[.!]?$",
+  "explicit": "^el (?:alias|apodo) de (.+?) es [«\"“]?([\\p{L}][\\p{L}'-]{1,39})[»\"”]?[.!]?$"
+}

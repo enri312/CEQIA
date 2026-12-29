@@ -311,10 +311,11 @@ export function mountVolumeScene(canvas: HTMLCanvasElement, initialGraph: Cognit
       const controlX = (from.x + to.x) / 2 - dy * bend;
       const controlY = (from.y + to.y) / 2 + dx * bend;
       const contextual = edge.kind === "context";
-      const color = contextual ? [255,190,75] : edge.kind === "association" ? [196,181,253] : edge.kind === "retrieval" ? [182,225,249] : [111,213,200];
+      const alias = edge.kind === "alias";
+      const color = alias ? [255,103,185] : contextual ? [255,190,75] : edge.kind === "association" ? [196,181,253] : edge.kind === "retrieval" ? [182,225,249] : [111,213,200];
       context.setLineDash(contextual ? [5,4] : []);
-      context.strokeStyle = rgba(color, contextual ? .92 : focused ? .52 : .23);
-      context.lineWidth = contextual ? 2 : focused ? .95 : .7;
+      context.strokeStyle = rgba(color, alias ? 1 : contextual ? .92 : focused ? .52 : .23);
+      context.lineWidth = alias ? 3 : contextual ? 2 : focused ? .95 : .7;
       context.beginPath();
       context.moveTo(from.x, from.y);
       context.quadraticCurveTo(controlX, controlY, to.x, to.y);

@@ -1,3 +1,5 @@
+import aliasPattern from "./alias-query.json";
+const aliasQuestion = new RegExp(aliasPattern,"iu");
 import associationTerms from "../memory/association-terms.json";
 import { invoke } from "@tauri-apps/api/core";
 import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
@@ -132,6 +134,29 @@ export function createConversationPage(
     return [...found];
   }
   const shortlist = new Set<string>();
+  let aliasIds:string[]=[];
+  function ownerHistory(input:ConversationPageInputs) {
+    return includeHistory ? input.messages.filter(m=>!m.id.startsWith(PUBLIC_WEB_RESPONSE_PREFIX))
+      .slice(-10).filter(m=>m.role==="user").map(m=>m.text) : [];
+  }
+  async function previewAliases(input:ConversationPageInputs) {
+    const draft=input.draft;
+    const history=ownerHistory(input);
+    const revision=hybridRevision;
+    aliasIds=[];
+    hybridPending=true;
+    review=null;
+    try {
+      const ids=await invoke<string[]>("alias_preview",{message:draft.trim(),history});
+      const current=read();
+      if(disposed || !includeMemory || current.provider!=="llamacpp" || current.draft!==draft
+        || JSON.stringify(history)!==JSON.stringify(ownerHistory(current)) || revision!==hybridRevision) return;
+      aliasIds=ids;
+      review=prepare(current);
+      current.onMemoryRetrieval(review.retrieval);
+    } catch(cause) {error=String(cause);}
+    finally { hybridPending=false; if(!disposed) changed(); }
+  }
   function correctionCards(input: ConversationPageInputs) {
     const requested = input.draft.match(/ (c[oó]digo(?: del pedido)?|fecha(?: de entrega)?|estado|sala|cantidad) que corregimos/iu)?.[1].toLowerCase().replace("codigo","código");
     return input.memories.filter(m => {
@@ -311,6 +336,14 @@ export function createConversationPage(
       : undefined;
     const scope = followup?.scope ?? input.draft;
     const query = protectedRetrievalQuery(scope, !followup && includeHistory ? history : []);
+    if (input.provider==="llamacpp" && aliasQuestion.test(input.draft.trim())) {
+      const matches=includeMemory ? aliasIds.flatMap(id=>{
+        const memory=input.memories.find(m=>m.id===id && !m.studyLearning && !m.automaticLearning
+          && m.memoryStatus==="confirmed" && memoryCanEnterContext(m));
+        return memory ? [{memory,score:1,matchedTerms:[] as string[],reason:"Posible apodo · verificar identidad"}] : [];
+      }) : [];
+      return {history,query,matches:matches.length===aliasIds.length?matches:[],hybridActive:false};
+    }
     if (includeMemory && input.provider === "llamacpp" && shortlist.size && associationQuestion.test(scope.trim())) {
       const matches = episodes(input).filter(m => shortlist.has(memoryContentKey(m))).map(memory => ({
         memory, score: 1, matchedTerms: [] as string[], reason: "Relación aprobada y vigente",
@@ -375,7 +408,7 @@ export function createConversationPage(
       fragments: payload.budget,
       protectionNotice: [contextProtectionNotice(payload.trimmedSources), discovery].filter(Boolean).join(" "),
       causeFollowup: payload.causeFollowup && { scope: payload.causeFollowup.scope, evidence },
-      memoryIds: selectReinforceableMemoryIds(completeMatches.filter(match => !("sharedReference" in match)).map(match => match.memory)),
+      memoryIds: input.provider==="llamacpp" && aliasQuestion.test(input.draft.trim()) ? [] : selectReinforceableMemoryIds(completeMatches.filter(match => !("sharedReference" in match)).map(match => match.memory)),
       retrieval: prepareMemoryRetrieval(completeMatches, hybridActive ? "rank" : "lexical", true, input.draft.trim()),
     } satisfies PreparedReview;
   }
@@ -606,6 +639,10 @@ export function createConversationPage(
         }
         if (!sendPending && !hybridPending && input.draft.trim() && !input.voice.active && !workspace) {
           error = "";
+          if (includeMemory && input.provider==="llamacpp" && aliasQuestion.test(input.draft.trim())) {
+            void previewAliases(input);
+            break;
+          }
           const topic = associationQuestion.exec(input.draft.trim())?.[1];
           if (includeMemory && input.provider === "llamacpp" && topic) {
             void findCandidates(input, episodes(input), topic.toLowerCase());

@@ -137,3 +137,14 @@ it("separa recuperación de errores y primer intento sin ayuda", () => {
   expect(detail).toContain("Errores corregidos 1/2 · Sin ayuda al primer intento 1/2");
   expect(detail).not.toContain("Retención");
 });
+
+it("distingue apodos ambiguos, resueltos y sin autorización",()=>{
+  const show=(responseId:string,phase:"responded"|"bypassed",contextMode:"full"|"none")=>{
+    const view={...receipt,responseId,phase,contextMode};
+    return projectVolumeLiveActivity(true,"ready",study,confirmedVolumeRecall(view),view).memory;
+  };
+  expect(show("alias-choice:1","responded","full")).toContain("Apodo ambiguo");
+  expect(show("alias-resolved:2","responded","full")).toContain("Fichas citadas 1");
+  expect(show("alias-uncertain:3","bypassed","none")).toContain("Sin fichas verificadas");
+  expect(show("alias-resolved:4","bypassed","none")).toBeNull();
+});

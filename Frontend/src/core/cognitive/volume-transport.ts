@@ -98,6 +98,14 @@ export function createVolumeTransport(canvasId: string, readInput: () => VolumeI
     const volumeMemories = snapshot.memoryNodes.map(memory =>
       memory.retrieved === recallFibers.has(memory.id) ? memory : { ...memory, retrieved: recallFibers.has(memory.id) });
     graph = buildCognitiveVolumeGraph(volumeMemories, activity, validAssociations, activityStatus === "ready", desktopApp ? spikes : null);
+    if (recallFibers.size && /^alias-(choice|resolved):/.test(snapshot.retrievedMemory.responseId ?? "")) {
+      for (const edge of graph.edges) {
+        if(edge.kind==="retrieval" && edge.from.startsWith("memory:")) {
+          edge.kind="alias";
+          edge.signal=0;
+        }
+      }
+    }
     nodes = new Map(graph.nodes.map(node => [node.id, node]));
     for(const edge of contextEdges) {
       if(nodes.has(edge.from) && nodes.has(edge.to)) graph.edges.push(edge);

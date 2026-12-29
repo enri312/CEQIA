@@ -27,12 +27,13 @@ function loadCloudSelection(): Selection {
       const value: unknown = JSON.parse(raw);
       return value && typeof value === "object" && !Array.isArray(value) ? value : undefined;
     });
+    if (!parsed?.provider) return { provider: "llamacpp", model: "" };
     return {
       provider: typeof parsed?.provider === "string" ? parsed.provider : "",
       model: typeof parsed?.model === "string" ? parsed.model : "",
     };
   } catch {
-    return { provider: "", model: "" };
+    return { provider: "llamacpp", model: "" };
   }
 }
 

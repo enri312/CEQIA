@@ -90,3 +90,8 @@ it("no infiere una identidad por un nombre de pila ni dibuja un par rechazado",a
   prefs.rejected.push(["3","2"]);
   expect((await contextualPlan(rows,new Set(),prefs)).links).toHaveLength(0);
 });
+
+it("cuenta las declaraciones de apodo sin confundir una pregunta con evidencia",()=>{
+  expect(entitySummary(["Luis Campos, alias Lucho","A Luis Fernández le dicen Lucho","¿A Luis Campos le dicen Lucho?"],0)).toContain("persona 2");
+  expect(entities("El apodo de María López es Majo.").people.has("maría")).toBe(true);
+});

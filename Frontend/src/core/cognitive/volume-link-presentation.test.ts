@@ -38,3 +38,10 @@ it("la hipótesis contextual permanece visible sin simular actividad",()=>{
   expect(volumeLinkIsLive(edge,true,recent)).toBe(false);
   expect(volumeLinkEmphasis(edge,"other",true,recent)).toBe("hidden");
 });
+
+it("una ruta de apodo queda visible sin atribuir actividad en vivo",()=>{
+  const edge=makeEdge("alias",0);
+  expect(volumeLinkEmphasis(edge,null,false,recent)).toBe("quiet");
+  expect(volumeLinkIsLive(edge,true,recent)).toBe(false);
+  expect(volumeLinkEmphasis(edge,"other",false,recent)).toBe("hidden");
+});

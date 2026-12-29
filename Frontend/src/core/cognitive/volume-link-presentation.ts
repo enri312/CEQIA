@@ -6,7 +6,7 @@ export function volumeLinkEmphasis(
   edge: CognitiveVolumeEdge, focusId: string | null, signalsActive: boolean, recordedRoutes: ReadonlySet<string>,
 ): VolumeLinkEmphasis {
   if (focusId) return edge.from === focusId || edge.to === focusId ? "focused" : "hidden";
-  if (edge.kind === "context") return "quiet";
+  if (edge.kind === "context" || edge.kind === "alias") return "quiet";
   return volumeLinkIsLive(edge, signalsActive, recordedRoutes) ? "quiet" : "hidden";
 }
 

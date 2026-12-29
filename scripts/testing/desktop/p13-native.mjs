@@ -41,11 +41,16 @@ const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `E
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
 const entitiesOnly=process.argv.includes("--entities");
 const motives=process.argv.includes("--motives");
-const indirect=motives || entitiesOnly || process.argv.includes("--indirect");
+const aliases=process.argv.includes("--aliases");
+const indirect=aliases || motives || entitiesOnly || process.argv.includes("--indirect");
 const thousand = indirect || process.argv.includes("--thousand");
 if(thousand && !contrast){
   records[0].intention+=" Aurora";
-  if(motives) {
+  if(aliases) {
+    records[0].intention="A Luis Fernández le dicen Lucho";
+    records[1].intention="Luis Campos, alias Lucho";
+    records.push({...records[1],id:"c",kind:"Enseñanza",memoryType:"semantic",intention:"María López",summary:"Apodo: Majo"});
+  } else if(motives) {
     records[0].intention="Contacto Luis Fernández";
     records[1].intention="Contacto Luis Campos";
   } else if(indirect){
@@ -57,7 +62,7 @@ if(thousand && !contrast){
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(aliases?4997:motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -199,6 +204,10 @@ async function session(stage) {
       console.log("usage",stage,snap.modelRequests,snap.modelTotals);
       assert.deepEqual(snap.modelRequests,[0,0,0]);
       assert.deepEqual(snap.modelTotals,process.env.CEQIA_TEST_USAGE_FILE?[2,1,1]:[0,0,0]);
+    }
+    if(aliases) {
+      const {checkAliases}=await import("./aliases-native.mjs");
+      return await checkAliases({stage,go,evaluate,until,click,send,screenshot});
     }
     if(motives) {
       await go("flow");
@@ -462,7 +471,12 @@ try {
     console.log(rehearsal ? 'Ciclo con inactividad simulada' : studyCycle ? 'Ciclo automático verificado' : sensors ? 'Prueba de sensores SNN terminada' : autonomy ? 'SNN y atención del avatar OK' : plans ? 'Análisis documental en chat y avatar OK' : learned ? 'Transferencia NOD en chat y avatar OK' : repair ? 'Volumen y diagnóstico OK' : reasoning ? 'Razonamiento y NOD OK' : transfer ? 'P12 NOD OK' : 'P08 OK',artifacts);
   } else {
     await session('approve');
-    if(motives) {
+    if(aliases) {
+      await session("restart");
+      assert.equal(await hash(),initial);
+      assert.equal(processes.size,2);
+      console.log("Apodos y referente OK",artifacts);
+    } else if(motives) {
       assert.equal(await hash(),initial);
       records[2].intention="Entrega de Luis Fernández";
       records[3].intention="Entrega de Luis Campos";
