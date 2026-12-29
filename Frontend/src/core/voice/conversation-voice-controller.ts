@@ -4,6 +4,7 @@ import { InputTakePreview } from "./input-take-preview";
 import { VoiceCapture } from "./voice-capture";
 import { bytesToBase64, type VoiceTurnTranscript } from "./voice-input";
 import { VoiceLoop, type VoiceIgnoredTakeObservation, type VoiceLoopState, type VoiceTurnObservation } from "./voice-loop";
+import { playPcm, type SessionAudio } from "./live-audio";
 import type { VoiceOutputPreview, VoiceOutputResult } from "./voice-output";
 
 type VoicePorts = {
@@ -17,7 +18,7 @@ type VoicePorts = {
   stop: (id: string) => Promise<void>;
   transcribe: (audio: string, mime: string, session?: string) => Promise<VoiceTurnTranscript>;
   respond: (text: string, session: string) => Promise<{ exchangeId: string }>;
-  speak: (exchange: string, session: string) => Promise<VoiceOutputResult>;
+  speak: (exchange: string, session: string) => Promise<SessionAudio>;
   preview: (exchange: string) => Promise<VoiceOutputPreview>;
   confirm: (request: string) => Promise<VoiceOutputResult>;
   cancel: (request: string) => Promise<void>;
@@ -215,6 +216,25 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
       synthesize: (turn, id) => ports.speak(turn.exchangeId, id),
       play: async (result, started, signal) => {
         if (context !== output) throw Error("La salida de audio está cerrada.");
+        if (result instanceof ReadableStream) {
+          const analyser = ports.onMeter ? output.createAnalyser() : null;
+          if (analyser) {
+            analyser.fftSize = 512;
+            analyser.connect(output.destination);
+            meter = analyser;
+            ports.onMeter?.(meter);
+          }
+          try {
+            await playPcm(result, output, analyser ?? output.destination, started, signal);
+          } finally {
+            if (analyser && meter === analyser) {
+              meter.disconnect();
+              meter = null;
+              ports.onMeter?.(null);
+            }
+          }
+          return;
+        }
         const bytes = Uint8Array.from(atob(result.audioBase64), character => character.charCodeAt(0));
         const buffer = await output.decodeAudioData(bytes.buffer);
         if (signal?.aborted || context !== output || disposed || output.state === "closed") return;

@@ -176,7 +176,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
   return {
     voice: {
       get playing() { return live.playing || voice.playing; },
-      level() { return live.active ? live.level() : voice.level(); },
+      lips() { return live.active ? live.lips() : voice.lips(); },
     },
     dispose() {
       live.dispose();

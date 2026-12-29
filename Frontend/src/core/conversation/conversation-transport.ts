@@ -1,4 +1,5 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { receiveVoice } from "../voice/live-audio";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { recordCognitiveEvent as recordEvent } from "../cognitive/activity-session";
 import { acceptWorkingMemoryResponse, reloadMemoryFromDisk } from "../memory/memory-session";
 import type { MemoryRetrievalObservation } from "../memory/retrieval-observation";
@@ -148,8 +149,12 @@ export async function stopVoiceSession(sessionId: string): Promise<void> {
   await invoke("stop_voice_session", { input: { sessionId } });
 }
 
-export async function speakVoiceSession(exchangeId: string, sessionId: string): Promise<VoiceOutputResult> {
-  return parseVoiceOutputResult(await invoke("speak_voice_session_response", { input: { exchangeId, sessionId } }));
+export async function speakVoiceSession(exchangeId: string, sessionId: string) {
+  return receiveVoice(packet => {
+    const stream = new Channel<string>();
+    stream.onmessage = packet;
+    return invoke("speak_voice_session_response", { input: { exchangeId, sessionId, stream } });
+  });
 }
 
 export async function transcribeVoiceTurn(audioBase64: string, mimeType: string, sessionId?: string): Promise<VoiceTurnTranscript> {

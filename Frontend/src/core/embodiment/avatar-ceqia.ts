@@ -130,7 +130,8 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
   let authoredRow: Row | null = null;
   const q=new THREE.Quaternion();
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let feeling:Look="neutral", remaining=0, mouth=0, nod=0;
+  let feeling:Look="neutral", remaining=0, mouth=0, brightness=0, nod=0;
+  const hasEe = !!manager.getExpression("ee");
   const head=vrm.humanoid.getNormalizedBoneNode("head");
   const baseHead=new THREE.Quaternion();
   let moved=false;
@@ -177,7 +178,7 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
       nod=0.95;
     },
     restore(){authored?.restore();gaze.restore();if(moved && head)head.quaternion.copy(baseHead);moved=false},
-    before(delta:number,playing:boolean,level:number,gesture:boolean,allowed:boolean,processing:boolean){
+    before(delta:number,playing:boolean,lips:{level:number;bright:number},gesture:boolean,allowed:boolean,processing:boolean){
       remaining=playing?1.25:Math.max(0,remaining-delta);
       const emotion=remaining>0?feeling:"neutral";
       const look=select.value||emotion;
@@ -188,10 +189,15 @@ export async function prepareCeqia(gltf:GLTF, vrm:VRM, dock:HTMLElement, canvas:
         const current=manager.getValue(key)??0;
         manager.setValue(key,THREE.MathUtils.lerp(current,i===slot?1:0,easing));
       }
-      mouth=THREE.MathUtils.lerp(mouth,level,1-Math.exp(-delta*24));
-      if(mouth<.005)mouth=0;
-      manager.setValue("aa",mouth*.84);
-      manager.setValue("oh",mouth*.16);
+      mouth=THREE.MathUtils.lerp(mouth,lips.level,1-Math.exp(-delta*(lips.level>mouth?45:30)));
+      if(!playing || mouth<.005)mouth=0;
+      brightness=mouth ? THREE.MathUtils.lerp(brightness,lips.bright,1-Math.exp(-delta*26)) : 0;
+      const round=mouth*(.08+.55*(1-brightness)**2);
+      const wide=hasEe ? mouth*.62*brightness**2 : 0;
+      manager.setValue("aa",mouth-round-wide);
+      manager.setValue("oh",round);
+      if(hasEe)manager.setValue("ee",wide);
+      dock.dataset.ceqiaLipShape=mouth===0?"rest":round>mouth*.4?"oh":wide>mouth*.35?"ee":"aa";
       nod=Math.max(0,nod-delta);
       const focus = attention.step(delta, !!head && allowed && gesture && !processing && !playing &&
         !mouth && !remaining && !nod && !authored?.busy && !select.value &&

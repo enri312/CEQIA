@@ -29,20 +29,27 @@ fn fish_synthesis_request(
     api_key: &str,
     voice_reference: &str,
     text: &str,
+    progressive: bool,
 ) -> reqwest::RequestBuilder {
-    // Fish Audio requires omitting the latency field for S3 Pro Free.
+    // Preserve the configured tier and the MP3 payload used by the local cache.
+    let mut body = serde_json::json!({
+        "text": text,
+        "reference_id": voice_reference.trim(),
+        "format": "mp3",
+        "temperature": 0.6,
+        "prosody": {"speed": 1.0, "normalize_loudness": true},
+        "normalize": true,
+    });
+    if progressive {
+        body["format"] = "pcm".into();
+        body["sample_rate"] = 24_000.into();
+        body["chunk_length"] = 100.into();
+    }
     client
         .post(FISH_TTS_ENDPOINT)
         .header(reqwest::header::AUTHORIZATION, format!("Bearer {api_key}"))
         .header("model", FISH_MODEL)
-        .json(&serde_json::json!({
-            "text": text,
-            "reference_id": voice_reference.trim(),
-            "format": "mp3",
-            "temperature": 0.6,
-            "prosody": {"speed": 1.0, "normalize_loudness": true},
-            "normalize": true,
-        }))
+        .json(&body)
 }
 
 #[derive(Clone, Default)]
@@ -187,7 +194,7 @@ fn cached_clip(root: &Path, reference: &str, text: &str) -> Option<Clip> {
     let slot = clip_cache::slot(text)?;
     // Include the complete provider payload (including rendering defaults).
     let client = reqwest::Client::new();
-    let request = fish_synthesis_request(&client, "cache-key-placeholder", reference, text)
+    let request = fish_synthesis_request(&client, "cache-key-placeholder", reference, text, false)
         .build()
         .ok()?;
     let mut hash = Sha256::new();
@@ -206,7 +213,10 @@ fn text_digest(text: &str) -> String {
 }
 
 fn identity_speech<'a>(response_id: &str, text: &'a str) -> std::borrow::Cow<'a, str> {
-    if response_id.starts_with("alias-") || response_id.starts_with("relation-") || response_id.starts_with("event-") {
+    if response_id.starts_with("alias-")
+        || response_id.starts_with("relation-")
+        || response_id.starts_with("event-")
+    {
         static CITATIONS: std::sync::LazyLock<regex::Regex> =
             std::sync::LazyLock::new(|| regex::Regex::new(r" \[F[1-4]\]").unwrap());
         CITATIONS.replace_all(text, "")
@@ -405,10 +415,12 @@ pub(crate) fn cancel_voice_output(
 pub(crate) struct SessionSpeechInput {
     session_id: String,
     exchange_id: String,
+    stream: Option<tauri::ipc::JavaScriptChannelId>,
 }
 
 #[tauri::command]
 pub(crate) async fn speak_voice_session_response(
+    webview: tauri::Webview,
     app: AppHandle,
     state: State<'_, VoiceOutputStore>,
     session: State<'_, crate::voice::session::VoiceSessionStore>,
@@ -424,13 +436,15 @@ pub(crate) async fn speak_voice_session_response(
         },
     )?;
     session.require(&input.session_id)?;
-    let result = confirm_voice_output(
+    let stream = input.stream.map(|id| id.channel_on(webview));
+    let result = synthesize(
         app,
         state,
         VoiceConfirmationInput {
             request_id: preview.request_id,
             confirmed: true,
         },
+        stream.map(|channel| (channel, &*session, input.session_id.as_str())),
     )
     .await?;
     session.require(&input.session_id)?;
@@ -442,6 +456,21 @@ pub(crate) async fn confirm_voice_output(
     app: AppHandle,
     state: State<'_, VoiceOutputStore>,
     input: VoiceConfirmationInput,
+) -> Result<VoiceOutputResult, String> {
+    synthesize(app, state, input, None).await
+}
+
+type LiveOutput<'a> = (
+    tauri::ipc::Channel<String>,
+    &'a crate::voice::session::VoiceSessionStore,
+    &'a str,
+);
+
+async fn synthesize(
+    app: AppHandle,
+    state: State<'_, VoiceOutputStore>,
+    input: VoiceConfirmationInput,
+    live: Option<LiveOutput<'_>>,
 ) -> Result<VoiceOutputResult, String> {
     if !input.confirmed {
         return Err("La síntesis de voz requiere una confirmación explícita".into());
@@ -505,9 +534,16 @@ pub(crate) async fn confirm_voice_output(
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "No se pudo preparar la conexión de voz".to_string())?;
-    let response = fish_synthesis_request(&client, &api_key, &reference_id, &request.text)
-        .send()
-        .await;
+    let live = live.filter(|_| clip.is_none());
+    let response = fish_synthesis_request(
+        &client,
+        &api_key,
+        &reference_id,
+        &request.text,
+        live.is_some(),
+    )
+    .send()
+    .await;
     let response = match response {
         Ok(response) => response,
         Err(error) => {
@@ -577,6 +613,54 @@ pub(crate) async fn confirm_voice_output(
         );
         return Err("Fish Audio devolvió un audio mayor al límite local y fue descartado".into());
     }
+    if let Some((channel, session, id)) = live {
+        let sent = deliver_pcm(response, |block| {
+            session.require(id)?;
+            channel
+                .send(base64::engine::general_purpose::STANDARD.encode(block))
+                .map_err(|_| "Se cerró el canal de voz.".to_string())
+        })
+        .await;
+        let duration_ms = safe_duration(started);
+        let (stage, outcome, reason) = if sent.is_ok() {
+            (
+                AuditStage::Execution,
+                AuditOutcome::Success,
+                "VOICE_SYNTHESIS_COMPLETED",
+            )
+        } else {
+            (
+                AuditStage::Error,
+                AuditOutcome::Error,
+                "VOICE_SYNTHESIS_STREAM_FAILED",
+            )
+        };
+        record_voice_audit(
+            &app,
+            operation_id,
+            "voice.output.synthesize",
+            stage,
+            outcome,
+            Some(duration_ms),
+            Some(request.text_sha256),
+            reason,
+        )?;
+        sent?;
+        // An ordered terminator keeps the last packet ahead of completion even
+        // when the command reply overtakes the channel in the WebView.
+        channel
+            .send(String::new())
+            .map_err(|_| "Se cerró el canal de voz.")?;
+        return Ok(VoiceOutputResult {
+            request_id: request.request_id,
+            mime_type: "audio/pcm",
+            audio_base64: String::new(),
+            character_count: request.character_count,
+            duration_ms,
+            ephemeral: true,
+            local_clip: None,
+        });
+    }
     let audio = match response.bytes().await {
         Ok(audio) if !audio.is_empty() && audio.len() <= MAX_AUDIO_BYTES as usize => audio,
         Ok(_) => {
@@ -641,6 +725,59 @@ pub(crate) async fn confirm_voice_output(
     })
 }
 
+// One packet holds 160 ms of 24 kHz mono S16LE. Network reads can split samples.
+const PCM_PACKET: usize = 7_680;
+
+async fn deliver_pcm(
+    mut response: reqwest::Response,
+    mut send: impl FnMut(&[u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    if let Some(kind) = response.headers().get(reqwest::header::CONTENT_TYPE) {
+        let mime = kind
+            .to_str()
+            .unwrap_or("")
+            .split(';')
+            .next()
+            .unwrap_or("")
+            .trim();
+        if !matches!(
+            mime,
+            "audio/pcm" | "audio/x-pcm" | "application/octet-stream" | "audio/raw"
+        ) {
+            return Err("Fish Audio no entregó audio PCM.".into());
+        }
+    }
+    let mut pending = Vec::with_capacity(PCM_PACKET);
+    let mut total = 0;
+    while let Some(part) = response
+        .chunk()
+        .await
+        .map_err(|_| "Se interrumpió la entrega de voz.")?
+    {
+        total += part.len() as u64;
+        if total > MAX_AUDIO_BYTES {
+            return Err("El audio superó el límite local.".into());
+        }
+        let mut bytes = &part[..];
+        while !bytes.is_empty() {
+            let n = (PCM_PACKET - pending.len()).min(bytes.len());
+            pending.extend_from_slice(&bytes[..n]);
+            bytes = &bytes[n..];
+            if pending.len() == PCM_PACKET {
+                send(&pending)?;
+                pending.clear();
+            }
+        }
+    }
+    if total == 0 || total % 2 != 0 {
+        return Err("Audio PCM vacío o incompleto.".into());
+    }
+    if !pending.is_empty() {
+        send(&pending)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -649,7 +786,10 @@ mod tests {
     #[test]
     fn identity_citations_stay_visible_only() {
         let text = "Ana [F1]. Luz [F2]. ¿Cuál?";
-        assert_eq!(identity_speech("relation-choice:1", text), "Ana. Luz. ¿Cuál?");
+        assert_eq!(
+            identity_speech("relation-choice:1", text),
+            "Ana. Luz. ¿Cuál?"
+        );
         assert_eq!(identity_speech("other:1", text), text);
     }
 
@@ -660,6 +800,7 @@ mod tests {
             "fixture_key",
             " fixture_voice ",
             "Hola de prueba.",
+            false,
         )
         .build()
         .unwrap();
@@ -671,6 +812,65 @@ mod tests {
         assert_eq!(body["reference_id"], "fixture_voice");
         assert_eq!(body["text"], "Hola de prueba.");
         assert_eq!(body["format"], "mp3");
+        assert!(body.get("latency").is_none());
+    }
+
+    #[test]
+    fn pcm_packets_are_bounded_and_incomplete_or_non_audio_bodies_fail() {
+        let reply = |kind, bytes: Vec<u8>| {
+            reqwest::Response::from(
+                tauri::http::Response::builder()
+                    .header("content-type", kind)
+                    .body(bytes)
+                    .unwrap(),
+            )
+        };
+        tauri::async_runtime::block_on(async {
+            let body = vec![17u8; PCM_PACKET * 2 + 6];
+            let mut packets = Vec::new();
+            deliver_pcm(reply("audio/pcm", body.clone()), |packet| {
+                packets.push(packet.to_vec());
+                Ok(())
+            })
+            .await
+            .unwrap();
+            assert_eq!(packets.len(), 3);
+            assert_eq!(packets.last().unwrap().len(), 6);
+            assert_eq!(packets.concat(), body);
+            for response in [
+                reply("application/json", vec![0; 12]),
+                reply("audio/pcm", vec![]),
+                reply("audio/pcm", vec![0; 3]),
+                reply("audio/pcm", vec![0; MAX_AUDIO_BYTES as usize + 2]),
+            ] {
+                assert!(deliver_pcm(response, |_| panic!("invalid data"))
+                    .await
+                    .is_err());
+            }
+            let mut sent = 0;
+            assert!(deliver_pcm(reply("audio/pcm", body), |_| {
+                sent += 1;
+                Err("session revoked".into())
+            })
+            .await
+            .is_err());
+            assert_eq!(sent, 1);
+        });
+    }
+
+    #[test]
+    fn live_pcm_keeps_the_same_profile_and_tier() {
+        let request =
+            fish_synthesis_request(&reqwest::Client::new(), "key", "fixture", "Hola", true)
+                .build()
+                .unwrap();
+        let body: serde_json::Value =
+            serde_json::from_slice(request.body().unwrap().as_bytes().unwrap()).unwrap();
+        assert_eq!(request.headers()["model"], "s3-pro-free");
+        assert_eq!(body["reference_id"], "fixture");
+        assert_eq!(body["format"], "pcm");
+        assert_eq!(body["sample_rate"], 24000);
+        assert_eq!(body["chunk_length"], 100);
         assert!(body.get("latency").is_none());
     }
 

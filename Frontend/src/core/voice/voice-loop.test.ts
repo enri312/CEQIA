@@ -93,6 +93,22 @@ describe("interrupción de voz", () => {
     } finally { f.loop.stop(); }
   });
 
+  it("avisa si pierde la toma al interrumpir y no reenvía el turno", async () => {
+    const f = interruptible();
+    try {
+      await f.loop.start();
+      f.record();
+      await flush();
+      f.interruption[0].speech();
+      f.interruption[0].error();
+      f.end();
+      await flush();
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+      expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining("perdí tu frase"));
+      expect(f.ports.synthesize).toHaveBeenCalledOnce();
+    } finally { f.loop.stop(); }
+  });
+
   it("termina el audio sin interrupción cuando no se detecta habla", async () => {
     const f = interruptible();
     try {
@@ -750,4 +766,58 @@ describe("continuidad de recuerdos por voz",()=>{
       f.loop.stop();
     }
   });
+});
+
+describe("R9 · transcripciones de voz sintética en español", () => {
+  it.each([
+    ["Oye, sequia, ¿qué hicimos ayer?", "¿qué hicimos ayer?"],
+    ["Hola, Fequia. Me escuchas.", "CEQIA, Me escuchas."],
+    ["Hola, Sequia, ¿Qué hicimos ayer?", "¿Qué hicimos ayer?"],
+    ["CEQUIA, ¿Quién es mi hermana?", "¿Quién es mi hermana?"],
+  ])("conserva lo oído y dirige la pregunta %s", async (text, request) => {
+    const f = fixture(text);
+    f.ports.onTurnObserved = vi.fn();
+    await f.loop.start(); f.record(); await flush();
+    expect(f.ports.respond).toHaveBeenCalledWith(request, "session-1");
+    expect(f.ports.onTurnObserved).toHaveBeenCalledWith(expect.objectContaining({ transcript: text }));
+    f.loop.stop();
+  });
+
+  it.each(["¡Fecía! Apaga el micrófono.", "Apaga el micrófono, sequia.",
+    "Oye, fecha. Apaga el micrófono.", "Asistente escucha mi voz, apaga el micrófono."])(
+    "cierra sin enviar nada con %s", async text => {
+      const f = fixture(text);
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.revoke).toHaveBeenCalledWith("session-1");
+      expect(f.ports.respond).not.toHaveBeenCalled();
+    });
+
+  it.each(["Por favor, fecha, termina la conversación.", "Sequia, detén esta conversación."])(
+    "detiene el tema y sigue escuchando con %s", async text => {
+      const f = fixture(text);
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining("Conversación detenida"));
+      expect(f.ports.revoke).not.toHaveBeenCalled();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      f.loop.stop();
+    });
+
+  it.each(["La sequía está ayando las plantas.", "Mata de hijo a fecha, que ahora es potifí.",
+    "No apague el micrófono.", "La sequía termina el martes.", "sé que ya apaga el micrófono",
+    "Sequia, pausa es por TV.", "Sequia, pausa Spotify.", "¡Fecia! ¡Ares por TV!",
+    "¡Fecía! ¡Le ven la conversación!", "Se que hicimos juntos en mayo de 2025.",
+    "Se que ya me escuchas.", "Oye, feria, ¿qué hicimos juntos en mayo de 2025?",
+    "Oye, se que ya me escuchas.", "«Cequia, apaga el micrófono»", "Fecha, apaga el micrófono.",
+    "Oye, fecha. ¿Quién es mi hermana?", "Fequia, no apagues el micrófono.",
+    "Mi hermana dijo a Sequia, apaga el micrófono.", "Fequia, apaga el micrófono y abre Spotify."])(
+    "no infiere una orden de %s", async text => {
+      const f = fixture(text);
+      f.ports.onIgnoredTakeObserved = vi.fn();
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.onIgnoredTakeObserved).toHaveBeenCalledWith(expect.objectContaining({ reason: "notAddressed" }));
+      expect(f.ports.revoke).not.toHaveBeenCalled();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+      f.loop.stop();
+    });
 });

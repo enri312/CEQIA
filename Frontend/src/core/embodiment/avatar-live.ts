@@ -4,7 +4,7 @@ import {
   previewVoiceOutput, confirmVoiceOutput, cancelVoiceOutput,
 } from "../conversation/conversation-transport";
 import type { CloudResponse } from "../conversation/conversation-contracts";
-import { opening } from "./avatar-reaction";
+import { lipFrame } from "./avatar-reaction";
 
 export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, ports: {
   busy: () => boolean;
@@ -99,10 +99,10 @@ export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, por
   return {
     get active() {return session.snapshot().active;},
     get playing() {return meter !== null;},
-    level() {
-      if (!meter) return 0;
+    lips() {
+      if (!meter) return { level: 0, bright: 0 };
       meter.getByteTimeDomainData(samples);
-      return opening(samples);
+      return lipFrame(samples, meter.context.sampleRate);
     },
     disable(blocked:boolean) {
       toggle.disabled = blocked && !session.snapshot().active;

@@ -1,5 +1,5 @@
 import {previewVoiceOutput,confirmVoiceOutput,cancelVoiceOutput} from "../conversation/conversation-transport";
-import {opening} from "./avatar-reaction";
+import {lipFrame} from "./avatar-reaction";
 
 export function avatarVoice(form:HTMLElement) {
   const box=document.createElement("section"), action=document.createElement("button"),
@@ -81,10 +81,10 @@ export function avatarVoice(form:HTMLElement) {
   return {
     reset,
     get playing(){return !audio.paused&&!audio.ended&&audio.readyState>=2},
-    level(){
-      if(!meter||!this.playing)return 0;
+    lips(){
+      if(!meter||!this.playing)return { level: 0, bright: 0 };
       meter.getByteTimeDomainData(bytes);
-      return opening(bytes);
+      return lipFrame(bytes, meter.context.sampleRate);
     },
     dispose(){reset();void context?.close();box.remove()}
   };

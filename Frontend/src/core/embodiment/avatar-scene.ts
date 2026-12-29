@@ -734,7 +734,7 @@ export function mountAvatarScene(host: HTMLDivElement, options: {
     if (host.dataset.thinkingPose !== thinkingState) host.dataset.thinkingPose = thinkingState;
     try {
       if(!ceqia)zephirFace.apply(vrm,delta);
-      const slot=ceqia?.before(delta,avatarChat.voice?.playing??false,avatarChat.voice?.level()??0,settled && !avatarConversation.processing,settled && !floorSeat.active && !chairSeat.active,avatarConversation.processing)??0;
+      const slot=ceqia?.before(delta,avatarChat.voice?.playing??false,avatarChat.voice?.lips()??{level:0,bright:0},settled && !avatarConversation.processing,settled && !floorSeat.active && !chairSeat.active,avatarConversation.processing)??0;
       vrm?.update(delta);
       ceqia?.after(chairSeat.sample??floorSeat.sample,slot);
       zephirFace.afterVrmUpdate();

@@ -7,7 +7,9 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 28 de diciembre de 2026
+## Prioridad actual · 29 de diciembre de 2026
+
+[R9 · Reconocimiento, latencia y labios](docs/architecture/R9_VOZ_PROGRESIVA.md) · Pendiente verificar cinco turnos con voz humana, interrupciones con eco y acciones efectivamente ejecutadas. Medir por separado la espera hasta el primer bloque y la reproducción completa.
 
 [P13 · Propuestas de memoria y preguntas pendientes](docs/architecture/P13_PROPUESTAS.md) · Revisión de pares desde Obsidian y medidas de práctica en Volumen Cognitivo. [Medición en 80 pares y sincronización de 5.000 notas](docs/architecture/P13_PROPUESTAS.md#asociaciones-con-palabras-distintas). [Clasificación contextual y rechazos persistentes](docs/architecture/P13_ENTIDADES.md). [Motivos reutilizables y conexiones en el grafo](docs/architecture/P13_ENTIDADES.md#motivos-y-contexto-entre-conversaciones). [Apodos y referente compartido](docs/architecture/P13_APODOS.md) · [Relaciones personales y voz](docs/architecture/P13_APODOS.md#relaciones-personales-y-voz) · Consulta de familiares y amigos con citas, cambio de tema y síntesis en el avatar. [Familia, acontecimientos y dictado](docs/architecture/P13_APODOS.md#familia-acontecimientos-y-dictado) · Dos vínculos más una fecha, desacuerdos y transcripción local en el visor. Quedan la prueba acústica con micrófono físico, los homónimos completos, los apodos compuestos y otros grados de parentesco.
 

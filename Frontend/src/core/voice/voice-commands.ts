@@ -1,3 +1,5 @@
+import { aliasQuestion } from "../conversation/spoken-recall";
+
 function directCommand(text: string): string | null {
   if (/["'«»“”‘’]/u.test(text)) return null;
   return normalize(text);
@@ -64,4 +66,26 @@ export function isAddressedToCeqia(text: string): boolean {
 export function isInterruptionFollowup(text: string): boolean {
   const phrase = directCommand(text);
   return phrase !== null && /^(?:(?:espera|un momento|para|alto)(?: por favor)? )?(?:resumilo|resumelo|resume (?:eso|lo anterior)|mas corto|mas breve)(?: por favor)?$/.test(phrase);
+}
+
+// Recover a vocative only inside closed, low-risk intents. Never substitute
+// homophones in arbitrary messages, quoted speech or external actions.
+export function spokenAddress(text: string): string {
+  if (directCommand(text) === null) return text;
+  const phrase = text.trim();
+  const start = /^[¡¿]?(?:(?:hola|oye|ey|hey|por favor)[\s,!.]+[¡¿]?)?(?:cequia|sequia|seqia|cecia|fec[ií]a|fequia|asistente[,\s]+escucha mi voz)[\s,:;.!?¡]+/iu;
+  const end = /[\s,]+(?:cequia|sequia|seqia|cecia|fec[ií]a|fequia)[.!?]*$/iu;
+  // "fecha" is a common word, require an explicit call AND a local stop.
+  const stop = phrase.replace(/^(?:oye|por favor)[\s,]+fecha[.,!]\s+/iu, "");
+  if (stop !== phrase && (isMicrophoneOffCommand(stop) || isVoiceStopCommand(stop))) return stop;
+  const leading = start.test(phrase);
+  const body = leading ? phrase.replace(start, "") : phrase.replace(end, "");
+  if (body === phrase) return text;
+  if (isMicrophoneOffCommand(body) || isVoiceStopCommand(body)) return body;
+  if (/^(?:me (?:escuchas|oyes|ayudas)|estas ahi)(?: por favor)?$/u.test(normalize(body))) {
+    return "CEQIA, " + body;
+  }
+  const question = body.startsWith("¿") || /^[¡¿]?(?:hola|oye|ey|hey)\b/iu.test(phrase);
+  if (leading && question && aliasQuestion.test(body)) return "CEQIA, " + body;
+  return text;
 }

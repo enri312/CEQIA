@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[R9 · Voz del avatar](docs/architecture/R9_VOZ_PROGRESIVA.md)** · Con **Conversación continua** activa, probá «Oye, CEQIA, ¿qué hicimos ayer?». «Detén la conversación» vuelve a la espera y «Apaga el micrófono» termina la sesión. El visor conserva lo que oyó para que puedas corregirlo. La salida usa bloques de audio y adapta la boca a la señal.
+
 **[Memoria autobiográfica y conversación continua](docs/architecture/P13_CRONOLOGIA_Y_VOZ.md)** · Preguntá «¿Qué hicimos juntos en mayo de 2025?» y después «¿Qué pasó después?». En el visor, **Conversación continua** pide autorizar Fish Audio para la sesión. Podés interrumpir la reproducción con la voz o apagar el micrófono. Para revisar cada envío, elegí el dictado por turnos.
 
 **[Familia, acontecimientos y dictado](docs/architecture/P13_APODOS.md#familia-acontecimientos-y-dictado)** · En el visor, abrí «Conversar por texto o voz» y pulsá «Dictar». Preguntá «¿Cómo se llama el esposo de mi hermana?» y seguí con «¿Cuándo se graduó él?». CEQIA consulta las fichas confirmadas y pide aclaraciones si discrepan. Podés corregir el borrador antes de enviarlo y revisar la respuesta antes de autorizar Fish Audio.
