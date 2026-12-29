@@ -90,22 +90,9 @@ fn event(row: &Source, filter: &str) -> Option<Card> {
         return None;
     }
     let month = c[4].to_lowercase();
-    let number = [
-        "enero",
-        "febrero",
-        "marzo",
-        "abril",
-        "mayo",
-        "junio",
-        "julio",
-        "agosto",
-        "septiembre",
-        "octubre",
-        "noviembre",
-        "diciembre",
-    ]
-    .iter()
-    .position(|m| *m == month)?
+    let number = super::autobiography::MONTHS
+        .iter()
+        .position(|m| *m == month)?
         + 1;
     let day = c[3].parse::<u8>().ok()?;
     let year = match c.get(5) {

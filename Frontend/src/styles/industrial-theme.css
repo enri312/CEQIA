@@ -136,6 +136,12 @@ input,textarea,select { border-color:var(--ceqia-border-strong); border-radius:2
 .avatar-chat button { justify-self:start; padding:.45rem .75rem; border:1px solid #528393; border-radius:.35rem; background:#13363f; color:inherit; font:inherit; cursor:pointer; }
 .avatar-message-actions { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
 .avatar-message-actions [role=status] { color:#a5dbe8; font-size:.8rem; overflow-wrap:anywhere; }
+.avatar-live-permission, .avatar-live-status:not(:empty), .avatar-live-heard:not(:empty) { flex-basis:100%; }
+.avatar-live-permission { padding:.55rem; background:#102333; border-left:2px solid #70d9df; }
+.avatar-live-permission button { margin:.35rem .35rem 0 0; }
+.avatar-live-status:empty { display:none; }
+.avatar-live-heard { font-size:.8rem; overflow-wrap:anywhere; }
+.avatar-chat .avatar-live-toggle[aria-pressed=true] { background:#4e242f; border-color:#dc829a; }
 .avatar-chat .avatar-cancel-dictation { border-color:#966d68; background:#392428; }
 .avatar-chat button:disabled { opacity:.55; cursor:default; }
 .avatar-chat p { margin:.25rem 0; }

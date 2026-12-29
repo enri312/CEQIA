@@ -2,6 +2,10 @@
 
 Inicio de diseño: 2026-09-12  
 
+## 2026-12-29 · R9 abierta y en ajuste
+
+La conversación escrita funciona en el recorrido comprobado. La aceptación de órdenes habladas sigue pendiente. El visor comparte con Conversación la sesión de voz y dispone de dictado independiente. Ver [pruebas de continuidad, interrupción y movimiento labial](../architecture/P13_CRONOLOGIA_Y_VOZ.md). Conservar los cinco turnos reales, las condiciones acústicas y las verificaciones de acciones que figuran más abajo.
+
 ## 2026-12-08 — Primera interrupción durante la voz de CEQIA
 
 Dentro de la sesión iniciada, la detección de habla local puede cortar la

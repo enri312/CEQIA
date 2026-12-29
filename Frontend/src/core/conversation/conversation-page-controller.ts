@@ -1,6 +1,4 @@
-import aliasPattern from "./alias-query.json";
-import aliasForms from "../memory/alias-forms.json";
-const aliasQuestion = new RegExp(aliasPattern.replace("@role@",aliasForms.role),"iu");
+import { aliasQuestion, canContinueTimeline } from "./spoken-recall";
 import associationTerms from "../memory/association-terms.json";
 import { invoke } from "@tauri-apps/api/core";
 import { approveWorkspaceAction, cancelWorkspaceApproval, prepareWorkspaceApproval, type WorkspaceApproval } from "./workspace-approval";
@@ -144,7 +142,7 @@ export function createConversationPage(
     const matches=ids.flatMap(id=>{
       const memory=input.memories.find(m=>m.id===id && !m.studyLearning && !m.automaticLearning
         && m.memoryStatus==="confirmed" && memoryCanEnterContext(m));
-      return memory ? [{memory,score:1,matchedTerms:[] as string[],reason:"Apodo o relación · verificar identidad"}] : [];
+      return memory ? [{memory,score:1,matchedTerms:[] as string[],reason:"Identidad o episodio · verificar fuente"}] : [];
     });
     return matches.length===ids.length ? matches : [];
   }
@@ -610,7 +608,7 @@ export function createConversationPage(
       }, [], retrieval);
       const exchangeId = response.conversationHistory?.exchanges.find(item => item.responseId === response.responseId)?.exchangeId;
       if (!exchangeId) throw new Error("La respuesta llegó, pero no pudo guardarse el historial para darle voz.");
-      return { exchangeId };
+      return { exchangeId, response, timeline: canContinueTimeline(text, response.responseId) };
     } finally {
       sending = false;
       changed();

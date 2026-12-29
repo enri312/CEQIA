@@ -41,7 +41,8 @@ const records = ['a', 'b'].map(id => ({ id, kind: 'Conversación', intention: `E
   memoryType: 'episodic', memoryStatus: 'confirmed', source: 'owner' }));
 const entitiesOnly=process.argv.includes("--entities");
 const motives=process.argv.includes("--motives");
-const family=process.argv.includes("--family");
+const temporal=process.argv.includes("--temporal");
+const family=temporal || process.argv.includes("--family");
 const aliases=family || process.argv.includes("--aliases");
 const indirect=aliases || motives || entitiesOnly || process.argv.includes("--indirect");
 const thousand = indirect || process.argv.includes("--thousand");
@@ -58,6 +59,8 @@ if(thousand && !contrast){
       const facts=["Pablo Ruiz es el esposo de Ana López","Pablo Ruiz se graduó el 8 de mayo de 2023",
         "Ana López cumple años el 4 de junio","Ana López cumple años el 6 de junio",
         "El hijo de Ana López se llama Juan Pérez","Pablo Díaz se graduó el 9 de junio de 2022"];
+      if(temporal)facts.push("El 3 de junio de 2025 probamos el visor","El 15 de mayo de 2025 me mudé a Córdoba",
+        "El 18 de mayo de 2025 terminamos el primer diseño","El 2 de mayo de 2025 empezamos el proyecto del avatar");
       facts.forEach((intention,i)=>records.push({...records[1],id:"event-"+i,intention}));
     }
   } else if(motives) {
@@ -72,7 +75,7 @@ if(thousand && !contrast){
     records[1].intention="Aurora y el registro Cedro";
     records.push({...records[1],id:"c",intention:"Cedro y la revisión del ventilador"});
   }
-  for(let i=0;i<(family?4988:aliases?4994:motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
+  for(let i=0;i<(temporal?4984:family?4988:aliases?4994:motives?4998:entitiesOnly?4993:indirect?4995:998);i++) records.push({...records[1],id:"extra-"+i,intention:"Distractor "+i});
 }
 if(thousand){
   const counters=process.env.CEQIA_TEST_USAGE_FILE;
@@ -217,7 +220,7 @@ async function session(stage) {
     }
     if(aliases) {
       const {checkAliases}=await import("./aliases-native.mjs");
-      return await checkAliases({stage,go,evaluate,until,click,send,screenshot,family});
+      return await checkAliases({stage,go,evaluate,until,click,send,screenshot,family,temporal});
     }
     if(motives) {
       await go("flow");

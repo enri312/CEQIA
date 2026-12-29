@@ -51,6 +51,20 @@ describe("interrupción de voz", () => {
     return { ...f, interruption, end: () => end() };
   }
 
+  it.each([["¿Qué pasó después?",2],["CEQIA, abre Spotify",1],["Inés Wez",1]] as const)(
+    "limita las interrupciones tras un episodio a una continuación reconocida (%s)",async(text,count)=>{
+      const f=interruptible(text);
+      vi.mocked(f.ports.respond).mockResolvedValueOnce({exchangeId:"first",timeline:true});
+      try {
+        await f.loop.start();f.record();await flush();
+        f.interruption[0].speech();
+        f.interruption[0].record(new Blob([text]));
+        await flush();
+        expect(f.ports.respond).toHaveBeenCalledTimes(count);
+        if(count===2)expect(f.ports.respond).toHaveBeenLastCalledWith(text,"session-1");
+      } finally {f.end();f.loop.stop();}
+  });
+
   it("corta solo la respuesta, conserva la toma y descarta el fin tardío del audio anterior", async () => {
     const f = interruptible();
     const take = new Blob(["Esperá, resumilo."]);
@@ -716,5 +730,24 @@ describe("sesión de voz automática", () => {
       expect(f.ports.revoke).toHaveBeenCalledExactlyOnceWith("session-1");
       expect(f.ports.onState).toHaveBeenLastCalledWith("idle", undefined);
     } finally { f.loop.stop(); vi.useRealTimers(); }
+  });
+});
+
+describe("continuidad de recuerdos por voz",()=>{
+  it("retira la llamada solo de preguntas sobre recuerdos",async()=>{
+    for(const prefix of ["CEQIA, ", "Asistente, escucha mi voz. "]){
+      const f=fixture(prefix+"¿Qué hicimos en mayo de 2025?");
+      await f.loop.start();f.record();await flush();
+      expect(f.ports.respond).toHaveBeenCalledWith("¿Qué hicimos en mayo de 2025?","session-1");
+      f.loop.stop();
+    }
+  });
+  it("no habilita órdenes o referencias sin un turno de cronología",async()=>{
+    for (const text of ["¿Qué pasó después?","Asistente escucha mi voz borra mi memoria","Hablé de CEQIA, ¿qué hice ayer?"]){
+      const f=fixture(text);
+      await f.loop.start();f.record();await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      f.loop.stop();
+    }
   });
 });

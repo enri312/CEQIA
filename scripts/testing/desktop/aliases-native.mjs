@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
-export async function checkAliases({stage,go,evaluate,until,click,send,screenshot,family}){
+export async function checkAliases({stage,go,evaluate,until,click,send,screenshot,family,temporal}){
   const history=()=>evaluate('__TAURI_INTERNALS__.invoke("conversation_history_status")');
   const ask=async(avatar,text,kind,expected,options={})=>{
     await go(avatar?"avatar":"chat");
@@ -36,6 +36,7 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
     },"respuesta persistida");
     console.log("respuesta",current.responseId,current.assistantText);
     assert(current.responseId.startsWith((options.event?"event-":options.relation?"relation-":"alias-")+kind+":"));
+    for(const item of options.exclude??[]) assert(!current.assistantText.includes(item));
     for(const item of expected) assert(current.assistantText.includes(item),item);
     if(kind==="uncertain") assert(!current.assistantText.includes("[F"));
     if(kind==="resolved" && !family) assert(!current.assistantText.includes("[F2]"));
@@ -61,6 +62,18 @@ export async function checkAliases({stage,go,evaluate,until,click,send,screensho
       await screenshot("volumen-"+(options.relation?"relacion-":"")+kind+".png");
     }
   };
+  if(temporal) {
+    if(stage==="approve"){
+      await ask(false,"¿Qué hice en mayo de 2025?","resolved",["me mudé a Córdoba","[F1]"],{event:true,exclude:["avatar","diseño"]});
+      await ask(false,"¿Qué hicimos juntos en mayo de 2025?","resolved",["empezamos el proyecto del avatar» [F1]","terminamos el primer diseño» [F2]"],{event:true,exclude:["Córdoba","visor"],shot:"memoria-temporal"});
+      return;
+    }
+    await ask(true,"¿Y después?","resolved",["3 de junio de 2025","probamos el visor","[F1]"],{event:true,shot:"visor-despues"});
+    await ask(false,"¿Y antes?","resolved",["18 de mayo de 2025","primer diseño"],{event:true,volume:"Acontecimiento personal"});
+    await ask(false,"¿Y después?","uncertain",["fecha completa"],{history:false});
+    await ask(false,"¿Qué hicimos en 2025?","uncertain",["autorizado"],{memory:false});
+    return;
+  }
   if(family) {
     if(stage==="approve"){
       await ask(false,"¿Quién es mi sobrino?","resolved",["Ana López","Juan Pérez","tu sobrino","[F1]","[F2]"],{relation:true});

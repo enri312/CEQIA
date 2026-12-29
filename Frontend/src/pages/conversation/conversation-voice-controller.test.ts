@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { microphonePreferences, spotifyDuckingAvailable, updateMicrophonePreferences } from "../../core/voice/microphone-preferences";
-import { createConversationVoice } from "./conversation-voice-controller";
+import { createConversationVoice } from "../../core/voice/conversation-voice-controller";
 
 const capture = vi.hoisted(() => ({ record: () => {}, interrupt: undefined as (() => void) | undefined }));
 

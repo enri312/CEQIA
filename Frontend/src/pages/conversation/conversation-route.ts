@@ -4,7 +4,7 @@ import {
   cancelVoiceOutput, confirmVoiceOutput, previewVoiceOutput,
   speakVoiceSession, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
 } from "../../core/conversation/conversation-transport";
-import { createConversationVoice, measureInputDiagnostics } from "./conversation-voice-controller";
+import { createConversationVoice, measureInputDiagnostics } from "../../core/voice/conversation-voice-controller";
 import type { Reply, RouteOptions } from "../../core/navigation/view-mount";
 import "../../components/documents/DocumentPreview.css";
 import "../../styles/conversation-home.css";

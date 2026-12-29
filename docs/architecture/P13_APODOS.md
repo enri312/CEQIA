@@ -59,7 +59,7 @@ Pasaron 585 pruebas de Rust con 53 omitidas, 1.079 de interfaz con dos omitidas 
 
 El controlador comparte identificadores y filtros entre texto y transcripciones. Rust reconoce «mi» seguido de amigo, amiga, hermano, hermana, madre, padre, hijo, hija, primo, prima o pareja. Consulta fichas locales, reúne vínculos y apodos por nombre completo cuando hay un solo candidato y comprueba cada cita. Si una búsqueda por apodo coincide con dos personas, evita ampliar a otras fichas de ambas. Las relaciones múltiples piden aclaración. Los límites de cuatro fichas y diez mensajes también se aplican aquí. Una corrección implícita en prosa libre no invalida automáticamente una ficha anterior. Hay que actualizar o archivar los datos obsoletos.
 
-El visor comparte el reconocimiento local de Conversación mediante dictado por turnos. La escucha continua permanece en Conversación. El VRM y los pesos de los modelos se conservan.
+El visor comparte el reconocimiento local de Conversación mediante dictado por turnos. La [escucha continua](P13_CRONOLOGIA_Y_VOZ.md) se puede activar en Conversación y en el visor. El VRM y los pesos de los modelos se conservan.
 
 ### Verificación del 29 de diciembre
 

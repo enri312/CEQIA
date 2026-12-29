@@ -1,10 +1,11 @@
+import { spokenRecall } from "../conversation/spoken-recall";
 import type { VoiceTurnTranscript } from "./voice-input";
 import type { VoiceOutputResult } from "./voice-output";
 import { isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
 import { isRecoverableNoiseFailure, type NoiseFailureReason } from "./noise-types";
 
 export type VoiceLoopState = "idle" | "preparing" | "arming" | "standby" | "transcribing" | "thinking" | "synthesizing" | "speaking" | "interrupting" | "error";
-type Turn = { exchangeId: string };
+type Turn = { exchangeId: string; timeline?: boolean };
 export type VoiceTurnObservation = {
   transcript: string;
   transcriptionModel: string;
@@ -42,6 +43,7 @@ export type VoiceLoopPorts = {
 
 export class VoiceLoop {
   private generation = 0;
+  private timeline = false;
   private session: string | null = null;
   private capture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
   private submittedCapture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
@@ -70,6 +72,7 @@ export class VoiceLoop {
 
   stop(message?: string) {
     this.active = false;
+    this.timeline = false;
     if (this.expiry !== null) clearTimeout(this.expiry);
     this.expiry = null;
     this.generation += 1;
@@ -167,16 +170,19 @@ export class VoiceLoop {
         return;
       }
       if (isVoiceStopCommand(transcript.text)) {
+        this.timeline = false;
         this.observeIgnoredTake(null);
         this.ports.onNotice?.("Conversación detenida. Sigo escuchando: dirigite a CEQIA para hablar otra vez. Para cerrar la escucha, decí «Apaga el micrófono, CEQIA».");
         await this.listen(generation);
         return;
       }
-      const request = normalizeSpokenSpotifyRequest(transcript.text);
+      const recall = spokenRecall(transcript.text, interrupted, this.timeline);
+      const request = recall ?? normalizeSpokenSpotifyRequest(transcript.text);
       // The capture overlapped our own playback. Do not route a possible echo
       // into external actions, even if the transcript includes our name.
-      const addressed = interrupted ? isInterruptionFollowup(request)
-        : submitted || (this.ports.acceptTranscript ?? isAddressedToCeqia)(request);
+      const addressed = recall !== undefined || (interrupted ? isInterruptionFollowup(request)
+        : submitted || (this.ports.acceptTranscript ?? isAddressedToCeqia)(request));
+      this.timeline = false;
       if (!addressed) {
         this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
         await this.listen(generation); return;
@@ -190,6 +196,7 @@ export class VoiceLoop {
       this.ports.onState("thinking");
       const response = await this.ports.respond(request, id);
       if (!this.current(generation)) return;
+      this.timeline = response.timeline === true;
       const responded = now();
       observed({ responseMs: responded - transcribed });
       try {

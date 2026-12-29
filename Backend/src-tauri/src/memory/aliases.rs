@@ -65,7 +65,7 @@ static TAUGHT: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 pub(crate) fn is_question(text: &str) -> bool {
-    QUERY.is_match(text.trim())
+    QUERY.is_match(text.trim()) || autobiography::matches(text)
 }
 static TOPIC_BREAK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^(?:otro tema|cambiando de tema)[,:]? ").unwrap());
@@ -121,6 +121,7 @@ fn declaration(title: &str, value: Option<&str>) -> Option<(String, String)> {
     };
     FORMS.name.is_match(&person).then_some((person, alias))
 }
+mod autobiography;
 mod personal;
 struct Source {
     id: String,
@@ -234,11 +235,15 @@ pub(crate) fn alias_preview(
     if history.len() > 10 || !is_question(&message) {
         return Ok(vec![]);
     }
-    let Some(key) = subject(&message, &history) else {
+    let root = crate::util::ceqia_data_root_path(&app)?;
+    let (cards, _) = if autobiography::matches(&message) {
+        autobiography::select(&root, &message, &history)
+    } else if let Some(key) = subject(&message, &history) {
+        selection(&root, &key, &message)
+    } else {
         return Ok(vec![]);
-    };
-    let (cards, _) =
-        selection(&crate::util::ceqia_data_root_path(&app)?, &key, &message).unwrap_or_default();
+    }
+    .unwrap_or_default();
     if cards.len() > 4 {
         return Ok(vec![]);
     }
@@ -279,13 +284,25 @@ pub(crate) fn answer(
         })
         .filter(|h| h.len() == history_count)
         .unwrap_or_default();
-    let Some(key) = subject(message, &history) else {
+    let temporal = autobiography::matches(message);
+    let key = if temporal {
+        None
+    } else {
+        subject(message, &history)
+    };
+    if !temporal && key.is_none() {
         return ask("¿A quién te referís? Decime su nombre completo o apodo. No tengo un referente claro en el historial autorizado.");
     };
     if reviewed.is_empty() || reviewed.len() != memory_count {
+        if temporal {
+            return ask("No encuentro un episodio autorizado para ese período. Indicá la fecha completa y revisá los recuerdos y el historial incluidos.");
+        }
         return ask("No tengo una coincidencia suficientemente precisa en las fichas autorizadas. ¿Podés indicar el nombre completo y revisar los recuerdos incluidos?");
     }
-    let Some((cards, derived)) = root().ok().and_then(|p| selection(&p, &key, message).ok()) else {
+    let Some((cards, derived)) = root().ok().and_then(|p| match key {
+        Some(key) => selection(&p, &key, message).ok(),
+        None => autobiography::select(&p, message, &history).ok(),
+    }) else {
         return ask("No pude verificar las fichas actuales. ¿Podés revisar los recuerdos?");
     };
     if cards.len() > 4

@@ -18,11 +18,13 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 | Abrí **Memoria** y elegí un recuerdo | Podés revisar su fuente, corregirlo o retirarlo del contexto. Obsidian ofrece una vista de consulta. |
 | Abrí **Gobernanza → Capacidades y permisos** | Podés consultar qué acciones están disponibles, qué permisos tienen y cuándo se ejecutaron. |
 
-**Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. R9 permanece en pausa. Las órdenes de voz y las integraciones de escritorio tienen pruebas por plataforma en el roadmap.
+**Estado del proyecto.** La prioridad es consolidar el núcleo cognitivo de R1 a R8. **R9 sigue abierta y en ajuste.** El texto y la voz se evalúan por separado. Las órdenes habladas todavía requieren pruebas acústicas y de repetibilidad.
 
 [Arquitectura cognitiva, diagnóstico y criterios de aceptación](docs/architecture/ARQUITECTURA_COGNITIVA_CEQIA.md)
 
 ### Cambios recientes
+
+**[Memoria autobiográfica y conversación continua](docs/architecture/P13_CRONOLOGIA_Y_VOZ.md)** · Preguntá «¿Qué hicimos juntos en mayo de 2025?» y después «¿Qué pasó después?». En el visor, **Conversación continua** pide autorizar Fish Audio para la sesión. Podés interrumpir la reproducción con la voz o apagar el micrófono. Para revisar cada envío, elegí el dictado por turnos.
 
 **[Familia, acontecimientos y dictado](docs/architecture/P13_APODOS.md#familia-acontecimientos-y-dictado)** · En el visor, abrí «Conversar por texto o voz» y pulsá «Dictar». Preguntá «¿Cómo se llama el esposo de mi hermana?» y seguí con «¿Cuándo se graduó él?». CEQIA consulta las fichas confirmadas y pide aclaraciones si discrepan. Podés corregir el borrador antes de enviarlo y revisar la respuesta antes de autorizar Fish Audio.
 

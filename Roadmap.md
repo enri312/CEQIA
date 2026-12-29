@@ -3,7 +3,7 @@
 Autor y propietario: Carlos Nuñez  
 Última actualización: **2026-12-29**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
-Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 en pausa y R10 futura**.
+Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 abierta y en ajuste, R10 futura**.
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
@@ -82,7 +82,7 @@ pasó `--check`. Pasaron la compilación, `npm test`, 478 pruebas Rust
 (421 del backend y 57 de Dioxus) y 29 pruebas de los adaptadores Python.
 Edge comprobó las 15 pantallas y los reintentos con WebAssembly bloqueado.
 Tauri abrió con datos aislados y completó navegación, Memoria, permisos y
-recuperación de consolidación. Al retomar R9, la aceptación sigue requiriendo
+recuperación de consolidación. En R9, la aceptación sigue requiriendo
 un turno de texto y cinco turnos por voz en Windows. [Criterios de R9](docs/plans/R9-presence-voice-body.md).
 
 **Navegación general en Dioxus (2026-11-19).** El crate `dioxus-ui` administra
@@ -1289,7 +1289,7 @@ Cuando una guía del mensaje actual identifica una lección aprobada, la recuper
 
 **Alcance de la evidencia en R3.** La auditoría persistente conserva el resultado de `cloud.send` y las huellas de la solicitud y la respuesta. El recibo temporal de Conversación indica qué contexto se incluyó en el turno. Para evaluar si Gemma aplicó una lección hay que revisar la respuesta, como en el ensayo `--aplicacion --gemma`.
 
-R9 queda en pausa mientras se completa la validación del cerebro de CEQIA. La revisión vigente cubre el progreso del autoestudio, la calidad de la recuperación y las dependencias entre R1 y R8. Para cada fase se comprueba qué entradas acepta, qué registra o modifica y qué depende de ella.
+R9 está abierta. [Memoria autobiográfica y voz continua en el visor](docs/architecture/P13_CRONOLOGIA_Y_VOZ.md) documenta las pruebas y los fallos de reconocimiento. La vía escrita se evalúa por separado. La revisión vigente cubre el progreso del autoestudio, la calidad de la recuperación y las dependencias entre R1 y R8. Para cada fase se comprueba qué entradas acepta, qué registra o modifica y qué depende de ella.
 
 La prueba de recuperación en solo lectura del 30 de noviembre incluyó la lección aprobada esperada en 9 de 9 consultas de matemáticas y 17 de 17 de humanidades. El registro aportó 42 lecciones disponibles y quedaron 6 del currículo sin aprobación vigente. La prueba midió la selección de contexto para Conversación.
 
@@ -1788,7 +1788,7 @@ para R2 y Rust compara la herramienta y la huella de sus argumentos con el
 permiso de un solo uso. Todavía falta un flujo visible que muestre al propietario
 los argumentos exactos antes de aprobar y una comprobación del aislamiento del
 proceso antes de usar datos del propietario. La revisión del puente se hace con
-archivos ficticios mientras R9 sigue en pausa.
+archivos ficticios durante la pausa anterior de R9.
 
 El Núcleo registra por separado una autorización R2 y el cierre exitoso de la
 herramienta. La autorización aporta señal a permisos y el cierre al espacio de

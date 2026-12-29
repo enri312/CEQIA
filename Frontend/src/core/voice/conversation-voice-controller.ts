@@ -1,12 +1,13 @@
-import { buildIdentificationSnapshot, type IdentificationInputs } from "../../core/cognitive/identification";
-import { microphonePreferences, spotifyDuckingAvailable } from "../../core/voice/microphone-preferences";
-import { InputTakePreview } from "../../core/voice/input-take-preview";
-import { VoiceCapture } from "../../core/voice/voice-capture";
-import { bytesToBase64, type VoiceTurnTranscript } from "../../core/voice/voice-input";
-import { VoiceLoop, type VoiceIgnoredTakeObservation, type VoiceLoopState, type VoiceTurnObservation } from "../../core/voice/voice-loop";
-import type { VoiceOutputPreview, VoiceOutputResult } from "../../core/voice/voice-output";
+import { buildIdentificationSnapshot, type IdentificationInputs } from "../cognitive/identification";
+import { microphonePreferences, spotifyDuckingAvailable } from "./microphone-preferences";
+import { InputTakePreview } from "./input-take-preview";
+import { VoiceCapture } from "./voice-capture";
+import { bytesToBase64, type VoiceTurnTranscript } from "./voice-input";
+import { VoiceLoop, type VoiceIgnoredTakeObservation, type VoiceLoopState, type VoiceTurnObservation } from "./voice-loop";
+import type { VoiceOutputPreview, VoiceOutputResult } from "./voice-output";
 
 type VoicePorts = {
+  onMeter?: (meter: AnalyserNode | null) => void;
   desktopApp: () => boolean;
   isDisabled: () => boolean;
   getDraft: () => string;
@@ -56,6 +57,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
   let previewGeneration = 0;
   let loop: VoiceLoop | null = null;
   let context: AudioContext | null = null;
+  let meter: AnalyserNode | null = null;
   let player: AudioBufferSourceNode | null = null;
   let finishPlayback: (() => void) | null = null;
   const active = () => state.loopState !== "idle" && state.loopState !== "error";
@@ -160,6 +162,11 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
       player.disconnect();
       player = null;
     }
+    if (meter) {
+      meter.disconnect();
+      meter = null;
+      ports.onMeter?.(null);
+    }
     finishPlayback?.();
     finishPlayback = null;
   }
@@ -214,7 +221,12 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         return new Promise<void>((resolve, reject) => {
           const node = output.createBufferSource();
           node.buffer = buffer;
-          node.connect(output.destination);
+          if (ports.onMeter) {
+            meter = output.createAnalyser();
+            meter.fftSize = 512;
+            node.connect(meter).connect(output.destination);
+            ports.onMeter(meter);
+          } else node.connect(output.destination);
           player = node;
           finishPlayback = resolve;
           node.onended = () => { if (player === node) stopPlayback(); };
@@ -332,5 +344,5 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
     clearOutput();
   }
 
-  return { snapshot, dispatch, dispose };
+  return { snapshot, dispatch, dispose, stop: () => loop?.stop() };
 }

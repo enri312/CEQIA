@@ -1,5 +1,6 @@
 import { visibleAnswer } from "../conversation/conversation-history";
 import { planAvatarAction, planAvatarPresentation, type AvatarAction, type AvatarPresentation } from "./avatar-brain";
+import { avatarLive } from "./avatar-live";
 import { avatarDictation } from "./avatar-dictation";
 import { avatarVoice } from "./avatar-voice";
 import { isTauri } from "@tauri-apps/api/core";
@@ -72,11 +73,38 @@ export function mountAvatarChat(host: HTMLElement, options: {
     changed: update,
   });
 
+  const live = avatarLive(panel, controls, {
+    busy: () => disposed || actionPending || dictation.active || page.isSending(conversationInputs().cloudPending),
+    begin() {
+      generation++;
+      voice.reset();
+      response.textContent = "";
+      dictation.dismissNotice();
+      page.startVoiceSession();
+    },
+    draft: () => input.value,
+    edit(text) {
+      page.setVoiceDraft(text);
+      input.focus();
+    },
+    respond: page.processSpokenTurn,
+    show(answer) {
+      response.textContent = visibleAnswer(answer.text);
+      const current = ++generation;
+      const exchange = answer.conversationHistory?.exchanges.find(item => item.responseId === answer.responseId);
+      if (exchange) void planAvatarPresentation(exchange.exchangeId,answer.responseId).then(plan => {
+        if (!disposed && current === generation && live.active) options.onResponse?.(answer,plan);
+      }).catch(() => {});
+    },
+    changed() { voiceStatus.active = live.active; update(); },
+  });
+
   function update() {
     if (disposed) return;
     const state = page.textReview();
-    dictation.disable(state.busy || actionPending);
-    input.disabled = state.busy || actionPending || dictation.active;
+    live.disable(state.busy || actionPending || dictation.active || !state.available);
+    dictation.disable(state.busy || actionPending || live.active);
+    input.disabled = state.busy || actionPending || dictation.active || live.active;
     reviewButton.disabled = input.disabled;
     authorize.disabled = input.disabled || !state.available;
     context.hidden = state.payload === undefined || !state.available;
@@ -100,7 +128,7 @@ export function mountAvatarChat(host: HTMLElement, options: {
   input.addEventListener("input", () => page.dispatch({ type: "draft", value: input.value }));
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (dictation.active || actionPending || page.textReview().busy || !input.value.trim()) return;
+    if (live.active || dictation.active || actionPending || page.textReview().busy || !input.value.trim()) return;
     dictation.dismissNotice();
     const message = input.value.trim();
     actionPending = true;
@@ -146,8 +174,12 @@ export function mountAvatarChat(host: HTMLElement, options: {
   const unsubscribe = subscribeToConversation(update);
   update();
   return {
-    voice,
+    voice: {
+      get playing() { return live.playing || voice.playing; },
+      level() { return live.active ? live.level() : voice.level(); },
+    },
     dispose() {
+      live.dispose();
       dictation.dispose();
       voice.dispose();
       disposed = true;

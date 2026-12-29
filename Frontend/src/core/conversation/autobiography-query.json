@@ -1,0 +1,1 @@
+"^¿?(?:qu[eé] (hicimos(?: juntos)?|hice|me pas[oó]) (hoy|ayer|el [0-9]{1,2} de \\p{L}+ de [0-9]{4}|en (?:\\p{L}+ de )?[0-9]{4})|(?:y |qu[eé] (?:pas[oó]|hicimos|hice) )(antes|despu[eé]s))[?.!]?$"
