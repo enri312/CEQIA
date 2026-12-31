@@ -2,7 +2,7 @@ import { conversationInputs as inputs, createAppConversation } from "../../core/
 import { createConversationVision, createDocumentReader } from "../../core/conversation/conversation-tools";
 import {
   cancelVoiceOutput, confirmVoiceOutput, previewVoiceOutput,
-  speakVoiceSession, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
+  speakVoiceSession, prepareVoiceReply, startVoiceSession, stopVoiceSession, transcribeVoiceTurn,
 } from "../../core/conversation/conversation-transport";
 import { createConversationVoice, measureInputDiagnostics } from "../../core/voice/conversation-voice-controller";
 import type { Reply, RouteOptions } from "../../core/navigation/view-mount";
@@ -46,6 +46,7 @@ function connect(element: HTMLDivElement, reply: Reply) {
     stop: stopVoiceSession,
     transcribe: transcribeVoiceTurn,
     respond: (text, id) => page.processSpokenTurn(text, id),
+    prepareReply: prepareVoiceReply,
     speak: speakVoiceSession,
     preview: previewVoiceOutput,
     confirm: confirmVoiceOutput,

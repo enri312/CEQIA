@@ -4,7 +4,7 @@ El porcentaje mide hitos de producto con evidencia. Los 20 hitos tienen el mismo
 
 La versión pública usa dos números. El tercer número técnico identifica correcciones. La versión de la documentación es independiente. El avance se muestra en el README y en este documento para mantener despejada la interfaz de uso diario.
 
-**R9 continúa abierta.** [Reconocimiento y voz progresiva del avatar](R9_VOZ_PROGRESIVA.md). La prueba escrita, la prueba con micrófono virtual y la aceptación acústica son distintas. Ver [conversación e interrupciones en el visor](P13_CRONOLOGIA_Y_VOZ.md). Este trabajo amplía P13 y no cierra otro hito.
+**R9 continúa abierta.** [Perfil local y activación por nombre](R9_VOZ_PERSONAL.md). [Reconocimiento y voz progresiva del avatar](R9_VOZ_PROGRESIVA.md). La prueba escrita, la prueba con micrófono virtual y la aceptación acústica son distintas. Ver [conversación e interrupciones en el visor](P13_CRONOLOGIA_Y_VOZ.md). Este trabajo amplía P13 y no cierra otro hito.
 
 ## Lista de aceptación
 

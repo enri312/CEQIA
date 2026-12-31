@@ -13,3 +13,13 @@ describe("voice turn input", () => {
     expect(bytesToBase64(new Uint8Array([1, 2, 3]))).toBe("AQID");
   });
 });
+
+it("only accepts known owner verdicts and never accepts text on wake or rejection", () => {
+  const result = { text: "", noSpeech: true, model: "local", durationMs: 1, ephemeralAudio: true,
+    sentToConversation: false, persisted: false };
+  expect(parseVoiceTurnTranscript({ ...result, ownerVoice: "wake" }).ownerVoice).toBe("wake");
+  expect(() => parseVoiceTurnTranscript({ ...result, ownerVoice: true })).toThrow();
+  for (const ownerVoice of ["wake", "uncertain"]) {
+    expect(() => parseVoiceTurnTranscript({ ...result, ownerVoice, noSpeech: false, text:"abre Spotify" })).toThrow();
+  }
+});

@@ -131,13 +131,23 @@ export async function prepareVoiceTurn(): Promise<void> {
   const runtime = await invoke<{ running: boolean }>("start_local_runtime", { textOnly: false });
   if (!runtime.running) throw new Error("Gemma no está listo para escuchar.");
   selectCloudProvider("llamacpp");
-  recordEvent("PERCEPTION", "VOICE_TURN_READY", "Gemma preparado por solicitud del propietario; micrófono todavía apagado.");
+  recordEvent("PERCEPTION", "VOICE_TURN_READY", "Gemma local listo para responder.");
+}
+
+let deferredSession: string | undefined;
+
+export async function prepareVoiceReply(id: string) {
+  if (deferredSession !== id) return;
+  await prepareVoiceTurn();
+  if (deferredSession !== id) throw Error("La sesión de voz terminó.");
+  deferredSession = undefined;
 }
 
 export async function startVoiceSession(duckSpotify = false): Promise<string> {
-  const session = await invoke<{ sessionId: string }>("start_voice_session", { duckSpotify });
+  const session = await invoke<{ sessionId: string; deferGemma?: boolean }>("start_voice_session", { duckSpotify });
+  deferredSession = session.deferGemma ? session.sessionId : undefined;
   try {
-    await prepareVoiceTurn();
+    if (!session.deferGemma) await prepareVoiceTurn();
     return session.sessionId;
   } catch (error) {
     await stopVoiceSession(session.sessionId).catch(() => undefined);
@@ -146,6 +156,7 @@ export async function startVoiceSession(duckSpotify = false): Promise<string> {
 }
 
 export async function stopVoiceSession(sessionId: string): Promise<void> {
+  if (deferredSession === sessionId) deferredSession = undefined;
   await invoke("stop_voice_session", { input: { sessionId } });
 }
 
@@ -160,6 +171,9 @@ export async function speakVoiceSession(exchangeId: string, sessionId: string) {
 export async function transcribeVoiceTurn(audioBase64: string, mimeType: string, sessionId?: string): Promise<VoiceTurnTranscript> {
   if (!isTauri()) throw new Error("La transcripción de voz requiere la aplicación de escritorio.");
   const result = parseVoiceTurnTranscript(await invoke<unknown>("transcribe_voice_turn", { input: { audioBase64, mimeType, confirmed: true, ...(sessionId ? { sessionId } : {}) } }));
-  recordEvent("PERCEPTION", result.noSpeech ? "VOICE_TURN_NO_SPEECH" : "VOICE_TURN_TRANSCRIBED", `${result.model} · ${result.durationMs} ms · audio descartado · borrador no enviado`);
+  const event = result.ownerVoice === "wake" ? "VOICE_TURN_OWNER_WAKE"
+    : result.ownerVoice === "uncertain" ? "VOICE_TURN_OWNER_UNCERTAIN"
+    : result.noSpeech ? "VOICE_TURN_NO_SPEECH" : "VOICE_TURN_TRANSCRIBED";
+  recordEvent("PERCEPTION", event, `${result.model} · ${result.durationMs} ms · audio descartado · borrador no enviado`);
   return result;
 }

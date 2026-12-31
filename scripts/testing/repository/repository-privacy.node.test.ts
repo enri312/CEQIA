@@ -20,7 +20,7 @@ test("el índice sólo publica las guías y el marcador permitidos de datos priv
 test("las exclusiones protegen contenido futuro y permiten sólo el marcador vacío", () => {
   const probes = ["experiments/new-pilot/source.rs", "experiments/new-pilot/README.md", "data/obsidian/note.md", "data/obsidian/.obsidian/settings.json", "data/obsidian/Memoria sincronizada/memory.md", "data/obsidian/Alice (sincronizado)/memory.md",
     "scripts/testing/.fixtures/sample.wav", "scripts/testing/voice/.fixtures/sample.wav",
-    "data/memory/records.json", "data/conversation/history-v1.json", "data/voice-profile.json", "data/media-playlists.json", "data/.obsidian/settings.json",
+    "data/memory/records.json", "data/conversation/history-v1.json", "data/voice-profile.json", "data/owner-voice-v1.dpapi", "data/media-playlists.json", "data/.obsidian/settings.json",
     "runtime/ubuntu.env", "runtime/backup.json", "runtime/artifacts/dioxus/native/run/data/memory/records.json", "runtime/maintenance/private-script.mjs", "runtime/archives/recovery/private.json", "runtime/drafts/private-audio.wav", "local/legacy-private.json"];
   const ignored = execFileSync("git", ["check-ignore", "--no-index", "-z", "--stdin"], { ...options, input: `${probes.join("\0")}\0` }).split("\0").filter(Boolean);
   assert.deepEqual(ignored, probes);

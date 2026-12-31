@@ -821,3 +821,133 @@ describe("R9 · transcripciones de voz sintética en español", () => {
       f.loop.stop();
     });
 });
+
+describe("R9 · perfil local y llamada por nombre", () => {
+  const take = (ownerVoice: "match" | "wake" | "uncertain", text = "") =>
+    ({ ownerVoice, text, noSpeech: !text, model:"local", durationMs:10,
+      ephemeralAudio:true, sentToConversation:false, persisted:false } as const);
+
+  it("espera sin sintetizar, consulta una sola vez y conserva el texto original", async () => {
+    const f = fixture();
+    vi.mocked(f.ports.transcribe)
+      .mockResolvedValueOnce(take("wake"))
+      .mockResolvedValueOnce(take("match", "¿Qué hicimos ayer?"))
+      .mockResolvedValueOnce(take("match", "¿Qué hicimos ayer?"));
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+      expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining("Te escucho"));
+      f.record(); await flush(); f.record(); await flush();
+      expect(f.ports.respond).toHaveBeenCalledExactlyOnceWith("¿Qué hicimos ayer?", "session-1");
+    } finally { f.loop.stop(); }
+  });
+
+  it.each([
+    [15000, take("match", "¿Qué hicimos ayer?")],
+    [300, take("uncertain")],
+    [500, take("match", "Abre Spotify")],
+    [200, take("match", "Dijo que apague el micrófono")],
+  ] as const)("no hereda una autorización del nombre tras %s ms", async (elapsed, second) => {
+    const f = fixture();
+    let now = 100;
+    f.ports.now = () => now;
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("wake")).mockResolvedValueOnce(second);
+    try {
+      await f.loop.start(); f.record(); await flush();
+      now += elapsed;
+      f.record(); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.revoke).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+    } finally { f.loop.stop(); }
+  });
+
+  it.each([
+    ["¿Sé quién me escuchás?", "reply"],
+    ["Sé que detén la conversación.", "standby"],
+    ["Se queda apagar el micrófono.", "off"],
+    ["Se queda, apaga el micrófono.", "off"],
+    ["Se quea, deten la conversación.", "standby"],
+    ["Se quiera apagar el micrófono.", "off"],
+    ["No pagues el micrófono.", "ignore"],
+    ["La sequía afecta a las plantas.", "ignore"],
+    ["No sé quién me escucha.", "ignore"],
+    ["Sé que no apagues el micrófono.", "ignore"],
+    ["Se que habré gul.", "ignore"],
+  ])("dirige el turno verificado sin cambiar la transcripción de %s", async (text, intent) => {
+    const f = fixture();
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("match", text));
+    f.ports.onTurnObserved = vi.fn();
+    f.ports.onIgnoredTakeObserved = vi.fn();
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.respond).toHaveBeenCalledTimes(intent === "reply" ? 1 : 0);
+      expect(f.ports.revoke).toHaveBeenCalledTimes(intent === "off" ? 1 : 0);
+      if (intent === "standby") expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining("Conversación detenida"));
+      if (intent === "reply") expect(f.ports.onTurnObserved).toHaveBeenCalledWith(expect.objectContaining({transcript:text}));
+      if (intent === "ignore") expect(f.ports.onIgnoredTakeObserved).toHaveBeenCalledWith(expect.objectContaining({transcript:text}));
+    } finally { f.loop.stop(); }
+  });
+
+  it("no arranca Gemma para verificar el nombre o detener el micrófono", async () => {
+    const f = fixture();
+    f.ports.prepareReply = vi.fn(async () => {});
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("wake"))
+      .mockResolvedValueOnce(take("match", "Apaga el micrófono"));
+    try {
+      await f.loop.start(); f.record(); await flush(); f.record(); await flush();
+      expect(f.ports.prepareReply).not.toHaveBeenCalled();
+      expect(f.ports.revoke).toHaveBeenCalledOnce();
+    } finally { f.loop.stop(); }
+  });
+
+  it("si Gemma no carga conserva la escucha sin enviar el turno", async () => {
+    const f = fixture();
+    f.ports.prepareReply = vi.fn(async () => { throw Error("sin recursos"); });
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.prepareReply).toHaveBeenCalledWith("session-1");
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.onState).toHaveBeenLastCalledWith("standby");
+      expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining("sin recursos"));
+    } finally { f.loop.stop(); }
+  });
+
+  it("si se revoca la sesión durante la carga no responde", async () => {
+    const f = fixture();
+    let ready!: () => void;
+    f.ports.prepareReply = () => new Promise<void>(resolve => { ready = resolve; });
+    await f.loop.start(); f.record(); await flush();
+    f.loop.stop(); ready(); await flush();
+    expect(f.ports.respond).not.toHaveBeenCalled();
+  });
+
+  it("una nueva sesión no conserva la llamada anterior", async () => {
+    const f = fixture();
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("wake"))
+      .mockResolvedValueOnce(take("match", "¿Qué hicimos ayer?"));
+    try {
+      await f.loop.start(); f.record(); await flush(); f.loop.stop();
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+    } finally { f.loop.stop(); }
+  });
+
+  it.each([
+    ["CEQIA, abre el disco D.", "Discord"],
+    ["Seguía, abra Spotify.", "Spotify"],
+    ["Sequia, habrá el disco de...", "Discord"],
+    ["¡Seguía! ¡Busca en Google Chrome!", "Chrome"],
+    ["Seguía, buscan Google Chrome.", "Chrome"],
+  ])("pide aclaración sin ejecutar %s", async (text, label) => {
+    const f = fixture();
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("match", text));
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+      expect(f.ports.onNotice).toHaveBeenCalledWith(expect.stringContaining(label));
+    } finally { f.loop.stop(); }
+  });
+});

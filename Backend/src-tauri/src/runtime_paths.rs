@@ -29,7 +29,7 @@ fn resource(name: &str, fallback: PathBuf) -> Result<PathBuf, String> {
     configured(std::env::var_os(name), name, fallback)
 }
 
-fn inference_home() -> Result<PathBuf, String> {
+pub(crate) fn inference_home() -> Result<PathBuf, String> {
     let windows_roots: &[&str] = if cfg!(windows) {
         &["D:/CEQIA-model-evaluation"]
     } else {

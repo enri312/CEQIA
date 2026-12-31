@@ -1,6 +1,6 @@
 import { createConversationVoice } from "../voice/conversation-voice-controller";
 import {
-  startVoiceSession, stopVoiceSession, transcribeVoiceTurn, speakVoiceSession,
+  prepareVoiceReply, startVoiceSession, stopVoiceSession, transcribeVoiceTurn, speakVoiceSession,
   previewVoiceOutput, confirmVoiceOutput, cancelVoiceOutput,
 } from "../conversation/conversation-transport";
 import type { CloudResponse } from "../conversation/conversation-contracts";
@@ -23,7 +23,7 @@ export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, por
   permission.className = "avatar-live-permission";
   permission.hidden = true;
   const notice = document.createElement("p");
-  notice.textContent = "El micrófono seguirá activo. CEQIA transcribe en el equipo y guarda la conversación. Cada respuesta, incluidos nombres y fechas, se enviará a Fish Audio y puede consumir saldo. Cerrá el panel para detener la sesión.";
+  notice.textContent = "El micrófono seguirá activo. Si registraste tu voz, decí «CEQIA» y esperá «Te escucho» antes de preguntar. CEQIA transcribe en el equipo y guarda la conversación. Cada respuesta, incluidos nombres y fechas, se enviará a Fish Audio y puede consumir saldo. Cerrá el panel para detener la sesión.";
   const start = document.createElement("button");
   start.type = "button";
   start.textContent = "Activar y autorizar Fish Audio";
@@ -59,6 +59,7 @@ export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, por
       if (token === generation && panel.open) ports.show(result.response);
       return result;
     },
+    prepareReply: prepareVoiceReply,
     speak: speakVoiceSession,
     preview: previewVoiceOutput, confirm: confirmVoiceOutput, cancel: cancelVoiceOutput,
     onMeter: value => { meter = value; },
@@ -70,7 +71,8 @@ export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, por
     status.textContent = state.loopError || [state.statusLabel, state.notice].filter(Boolean).join(" · ");
     review.hidden = !state.canReviewTranscript || state.ignored?.reason !== "notAddressed";
     if (state.ignored?.reason === "notAddressed") {
-      heard.textContent = "Sin atender. Oí «" + state.ignored.transcript + "». Probá «CEQIA» y tu pregunta.";
+      heard.textContent = "Sin atender. Oí «" + state.ignored.transcript + "»." +
+        (state.notice ? "" : " Probá «CEQIA» y tu pregunta.");
     } else {
       heard.textContent = state.lastTurn ? "Oí «" + state.lastTurn.transcript + "»" : "";
     }

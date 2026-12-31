@@ -9,6 +9,7 @@ pub(crate) const VOICE_SESSION_LIMIT: Duration = Duration::from_secs(2 * 60 * 60
 struct VoiceSession {
     id: String,
     started: Instant,
+    owner_profile: Option<std::path::PathBuf>,
     #[cfg(windows)]
     _spotify_volume: Option<crate::voice::spotify_volume::SpotifyVolumeGuard>,
 }
@@ -26,6 +27,7 @@ pub(crate) struct VoiceSessionInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct VoiceSessionStarted {
     session_id: String,
+    defer_gemma: bool,
 }
 
 impl VoiceSessionStore {
@@ -37,7 +39,16 @@ impl VoiceSessionStore {
         })
     }
 
-    fn begin(&self, _duck_spotify: bool) -> Result<String, String> {
+    #[cfg(test)]
+    fn begin(&self, duck_spotify: bool) -> Result<String, String> {
+        self.begin_with_profile(duck_spotify, None)
+    }
+
+    fn begin_with_profile(
+        &self,
+        _duck_spotify: bool,
+        owner_profile: Option<std::path::PathBuf>,
+    ) -> Result<String, String> {
         crate::local_inference::runtime().preempt_background();
         let mut active = self.0.lock().map_err(|_| "Sesión de voz bloqueada")?;
         // Restore the earlier session's volume before replacing it.
@@ -46,6 +57,7 @@ impl VoiceSessionStore {
         *active = Some(VoiceSession {
             id: id.clone(),
             started: Instant::now(),
+            owner_profile,
             #[cfg(windows)]
             _spotify_volume: _duck_spotify
                 .then(crate::voice::spotify_volume::SpotifyVolumeGuard::begin)
@@ -61,6 +73,17 @@ impl VoiceSessionStore {
     #[cfg(all(test, target_os = "linux"))]
     pub(crate) fn begin_for_capture_test(&self) -> Result<String, String> {
         self.begin(false)
+    }
+
+    // A registered session must not silently switch to unfiltered listening
+    // if the file disappears or becomes unreadable during a turn.
+    pub(crate) fn owner_profile(&self, id: &str) -> Result<Option<std::path::PathBuf>, String> {
+        let active = self.0.lock().map_err(|_| "Sesión de voz bloqueada")?;
+        active
+            .as_ref()
+            .filter(|s| s.id == id && s.started.elapsed() < VOICE_SESSION_LIMIT)
+            .map(|s| s.owner_profile.clone())
+            .ok_or_else(|| "Sesión de voz inválida".into())
     }
 
     pub(crate) fn require(&self, id: &str) -> Result<(), String> {
@@ -125,12 +148,21 @@ pub(crate) fn start_voice_session(
             "Configura la clave y la voz de Fish antes de iniciar la conversación por voz.".into(),
         );
     }
-    let session_id = state.begin(duck_spotify.unwrap_or_default())?;
+    let path = crate::util::ceqia_data_root_path(&app)?.join("owner-voice-v1.dpapi");
+    let profile = path
+        .try_exists()
+        .map_err(|_| "No se pudo consultar el perfil de voz")?
+        .then_some(path);
+    let defer_gemma = profile.is_some() && crate::voice::whisper::configuration()?.is_some();
+    let session_id = state.begin_with_profile(duck_spotify.unwrap_or_default(), profile)?;
     if let Err(error) = audit_session(&app, "VOICE_SESSION_STARTED") {
         state.stop(&session_id)?;
         return Err(error);
     }
-    Ok(VoiceSessionStarted { session_id })
+    Ok(VoiceSessionStarted {
+        session_id,
+        defer_gemma,
+    })
 }
 
 #[tauri::command]
@@ -146,6 +178,17 @@ pub(crate) fn stop_voice_session(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn owner_profile_is_bound_to_one_session() {
+        let store = VoiceSessionStore::default();
+        let path = std::path::PathBuf::from("fixture.dpapi");
+        let id = store.begin_with_profile(false, Some(path.clone())).unwrap();
+        assert_eq!(store.owner_profile(&id).unwrap(), Some(path));
+        let next = store.begin(false).unwrap();
+        assert!(store.owner_profile(&id).is_err());
+        assert_eq!(store.owner_profile(&next).unwrap(), None);
+    }
+
     #[test]
     fn session_is_explicit_revocable_and_replaced_without_revoking_a_new_one() {
         let store = VoiceSessionStore::default();

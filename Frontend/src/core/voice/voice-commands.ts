@@ -89,3 +89,33 @@ export function spokenAddress(text: string): string {
   if (leading && question && aliasQuestion.test(body)) return "CEQIA, " + body;
   return text;
 }
+
+// Only bounded questions can omit the name after an acoustic wake.
+export function isOwnerQuestion(text: string) {
+  const words = directCommand(text);
+  return words !== null && /^(?:me (?:escuchas|oyes|ayudas)|estas ahi|que (?:hora|dia) es(?: hoy)?|como estas|cuanto es [0-9]+ (?:mas|menos|por|entre) [0-9]+)$/u.test(words);
+}
+
+// This layer runs only after the local speaker check. A likely application
+// name is a clarification, never an authorization to launch the application.
+export function ownerCommand(text: string): { request: string; clarify?: string } {
+  const words = directCommand(text);
+  if (!words) return { request: text };
+  const destination = /\b(?:discord|disco|diskord)\b/u.test(words);
+  const launch = /\b(?:abre|abra|abrir|abri|abres|abrime|abras|habra|ahora)\b/u.test(words);
+  if (destination && launch && !/\b(?:no|nunca)\b/u.test(words)) {
+    return { request: text, clarify: "Oí algo parecido a Discord o a un disco. Escribí el destino para evitar abrir el equivocado." };
+  }
+  if (/^(?:sequia|seguia|cequia|seqia|se que|se que ya) (?:abre|abra|abri|abrir) spotify$/u.test(words)) {
+    return { request: text, clarify: "Entendí abrir Spotify. Confirmá con «Asistente, escucha mi voz, abre Spotify»." };
+  }
+  if (/^(?:sequia|seguia|cequia|seqia|se que|se que ya) busca(?:n)? (?:en )?(?:google )?chrome$/u.test(words)) {
+    return { request: text, clarify: "Oí una búsqueda en Chrome. Falta el tema. Escribí la búsqueda completa." };
+  }
+  const body = words.replace(/^(?:se que ya|se quea|se queda|se quiera|se que|se quien|seguia|cequia|sequia|seqia) /u, "");
+  if (body !== words) {
+    if (isVoiceStopCommand(body) || isMicrophoneOffCommand(body)) return { request: body };
+    if (/^me (?:escuchas|oyes)$/u.test(body)) return { request: "CEQIA, ¿me escuchás?" };
+  }
+  return { request: text };
+}

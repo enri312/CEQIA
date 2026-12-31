@@ -14,6 +14,7 @@ type VoicePorts = {
   getDraft: () => string;
   setDraft: (value: string) => void;
   invalidateReview: () => void;
+  prepareReply?: (id: string) => Promise<void>;
   start: (duckSpotify: boolean) => Promise<string>;
   stop: (id: string) => Promise<void>;
   transcribe: (audio: string, mime: string, session?: string) => Promise<VoiceTurnTranscript>;
@@ -27,7 +28,7 @@ type VoicePorts = {
 export const TRANSCRIPTION_TEST_TTL_MS = 30 * 60 * 1000;
 
 const labels: Record<VoiceLoopState, string> = {
-  idle: "Escucha de CEQIA", preparing: "Preparando Gemma y la voz…", arming: "Preparando micrófono y filtro…",
+  idle: "Escucha de CEQIA", preparing: "Preparando la escucha…", arming: "Preparando micrófono y filtro…",
   standby: "Escuchando · di CEQIA y tu frase", transcribing: "Entendiendo tu frase…", thinking: "CEQIA está respondiendo…",
   synthesizing: "Preparando la voz…", speaking: "CEQIA está hablando", interrupting: "Te escucho…", error: "La sesión se detuvo",
 };
@@ -212,6 +213,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         onError: error,
       }, undefined, true, { deviceId: device, sensitivity, directSignal }),
       transcribe: async (recording, id) => ports.transcribe(bytesToBase64(new Uint8Array(await recording.arrayBuffer())), recording.type, id),
+      prepareReply: ports.prepareReply,
       respond: ports.respond,
       synthesize: (turn, id) => ports.speak(turn.exchangeId, id),
       play: async (result, started, signal) => {

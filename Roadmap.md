@@ -1,13 +1,15 @@
 # Roadmap de CEQIA
 
 Autor y propietario: Carlos Nuñez  
-Última actualización: **2026-12-29**.  
+Última actualización: **2026-12-31**.  
 Producto: **0.2.0** · documento maestro: **0.67**.
 Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prioritario, R9 abierta y en ajuste, R10 futura**.
 
 **CEQIA 0.2 Alfa · 85 % del plan para 1.0** · [Criterios para Beta y 1.0](docs/architecture/AVANCE_CEQIA.md)
 
-## Prioridad actual · 29 de diciembre de 2026
+## Prioridad actual · 31 de diciembre de 2026
+
+[R9 · Activación personalizada en Windows](docs/architecture/R9_VOZ_PERSONAL.md) · Comprobación local del hablante y de su pronunciación de CEQIA. Pendientes pruebas con otras voces autorizadas y sesiones nuevas con micrófono físico, ruido y eco.
 
 [R9 · Reconocimiento, latencia y labios](docs/architecture/R9_VOZ_PROGRESIVA.md) · Pendiente verificar cinco turnos con voz humana, interrupciones con eco y acciones efectivamente ejecutadas. Medir por separado la espera hasta el primer bloque y la reproducción completa.
 

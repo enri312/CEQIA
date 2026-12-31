@@ -1,3 +1,4 @@
+use super::whisper::{verify_owner, OwnerVoice};
 use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
@@ -35,6 +36,8 @@ pub(crate) struct VoiceTurnTranscript {
     ephemeral_audio: bool,
     sent_to_conversation: bool,
     persisted: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    owner_voice: Option<OwnerVoice>,
 }
 
 fn validate_input(input: &VoiceTurnInput) -> Result<(), String> {
@@ -163,10 +166,12 @@ pub(crate) async fn transcribe_voice_turn(
     input: VoiceTurnInput,
     session: State<'_, crate::voice::session::VoiceSessionStore>,
 ) -> Result<VoiceTurnTranscript, String> {
-    if let Some(id) = &input.session_id {
-        session.require(id)?;
-    }
     validate_input(&input)?;
+    let owner_profile = match input.session_id.as_deref() {
+        Some(id) => session.owner_profile(id)?,
+        None => None,
+    };
+    let mut owner_voice = None;
     let audio_digest = format!(
         "sha256:{}",
         crate::util::encode_hex_lower(Sha256::digest(input.audio_base64.as_bytes()))
@@ -197,20 +202,36 @@ pub(crate) async fn transcribe_voice_turn(
     let result = match configuration {
         Err(error) => Err(error),
         Ok(configuration) => {
+            let store = session.inner().clone();
+            let session_id = input.session_id.clone();
             let decoded = tauri::async_runtime::spawn_blocking(move || {
-                decode_webm_to_wav(input.audio_base64)
+                let wav = decode_webm_to_wav(input.audio_base64)?;
+                let verdict = owner_profile
+                    .map(|path| {
+                        verify_owner(&path, &wav, || {
+                            session_id
+                                .as_ref()
+                                .is_some_and(|id| store.require(id).is_err())
+                        })
+                    })
+                    .transpose()?;
+                Ok::<_, String>((wav, verdict))
             })
             .await
             .map_err(|_| "Se interrumpió el decodificador local".to_string());
             match decoded {
-                Ok(Ok(wav)) => {
+                Ok(Ok((wav, verdict))) => {
+                    owner_voice = verdict;
                     let authorization = input
                         .session_id
                         .as_ref()
                         .map_or(Ok(()), |id| session.require(id));
                     match authorization {
                         Ok(()) => {
-                            if let Some(configuration) = configuration {
+                            if matches!(verdict, Some(OwnerVoice::Uncertain | OwnerVoice::Wake)) {
+                                // A name alone is a local event, never a prompt for Gemma or Fish.
+                                Ok((String::new(), true))
+                            } else if let Some(configuration) = configuration {
                                 let store = session.inner().clone();
                                 let id = input.session_id.clone();
                                 match tauri::async_runtime::spawn_blocking(move || {
@@ -267,7 +288,11 @@ pub(crate) async fn transcribe_voice_turn(
                 AuditOutcome::Success,
                 Some(duration_ms),
                 Some(transcript_digest),
-                if no_speech {
+                if owner_voice == Some(OwnerVoice::Wake) {
+                    "VOICE_TURN_OWNER_WAKE"
+                } else if owner_voice == Some(OwnerVoice::Uncertain) {
+                    "VOICE_TURN_OWNER_UNCERTAIN"
+                } else if no_speech {
                     "VOICE_TURN_NO_SPEECH"
                 } else {
                     "VOICE_TURN_TRANSCRIBED"
@@ -281,6 +306,7 @@ pub(crate) async fn transcribe_voice_turn(
                 ephemeral_audio: true,
                 sent_to_conversation: false,
                 persisted: false,
+                owner_voice,
             })
         }
         Err(error) => {

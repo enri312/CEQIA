@@ -1,4 +1,5 @@
 export type VoiceTurnTranscript = {
+  ownerVoice?: "match" | "wake" | "uncertain";
   text: string;
   noSpeech: boolean;
   model: string;
@@ -14,7 +15,17 @@ export function parseVoiceTurnTranscript(value: unknown): VoiceTurnTranscript {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Transcripción de voz inválida: se esperaba un objeto");
   const input = value as Record<string, unknown>;
   const keys = Object.keys(input).sort();
-  const expected = [...transcriptKeys].sort();
+  const expected = [...transcriptKeys];
+  if (Object.hasOwn(input, "ownerVoice")) {
+    expected.push("ownerVoice");
+    if (input.ownerVoice !== "match" && input.ownerVoice !== "wake" && input.ownerVoice !== "uncertain") {
+      throw new Error("Resultado de voz personal inválido");
+    }
+    if (input.ownerVoice !== "match" && (input.text !== "" || input.noSpeech !== true)) {
+      throw new Error("La comprobación local no admite una orden");
+    }
+  }
+  expected.sort();
   if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) throw new Error("Transcripción de voz inválida: contiene campos desconocidos");
   if (typeof input.text !== "string" || typeof input.noSpeech !== "boolean" || typeof input.model !== "string" || !input.model.trim()) throw new Error("Transcripción de voz inválida: el contenido no es válido");
   if (!Number.isSafeInteger(input.durationMs) || (input.durationMs as number) < 0) throw new Error("Transcripción de voz inválida: la duración no es válida");

@@ -24,6 +24,8 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
+**[R9 · Activación con tu voz en Windows](docs/architecture/R9_VOZ_PERSONAL.md)** · Con tu perfil local y **Conversación continua** activa, decí «CEQIA», esperá «Te escucho» y preguntá «¿Qué hicimos ayer?». El perfil también se comprueba en la siguiente frase. La voz del avatar se sigue generando con Fish Audio.
+
 **[R9 · Voz del avatar](docs/architecture/R9_VOZ_PROGRESIVA.md)** · Con **Conversación continua** activa, probá «Oye, CEQIA, ¿qué hicimos ayer?». «Detén la conversación» vuelve a la espera y «Apaga el micrófono» termina la sesión. El visor conserva lo que oyó para que puedas corregirlo. La salida usa bloques de audio y adapta la boca a la señal.
 
 **[Memoria autobiográfica y conversación continua](docs/architecture/P13_CRONOLOGIA_Y_VOZ.md)** · Preguntá «¿Qué hicimos juntos en mayo de 2025?» y después «¿Qué pasó después?». En el visor, **Conversación continua** pide autorizar Fish Audio para la sesión. Podés interrumpir la reproducción con la voz o apagar el micrófono. Para revisar cada envío, elegí el dictado por turnos.

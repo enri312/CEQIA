@@ -4,6 +4,8 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 mod pcm;
+mod owner;
+pub(crate) use owner::{verify_owner, OwnerVoice};
 mod process;
 use process::FailureKind;
 pub(crate) use process::WhisperFailure;

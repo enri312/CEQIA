@@ -2,6 +2,10 @@
 
 Inicio de diseño: 2026-09-12  
 
+## 2026-12-31 · Prueba con el propietario
+
+[Activación por nombre, mediciones y límites](../architecture/R9_VOZ_PERSONAL.md). La sesión requiere activación manual. Las grabaciones del propietario prueban la ruta personal en Windows. Faltan turnos espontáneos en varios días y medir activaciones incorrectas con otras personas que acepten participar. La voz por sí sola no otorga permisos.
+
 ## 2026-12-29 · R9 abierta y en ajuste
 
 [Resultados de reconocimiento, reproducción progresiva y labios](../architecture/R9_VOZ_PROGRESIVA.md). Se conservan el perfil de voz, el plan y el control de sesión. Medir los aciertos al primer intento por intención y registrar por separado los rechazos correctos, las pérdidas de captura y los inicios de audio.

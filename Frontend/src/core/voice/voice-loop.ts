@@ -1,7 +1,7 @@
 import { spokenRecall } from "../conversation/spoken-recall";
 import type { VoiceTurnTranscript } from "./voice-input";
 import type { SessionAudio } from "./live-audio";
-import { spokenAddress, isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
+import { ownerCommand, isOwnerQuestion, spokenAddress, isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
 import { isRecoverableNoiseFailure, type NoiseFailureReason } from "./noise-types";
 
 export type VoiceLoopState = "idle" | "preparing" | "arming" | "standby" | "transcribing" | "thinking" | "synthesizing" | "speaking" | "interrupting" | "error";
@@ -29,6 +29,7 @@ export type VoiceLoopPorts = {
   capture: (onRecorded: Recorded, onQuiet: () => void, onError: CaptureError) => Capture;
   captureInterruption?: (onRecorded: Recorded, onSpeech: () => void, onError: CaptureError) => Capture;
   transcribe: (take: Blob, id: string) => Promise<VoiceTurnTranscript>;
+  prepareReply?: (id: string) => Promise<void>;
   respond: (text: string, id: string) => Promise<Turn>;
   synthesize: (turn: Turn, id: string) => Promise<SessionAudio>;
   play: (audio: SessionAudio, onStarted?: () => void, signal?: AbortSignal) => Promise<void>;
@@ -44,6 +45,9 @@ export type VoiceLoopPorts = {
 export class VoiceLoop {
   private generation = 0;
   private timeline = false;
+  private wakeUntil = 0;
+  private wakeTimer: ReturnType<typeof setTimeout> | undefined;
+
   private session: string | null = null;
   private capture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
   private submittedCapture: ReturnType<VoiceLoopPorts["capture"]> | null = null;
@@ -53,6 +57,12 @@ export class VoiceLoop {
   private ignoredTake: VoiceIgnoredTakeObservation | null = null;
   private expiry: ReturnType<typeof setTimeout> | null = null;
   constructor(private ports: VoiceLoopPorts) {}
+
+  private resetWake() {
+    this.wakeUntil = 0;
+    clearTimeout(this.wakeTimer);
+    this.wakeTimer = undefined;
+  }
 
   async start() {
     if (this.active) return;
@@ -72,6 +82,7 @@ export class VoiceLoop {
 
   stop(message?: string) {
     this.active = false;
+    this.resetWake();
     this.timeline = false;
     if (this.expiry !== null) clearTimeout(this.expiry);
     this.expiry = null;
@@ -146,6 +157,8 @@ export class VoiceLoop {
     this.submittedCapture = null;
     const now = this.ports.now ?? (() => performance.now());
     const started = now();
+    const afterName = !interrupted && this.wakeUntil > started;
+    this.resetWake();
     let observation: VoiceTurnObservation | undefined;
     const observed = (patch: Partial<VoiceTurnObservation>) => {
       if (!observation || !this.current(generation)) return;
@@ -161,11 +174,35 @@ export class VoiceLoop {
       const seconds = metadata?.recordedSeconds;
       const captureMs = typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
       const ignoredTranscript = { transcript: transcript.text, transcriptionModel: transcript.model, captureMs, transcriptionMs: transcribed - started };
+      if (transcript.ownerVoice === "wake" || transcript.ownerVoice === "uncertain") {
+        this.observeIgnoredTake(null);
+        this.timeline = false;
+        const wake = transcript.ownerVoice === "wake";
+        this.ports.onNotice?.(wake ? "Te escucho. Decí tu pregunta en los próximos 12 segundos."
+          : "No pude confirmar tu voz. Repetí la frase o apagá el micrófono con el botón.");
+        if (wake) {
+          this.wakeUntil = now() + 12000;
+          this.wakeTimer = setTimeout(() => {
+            this.resetWake();
+            if (this.current(generation)) this.ports.onNotice?.("");
+          }, 12000);
+        }
+        await this.listen(generation);
+        return;
+      }
       if (transcript.noSpeech || !transcript.text.trim()) {
         this.observeIgnoredTake({ reason: "noSpeech", ...ignoredTranscript });
         await this.listen(generation); return;
       }
-      const spoken = spokenAddress(transcript.text);
+      const owner = transcript.ownerVoice === "match" ? ownerCommand(transcript.text) : undefined;
+      if (owner?.clarify) {
+        this.timeline = false;
+        this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
+        this.ports.onNotice?.(owner.clarify);
+        await this.listen(generation);
+        return;
+      }
+      const spoken = spokenAddress(owner?.request ?? transcript.text);
       if (isMicrophoneOffCommand(spoken)) {
         this.stop("Micrófono apagado por voz. La sesión terminó.");
         return;
@@ -177,12 +214,17 @@ export class VoiceLoop {
         await this.listen(generation);
         return;
       }
-      const recall = spokenRecall(spoken, interrupted, this.timeline);
+      // The name alone opens one conversational turn, never permission to
+      // perform external actions. Recheck the speaker on the next recording.
+      const personal = afterName && transcript.ownerVoice === "match";
+      const recall = spokenRecall(spoken, interrupted, this.timeline)
+        ?? (personal ? spokenRecall("CEQIA, " + spoken, false, false) : undefined);
       const request = recall ?? normalizeSpokenSpotifyRequest(spoken);
       // The capture overlapped our own playback. Do not route a possible echo
       // into external actions, even if the transcript includes our name.
       const addressed = recall !== undefined || (interrupted ? isInterruptionFollowup(request)
-        : submitted || (this.ports.acceptTranscript ?? isAddressedToCeqia)(request));
+        : submitted || (personal && (isInterruptionFollowup(request) || isOwnerQuestion(request)))
+          || (this.ports.acceptTranscript ?? isAddressedToCeqia)(request));
       this.timeline = false;
       if (!addressed) {
         this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
@@ -195,6 +237,18 @@ export class VoiceLoop {
         synthesisMs: null, untilPlaybackMs: null, totalMs: null, outcome: "processing" };
       observed({});
       this.ports.onState("thinking");
+      if (this.ports.prepareReply) {
+        try {
+          await this.ports.prepareReply(id);
+        } catch (error) {
+          if (!this.current(generation)) return;
+          observed({ outcome: "error", totalMs: now() - started });
+          this.ports.onNotice?.("No pude preparar Gemma. Sigo escuchando. " + String(error));
+          await this.listen(generation);
+          return;
+        }
+        if (!this.current(generation)) return;
+      }
       const response = await this.ports.respond(request, id);
       if (!this.current(generation)) return;
       this.timeline = response.timeline === true;
