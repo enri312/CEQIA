@@ -1,6 +1,7 @@
 export type VoiceTurnTranscript = {
   appProposal?: "discord" | "spotify" | "chrome";
-  ownerVoice?: "match" | "wake" | "uncertain";
+  voiceConfirmation?: true;
+  ownerVoice?: "match" | "wake" | "uncertain" | "confirm";
   text: string;
   noSpeech: boolean;
   model: string;
@@ -19,7 +20,7 @@ export function parseVoiceTurnTranscript(value: unknown): VoiceTurnTranscript {
   const expected = [...transcriptKeys];
   if (Object.hasOwn(input, "ownerVoice")) {
     expected.push("ownerVoice");
-    if (input.ownerVoice !== "match" && input.ownerVoice !== "wake" && input.ownerVoice !== "uncertain") {
+    if (input.ownerVoice !== "match" && input.ownerVoice !== "wake" && input.ownerVoice !== "uncertain" && input.ownerVoice !== "confirm") {
       throw new Error("Resultado de voz personal inválido");
     }
     if (input.ownerVoice !== "match" && (input.text !== "" || input.noSpeech !== true)) {
@@ -32,6 +33,12 @@ export function parseVoiceTurnTranscript(value: unknown): VoiceTurnTranscript {
         || !["discord", "spotify", "chrome"].some(name => name === input.appProposal)) {
       throw new Error("Propuesta de aplicación inválida");
     }
+  }
+  if (Object.hasOwn(input, "voiceConfirmation")) {
+    if (input.voiceConfirmation !== true || !Object.hasOwn(input, "appProposal")) {
+      throw new Error("Confirmación sin aplicación");
+    }
+    expected.push("voiceConfirmation");
   }
   expected.sort();
   if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) throw new Error("Transcripción de voz inválida: contiene campos desconocidos");

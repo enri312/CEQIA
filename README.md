@@ -24,7 +24,7 @@ Conversá con Gemma en tu equipo, enseñale información a CEQIA y revisá qué 
 
 ### Cambios recientes
 
-**[R9 · Órdenes personales en Windows](docs/architecture/R9_ORDENES.md)** · Con el perfil calibrado y **Conversación continua** activa, decí en una frase «CEQIA, abre Discord», «CEQIA, abre Spotify» o «CEQIA, abre Google Chrome». Revisá el destino y pulsá **Abrir**. La propuesta vence en 12 segundos.
+**[R9 · Órdenes personales en Windows](docs/architecture/R9_ORDENES.md)** · Con el perfil calibrado y **Conversación continua** activa, decí en una frase «CEQIA, abre Discord», «CEQIA, abre Spotify» o «CEQIA, abre Google Chrome». Revisá el destino y esperá a que el diálogo indique que podés hablar. Decí **«Confirmo la apertura»** o **«Cancelar»**. También podés pulsar **Abrir**. La propuesta vence en 12 segundos. [Mediciones y calibración](docs/architecture/R9_CONFIRMACION.md).
 
 **[R9 · Activación con tu voz en Windows](docs/architecture/R9_VOZ_PERSONAL.md)** · Con tu perfil local y **Conversación continua** activa, decí «CEQIA», esperá «Te escucho» y preguntá «¿Qué hicimos ayer?». El perfil también se comprueba en la siguiente frase. La voz del avatar se sigue generando con Fish Audio.
 

@@ -1,5 +1,6 @@
 """Run with the Windows owner-voice environment. No recordings or microphone."""
 from pathlib import Path
+import io
 import runpy
 import unittest
 
@@ -37,6 +38,27 @@ class PersonalCommands(unittest.TestCase):
         self.assertIsNone(command_audio(np.zeros(16000)))
         self.assertIsNone(command_audio(np.r_[speech, np.zeros(8000), speech]))
         self.assertGreater(len(command_audio(np.r_[speech, np.zeros(8000)])), 15000)
+
+    def test_confirmation_needs_an_unambiguous_prefix_and_full_phrase(self):
+        yes = self.patterns["discord"][0]
+        no = self.patterns["chrome"][0]
+        decision = adapter["affirmative"]
+        self.assertTrue(decision(yes, [yes]*3, [no]*3))
+        self.assertFalse(decision(no, [yes]*3, [no]*3))
+        self.assertFalse(decision(yes, [yes]*3, [yes]*3))
+        self.assertFalse(decision(yes[:30], [yes]*3, [no]*3))
+        self.assertFalse(decision(np.vstack([no[:12], yes[12:]]), [yes]*3, [no]*3))
+
+    def test_separated_negation_is_not_trimmed_into_permission(self):
+        phrase = np.ones(16000)
+        separated = np.r_[np.ones(3200), np.zeros(8000), phrase]
+        self.assertIsNone(adapter["confirmation_clip"](separated))
+        self.assertIsNone(adapter["confirmation_clip"](separated[::-1].copy()))
+
+    def test_worker_rejects_truncated_or_unknown_requests(self):
+        for raw in [b"bad", bytes([2, 64, 0, 0, 0]), bytes([0, 60, 0, 0, 0]), bytes([1, 0, 0, 0, 0])]:
+            with self.assertRaises(ValueError):
+                adapter["serve"](None, None, io.BytesIO(raw))
 
     def test_vectorized_distance_matches_reference(self):
         rng = np.random.default_rng(91)

@@ -9,6 +9,16 @@ describe("fin de turno por silencio local", () => {
     expect(detector.hasSpeech).toBe(false);
     expect(detector.update({ rms: 0, probability: 0, voicedMs: 0 }, 8000)).toBe("quiet");
   });
+  it.each(["normal", "soft"] as const)("acorta únicamente el turno personal breve (%s)", sensitivity => {
+    const quiet = { rms: 0, probability: 0, voicedMs: 0 };
+    for (const n of [5, 14, 48]) {
+      const detector = new SpeechEndpoint(0, sensitivity, true);
+      for (let i = 1; i <= n; i++) detector.update({ rms: .1, probability: .9, voicedMs: 50 }, i*50);
+      expect(detector.update(quiet, n*50+299)).toBe("listening");
+      expect(detector.update(quiet, n*50+300)).toBe(n === 14 ? "end" : "listening");
+    }
+  });
+
   it("termina tras una pausa de un segundo, conservando pausas breves", () => {
     const detector = new SpeechEndpoint(0);
     detector.update({ rms: 0.05, probability: 0.9, voicedMs: 150 }, 250);

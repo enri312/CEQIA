@@ -1,3 +1,4 @@
+use super::whisper::OwnerWorker;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -10,6 +11,7 @@ struct VoiceSession {
     id: String,
     started: Instant,
     owner_profile: Option<std::path::PathBuf>,
+    worker: Option<Arc<OwnerWorker>>,
     #[cfg(windows)]
     _spotify_volume: Option<crate::voice::spotify_volume::SpotifyVolumeGuard>,
 }
@@ -57,6 +59,12 @@ impl VoiceSessionStore {
         *active = Some(VoiceSession {
             id: id.clone(),
             started: Instant::now(),
+            worker: owner_profile
+                .as_deref()
+                .filter(|p| p.is_file())
+                .map(OwnerWorker::start)
+                .transpose()?
+                .map(Arc::new),
             owner_profile,
             #[cfg(windows)]
             _spotify_volume: _duck_spotify
@@ -84,6 +92,15 @@ impl VoiceSessionStore {
             .filter(|s| s.id == id && s.started.elapsed() < VOICE_SESSION_LIMIT)
             .map(|s| s.owner_profile.clone())
             .ok_or_else(|| "Sesión de voz inválida".into())
+    }
+
+    pub(crate) fn owner_worker(&self, id: &str) -> Result<Arc<OwnerWorker>, String> {
+        let active = self.0.lock().map_err(|_| "Sesión de voz bloqueada")?;
+        active
+            .as_ref()
+            .filter(|s| s.id == id && s.started.elapsed() < VOICE_SESSION_LIMIT)
+            .and_then(|s| s.worker.clone())
+            .ok_or_else(|| "No está disponible el perfil de la sesión de voz.".into())
     }
 
     pub(crate) fn require(&self, id: &str) -> Result<(), String> {

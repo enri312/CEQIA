@@ -6,18 +6,18 @@
 
 Con el [perfil de voz](R9_VOZ_PERSONAL.md) y los patrones de órdenes instalados, iniciá **Conversación continua** en Conversación o en el visor. Decí de corrido «CEQIA, abre Discord», «CEQIA, abre Spotify» o «CEQIA, abre Google Chrome». La llamada con el nombre aislado sigue reservada a preguntas.
 
-Revisá qué aplicación aparece y pulsá **Abrir**. Se pausa la captura del siguiente turno mientras se decide. El foco inicial está en **Cancelar**. Escape, cancelar, detener la sesión o dejar pasar 12 segundos descartan la propuesta. Para Spotify se solicita solo abrir, sin ordenar reproducción. Para Chrome se abre el navegador sin enviar búsquedas. La respuesta de apertura se muestra en texto. Se conserva Fish Audio para la conversación.
+Revisá qué aplicación aparece. Con [confirmación de voz calibrada](R9_CONFIRMACION.md), esperá la indicación y decí «Confirmo la apertura» en una toma nueva. Sin esta calibración, usá **Abrir**. El diálogo conserva los botones en ambos casos. El foco inicial está en **Cancelar**. Escape, cancelar, detener la sesión o dejar pasar 12 segundos descartan la propuesta. Para Spotify se solicita solo abrir, sin ordenar reproducción. Para Chrome se abre el navegador sin enviar búsquedas. La respuesta de apertura se muestra en texto. Se conserva Fish Audio para la conversación.
 
 ## Cómo se decide
 
 1. El adaptador de voz en CPU recorta bordes de baja energía. Compara las 32 bandas de frecuencia de la frase con dos referencias por aplicación mediante alineamiento temporal dinámico. El cálculo por filas usa sumas acumuladas. Si hay dos segmentos de voz largos, no intenta unirlos.
-2. Se comprueban duración, distancia media y peor distancia a ambas referencias. Si dos destinos admisibles quedan a menos de 0,03 de distancia entre sí, se descarta el atajo. La voz tiene que pasar el mismo umbral personal de 0,48 sobre el segmento de la orden.
+2. Se comprueban duración, distancia media y peor distancia a ambas referencias. Con menos de 0,012 de margen se descarta el atajo. Si el margen es inferior a 0,03 o la distancia media supera el límite habitual, se exige además que el final de la frase distinga la aplicación. La voz tiene que pasar el mismo umbral personal de 0,48 sobre el segmento de la orden.
 3. Rust devuelve una propuesta cerrada con texto vacío. La orden personal evita la transcripción completa. Si no hay coincidencia se mantiene la verificación previa de voz y la ruta habitual de transcripción. Con voz verificada, algunas transcripciones completas como «sé que abre Spotify» también pueden mostrar la confirmación. «Disco» solo no se convierte en Discord.
 4. La interfaz no admite propuestas de interrupciones durante la reproducción. Al aprobar, forma una petición fija para el destino elegido. Rust revisa la sesión antes de ejecutar. Discord se resuelve en la ruta local fija de Windows y se mantienen los destinos existentes de Spotify y Chrome. Esta ruta no necesita preparar Gemma. La confirmación se aplica a estas propuestas de voz. El texto escrito y los controles multimedia existentes conservan sus reglas.
 
 La similitud acústica puede confundir negaciones y admitir una grabación reproducida. No es autenticación. Nunca se debe interpretar una puntuación como permiso para abrir una aplicación.
 
-## Mediciones de la notebook
+## Mediciones de la notebook antes de añadir la confirmación hablada
 
 El propietario grabó 16 frases mediante pulsaciones individuales. Las primeras seis fueron referencias y las otras diez se usaron para ajustar y evaluar el método durante la misma sesión. No es una prueba ciega. Se reprodujeron las mismas diez tomas como WebM/Opus en el comando de escritorio de Tauri, con datos aislados y 5.000 recuerdos sintéticos. Los tiempos son medianas de `durationMs` del backend, sin el tiempo de hablar, la confirmación humana ni el arranque del programa.
 

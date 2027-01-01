@@ -202,7 +202,19 @@ def candidate(query, apps):
     ranked.sort(key=lambda item: item[0])
     mean, name, worst, a, b = ranked[0]
     limit = np.clip(1.25 * distance(a, b), .18, .215)
-    if mean > limit or worst > .24 or (len(ranked) > 1 and ranked[1][0] - mean < .03):
+    margin = ranked[1][0] - mean if len(ranked) > 1 else 1.
+    if worst > .24 or mean > .215 or margin < .012:
+        return None
+    if mean <= limit and margin >= .03:
+        return name
+    # Denoising can change consonants in the common "CEQIA, abre" prefix.
+    # Require independent agreement on the ending before offering a close call.
+    def suffix(pair):
+        tail = query[round(len(query)*.55):]
+        return min(distance(tail, ref[round(len(ref)*.55):]) for ref in pair)
+
+    best = suffix((a, b))
+    if best > .215 or any(suffix(row[3:]) < best + .04 for row in ranked[1:]):
         return None
     return name
 
@@ -224,11 +236,107 @@ def check(engine, owner, x):
     return compare(engine, profile, x)[0]
 
 
+def confirmation_clip(x):
+    clip = command_audio(x)
+    if clip is None:
+        return None
+    # Do not discard an earlier word such as "no" after a pause.
+    offset = (clip.ctypes.data - x.ctypes.data) // x.itemsize
+    frames = x[:len(x)//320*320].reshape(-1, 320)
+    rms = np.sqrt(np.mean(frames**2, axis=1))
+    tail = rms[(offset + len(clip))//320:]
+    if offset > 3200 or np.count_nonzero(tail > rms.max()*.14) >= 3:
+        return None
+    return clip
+
+
+def enroll_confirmation(engine, owner, folder, target):
+    if (folder / "ready").read_text(encoding="ascii") != "confirmation-v1":
+        raise ValueError("Falta aprobar la calibración")
+    profile = load(owner)
+    samples = []
+    for i in range(6):
+        clip = confirmation_clip(trim((folder / f"{i:02}.wav").read_bytes()))
+        if compare(engine, profile, clip)[0] != "match":
+            raise ValueError(f"Repetí la referencia {i+1}")
+        samples.append(pattern(clip))
+    yes, no = samples[::2], samples[1::2]
+    for group in (yes, no):
+        if max(distance(a, b) for i, a in enumerate(group) for b in group[:i]) > .23:
+            raise ValueError("Referencias inconsistentes")
+    if any(affirmative(ref, yes, no) for ref in no) or not all(affirmative(ref, yes, no) for ref in yes):
+        raise ValueError("No se distinguen las negaciones")
+    data = dict(version=1, owner=hashlib.sha256(owner.read_bytes()).hexdigest(),
+                yes=[p.tolist() for p in yes], no=[p.tolist() for p in no])
+    encrypted = win32crypt.CryptProtectData(json.dumps(data).encode(), None, None, None, None, 1)
+    with target.open("xb") as dest:
+        dest.write(encrypted)
+
+
+def affirmative(query, yes, no):
+    if len(yes) != 3 or len(no) != 3:
+        return False
+    if not .65 <= len(query)/np.median([len(ref) for ref in yes]) <= 1.35:
+        return False
+
+    def scores(ref):
+        ref = np.asarray(ref)
+        return (distance(query, ref),
+                distance(query[:round(.4*len(query))], ref[:round(.4*len(ref))]))
+
+    positive = np.array([scores(ref) for ref in yes])
+    negative = np.array([scores(ref) for ref in no])
+    full, prefix = positive.min(axis=0)
+    veto_full, veto_prefix = negative.min(axis=0)
+    return (np.median(positive[:, 0]) <= .20 and full <= .17 and prefix <= .24
+            and full + .008 < veto_full and prefix + .045 < veto_prefix)
+
+
+def confirm(engine, owner, x):
+    clip = confirmation_clip(x)
+    if clip is None:
+        return "uncertain"
+    profile = load(owner)
+    data = load(owner.with_name("voice-confirm-v1.dpapi"))
+    if (data["owner"] == hashlib.sha256(owner.read_bytes()).hexdigest()
+            and affirmative(pattern(clip), data["yes"], data["no"])
+            and compare(engine, profile, clip)[0] == "match"):
+        return "confirm"
+    return "uncertain"
+
+
+def serve(engine, owner, stream):
+    # One process per voice session. Exactly one reply per framed PCM request.
+    while True:
+        header = stream.read(5)
+        if not header:
+            return
+        if len(header) != 5 or header[0] not in (0, 1):
+            raise ValueError("Cabecera inválida")
+        size = int.from_bytes(header[1:], "little")
+        if not 44 < size <= 1924096:
+            raise ValueError("Tamaño de audio inválido")
+        wav = stream.read(size)
+        if len(wav) != size:
+            raise ValueError("Audio incompleto")
+        try:
+            result = (confirm if header[0] else check)(engine, owner, trim(wav))
+        except (ValueError, OSError, KeyError, pywintypes.error, wave.Error):
+            result = "error"
+        del wav
+        print(result, flush=True)
+
+
 def main():
     mode, home, profile_path, *args = sys.argv[1:]
     engine = extractor(Path(home))
     path = Path(profile_path)
-    if mode == "check":
+    if mode == "serve":
+        serve(engine, path, sys.stdin.buffer)
+    elif mode == "confirmation":
+        enroll_confirmation(engine, path, Path(args[0]), Path(args[1]))
+        print("Confirmación local calibrada")
+    elif mode == "check":
         print(check(engine, path, trim(sys.stdin.buffer.read(1924096))))
     elif mode == "commands":
         enroll_commands(engine, path, Path(args[0]), Path(args[1]))

@@ -28,8 +28,8 @@ export type VoiceLoopPorts = {
   revoke: (id: string) => Promise<void>;
   capture: (onRecorded: Recorded, onQuiet: () => void, onError: CaptureError) => Capture;
   captureInterruption?: (onRecorded: Recorded, onSpeech: () => void, onError: CaptureError) => Capture;
-  transcribe: (take: Blob, id: string) => Promise<VoiceTurnTranscript>;
-  confirmApp?: (name: string, signal: AbortSignal) => Promise<boolean>;
+  transcribe: (take: Blob, id: string, confirmation?: boolean) => Promise<VoiceTurnTranscript>;
+  confirmApp?: (name: string, signal: AbortSignal, listen?: (ready: () => void) => Promise<boolean>) => Promise<boolean>;
   prepareReply?: (id: string) => Promise<void>;
   respond: (text: string, id: string) => Promise<Turn>;
   synthesize: (turn: Turn, id: string) => Promise<SessionAudio>;
@@ -154,6 +154,23 @@ export class VoiceLoop {
     if (this.current(generation) && this.capture === capture) this.ports.onState("standby");
   }
 
+  // This one-shot capture cannot reenter the normal conversation or select a different app.
+  private approvalTake(id: string, signal: AbortSignal, ready: () => void): Promise<boolean> {
+    return new Promise(resolve => {
+      let consumed = false;
+      const cancel = () => resolve(false);
+      const capture = this.ports.capture(recording => {
+        if (consumed || signal.aborted) return;
+        consumed = true;
+        void this.ports.transcribe(recording, id, true).then(result => {
+          resolve(!signal.aborted && result.ownerVoice === "confirm" && result.noSpeech && !result.text);
+        }, cancel);
+      }, cancel, cancel);
+      signal.addEventListener("abort", () => { capture.cancel(); cancel(); }, { once: true });
+      void capture.start().then(() => { if (!signal.aborted) ready(); }, cancel);
+    });
+  }
+
   private async turn(take: Blob, generation: number, submitted: boolean, metadata?: { recordedSeconds?: number }, interrupted = false) {
     const id = this.session;
     if (!id || !this.current(generation)) return;
@@ -201,7 +218,15 @@ export class VoiceLoop {
         this.observeIgnoredTake(null);
         const approval = new AbortController();
         this.confirmation = approval;
-        const approved = await this.ports.confirmApp?.(voiceApps[app], approval.signal);
+        const listen = transcript.voiceConfirmation && transcript.appProposal
+          ? (ready: () => void) => this.approvalTake(id, approval.signal, ready) : undefined;
+        let approved;
+        try {
+          approved = listen ? await this.ports.confirmApp?.(voiceApps[app], approval.signal, listen)
+            : await this.ports.confirmApp?.(voiceApps[app], approval.signal);
+        } finally {
+          approval.abort();
+        }
         if (!this.current(generation)) return;
         this.confirmation = null;
         if (!approved || now() - transcribed >= 12000) {

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 mod pcm;
 mod owner;
-pub(crate) use owner::{verify_owner, OwnerVoice};
+pub(crate) use owner::{OwnerVoice, OwnerWorker};
 mod process;
 use process::FailureKind;
 pub(crate) use process::WhisperFailure;

@@ -59,7 +59,7 @@ export class VoiceCapture {
   private endpoint: SpeechEndpoint | null = null;
   private signalSnapshot: Readonly<AudioSignalSnapshot> | undefined;
 
-  constructor(private events: CaptureEvents, private environment = browserEnvironment, private automaticEndpoint = false, private options: MicrophoneOptions = {}) {}
+  constructor(private events: CaptureEvents, private environment = browserEnvironment, private automaticEndpoint = false, private options: MicrophoneOptions & { quickTurn?: boolean } = {}) {}
 
   async start() {
     if (this.pending || this.recorder) return;
@@ -83,7 +83,7 @@ export class VoiceCapture {
       if (generation !== this.generation) { processed.close(); return; }
       this.processed = processed;
       if (this.automaticEndpoint) {
-        this.endpoint = new SpeechEndpoint(Date.now(), this.options.sensitivity);
+        this.endpoint = new SpeechEndpoint(Date.now(), this.options.sensitivity, this.options.quickTurn);
       }
       const recorder = this.environment.createRecorder(processed.stream);
       this.recorder = recorder;
@@ -143,7 +143,7 @@ export class VoiceCapture {
         // Manual capture keeps a revisable take at its limit. An active voice
         // session transcribes its shorter take automatically.
         if (seconds >= (this.automaticEndpoint ? 20 : MAX_SECONDS)) this.finish(this.automaticEndpoint);
-      }, interruption ? 50 : 250);
+      }, interruption || this.options.quickTurn ? 50 : 250);
       this.events.onProcessed?.(processed.status);
       this.events.onStarted();
     } catch (cause) {

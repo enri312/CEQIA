@@ -7,7 +7,7 @@ export class SpeechEndpoint {
   private voicedMs = 0;
   private noiseFloor = 0.002;
   private readonly silenceMs: number;
-  constructor(now: number, sensitivity?: MicrophoneSensitivity) {
+  constructor(now: number, sensitivity?: MicrophoneSensitivity, private quickTurn = false) {
     this.startedAt = now;
     this.lastVoice = now;
     this.silenceMs = microphoneProfile(sensitivity).silenceMs;
@@ -24,7 +24,10 @@ export class SpeechEndpoint {
         this.lastVoice = now;
       }
     }
-    if (this.hasSpeech && now - this.lastVoice >= this.silenceMs) return "end";
+    // Short personal turns only. Preserve longer pauses outside personal listening and for longer phrases.
+    const pause = this.quickTurn && this.voicedMs >= 420 && this.voicedMs <= 2100
+      ? 300 : this.silenceMs;
+    if (this.hasSpeech && now - this.lastVoice >= pause) return "end";
     if (!this.hasSpeech && now - this.startedAt >= 8000) return "quiet";
     return "listening";
   }

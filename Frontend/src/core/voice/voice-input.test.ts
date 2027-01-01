@@ -25,7 +25,10 @@ it("only accepts known owner verdicts and never accepts text on wake or rejectio
     { text: "abre Discord", noSpeech: false }, { appProposal: "chrome --flag" }]) {
     expect(() => parseVoiceTurnTranscript({ ...proposal, ...patch })).toThrow();
   }
-  for (const ownerVoice of ["wake", "uncertain"]) {
+  expect(parseVoiceTurnTranscript({ ...proposal, voiceConfirmation: true }).voiceConfirmation).toBe(true);
+  expect(() => parseVoiceTurnTranscript({ ...result, voiceConfirmation: true })).toThrow();
+  expect(() => parseVoiceTurnTranscript({ ...proposal, ownerVoice: "confirm" })).toThrow();
+  for (const ownerVoice of ["wake", "uncertain", "confirm"]) {
     expect(() => parseVoiceTurnTranscript({ ...result, ownerVoice, noSpeech: false, text:"abre Spotify" })).toThrow();
   }
 });

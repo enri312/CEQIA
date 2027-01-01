@@ -846,6 +846,34 @@ describe("R9 · perfil local y llamada por nombre", () => {
     } finally { f.loop.stop(); }
   });
 
+  it.each(["confirm", "uncertain", "match", "wake", "quiet", "error", "stop"] as const)(
+    "solo acepta una toma nueva de confirmación personal (%s)", async verdict => {
+      const f = fixture();
+      const proposal = { ...take("match"), appProposal: "spotify", voiceConfirmation: true } as const;
+      const transcribe = vi.mocked(f.ports.transcribe);
+      transcribe.mockResolvedValueOnce(proposal);
+      if (verdict === "error") transcribe.mockRejectedValueOnce(Error("sin perfil"));
+      else transcribe.mockResolvedValueOnce({ ...take("match"), ownerVoice:
+        verdict === "quiet" || verdict === "stop" ? "confirm" : verdict });
+      f.ports.confirmApp = async (_name, _signal, listen) => listen!(() => {});
+      try {
+        await f.loop.start(); f.record(); await flush();
+        expect(f.ports.respond).not.toHaveBeenCalled();
+        const pending = f.captures[1];
+        if (verdict === "stop") f.loop.stop();
+        if (verdict === "quiet") pending.quiet();
+        else { pending.record(); pending.record(); }
+        await flush();
+        expect(f.ports.respond).toHaveBeenCalledTimes(verdict === "confirm" ? 1 : 0);
+        expect(pending.control.cancel).toHaveBeenCalledOnce();
+        if (verdict !== "stop" && verdict !== "quiet") {
+          expect(transcribe).toHaveBeenCalledTimes(2);
+          expect(transcribe).toHaveBeenLastCalledWith(expect.any(Blob), "session-1", true);
+        }
+        expect(f.ports.synthesize).not.toHaveBeenCalled();
+      } finally { f.loop.stop(); }
+    });
+
   it.each(["cancel", "stop", "timeout"])("descarta la propuesta al recibir %s", async mode => {
     const f = fixture();
     let now = 1;

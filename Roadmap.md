@@ -9,7 +9,7 @@ Estado: R1 a R8 cerradas en sus alcances documentados; **núcleo cognitivo prior
 
 ## Prioridad actual · 31 de diciembre de 2026
 
-[R9 · Órdenes personales](docs/architecture/R9_ORDENES.md) · Seis propuestas acertadas con grabaciones del propietario. Falta repetir en días distintos, medir la ruta lenta con Whisper y verificar el arranque real después de confirmar.
+[R9 · Órdenes personales](docs/architecture/R9_ORDENES.md) · [Confirmación hablada y tiempos de respuesta](docs/architecture/R9_CONFIRMACION.md). Falta repetir en días distintos con ruido y verificar el arranque real después de confirmar.
 
 [R9 · Activación personalizada en Windows](docs/architecture/R9_VOZ_PERSONAL.md) · Comprobación local del hablante y de su pronunciación de CEQIA. Pendientes pruebas con otras voces autorizadas y sesiones nuevas con micrófono físico, ruido y eco.
 

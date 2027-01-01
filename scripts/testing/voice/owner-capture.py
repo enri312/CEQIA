@@ -40,12 +40,24 @@ COMMANDS = [
 ]
 
 
-def run(folder, name_only, commands):
+CONFIRMATIONS = [
+    "Confirmo la apertura.", "No confirmo la apertura.",
+    "Confirmo la apertura.", "No confirmo la apertura.",
+    "Confirmo la apertura.", "No confirmo la apertura.",
+    "CEQIA, abre Discord.", "Confirmo la apertura.",
+    "CEQIA, abre Spotify.", "Confirmo la apertura.",
+    "CEQIA, abre Google Chrome.", "Confirmo la apertura.",
+    "No confirmo la apertura.", "Cancelar.", "Sí.", "No abras nada.",
+    "CEQIA, abre el disco D.", "CEQIA, no abras Spotify.",
+]
+
+
+def run(folder, name_only, commands, confirmation):
     if not folder.is_absolute() or folder.exists():
         raise ValueError("Elegí una carpeta privada nueva fuera del repositorio.")
     folder.mkdir(mode=0o700, parents=True)
     root = tk.Tk()
-    root.title("CEQIA   ·   Mis órdenes" if commands else "CEQIA   ·   Calibrar mi voz")
+    root.title("CEQIA   ·   Confirmación de voz" if confirmation else "CEQIA   ·   Mis órdenes" if commands else "CEQIA   ·   Calibrar mi voz")
     root.configure(bg="#101c30")
     root.geometry("710x585")
     root.minsize(620, 540)
@@ -76,7 +88,7 @@ def run(folder, name_only, commands):
         i = len(takes)
         test = i >= (3 if name_only else 6)
         step.config(text=f"{min(i+1,len(PHRASES))} de {len(PHRASES)}   ·   " +
-                    ("Prueba independiente" if test else "Referencia de orden" if commands else "Perfil de voz" if not name_only and i < 3 else "Tu pronunciación del nombre"))
+                    ("Prueba independiente" if test else "Referencia de confirmación" if confirmation else "Referencia de orden" if commands else "Perfil de voz" if not name_only and i < 3 else "Tu pronunciación del nombre"))
         back.config(state="normal" if i else "disabled")
         if i == len(PHRASES):
             phrase.config(text="Tomas completas")
@@ -93,7 +105,7 @@ def run(folder, name_only, commands):
                 with wave.open(str(folder / f"{i:02}.wav"), "wb") as fh:
                     fh.setparams((1, 2, 16000, 0, "NONE", ""))
                     fh.writeframes(data.tobytes())
-            (folder / "ready").write_text("commands-v1" if commands else "approved", encoding="ascii")
+            (folder / "ready").write_text("confirmation-v1" if confirmation else "commands-v1" if commands else "approved", encoding="ascii")
         except OSError:
             state.config(text="No se pudieron guardar las tomas. Revisá el espacio disponible.")
             action.config(state="normal")
@@ -179,9 +191,12 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--name-only", action="store_true")
     group.add_argument("--commands", action="store_true")
+    group.add_argument("--confirmation", action="store_true")
     args = parser.parse_args()
     if args.name_only:
         PHRASES = [("CEQIA", 3)] * 5
     if args.commands:
         PHRASES = [(phrase, 5) for phrase in COMMANDS]
-    run(args.folder, args.name_only, args.commands)
+    if args.confirmation:
+        PHRASES = [(phrase, 4) for phrase in CONFIRMATIONS]
+    run(args.folder, args.name_only, args.commands or args.confirmation, args.confirmation)

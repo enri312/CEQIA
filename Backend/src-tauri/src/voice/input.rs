@@ -1,4 +1,4 @@
-use super::whisper::{verify_owner, OwnerVoice};
+use super::whisper::OwnerVoice;
 use crate::audit::{
     new_operation_id, record_producer_audit, AuditOutcome, AuditSource, AuditStage,
 };
@@ -23,6 +23,8 @@ pub(crate) struct VoiceTurnInput {
     mime_type: String,
     confirmed: bool,
     #[serde(default)]
+    confirmation: bool,
+    #[serde(default)]
     session_id: Option<String>,
 }
 
@@ -40,6 +42,8 @@ pub(crate) struct VoiceTurnTranscript {
     owner_voice: Option<OwnerVoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     app_proposal: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    voice_confirmation: Option<bool>,
 }
 
 fn validate_input(input: &VoiceTurnInput) -> Result<(), String> {
@@ -173,6 +177,13 @@ pub(crate) async fn transcribe_voice_turn(
         Some(id) => session.owner_profile(id)?,
         None => None,
     };
+    let confirmation = input.confirmation;
+    if confirmation && owner_profile.is_none() {
+        return Err("La confirmación requiere una sesión con perfil.".into());
+    }
+    let can_confirm = owner_profile
+        .as_ref()
+        .is_some_and(|path| path.with_file_name("voice-confirm-v1.dpapi").is_file());
     let mut owner_voice = None;
     let mut app_proposal = None;
     let audio_digest = format!(
@@ -210,8 +221,10 @@ pub(crate) async fn transcribe_voice_turn(
             let decoded = tauri::async_runtime::spawn_blocking(move || {
                 let wav = decode_webm_to_wav(input.audio_base64)?;
                 let verdict = owner_profile
-                    .map(|path| {
-                        verify_owner(&path, &wav, || {
+                    .map(|_| {
+                        let worker =
+                            store.owner_worker(session_id.as_deref().ok_or("Falta la sesión")?)?;
+                        worker.verify(&wav, confirmation, || {
                             session_id
                                 .as_ref()
                                 .is_some_and(|id| store.require(id).is_err())
@@ -224,6 +237,12 @@ pub(crate) async fn transcribe_voice_turn(
             .map_err(|_| "Se interrumpió el decodificador local".to_string());
             match decoded {
                 Ok(Ok((wav, verdict))) => {
+                    if (confirmation
+                        && !matches!(verdict, Some(OwnerVoice::Confirm | OwnerVoice::Uncertain)))
+                        || (!confirmation && verdict == Some(OwnerVoice::Confirm))
+                    {
+                        return Err("Respuesta de confirmación inesperada".into());
+                    }
                     app_proposal = match verdict {
                         Some(OwnerVoice::Discord) => Some("discord"),
                         Some(OwnerVoice::Spotify) => Some("spotify"),
@@ -237,7 +256,8 @@ pub(crate) async fn transcribe_voice_turn(
                         .map_or(Ok(()), |id| session.require(id));
                     match authorization {
                         Ok(()) => {
-                            if app_proposal.is_some()
+                            if confirmation
+                                || app_proposal.is_some()
                                 || matches!(verdict, Some(OwnerVoice::Uncertain | OwnerVoice::Wake))
                             {
                                 // Local events carry no executable transcript.
@@ -299,7 +319,9 @@ pub(crate) async fn transcribe_voice_turn(
                 AuditOutcome::Success,
                 Some(duration_ms),
                 Some(transcript_digest),
-                if app_proposal.is_some() {
+                if owner_voice == Some(OwnerVoice::Confirm) {
+                    "VOICE_TURN_OWNER_CONFIRMED"
+                } else if app_proposal.is_some() {
                     "VOICE_TURN_APP_PROPOSAL"
                 } else if owner_voice == Some(OwnerVoice::Wake) {
                     "VOICE_TURN_OWNER_WAKE"
@@ -314,12 +336,13 @@ pub(crate) async fn transcribe_voice_turn(
             Ok(VoiceTurnTranscript {
                 text,
                 no_speech,
-                model: if app_proposal.is_some() {
+                model: if confirmation || app_proposal.is_some() {
                     "Orden personal · CPU local"
                 } else {
                     model_name
                 },
                 app_proposal,
+                voice_confirmation: (can_confirm && app_proposal.is_some()).then_some(true),
                 duration_ms,
                 ephemeral_audio: true,
                 sent_to_conversation: false,
@@ -357,6 +380,7 @@ mod tests {
             audio_base64: "A".repeat(128),
             mime_type: "audio/webm;codecs=opus".into(),
             confirmed: true,
+            confirmation: false,
             session_id: None,
         };
         assert!(validate_input(&valid).is_ok());

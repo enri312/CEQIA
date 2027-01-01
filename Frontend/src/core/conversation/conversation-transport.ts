@@ -143,10 +143,11 @@ export async function prepareVoiceReply(id: string) {
   deferredSession = undefined;
 }
 
-export async function startVoiceSession(duckSpotify = false): Promise<string> {
+export async function startVoiceSession(duckSpotify = false, personal?: (enabled: boolean) => void): Promise<string> {
   const session = await invoke<{ sessionId: string; deferGemma?: boolean }>("start_voice_session", { duckSpotify });
   deferredSession = session.deferGemma ? session.sessionId : undefined;
   try {
+    personal?.(!!session.deferGemma);
     if (!session.deferGemma) await prepareVoiceTurn();
     return session.sessionId;
   } catch (error) {
@@ -168,10 +169,12 @@ export async function speakVoiceSession(exchangeId: string, sessionId: string) {
   });
 }
 
-export async function transcribeVoiceTurn(audioBase64: string, mimeType: string, sessionId?: string): Promise<VoiceTurnTranscript> {
+export async function transcribeVoiceTurn(audioBase64: string, mimeType: string, sessionId?: string, confirmation = false): Promise<VoiceTurnTranscript> {
   if (!isTauri()) throw new Error("La transcripción de voz requiere la aplicación de escritorio.");
-  const result = parseVoiceTurnTranscript(await invoke<unknown>("transcribe_voice_turn", { input: { audioBase64, mimeType, confirmed: true, ...(sessionId ? { sessionId } : {}) } }));
-  const event = result.appProposal ? "VOICE_TURN_APP_PROPOSAL"
+  const result = parseVoiceTurnTranscript(await invoke<unknown>("transcribe_voice_turn", { input: { audioBase64, mimeType, confirmed: true, ...(confirmation ? { confirmation } : {}), ...(sessionId ? { sessionId } : {}) } }));
+  if (result.ownerVoice === "confirm" && !confirmation) throw Error("Confirmación fuera de turno");
+  const event = result.ownerVoice === "confirm" ? "VOICE_TURN_OWNER_CONFIRMED"
+    : result.appProposal ? "VOICE_TURN_APP_PROPOSAL"
     : result.ownerVoice === "wake" ? "VOICE_TURN_OWNER_WAKE"
     : result.ownerVoice === "uncertain" ? "VOICE_TURN_OWNER_UNCERTAIN"
     : result.noSpeech ? "VOICE_TURN_NO_SPEECH" : "VOICE_TURN_TRANSCRIBED";

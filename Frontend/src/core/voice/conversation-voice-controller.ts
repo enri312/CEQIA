@@ -16,9 +16,9 @@ type VoicePorts = {
   setDraft: (value: string) => void;
   invalidateReview: () => void;
   prepareReply?: (id: string) => Promise<void>;
-  start: (duckSpotify: boolean) => Promise<string>;
+  start: (duckSpotify: boolean, personal?: (enabled: boolean) => void) => Promise<string>;
   stop: (id: string) => Promise<void>;
-  transcribe: (audio: string, mime: string, session?: string) => Promise<VoiceTurnTranscript>;
+  transcribe: (audio: string, mime: string, session?: string, confirmation?: boolean) => Promise<VoiceTurnTranscript>;
   respond: (text: string, session: string) => Promise<{ exchangeId: string }>;
   speak: (exchange: string, session: string) => Promise<SessionAudio>;
   preview: (exchange: string) => Promise<VoiceOutputPreview>;
@@ -193,19 +193,20 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
     }
     const { device, sensitivity, directSignal, duckSpotify } = microphonePreferences();
     const ready = output.resume();
+    let quickTurn = false;
     loop = new VoiceLoop({
       authorize: async () => {
         await ready;
         if (disposed || context !== output) throw Error("La preparación de voz se canceló.");
         clearOutput();
         ports.invalidateReview();
-        return ports.start(spotifyDuckingAvailable(ports.desktopApp()) && duckSpotify);
+        return ports.start(spotifyDuckingAvailable(ports.desktopApp()) && duckSpotify, enabled => { quickTurn = enabled; });
       },
       revoke: ports.stop,
       capture: (recorded, quiet, error) => new VoiceCapture({
         onStarted: () => undefined, onElapsed: () => undefined,
         onRecorded: (recording, seconds) => recorded(recording, { recordedSeconds: seconds }), onQuiet: quiet, onError: error,
-      }, undefined, true, { deviceId: device, sensitivity, directSignal }),
+      }, undefined, true, { deviceId: device, sensitivity, directSignal, quickTurn }),
       captureInterruption: (recorded, speech, error) => new VoiceCapture({
         onStarted: () => undefined, onElapsed: () => undefined,
         onRecorded: (recording, seconds) => recorded(recording, { recordedSeconds: seconds }),
@@ -213,7 +214,10 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         onQuiet: () => error("No se conservó la interrupción."),
         onError: error,
       }, undefined, true, { deviceId: device, sensitivity, directSignal }),
-      transcribe: async (recording, id) => ports.transcribe(bytesToBase64(new Uint8Array(await recording.arrayBuffer())), recording.type, id),
+      transcribe: async (recording, id, confirmation) => {
+        const audio = bytesToBase64(new Uint8Array(await recording.arrayBuffer()));
+        return confirmation ? ports.transcribe(audio, recording.type, id, true) : ports.transcribe(audio, recording.type, id);
+      },
       confirmApp: confirmVoiceApp,
       prepareReply: ports.prepareReply,
       respond: ports.respond,

@@ -4,7 +4,7 @@ Inicio de diseño: 2026-09-12
 
 ## 2027-01-01 · Órdenes de apertura en Windows
 
-[Calibración, tiempos y controles](../architecture/R9_ORDENES.md). La ruta personal comparte el diálogo de confirmación entre Conversación y el visor. Quedan pendientes las pruebas de uso continuo en ambos y comprobar el resultado de abrir las aplicaciones reales.
+[Calibración, tiempos y controles](../architecture/R9_ORDENES.md). La ruta personal comparte el diálogo de [confirmación por voz](../architecture/R9_CONFIRMACION.md) entre Conversación y el visor. Quedan pendientes las pruebas de uso continuo en ambos y comprobar el resultado de abrir las aplicaciones reales.
 
 ## 2026-12-31 · Prueba con el propietario
 
