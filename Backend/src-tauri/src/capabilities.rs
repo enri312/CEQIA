@@ -289,7 +289,7 @@ pub(crate) fn capability_registry_from_probes(
     capabilities.extend(task_capabilities(&generated_at, &probes.tasks));
     capabilities.push(capability(
         "desktop.approved.open", "Abrir destinos delegados",
-        if cfg!(target_os="linux") {"Abre Spotify ante una orden directa actual de Carlos. Las unidades D:/E: siguen siendo específicas de Windows."} else {"Abre Spotify, Google Chrome, una pestaña en blanco de Chrome, las raíces D: y E:, o uno de los dos juegos configurados localmente ante una orden directa actual de Carlos."},
+        if cfg!(target_os="linux") {"Abre Spotify ante una orden directa actual de Carlos. Las unidades D:/E: siguen siendo específicas de Windows."} else {"Abre Discord, Spotify, Google Chrome, una pestaña en blanco de Chrome, las raíces D: y E:, o uno de los dos juegos configurados localmente ante una orden directa actual de Carlos."},
         CapabilityDomain::Output, CapabilityKind::Process, CapabilityMaturity::Implemented,
         if cfg!(target_os="linux") {"Spotify nativo de Ubuntu · MPRIS"} else {"Lista nativa cerrada de destinos Windows"}, &["send_cloud_message"],
         CapabilityState::Idle, CapabilityRisk::Low,

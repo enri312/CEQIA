@@ -9,6 +9,7 @@ use tauri::AppHandle;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum DesktopTarget {
+    Discord,
     Spotify,
     Chrome,
     ChromeNewTab,
@@ -81,6 +82,7 @@ pub(crate) fn direct_target(text: &str) -> Option<DesktopTarget> {
     .iter()
     .find_map(|prefix| command.strip_prefix(prefix))?;
     match target {
+        "discord" | "el discord" if cfg!(windows) => Some(DesktopTarget::Discord),
         "spotify" | "el spotify" => Some(DesktopTarget::Spotify),
         "chrome" | "google chrome" | "el chrome" | "el navegador chrome" => Some(DesktopTarget::Chrome),
         "una pestana en chrome" | "una nueva pestana en chrome" | "una pestana nueva en chrome"
@@ -202,6 +204,16 @@ pub(crate) fn validate_tool_call(
 #[cfg(windows)]
 fn destination(target: DesktopTarget) -> Result<(PathBuf, Vec<String>), String> {
     match target {
+        DesktopTarget::Discord => {
+            let path = PathBuf::from(
+                std::env::var_os("LOCALAPPDATA").ok_or("Windows no informó LocalAppData")?,
+            )
+            .join("Discord/Discord.exe");
+            if !path.is_absolute() || !path.is_file() {
+                return Err("No encontré Discord en el perfil local de Windows.".into());
+            }
+            Ok((path, vec![]))
+        }
         DesktopTarget::Spotify => {
             let path =
                 PathBuf::from(std::env::var_os("APPDATA").ok_or("Windows no informó AppData")?)
@@ -376,6 +388,7 @@ pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, 
                         "Le pedí a Windows que abra Spotify."
                     }
                 }
+                DesktopTarget::Discord => "Le pedí a Windows que abra Discord.",
                 DesktopTarget::Chrome => "Le pedí a Windows que abra Google Chrome.",
                 DesktopTarget::ChromeNewTab => "Le pedí a Chrome que abra una pestaña en blanco.",
                 DesktopTarget::AgeOfEmpiresIi => {
@@ -401,6 +414,46 @@ pub(crate) fn execute(app: &AppHandle, target: DesktopTarget) -> Result<String, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn confirmed_voice_apps_do_not_start_media_or_require_a_model() {
+        let pairs = [
+            ("CEQIA, abre Spotify sin reproducir.", DesktopTarget::Spotify),
+            ("CEQIA, abre Google Chrome.", DesktopTarget::Chrome),
+            ("CEQIA, abre Discord.", DesktopTarget::Discord),
+        ];
+        for (text, target) in pairs {
+            if target == DesktopTarget::Discord && !cfg!(windows) {
+                continue;
+            }
+            assert_eq!(direct_target(text), Some(target));
+            assert!(crate::media::actions::parse_request(text).is_none());
+            assert!(crate::media::actions::clarification(text).is_none());
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "Requiere las tres aplicaciones instaladas en Windows"]
+    fn installed_voice_apps_resolve_without_launching() {
+        for target in [DesktopTarget::Discord, DesktopTarget::Spotify, DesktopTarget::Chrome] {
+            let (program, args) = destination(target).unwrap();
+            assert!(program.is_absolute() && program.is_file());
+            assert!(args.is_empty());
+        }
+    }
+
+    #[test]
+    fn discord_requires_a_direct_request_without_parameters() {
+        for text in ["CEQIA, abre Discord.", "Abre el Discord"] {
+            assert_eq!(direct_target(text), cfg!(windows).then_some(DesktopTarget::Discord));
+        }
+        for text in ["No abras Discord", "Dije abre Discord", "abre Discord y Spotify",
+                     "abre Discord --flag", "abre discord.exe", "abre disco", "abre «Discord»"] {
+            assert_eq!(direct_target(text), None, "{text}");
+        }
+        assert_ne!(direct_target("abre el disco D"), Some(DesktopTarget::Discord));
+    }
+
     #[test]
     fn spoken_opening_still_requires_an_exact_delegated_destination() {
         assert_eq!(

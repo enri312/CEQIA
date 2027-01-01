@@ -1,7 +1,7 @@
 import { spokenRecall } from "../conversation/spoken-recall";
 import type { VoiceTurnTranscript } from "./voice-input";
 import type { SessionAudio } from "./live-audio";
-import { ownerCommand, isOwnerQuestion, spokenAddress, isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
+import { spokenApp, voiceApps, ownerCommand, isOwnerQuestion, spokenAddress, isAddressedToCeqia, isInterruptionFollowup, isMicrophoneOffCommand, isVoiceStopCommand, normalizeSpokenSpotifyRequest } from "./voice-commands";
 import { isRecoverableNoiseFailure, type NoiseFailureReason } from "./noise-types";
 
 export type VoiceLoopState = "idle" | "preparing" | "arming" | "standby" | "transcribing" | "thinking" | "synthesizing" | "speaking" | "interrupting" | "error";
@@ -29,6 +29,7 @@ export type VoiceLoopPorts = {
   capture: (onRecorded: Recorded, onQuiet: () => void, onError: CaptureError) => Capture;
   captureInterruption?: (onRecorded: Recorded, onSpeech: () => void, onError: CaptureError) => Capture;
   transcribe: (take: Blob, id: string) => Promise<VoiceTurnTranscript>;
+  confirmApp?: (name: string, signal: AbortSignal) => Promise<boolean>;
   prepareReply?: (id: string) => Promise<void>;
   respond: (text: string, id: string) => Promise<Turn>;
   synthesize: (turn: Turn, id: string) => Promise<SessionAudio>;
@@ -43,6 +44,7 @@ export type VoiceLoopPorts = {
 };
 
 export class VoiceLoop {
+  private confirmation: AbortController | null = null;
   private generation = 0;
   private timeline = false;
   private wakeUntil = 0;
@@ -82,6 +84,8 @@ export class VoiceLoop {
 
   stop(message?: string) {
     this.active = false;
+    this.confirmation?.abort();
+    this.confirmation = null;
     this.resetWake();
     this.timeline = false;
     if (this.expiry !== null) clearTimeout(this.expiry);
@@ -190,11 +194,26 @@ export class VoiceLoop {
         await this.listen(generation);
         return;
       }
-      if (transcript.noSpeech || !transcript.text.trim()) {
+      const app = !interrupted && transcript.ownerVoice === "match"
+        ? transcript.appProposal ?? spokenApp(transcript.text) : undefined;
+      if (app) {
+        this.timeline = false;
+        this.observeIgnoredTake(null);
+        const approval = new AbortController();
+        this.confirmation = approval;
+        const approved = await this.ports.confirmApp?.(voiceApps[app], approval.signal);
+        if (!this.current(generation)) return;
+        this.confirmation = null;
+        if (!approved || now() - transcribed >= 12000) {
+          this.ports.onNotice?.(voiceApps[app] + " · Apertura cancelada.");
+          await this.listen(generation);
+          return;
+        }
+      } else if (transcript.noSpeech || !transcript.text.trim()) {
         this.observeIgnoredTake({ reason: "noSpeech", ...ignoredTranscript });
         await this.listen(generation); return;
       }
-      const owner = transcript.ownerVoice === "match" ? ownerCommand(transcript.text) : undefined;
+      const owner = !app && transcript.ownerVoice === "match" ? ownerCommand(transcript.text) : undefined;
       if (owner?.clarify) {
         this.timeline = false;
         this.observeIgnoredTake({ reason: "notAddressed", ...ignoredTranscript });
@@ -202,7 +221,8 @@ export class VoiceLoop {
         await this.listen(generation);
         return;
       }
-      const spoken = spokenAddress(owner?.request ?? transcript.text);
+      const spoken = app ? "CEQIA, abre " + voiceApps[app] + (app === "spotify" ? " sin reproducir." : ".")
+        : spokenAddress(owner?.request ?? transcript.text);
       if (isMicrophoneOffCommand(spoken)) {
         this.stop("Micrófono apagado por voz. La sesión terminó.");
         return;
@@ -231,13 +251,15 @@ export class VoiceLoop {
         await this.listen(generation); return;
       }
       this.observeIgnoredTake(null);
-      observation = { transcript: transcript.text, transcriptionModel: transcript.model,
+      observation = { transcript: app && !transcript.text ? "Apertura confirmada · " + voiceApps[app] : transcript.text,
+        transcriptionModel: transcript.model,
         captureMs,
         transcriptionMs: transcribed - started, responseMs: null,
         synthesisMs: null, untilPlaybackMs: null, totalMs: null, outcome: "processing" };
       observed({});
       this.ports.onState("thinking");
-      if (this.ports.prepareReply) {
+      const replyStarted = app ? now() : transcribed;
+      if (!app && this.ports.prepareReply) {
         try {
           await this.ports.prepareReply(id);
         } catch (error) {
@@ -253,7 +275,12 @@ export class VoiceLoop {
       if (!this.current(generation)) return;
       this.timeline = response.timeline === true;
       const responded = now();
-      observed({ responseMs: responded - transcribed });
+      observed({ responseMs: responded - replyStarted });
+      if (app) {
+        observed({ outcome: "textOnly", totalMs: responded - started });
+        await this.listen(generation);
+        return;
+      }
       try {
         this.ports.onState("synthesizing");
         const audio = await this.ports.synthesize(response, id);

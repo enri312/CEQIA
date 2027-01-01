@@ -74,7 +74,9 @@ export function avatarLive(panel: HTMLDetailsElement, controls: HTMLElement, por
       heard.textContent = "Sin atender. Oí «" + state.ignored.transcript + "»." +
         (state.notice ? "" : " Probá «CEQIA» y tu pregunta.");
     } else {
-      heard.textContent = state.lastTurn ? "Oí «" + state.lastTurn.transcript + "»" : "";
+      const turn = state.lastTurn;
+      heard.textContent = !turn ? "" : turn.transcriptionModel === "Orden personal · CPU local"
+        ? turn.transcript : "Oí «" + turn.transcript + "»";
     }
     ports.changed();
   });

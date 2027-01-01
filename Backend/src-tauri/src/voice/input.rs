@@ -38,6 +38,8 @@ pub(crate) struct VoiceTurnTranscript {
     persisted: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     owner_voice: Option<OwnerVoice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    app_proposal: Option<&'static str>,
 }
 
 fn validate_input(input: &VoiceTurnInput) -> Result<(), String> {
@@ -172,6 +174,7 @@ pub(crate) async fn transcribe_voice_turn(
         None => None,
     };
     let mut owner_voice = None;
+    let mut app_proposal = None;
     let audio_digest = format!(
         "sha256:{}",
         crate::util::encode_hex_lower(Sha256::digest(input.audio_base64.as_bytes()))
@@ -221,15 +224,23 @@ pub(crate) async fn transcribe_voice_turn(
             .map_err(|_| "Se interrumpió el decodificador local".to_string());
             match decoded {
                 Ok(Ok((wav, verdict))) => {
-                    owner_voice = verdict;
+                    app_proposal = match verdict {
+                        Some(OwnerVoice::Discord) => Some("discord"),
+                        Some(OwnerVoice::Spotify) => Some("spotify"),
+                        Some(OwnerVoice::Chrome) => Some("chrome"),
+                        _ => None,
+                    };
+                    owner_voice = app_proposal.map(|_| OwnerVoice::Match).or(verdict);
                     let authorization = input
                         .session_id
                         .as_ref()
                         .map_or(Ok(()), |id| session.require(id));
                     match authorization {
                         Ok(()) => {
-                            if matches!(verdict, Some(OwnerVoice::Uncertain | OwnerVoice::Wake)) {
-                                // A name alone is a local event, never a prompt for Gemma or Fish.
+                            if app_proposal.is_some()
+                                || matches!(verdict, Some(OwnerVoice::Uncertain | OwnerVoice::Wake))
+                            {
+                                // Local events carry no executable transcript.
                                 Ok((String::new(), true))
                             } else if let Some(configuration) = configuration {
                                 let store = session.inner().clone();
@@ -288,7 +299,9 @@ pub(crate) async fn transcribe_voice_turn(
                 AuditOutcome::Success,
                 Some(duration_ms),
                 Some(transcript_digest),
-                if owner_voice == Some(OwnerVoice::Wake) {
+                if app_proposal.is_some() {
+                    "VOICE_TURN_APP_PROPOSAL"
+                } else if owner_voice == Some(OwnerVoice::Wake) {
                     "VOICE_TURN_OWNER_WAKE"
                 } else if owner_voice == Some(OwnerVoice::Uncertain) {
                     "VOICE_TURN_OWNER_UNCERTAIN"
@@ -301,7 +314,12 @@ pub(crate) async fn transcribe_voice_turn(
             Ok(VoiceTurnTranscript {
                 text,
                 no_speech,
-                model: model_name,
+                model: if app_proposal.is_some() {
+                    "Orden personal · CPU local"
+                } else {
+                    model_name
+                },
+                app_proposal,
                 duration_ms,
                 ephemeral_audio: true,
                 sent_to_conversation: false,

@@ -9,6 +9,7 @@ import wave
 import numpy as np
 import sherpa_onnx
 import win32crypt
+import pywintypes
 
 MODEL = "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"
 DIGEST = "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5"
@@ -86,12 +87,17 @@ def distance(a, b):
     costs = 1 - a @ b.T
     row = np.full(len(b)+1, np.inf)
     row[0] = 0
+    positions = np.arange(len(b)) / len(b)
     for i, line in enumerate(costs):
-        nxt = np.full_like(row, np.inf)
-        for j, cost in enumerate(line):
-            if abs(i/len(a) - j/len(b)) < .28:
-                nxt[j+1] = cost + min(row[j], row[j+1] + .04, nxt[j] + .04)
-        row = nxt
+        # A row can enter diagonally or vertically, then move right.
+        # Prefix sums let NumPy compute all horizontal paths in one pass.
+        entry = line + np.minimum(row[:-1], row[1:] + .04)
+        outside = np.abs(i/len(a) - positions) >= .28
+        entry[outside] = np.inf
+        cumulative = np.cumsum(line + .04)
+        row[0] = np.inf
+        row[1:] = cumulative + np.minimum.accumulate(entry - cumulative)
+        row[1:][outside] = np.inf
     return float(row[-1] / max(len(a), len(b)))
 
 
@@ -143,13 +149,90 @@ def load(path):
     return profile
 
 
+COMMANDS = {"discord": (0, 5), "spotify": (1, 3), "chrome": (2, 4)}
+
+
+def command_audio(x):
+    if x is None or len(x) > 5 * 16000:
+        return None
+    frames = x[:len(x)//320*320].reshape(-1, 320)
+    rms = np.sqrt(np.mean(frames**2, axis=1))
+    active = np.flatnonzero(rms > rms.max() * .14)
+    groups = np.split(active, np.where(np.diff(active) > 16)[0]+1)
+    # Never join distinct speech segments or cut out an interior negation.
+    speech = [g for g in groups if len(g) >= 14]
+    if len(speech) != 1:
+        return None
+    group = speech[0]
+    clip = x[max(0, group[0]-3)*320:(group[-1]+4)*320]
+    return clip if 12800 <= len(clip) <= 48000 else None
+
+
+def enroll_commands(engine, owner, folder, target):
+    if (folder / "ready").read_text(encoding="ascii") != "commands-v1":
+        raise ValueError("Falta aprobar las órdenes")
+    profile = load(owner)
+    patterns = {}
+    for name, indices in COMMANDS.items():
+        pair = []
+        for i in indices:
+            clip = command_audio(trim((folder / f"{i:02}.wav").read_bytes()))
+            if compare(engine, profile, clip)[0] != "match":
+                raise ValueError(f"Repetí la referencia {i+1} de {name}")
+            pair.append(pattern(clip))
+        if distance(*pair) > .24:
+            raise ValueError(f"Las referencias de {name} son demasiado diferentes")
+        patterns[name] = [p.tolist() for p in pair]
+    data = dict(version=1, owner=hashlib.sha256(owner.read_bytes()).hexdigest(), apps=patterns)
+    encrypted = win32crypt.CryptProtectData(json.dumps(data).encode(), None, None, None, None, 1)
+    with target.open("xb") as dest:
+        dest.write(encrypted)
+
+
+def candidate(query, apps):
+    ranked = []
+    for name in COMMANDS:
+        a, b = (np.asarray(ref) for ref in apps[name])
+        if not all(.70 <= len(query)/len(ref) <= 1.35 for ref in (a, b)):
+            continue
+        errors = [distance(query, ref) for ref in (a, b)]
+        ranked.append((sum(errors)/2, name, max(errors), a, b))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: item[0])
+    mean, name, worst, a, b = ranked[0]
+    limit = np.clip(1.25 * distance(a, b), .18, .215)
+    if mean > limit or worst > .24 or (len(ranked) > 1 and ranked[1][0] - mean < .03):
+        return None
+    return name
+
+
+def check(engine, owner, x):
+    profile = load(owner)
+    companion = owner.with_name("voice-commands-v1.dpapi")
+    if companion.is_file():
+        clip = command_audio(x)
+        if clip is not None:
+            try:
+                commands = load(companion)
+            except (OSError, ValueError, KeyError, pywintypes.error):
+                commands = None
+            if commands and commands["owner"] == hashlib.sha256(owner.read_bytes()).hexdigest():
+                name = candidate(pattern(clip), commands["apps"])
+                if name and compare(engine, profile, clip)[0] == "match":
+                    return name
+    return compare(engine, profile, x)[0]
+
+
 def main():
     mode, home, profile_path, *args = sys.argv[1:]
     engine = extractor(Path(home))
     path = Path(profile_path)
     if mode == "check":
-        result = compare(engine, load(path), trim(sys.stdin.buffer.read(1924096)))
-        print(result[0])
+        print(check(engine, path, trim(sys.stdin.buffer.read(1924096))))
+    elif mode == "commands":
+        enroll_commands(engine, path, Path(args[0]), Path(args[1]))
+        print("Referencias locales creadas")
     elif mode == "enroll":
         folder = Path(args[0])
         if (folder/"ready").read_text(encoding="ascii") != "approved":

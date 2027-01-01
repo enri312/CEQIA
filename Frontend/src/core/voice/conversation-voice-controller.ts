@@ -1,3 +1,4 @@
+import { confirmVoiceApp } from "./voice-app-dialog";
 import { buildIdentificationSnapshot, type IdentificationInputs } from "../cognitive/identification";
 import { microphonePreferences, spotifyDuckingAvailable } from "./microphone-preferences";
 import { InputTakePreview } from "./input-take-preview";
@@ -213,6 +214,7 @@ export function createConversationVoice(ports: VoicePorts, onChange: () => void)
         onError: error,
       }, undefined, true, { deviceId: device, sensitivity, directSignal }),
       transcribe: async (recording, id) => ports.transcribe(bytesToBase64(new Uint8Array(await recording.arrayBuffer())), recording.type, id),
+      confirmApp: confirmVoiceApp,
       prepareReply: ports.prepareReply,
       respond: ports.respond,
       synthesize: (turn, id) => ports.speak(turn.exchangeId, id),

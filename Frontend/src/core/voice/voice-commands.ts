@@ -96,6 +96,19 @@ export function isOwnerQuestion(text: string) {
   return words !== null && /^(?:me (?:escuchas|oyes|ayudas)|estas ahi|que (?:hora|dia) es(?: hoy)?|como estas|cuanto es [0-9]+ (?:mas|menos|por|entre) [0-9]+)$/u.test(words);
 }
 
+export const voiceApps = {
+  discord: "Discord", spotify: "Spotify", chrome: "Google Chrome",
+} as const;
+
+// A complete ASR request can offer the same dialog as the acoustic shortcut.
+// "Disco" and "Google" without Chrome are never guessed here.
+export function spokenApp(text: string): keyof typeof voiceApps | undefined {
+  if (!/^[\p{L}\s,.!¡]+$/u.test(text)) return;
+  const match = /^(?:ceqia|sequia|seguia|cequia|seqia|se que|se que ya) (?:abre|abres|abra|abri|abrime|abrir) (?:el )?(discord|spotify|(?:google )?chrome)(?: por favor)?$/u.exec(normalize(text));
+  if (!match) return;
+  return match[1] === "discord" ? "discord" : match[1] === "spotify" ? "spotify" : "chrome";
+}
+
 // This layer runs only after the local speaker check. A likely application
 // name is a clarification, never an authorization to launch the application.
 export function ownerCommand(text: string): { request: string; clarify?: string } {

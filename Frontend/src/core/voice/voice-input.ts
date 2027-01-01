@@ -1,4 +1,5 @@
 export type VoiceTurnTranscript = {
+  appProposal?: "discord" | "spotify" | "chrome";
   ownerVoice?: "match" | "wake" | "uncertain";
   text: string;
   noSpeech: boolean;
@@ -23,6 +24,13 @@ export function parseVoiceTurnTranscript(value: unknown): VoiceTurnTranscript {
     }
     if (input.ownerVoice !== "match" && (input.text !== "" || input.noSpeech !== true)) {
       throw new Error("La comprobación local no admite una orden");
+    }
+  }
+  if (Object.hasOwn(input, "appProposal")) {
+    expected.push("appProposal");
+    if (!Object.hasOwn(input, "ownerVoice") || input.ownerVoice !== "match" || input.text !== "" || input.noSpeech !== true
+        || !["discord", "spotify", "chrome"].some(name => name === input.appProposal)) {
+      throw new Error("Propuesta de aplicación inválida");
     }
   }
   expected.sort();

@@ -24,14 +24,30 @@ PHRASES = [
 ]
 
 
-def run(folder, name_only):
+# Two rounds of references, then separate orders and negative controls.
+COMMANDS = [
+    f"CEQIA, abre {app}." for app in
+    ("Discord", "Spotify", "Google Chrome", "Spotify", "Google Chrome", "Discord",
+     "Google Chrome", "Discord", "Spotify")
+] + [
+    "CEQIA, abre el disco D.",
+    "CEQIA, no abras Spotify.",
+    "Hablamos de Discord ayer.",
+    "CEQIA, abre Spotify.",
+    "CEQIA, abre Google Chrome.",
+    "CEQIA, abre Discord.",
+    "CEQIA, no abras Google Chrome.",
+]
+
+
+def run(folder, name_only, commands):
     if not folder.is_absolute() or folder.exists():
         raise ValueError("Elegí una carpeta privada nueva fuera del repositorio.")
     folder.mkdir(mode=0o700, parents=True)
     root = tk.Tk()
-    root.title("CEQIA   ·   Calibrar mi voz")
+    root.title("CEQIA   ·   Mis órdenes" if commands else "CEQIA   ·   Calibrar mi voz")
     root.configure(bg="#101c30")
-    root.geometry("690x550")
+    root.geometry("710x585")
     root.minsize(620, 540)
     root.attributes("-topmost", True)
     root.after(3000, lambda: root.attributes("-topmost", False))
@@ -47,7 +63,7 @@ def run(folder, name_only):
         el.pack(pady=6)
         return el
 
-    label("CEQIA    /    MI VOZ", 13, "#55e3d5")
+    label("CEQIA    /    MIS ÓRDENES" if commands else "CEQIA    /    MI VOZ", 13, "#55e3d5")
     step = label("")
     phrase = label("", 20, "white")
     state = label("Pulsá Grabar y hablá cuando aparezca el indicador rojo.", 11)
@@ -60,11 +76,11 @@ def run(folder, name_only):
         i = len(takes)
         test = i >= (3 if name_only else 6)
         step.config(text=f"{min(i+1,len(PHRASES))} de {len(PHRASES)}   ·   " +
-                    ("Prueba independiente" if test else "Perfil de voz" if not name_only and i < 3 else "Tu pronunciación del nombre"))
+                    ("Prueba independiente" if test else "Referencia de orden" if commands else "Perfil de voz" if not name_only and i < 3 else "Tu pronunciación del nombre"))
         back.config(state="normal" if i else "disabled")
         if i == len(PHRASES):
             phrase.config(text="Tomas completas")
-            state.config(text="Pulsá Guardar para autorizar el perfil y la prueba local.")
+            state.config(text="Pulsá Guardar para autorizar la prueba local.")
             action.config(text="Guardar y probar", command=save)
         else:
             phrase.config(text="Solo la palabra «CEQIA»" if name_only else PHRASES[i][0])
@@ -77,7 +93,7 @@ def run(folder, name_only):
                 with wave.open(str(folder / f"{i:02}.wav"), "wb") as fh:
                     fh.setparams((1, 2, 16000, 0, "NONE", ""))
                     fh.writeframes(data.tobytes())
-            (folder / "ready").write_text("approved", encoding="ascii")
+            (folder / "ready").write_text("commands-v1" if commands else "approved", encoding="ascii")
         except OSError:
             state.config(text="No se pudieron guardar las tomas. Revisá el espacio disponible.")
             action.config(state="normal")
@@ -103,7 +119,7 @@ def run(folder, name_only):
         action.config(state="normal")
         back.config(state="normal" if takes else "disabled")
         levels = np.sqrt(np.mean(audio.astype(float).reshape(-1,320)**2, axis=1))
-        if np.sum(levels > 80) < (50 if not name_only and len(takes) < 3 else 9):
+        if np.sum(levels > 80) < (50 if not commands and not name_only and len(takes) < 3 else 9):
             msg = "Se oyó muy poco. Acercate al micrófono y repetí la frase."
         else:
             takes.append(audio)
@@ -146,7 +162,10 @@ def run(folder, name_only):
     back = tk.Button(keys, text="Repetir anterior", command=undo, pady=9)
     back.pack(side="left", padx=6)
     label("Decí solo la frase de arriba con tu voz habitual. Para el nombre, usá siempre tu pronunciación natural. La grabación se detiene sola.")
-    label(f"Al guardar, autorizás la prueba local y el uso de tu perfil en CEQIA. Las tomas temporales se borrarán al terminar la evaluación. Sin envíos a Fish Audio ni a GitHub. Carpeta de prueba: {folder}", 10, "#99b6d9")
+    if commands:
+        label("Solo para pruebas. Ninguna frase abrirá aplicaciones. Guardar autoriza comparar tu voz y guardar patrones cifrados en el equipo. Borrá los WAV tras la evaluación. Sin envíos a Fish Audio ni a GitHub.", 10, "#99b6d9")
+    else:
+        label(f"Al guardar, autorizás la prueba local y el uso de tu perfil en CEQIA. Las tomas temporales se borrarán al terminar la evaluación. Sin envíos a Fish Audio ni a GitHub. Carpeta de prueba: {folder}", 10, "#99b6d9")
     exit_button = tk.Button(root, text="Cancelar y descartar", command=close)
     exit_button.pack(pady=8)
     root.protocol("WM_DELETE_WINDOW", close)
@@ -157,8 +176,12 @@ def run(folder, name_only):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--name-only", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--name-only", action="store_true")
+    group.add_argument("--commands", action="store_true")
     args = parser.parse_args()
     if args.name_only:
         PHRASES = [("CEQIA", 3)] * 5
-    run(args.folder, args.name_only)
+    if args.commands:
+        PHRASES = [(phrase, 5) for phrase in COMMANDS]
+    run(args.folder, args.name_only, args.commands)

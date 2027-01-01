@@ -1179,7 +1179,13 @@ async fn send_cloud_message_inner(
         };
         if let Some(target) = target {
             let action_app = app.clone();
+            let voice_id = request.voice_session_id.clone();
             let text = tauri::async_runtime::spawn_blocking(move || {
+                use tauri::Manager;
+                if let Some(id) = voice_id {
+                    action_app.state::<crate::voice::session::VoiceSessionStore>()
+                        .require(&id)?;
+                }
                 crate::desktop_actions::execute(&action_app, target)
             })
             .await
@@ -1197,6 +1203,7 @@ async fn send_cloud_message_inner(
                         "Spotify · Ubuntu"
                     } else {
                         match target {
+                            crate::desktop_actions::DesktopTarget::Discord => "Discord · Windows",
                             crate::desktop_actions::DesktopTarget::Chrome
                             | crate::desktop_actions::DesktopTarget::ChromeNewTab => "Google Chrome · Windows",
                             crate::desktop_actions::DesktopTarget::AgeOfEmpiresIi

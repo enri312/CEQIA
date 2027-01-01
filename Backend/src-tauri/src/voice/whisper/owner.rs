@@ -12,11 +12,17 @@ pub(crate) enum OwnerVoice {
     Match,
     Wake,
     Uncertain,
+    Discord,
+    Spotify,
+    Chrome,
 }
 
 fn verdict(bytes: &[u8]) -> Result<OwnerVoice, String> {
     match bytes.trim_ascii() {
         b"match" => Ok(OwnerVoice::Match),
+        b"discord" => Ok(OwnerVoice::Discord),
+        b"spotify" => Ok(OwnerVoice::Spotify),
+        b"chrome" => Ok(OwnerVoice::Chrome),
         b"wake" => Ok(OwnerVoice::Wake),
         b"uncertain" => Ok(OwnerVoice::Uncertain),
         _ => Err("Respuesta del perfil de voz inválida.".into()),
@@ -59,6 +65,10 @@ mod tests {
         assert_eq!(verdict(b"wake\r\n"), Ok(OwnerVoice::Wake));
         assert_eq!(verdict(b"match"), Ok(OwnerVoice::Match));
         assert_eq!(verdict(b"uncertain"), Ok(OwnerVoice::Uncertain));
+        assert_eq!(verdict(b"discord"), Ok(OwnerVoice::Discord));
+        assert_eq!(verdict(b"spotify"), Ok(OwnerVoice::Spotify));
+        assert_eq!(verdict(b"chrome"), Ok(OwnerVoice::Chrome));
+        assert!(verdict(b"chrome --flag").is_err());
         for invalid in [b"".as_slice(), b"true", b"match wake", b"error\nmatch"] {
             assert!(verdict(invalid).is_err());
         }

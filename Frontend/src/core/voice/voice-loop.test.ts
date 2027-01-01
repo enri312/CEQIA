@@ -827,6 +827,56 @@ describe("R9 · perfil local y llamada por nombre", () => {
     ({ ownerVoice, text, noSpeech: !text, model:"local", durationMs:10,
       ephemeralAudio:true, sentToConversation:false, persisted:false } as const);
 
+  it.each([
+    ["discord", "Discord", "CEQIA, abre Discord."],
+    ["spotify", "Spotify", "CEQIA, abre Spotify sin reproducir."],
+    ["chrome", "Google Chrome", "CEQIA, abre Google Chrome."],
+  ] as const)("solo envía la apertura confirmada de %s", async (appProposal, name, request) => {
+    const f = fixture();
+    f.ports.prepareReply = vi.fn();
+    f.ports.confirmApp = vi.fn(async () => true);
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce({ ...take("match"), appProposal });
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.confirmApp).toHaveBeenCalledWith(name, expect.anything());
+      expect(f.ports.respond).toHaveBeenCalledExactlyOnceWith(request, "session-1");
+      expect(f.ports.prepareReply).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+      expect(f.captures).toHaveLength(2);
+    } finally { f.loop.stop(); }
+  });
+
+  it.each(["cancel", "stop", "timeout"])("descarta la propuesta al recibir %s", async mode => {
+    const f = fixture();
+    let now = 1;
+    f.ports.now = () => now;
+    let accept!: (ok: boolean) => void;
+    let pending!: AbortSignal;
+    f.ports.confirmApp = (_, signal) => new Promise(resolve => { accept = resolve; pending = signal; });
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("match", "Sé que abre el Discord."));
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.captures).toHaveLength(1);
+      if (mode === "stop") { f.loop.stop(); expect(pending.aborted).toBe(true); }
+      if (mode === "timeout") now += 12000;
+      accept(mode !== "cancel"); await flush();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+      expect(f.ports.synthesize).not.toHaveBeenCalled();
+    } finally { f.loop.stop(); }
+  });
+
+  it.each(["Sé que no abras Google Chrome.", "Hablamos de Discord ayer.", "Sequia abre el disco de...",
+    "Sé que abre disco", "Dijo «abre Spotify»", "Si te digo abre Discord"])("no propone abrir con %s", async text => {
+    const f = fixture();
+    f.ports.confirmApp = vi.fn(async () => true);
+    vi.mocked(f.ports.transcribe).mockResolvedValueOnce(take("match", text));
+    try {
+      await f.loop.start(); f.record(); await flush();
+      expect(f.ports.confirmApp).not.toHaveBeenCalled();
+      expect(f.ports.respond).not.toHaveBeenCalled();
+    } finally { f.loop.stop(); }
+  });
+
   it("espera sin sintetizar, consulta una sola vez y conserva el texto original", async () => {
     const f = fixture();
     vi.mocked(f.ports.transcribe)

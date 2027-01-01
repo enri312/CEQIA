@@ -2,6 +2,10 @@
 
 Inicio de diseño: 2026-09-12  
 
+## 2027-01-01 · Órdenes de apertura en Windows
+
+[Calibración, tiempos y controles](../architecture/R9_ORDENES.md). La ruta personal comparte el diálogo de confirmación entre Conversación y el visor. Quedan pendientes las pruebas de uso continuo en ambos y comprobar el resultado de abrir las aplicaciones reales.
+
 ## 2026-12-31 · Prueba con el propietario
 
 [Activación por nombre, mediciones y límites](../architecture/R9_VOZ_PERSONAL.md). La sesión requiere activación manual. Las grabaciones del propietario prueban la ruta personal en Windows. Faltan turnos espontáneos en varios días y medir activaciones incorrectas con otras personas que acepten participar. La voz por sí sola no otorga permisos.

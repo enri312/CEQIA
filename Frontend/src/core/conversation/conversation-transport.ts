@@ -171,7 +171,8 @@ export async function speakVoiceSession(exchangeId: string, sessionId: string) {
 export async function transcribeVoiceTurn(audioBase64: string, mimeType: string, sessionId?: string): Promise<VoiceTurnTranscript> {
   if (!isTauri()) throw new Error("La transcripción de voz requiere la aplicación de escritorio.");
   const result = parseVoiceTurnTranscript(await invoke<unknown>("transcribe_voice_turn", { input: { audioBase64, mimeType, confirmed: true, ...(sessionId ? { sessionId } : {}) } }));
-  const event = result.ownerVoice === "wake" ? "VOICE_TURN_OWNER_WAKE"
+  const event = result.appProposal ? "VOICE_TURN_APP_PROPOSAL"
+    : result.ownerVoice === "wake" ? "VOICE_TURN_OWNER_WAKE"
     : result.ownerVoice === "uncertain" ? "VOICE_TURN_OWNER_UNCERTAIN"
     : result.noSpeech ? "VOICE_TURN_NO_SPEECH" : "VOICE_TURN_TRANSCRIBED";
   recordEvent("PERCEPTION", event, `${result.model} · ${result.durationMs} ms · audio descartado · borrador no enviado`);
